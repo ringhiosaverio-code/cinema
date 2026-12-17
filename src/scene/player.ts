@@ -388,6 +388,19 @@ export class ScenePlayer {
     if (this.resolvedVoice !== 'tts') this.tts.cancel();
   }
 
+  /** Offline mix of the whole scene (music + ambience + recorded dubbing) exactly as played live; used to export the episode video. */
+  async mixdown(sr = 44100): Promise<AudioBuffer> {
+    this.ac ??= new (window.AudioContext || (window as any).webkitAudioContext)();
+    await this.ensureAudio();
+    const oc = new OfflineAudioContext(2, Math.ceil(this.def.duration * sr), sr);
+    const lim = oc.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 10; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.2; lim.connect(oc.destination);
+    const add = (b: AudioBuffer | null, t: number, g: number) => { if (!b) return; const s = oc.createBufferSource(); s.buffer = b; const gn = oc.createGain(); gn.gain.value = g; s.connect(gn); gn.connect(lim); s.start(Math.max(0, t)); };
+    add(this.music, 0, 1); add(this.amb, 0, 0.9);
+    if (this.rec.length && this.rec.every(Boolean)) this.lines.forEach((l, i) => add(this.rec[i], l.t0, 1.25));
+    else add(this.formant, 0, 0.9);
+    return oc.startRendering();
+  }
+
   async play() {
     if (this.playing) return;
     if (this.t >= this.def.duration - 0.05) this.t = 0;

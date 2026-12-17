@@ -308,17 +308,19 @@ export function episodesPage(root: HTMLElement): Cleanup {
 void setBox; void esc;
 
 // ============================================================ EPISODI COMPLETI
+const VIDEOS: Record<string, string> = { ep01: 'video/ep01.mp4' };
 export function completePage(root: HTMLElement): Cleanup {
   const total = (e: typeof EPISODES[number]) => e.scenes.reduce((a, x) => a + x.def.duration, 0);
   root.innerHTML = `
     <h1>Episodi completi</h1>
     <p class="note">${STORY.premise}</p>
-    <p class="note small">Premi «Guarda» per vedere l’episodio di seguito, con musica, ambienti sonori e doppiaggio italiano. Le scene passano da sole l’una all’altra; al primo clic il browser abilita l’audio.</p>
+    <p class="note small">Premi play sul video: l’episodio scorre intero, senza interruzioni, con una sola traccia audio (musica, ambienti e doppiaggio).</p>
     ${EPISODES.map(e => e.scenes.length ? `
       <section class="ep full"><h2>Episodio ${e.number} — ${e.title}</h2>
         <p>${e.synopsis}</p>
-        <p class="small">${e.scenes.length} scene animate · durata ${fmt(total(e))} · stato: animatic completo di tutte le scene previste; la durata è inferiore ai 30 minuti dell’episodio finale.</p>
-        <p><a class="primary btn big" href="#/scene/${e.scenes[0].def.id}~auto">▶ Guarda l’episodio ${e.number}</a></p>
+        <p class="small">${e.scenes.length} scene animate · durata ${fmt(total(e))} · video unico con musica, ambienti sonori e doppiaggio italiano in una sola traccia audio.</p>
+        ${VIDEOS[e.id] ? `<video class="epvideo" controls preload="metadata" playsinline src="${import.meta.env.BASE_URL}${VIDEOS[e.id]}"></video><p class="small"><a href="${import.meta.env.BASE_URL}${VIDEOS[e.id]}" download>Scarica il video (MP4)</a></p>` : ''}
+        <p class="small">Scene singole (versione interattiva in tempo reale):</p>
         <ol class="small">${e.scenes.map((s, i) => `<li><a href="#/scene/${s.def.id}">${i + 1}. ${s.def.title}</a> — ${fmt(s.def.duration)}</li>`).join('')}</ol>
       </section>` : `
       <section class="ep full soon"><h2>Episodio ${e.number} — ${e.title}</h2><p>${e.synopsis}</p><p class="small">In lavorazione: sceneggiatura scritta (<code>docs/story/ep${String(e.number).padStart(2, '0')}.md</code>), animazione non ancora realizzata.</p></section>`).join('')}`;

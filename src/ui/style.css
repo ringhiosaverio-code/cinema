@@ -91,3 +91,4 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--acc)}
 .insert .paper b{display:block;font-size:calc(38px*var(--u));line-height:1.05;letter-spacing:.02em}
 .insert .paper span{display:block;margin-top:.7em;font-size:calc(15px*var(--u));font-style:italic}
 .ep.full{border:1px solid #2c3148;border-radius:14px;padding:18px 22px;margin:18px 0;background:#10131f}.ep.full.soon{opacity:.6}.btn.big{font-size:18px;padding:14px 26px}
+.epvideo{width:100%;max-width:1100px;background:#000;border-radius:10px;display:block;margin:10px 0}

@@ -185,7 +185,7 @@ export function scenePage(root: HTMLElement, sceneId = 'pilot'): Cleanup {
       <span id="time" class="time">0:00 / ${fmt(sc.def.duration)}</span>
       <button id="mute" aria-label="Audio">🔊</button>
       <label class="vsel">Voce
-        <select id="vmode"><option value="auto">Automatica</option><option value="tts">Voce del browser</option><option value="formant">Voce a formanti (effetto)</option><option value="off">Solo sottotitoli</option></select></label>
+        <select id="vmode"><option value="auto">Automatica (doppiaggio registrato)</option><option value="rec">Doppiaggio registrato</option><option value="tts">Voce del browser</option><option value="formant">Voce a formanti (effetto)</option><option value="off">Solo sottotitoli</option></select></label>
       <button id="fs" aria-label="Schermo intero">⛶</button>
     </div>
     <p id="vinfo" class="note small"></p>
@@ -211,7 +211,8 @@ export function scenePage(root: HTMLElement, sceneId = 'pilot'): Cleanup {
   root.querySelectorAll<HTMLElement>('[data-t]').forEach(b => b.onclick = () => { player.seek(+b.dataset.t!); });
   const info = () => {
     const v = player.resolvedVoice;
-    $('#vinfo').textContent = v === 'tts' ? 'Il dialogo è pronunciato dalla voce italiana del tuo browser (nessun servizio a pagamento); il movimento delle labbra si risincronizza sulle parole.'
+    $('#vinfo').textContent = v === 'rec' ? 'Doppiaggio italiano preregistrato per ogni battuta (voce sintetica distinta per personaggio), con ambienti sonori ed effetti; le labbra seguono la durata reale della registrazione.'
+      : v === 'tts' ? 'Il dialogo è pronunciato dalla voce italiana del tuo browser (nessun servizio a pagamento); il movimento delle labbra si risincronizza sulle parole.'
       : v === 'formant' ? 'Nessuna voce italiana nel browser: il dialogo usa una voce sintetica a formanti, bloccata al movimento delle labbra (è un effetto vocale, non parlato). I sottotitoli riportano il testo.'
       : 'Solo sottotitoli: musica e sincronia labiale restano attive.';
   };

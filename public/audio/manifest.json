@@ -1,0 +1,212 @@
+{
+ "ep01-panoramica": [
+  {
+   "t0": 3,
+   "file": "audio/ep01-panoramica/0.mp3",
+   "dur": 5.256
+  },
+  {
+   "t0": 9.5,
+   "file": "audio/ep01-panoramica/1.mp3",
+   "dur": 2.016
+  },
+  {
+   "t0": 21,
+   "file": "audio/ep01-panoramica/2.mp3",
+   "dur": 5.544
+  }
+ ],
+ "ep01-vetrata": [
+  {
+   "t0": 9,
+   "file": "audio/ep01-vetrata/0.mp3",
+   "dur": 3.552
+  },
+  {
+   "t0": 15.2,
+   "file": "audio/ep01-vetrata/1.mp3",
+   "dur": 2.496
+  },
+  {
+   "t0": 19.3,
+   "file": "audio/ep01-vetrata/2.mp3",
+   "dur": 1.44
+  },
+  {
+   "t0": 22.4,
+   "file": "audio/ep01-vetrata/3.mp3",
+   "dur": 1.824
+  },
+  {
+   "t0": 26,
+   "file": "audio/ep01-vetrata/4.mp3",
+   "dur": 1.344
+  }
+ ],
+ "ep01-parata": [
+  {
+   "t0": 7,
+   "file": "audio/ep01-parata/0.mp3",
+   "dur": 2.136
+  },
+  {
+   "t0": 10.6,
+   "file": "audio/ep01-parata/1.mp3",
+   "dur": 2.088
+  },
+  {
+   "t0": 14.2,
+   "file": "audio/ep01-parata/2.mp3",
+   "dur": 1.992
+  },
+  {
+   "t0": 26,
+   "file": "audio/ep01-parata/3.mp3",
+   "dur": 3.912
+  },
+  {
+   "t0": 32.2,
+   "file": "audio/ep01-parata/4.mp3",
+   "dur": 1.656
+  },
+  {
+   "t0": 35.6,
+   "file": "audio/ep01-parata/5.mp3",
+   "dur": 1.704
+  },
+  {
+   "t0": 38.8,
+   "file": "audio/ep01-parata/6.mp3",
+   "dur": 3.432
+  }
+ ],
+ "ep01-casa": [
+  {
+   "t0": 12.2,
+   "file": "audio/ep01-casa/0.mp3",
+   "dur": 3.6
+  },
+  {
+   "t0": 17.6,
+   "file": "audio/ep01-casa/1.mp3",
+   "dur": 1.848
+  },
+  {
+   "t0": 21,
+   "file": "audio/ep01-casa/2.mp3",
+   "dur": 2.736
+  },
+  {
+   "t0": 25,
+   "file": "audio/ep01-casa/3.mp3",
+   "dur": 4.296
+  },
+  {
+   "t0": 32.4,
+   "file": "audio/ep01-casa/4.mp3",
+   "dur": 2.448
+  }
+ ],
+ "ep01-arena": [
+  {
+   "t0": 23,
+   "file": "audio/ep01-arena/0.mp3",
+   "dur": 3.168
+  },
+  {
+   "t0": 28.2,
+   "file": "audio/ep01-arena/1.mp3",
+   "dur": 1.536
+  },
+  {
+   "t0": 30.9,
+   "file": "audio/ep01-arena/2.mp3",
+   "dur": 1.632
+  },
+  {
+   "t0": 33.6,
+   "file": "audio/ep01-arena/3.mp3",
+   "dur": 3.12
+  },
+  {
+   "t0": 40,
+   "file": "audio/ep01-arena/4.mp3",
+   "dur": 6.072
+  },
+  {
+   "t0": 47.6,
+   "file": "audio/ep01-arena/5.mp3",
+   "dur": 1.104
+  },
+  {
+   "t0": 50.6,
+   "file": "audio/ep01-arena/6.mp3",
+   "dur": 4.056
+  }
+ ],
+ "ep01-cambiati": [
+  {
+   "t0": 4,
+   "file": "audio/ep01-cambiati/0.mp3",
+   "dur": 5.448
+  },
+  {
+   "t0": 12.4,
+   "file": "audio/ep01-cambiati/1.mp3",
+   "dur": 5.904
+  }
+ ],
+ "ep01-dispersi": [
+  {
+   "t0": 3.4,
+   "file": "audio/ep01-dispersi/0.mp3",
+   "dur": 5.064
+  },
+  {
+   "t0": 12.6,
+   "file": "audio/ep01-dispersi/1.mp3",
+   "dur": 4.752
+  },
+  {
+   "t0": 22.2,
+   "file": "audio/ep01-dispersi/2.mp3",
+   "dur": 4.416
+  }
+ ],
+ "pilot": [
+  {
+   "t0": 25.7,
+   "file": "audio/pilot/0.mp3",
+   "dur": 15.168
+  }
+ ],
+ "ep01-consiglio": [
+  {
+   "t0": 3.6,
+   "file": "audio/ep01-consiglio/0.mp3",
+   "dur": 2.784
+  },
+  {
+   "t0": 8.2,
+   "file": "audio/ep01-consiglio/1.mp3",
+   "dur": 2.28
+  },
+  {
+   "t0": 12.2,
+   "file": "audio/ep01-consiglio/2.mp3",
+   "dur": 3.912
+  },
+  {
+   "t0": 19.2,
+   "file": "audio/ep01-consiglio/3.mp3",
+   "dur": 1.728
+  }
+ ],
+ "ep01-stanza": [
+  {
+   "t0": 7.5,
+   "file": "audio/ep01-stanza/0.mp3",
+   "dur": 13.2
+  }
+ ]
+}

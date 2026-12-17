@@ -19,3 +19,7 @@ Sistema di character design + animazione cinematografica nel browser (Vite + Typ
 - Limiti noti: viste laterali/3-4 parametriche; Re Cenere è un overlay SVG 2D sulla scena 3D; voce TTS del browser non testata su telefoni reali.
 
 - **Cast completo**: 23 personaggi nella galleria (5 con rig dedicato, 18 con il rig parametrico `person.ts` guidato dalla Character Bible). Le sceneggiature dei 12 episodi sono in `docs/story/`.
+
+## Doppiaggio e audio
+- `tools/make_voices.py` genera con espeak-ng un doppiaggio italiano per ogni battuta (una voce per personaggio, umore → velocità/tono) in `public/audio/` + `manifest.json`; `tools/dump-lines.cjs` esporta le battute dalle scene. Il player usa le registrazioni di default e ricade su voce del browser o formanti.
+- `src/audio/ambience.ts` + `src/scene/soundplan.ts`: ambienti sonori (mercato, laboratorio, arena, confine, deserto, bosco, campo…) ed effetti (tamburi, vetro che si rompe, passi, nota del Risonatore), renderizzati proceduralmente.

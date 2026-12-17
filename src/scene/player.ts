@@ -1,6 +1,8 @@
 import { LipSync, estimateSpeech } from '../anim/lipsync';
 import { idleLayer } from '../anim/idle';
 import { renderFormantLines, renderMusic } from '../audio/score';
+import { renderAmbience } from '../audio/ambience';
+import { soundPlan } from './soundplan';
 import { Tts } from '../audio/voice';
 import { getBible, onBibleChange } from '../bible/store';
 import { createRig } from '../characters';
@@ -19,7 +21,10 @@ import { Vetrata3D } from './vetrata3d';
 import { Stage3D } from './stage3d';
 import type { Set3D } from './set3d';
 
-export type VoiceMode = 'auto' | 'tts' | 'formant' | 'off';
+export type VoiceMode = 'auto' | 'rec' | 'tts' | 'formant' | 'off';
+type RecEntry = { t0: number; file: string; dur: number };
+let manifestP: Promise<Record<string, RecEntry[]>> | null = null;
+const loadManifest = () => (manifestP ??= fetch(import.meta.env.BASE_URL + 'audio/manifest.json').then(r => (r.ok ? (r.json() as Promise<Record<string, RecEntry[]>>) : ({} as Record<string, RecEntry[]>))).catch(() => ({} as Record<string, RecEntry[]>)));
 export const CHAPTERS: [number, string][] = [[0, 'Panoramica'], [5, 'Avanzata'], [11.5, 'Primo piano'], [15.5, 'Il risveglio'], [18.7, 'La luce'], [20, 'Il regno'], [25.7, 'Il discorso'], [38.6, 'Il pianeta']];
 
 export class ScenePlayer {
@@ -40,6 +45,8 @@ export class ScenePlayer {
   private raf = 0; private last = 0;
   private lines: { t0: number; char: string; who: string; text: string; rate: number; pitch: number; kind: 'm' | 'f'; f0: number; ls: LipSync }[] = [];
   private spoken = new Set<number>();
+  private rec: (AudioBuffer | null)[] = []; private amb: AudioBuffer | null = null; private recSrcs: AudioBufferSourceNode[] = []; private recGain: GainNode | null = null; private ambSrc: AudioBufferSourceNode | null = null;
+  hasRec = false;
   private shadowEls: HTMLElement[] = [];
   private tts = new Tts();
   private ac: AudioContext | null = null;
@@ -61,6 +68,7 @@ export class ScenePlayer {
     this.resize();
     const ro = new ResizeObserver(() => this.resize()); ro.observe(this.stage); this.disposers.push(() => ro.disconnect());
     this.renderAt(0);
+    void loadManifest().then(m => { const e = m[def.id]; if (e && e.length === this.lines.length) { this.hasRec = true; this.onStatus?.(''); } });
   }
 
   private get cid() { return this.def.char ?? 'valdrek'; }
@@ -321,16 +329,27 @@ export class ScenePlayer {
   // ------------------------------------------------------------------ transport
   async ensureAudio() {
     if (this.ac && this.music) return;
-    this.onStatus?.('Preparazione dell’audio orchestrale…');
+    this.onStatus?.('Preparazione dell’audio e del doppiaggio…');
     this.ac ??= new (window.AudioContext || (window as any).webkitAudioContext)();
+    const ent = (await loadManifest())[this.def.id];
+    if (ent && ent.length === this.lines.length && !this.rec.length) {
+      this.rec = await Promise.all(ent.map(async e => { try { const r = await fetch(import.meta.env.BASE_URL + e.file); return await this.ac!.decodeAudioData(await r.arrayBuffer()); } catch { return null; } }));
+      if (this.rec.every(Boolean)) {
+        // the mouth follows the real recording length
+        this.lines.forEach((l, i) => { l.ls = new LipSync(l.text, this.rec[i]!.duration * 0.97); });
+        this.buildSentences(); this.hasRec = true;
+      } else this.rec = [];
+    }
+    this.amb ??= await renderAmbience(soundPlan(this.def));
     const cues = { dStart: this.dStart, dEnd: this.def.dEnd ?? (this.def.lines ? this.dEndAll : D_END), flashIgnite: this.def.ignite ?? 18.7, flashEnd: this.def.worldSwitch ?? (this.def.duration - 1.5), duration: this.def.duration };
     this.music ??= await renderMusic(cues);
     this.formant ??= await renderFormantLines(this.lines.map(l => ({ ls: l.ls, t0: l.t0, f0: l.f0 })));
     this.onStatus?.('');
   }
 
-  get resolvedVoice(): 'tts' | 'formant' | 'off' {
-    if (this.voiceMode === 'auto') return this.tts.hasItalian ? 'tts' : 'formant';
+  get resolvedVoice(): 'rec' | 'tts' | 'formant' | 'off' {
+    if (this.hasRec && (this.voiceMode === 'auto' || this.voiceMode === 'rec')) return 'rec';
+    if (this.voiceMode === 'auto' || this.voiceMode === 'rec') return this.tts.hasItalian ? 'tts' : 'formant';
     if (this.voiceMode === 'tts') return this.tts.available ? 'tts' : 'formant';
     return this.voiceMode;
   }
@@ -339,9 +358,14 @@ export class ScenePlayer {
     this.stopAudio();
     if (!this.ac || !this.music) return;
     const ac = this.ac;
-    this.masterGain = ac.createGain(); this.masterGain.gain.value = this.muted ? 0 : 1; this.masterGain.connect(ac.destination);
+    this.masterGain = ac.createGain(); this.masterGain.gain.value = this.muted ? 0 : 1; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 10; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.2; this.masterGain.connect(lim); lim.connect(ac.destination);
     this.musicSrc = ac.createBufferSource(); this.musicSrc.buffer = this.music; this.musicSrc.connect(this.masterGain);
     this.musicSrc.start(0, at);
+    if (this.amb) { this.ambSrc = ac.createBufferSource(); this.ambSrc.buffer = this.amb; const ag = ac.createGain(); ag.gain.value = 0.9; this.ambSrc.connect(ag); ag.connect(this.masterGain); this.ambSrc.start(0, at); }
+    if (this.rec.length) {
+      this.recGain = ac.createGain(); this.recGain.gain.value = this.resolvedVoice === 'rec' ? 1.25 : 0; this.recGain.connect(this.masterGain);
+      this.lines.forEach((l, i) => { const b = this.rec[i]; if (!b) return; const end = l.t0 + b.duration; if (end <= at) return; const s = ac.createBufferSource(); s.buffer = b; s.connect(this.recGain!); const off = Math.max(0, at - l.t0); s.start(ac.currentTime + Math.max(0, l.t0 - at), off); this.recSrcs.push(s); });
+    }
     const mode = this.resolvedVoice;
     if (this.formant) {
       this.formantGain = ac.createGain(); this.formantGain.gain.value = mode === 'formant' ? 0.9 : 0;
@@ -351,7 +375,8 @@ export class ScenePlayer {
     this.spoken = new Set(this.lines.map((l, i) => (l.t0 < at - 0.2 ? i : -1)).filter(i => i >= 0));   // seeking inside a line: stay silent (subtitles continue)
   }
   private stopAudio() {
-    try { this.musicSrc?.stop(); } catch { /* */ } try { this.formantSrc?.stop(); } catch { /* */ }
+    try { this.musicSrc?.stop(); } catch { /* */ } try { this.formantSrc?.stop(); } catch { /* */ } try { this.ambSrc?.stop(); } catch { /* */ }
+    this.recSrcs.forEach(s => { try { s.stop(); } catch { /* */ } }); this.recSrcs = []; this.ambSrc = null;
     this.musicSrc = this.formantSrc = null; this.masterGain?.disconnect(); this.masterGain = null;
     this.tts.cancel();
   }
@@ -359,7 +384,8 @@ export class ScenePlayer {
   setVoiceMode(m: VoiceMode) {
     this.voiceMode = m;
     if (this.formantGain) this.formantGain.gain.value = this.resolvedVoice === 'formant' ? 0.9 : 0;
-    if (m !== 'tts' && m !== 'auto') this.tts.cancel();
+    if (this.recGain) this.recGain.gain.value = this.resolvedVoice === 'rec' ? 1.25 : 0;
+    if (this.resolvedVoice !== 'tts') this.tts.cancel();
   }
 
   async play() {

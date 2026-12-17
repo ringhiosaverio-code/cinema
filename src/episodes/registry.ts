@@ -39,6 +39,26 @@ export function findScene(id: string) { for (const e of EPISODES) for (const s o
 
 /** TRAMA – guida in italiano ai personaggi e alla storia (tutto originale). */
 export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone' };
+
+/** GUIDA AL CAST – ruolo, potere e colore di ogni personaggio, in parole semplici. */
+export const CAST: { name: string; title: string; role: string; power: string; color: string }[] = [
+  { name: 'Re Cenere (Orvald Keth)', title: 'Il Sovrano', role: 'Antagonista. Scienziato che ha perso la famiglia e ha ricostruito il mondo scegliendo chi salvare.', power: 'Il Bordone: accorda la materia e la memoria delle persone.', color: 'Indaco e bronzo' },
+  { name: 'Sira Valen', title: 'La Cartografa', role: 'Protagonista. Ex allieva di Orvald, guida la ribellione.', power: 'Il Risonatore: risveglia i ricordi suonando la nota di una persona.', color: 'Verde salvia e rame' },
+  { name: 'Corazza', title: 'L\'Armato', role: 'Inventore in armatura. Una variante di Orvald dove la famiglia è salva.', power: 'Esoscheletro: raggi di luce, scudi e volo.', color: 'Perla, cobalto e ambra' },
+  { name: 'Tuonante (Brontar)', title: 'Il Tonante', role: 'Guerriero della tempesta, morto nel Collasso per proteggere un bambino.', power: 'Fulmini e tempesta.', color: 'Blu e argento' },
+  { name: 'Il Funambolo (Nico)', title: 'L\'Acrobata', role: 'Ragazzo ironico che vive sui cavi di Vetrata.', power: 'Agilità estrema, fili tesi come funi.', color: 'Nero e smeraldo' },
+  { name: 'La Testimone', title: 'La Quarta Cantore', role: 'Entità cosmica dissidente: scende tra i mortali e sussurra, non interviene.', power: 'Luce e percezione di tutte le Voci.', color: 'Oro e nebulosa' },
+  { name: 'Aldric Vane', title: 'Il Gladiatore', role: 'Soldato nelle arene, senza memoria. Ricorda il figlio Jem e si ribella.', power: 'Scudo con la stella a cinque punte, forza e tattica.', color: 'Grigio acciaio e rosso' },
+  { name: 'Dorian Valen', title: 'Il Custode del Trono', role: 'Marito di Sira, plasmato dal Sovrano come guardia fedele.', power: 'Spada e nota incatenata.', color: 'Bronzo scuro e indaco' },
+  { name: 'Naia', title: 'L\'Accordatrice', role: 'Prigioniera nel Diapason: sostiene il mondo senza averlo scelto.', power: 'Accorda la materia, può cedere il Bordone.', color: 'Grigio perla' },
+  { name: 'Vesna', title: 'L\'Inquisitrice', role: 'Braccio destro del Sovrano, crede nell\'ordine.', power: 'Note imperiose che addormentano la memoria.', color: 'Nero e viola' },
+  { name: 'Ines Falco', title: 'La Pilota', role: 'Corriera con ali meccaniche, franca e impaziente.', power: 'Volo.', color: 'Arancio e grigio' },
+  { name: 'Bruno e Kaa', title: 'I Cambiati', role: 'Fratelli alterati dalla Dissonanza.', power: 'Lui: forza enorme. Lei: velocità.', color: 'Verde e giallo' },
+  { name: 'Madre Ruth e Cassian', title: 'I capi dei Cambiati', role: 'Lei pacifista, lui militante: si dividono e si ritrovano.', power: 'Lei: nota che svela. Lui: braccio di cristallo.', color: 'Bianco perla / blu ghiaccio' },
+  { name: 'Maestro Hui', title: 'Il Maestro', role: 'Combattente silenzioso di una Voce di arti marziali.', power: 'Combattimento a mani nude.', color: 'Bianco e ocra' },
+  { name: 'Sorella Lume', title: 'La Guaritrice', role: 'Ex monaca di Rovereto, cura i feriti.', power: 'Guarigione.', color: 'Bianco e oro' },
+  { name: 'Dax', title: 'Il Ladro', role: 'Imbroglione che parla troppo, scappa sempre, torna sempre.', power: 'Scassinare e sparire.', color: 'Rosso e nero' },
+];
 export const STORY = {
   premise: 'La realtà è un Coro di universi, le Voci. Quando alcune stonarono, il Collasso le schiantò l\'una contro l\'altra. Dalle macerie Orvald Keth, Re Cenere, ha cucito Mosaica: un mondo di frammenti che regge solo perché lui ha scelto quali Voci salvare e ha messo a tacere le altre. La Cartografa Sira Valen, sua ex allieva, scopre il prezzo e guida la ribellione.',
   roles: {

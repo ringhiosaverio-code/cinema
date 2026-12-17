@@ -5,7 +5,7 @@ import { Tts } from '../audio/voice';
 import { DEFAULT_BIBLE } from '../bible/bible';
 import { exportBible, getBible, importOverrides, isModified, onBibleChange, resetAll, resetCharacter, setColor } from '../bible/store';
 import { CHAR_IDS, CharId } from '../bible/types';
-import { EPISODES, STORY, TITLES, findScene } from '../episodes/registry';
+import { EPISODES, STORY, TITLES, CAST, findScene } from '../episodes/registry';
 import { CHAPTERS, ScenePlayer, VoiceMode } from '../scene/player';
 import { COSTUME_BOX, FACE_BOX, PORTRAIT_BOX, FULL, liveRig, setBox, staticRig } from './mount';
 import { onFrame } from './loop';
@@ -263,6 +263,7 @@ export function biblePage(root: HTMLElement): Cleanup {
 export function episodesPage(root: HTMLElement): Cleanup {
   root.innerHTML = `
     <h1>Sistema episodi</h1><p class="note">${STORY.premise}</p>
+    <details class="story" open><summary>Chi è chi: tutto il cast</summary><ul class="who">${CAST.map(c => `<li><b>${c.name}</b> — ${c.title}. ${c.role} <i>Potere:</i> ${c.power} <i>Colori:</i> ${c.color}.</li>`).join('')}</ul></details>
     <p class="note">Ogni scena è un oggetto dati (<code>SceneDef</code>): tracce di camera, luce, posa e dialogo. Il player, le inquadrature, i sottotitoli e l’audio funzionano per qualunque scena registrata; i personaggi vengono sempre letti dalla Character Bible, quindi una modifica al volto, ai colori o al costume si riflette in tutte le scene.</p>
     ${EPISODES.map(e => `<section class="ep"><h2>Episodio ${e.number} — ${e.title}</h2><p>${e.synopsis}</p>
       ${e.scenes.map(s => `<article class="scenecard"><div><h3>${s.def.title}</h3><p>${s.logline}</p><p class="small">Durata ${s.def.duration} s · Cast: ${s.cast.map(c => getBible(c).name + ' (' + TITLES[c] + ')').join(', ')}</p>

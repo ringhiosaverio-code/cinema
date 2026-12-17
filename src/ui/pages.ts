@@ -171,10 +171,12 @@ export function sheetPage(root: HTMLElement, id: CharId): Cleanup {
 }
 
 // ============================================================ SCENE
-export function scenePage(root: HTMLElement, sceneId = 'pilot'): Cleanup {
+export function scenePage(root: HTMLElement, rawId = 'pilot'): Cleanup {
+  const auto = rawId.endsWith('~auto'); const sceneId = rawId.replace('~auto', '');
   const sc = findScene(sceneId) ?? findScene('pilot')!;
+  const ep = EPISODES.find(e => e.scenes.includes(sc))!; const idx = ep.scenes.indexOf(sc); const next = ep.scenes[idx + 1];
   root.innerHTML = `
-    <nav class="crumbs"><a href="#/">← Galleria</a><a class="pill" href="#/episodes">Episodi</a></nav>
+    <nav class="crumbs"><a href="#/">← Galleria</a><a class="pill" href="#/episodes">Episodi</a>${auto ? `<span class="pill">Episodio ${ep.number} · scena ${idx + 1}/${ep.scenes.length}</span>` : ''}</nav>
     <h1 class="scenetitle">${sc.def.title}</h1>
     <p class="note">${sc.logline} · ${sc.def.duration} s · animazione in tempo reale, musica orchestrale originale, dialogo sincronizzato.</p>
     <div id="splayer"></div>
@@ -200,7 +202,9 @@ export function scenePage(root: HTMLElement, sceneId = 'pilot'): Cleanup {
   player.onTick = (t, playing) => {
     seek.value = String(t); time.textContent = `${fmt(t)} / ${fmt(sc.def.duration)}`;
     play.textContent = playing ? '❚❚ Pausa' : '▶ Riproduci';
+    if (auto && !playing && t >= sc.def.duration - 0.05 && next) location.hash = '#/scene/' + next.def.id + '~auto';
   };
+  if (auto) setTimeout(() => { void player.play(); }, 300);
   player.onStatus = s => { ($('.statusline') as HTMLElement).textContent = s; };
   play.onclick = () => { void player.toggle(); };
   $('#restart').onclick = () => { player.seek(0); void player.play(); };
@@ -290,7 +294,7 @@ export function episodesPage(root: HTMLElement): Cleanup {
     <h1>Sistema episodi</h1><p class="note">${STORY.premise}</p>
     <details class="story" open><summary>Chi è chi: tutto il cast</summary><ul class="who">${CAST.map(c => `<li><b>${c.name}</b> — ${c.title}. ${c.role} <i>Potere:</i> ${c.power} <i>Colori:</i> ${c.color}.</li>`).join('')}</ul></details>
     <p class="note">Ogni scena è un oggetto dati (<code>SceneDef</code>): tracce di camera, luce, posa e dialogo. Il player, le inquadrature, i sottotitoli e l’audio funzionano per qualunque scena registrata; i personaggi vengono sempre letti dalla Character Bible, quindi una modifica al volto, ai colori o al costume si riflette in tutte le scene.</p>
-    ${EPISODES.map(e => `<section class="ep"><h2>Episodio ${e.number} — ${e.title}</h2><p>${e.synopsis}</p>
+    ${EPISODES.map(e => `<section class="ep"><h2>Episodio ${e.number} — ${e.title}</h2><p>${e.synopsis}</p>${e.scenes.length ? `<p><a class="primary btn" href="#/scene/${e.scenes[0].def.id}~auto">▶ Guarda l’episodio ${e.number} di seguito (${e.scenes.length} scene, ${fmt(e.scenes.reduce((a, x) => a + x.def.duration, 0))})</a></p>` : ''}
       ${e.scenes.map(s => `<article class="scenecard"><div><h3>${s.def.title}</h3><p>${s.logline}</p><p class="small">Durata ${s.def.duration} s · Cast: ${s.cast.map(c => getBible(c).name + ' (' + TITLES[c] + ')').join(', ')}</p>
         <ol class="small">${s.shots.map(x => `<li>${fmt(x.t)} — ${x.name}</li>`).join('')}</ol></div>
         <a class="primary btn" href="#/scene/${s.def.id}">▶ Apri scena</a></article>`).join('')}</section>`).join('')}

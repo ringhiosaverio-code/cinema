@@ -165,6 +165,7 @@ export function scenePage(root: HTMLElement, sceneId = 'pilot'): Cleanup {
       <button id="fs" aria-label="Schermo intero">⛶</button>
     </div>
     <p id="vinfo" class="note small"></p>
+    <details open class="story"><summary>Chi è chi</summary><p>${STORY.pilot}</p><ul class="who">${CHAR_IDS.map(c => `<li><b>${getBible(c).name}</b> — ${TITLES[c]}: ${STORY.roles[c]}</li>`).join('')}</ul></details>
     <div class="shots"><h3>Inquadrature</h3><ol>${sc.shots.map(s => `<li><button data-t="${s.t}"><span>${fmt(s.t)}</span>${s.name}</button></li>`).join('')}</ol></div>`;
   const host = root.querySelector('#splayer') as HTMLElement;
   const player = new ScenePlayer(host, sc.def);

@@ -23,30 +23,30 @@ export const EPISODES: Episode[] = [
       ],
     }],
   },
-  { id: 'ep02', number: 2, title: 'Il Volto del Fato', synopsis: 'Il passato di Re Cenere, il regime, il dilemma di Teo. Prime anomalie nella realtà: qualcosa attraversa il cielo.', scenes: [] },
-  { id: 'ep03', number: 3, title: "L'Uomo nella Navicella", synopsis: 'Corazza cade nel Nuovo Mondo senza ricordi e riconosce il volto sulla statua del Sovrano. Re Cenere ordina di catturarlo vivo.', scenes: [] },
-  { id: 'ep04', number: 4, title: 'I Ricordi Perduti', synopsis: 'Teo scopre che la perfezione di Mosaica è una menzogna. Aldric ricorda il figlio Jem e decide di ribellarsi.', scenes: [] },
-  { id: 'ep05', number: 5, title: 'La Ribellione', synopsis: "Rivolta nell'arena, nasce la Resistenza. Teo scopre che Mara non lo riconosce.", scenes: [] },
-  { id: 'ep06', number: 6, title: 'Due Volti, un Destino', synopsis: 'Corazza e Re Cenere si affrontano: stesso volto, vite opposte.', scenes: [] },
-  { id: 'ep07', number: 7, title: 'Il Segreto di Mosaica', synopsis: 'Il Cucitore tiene in vita la realtà. Liberarlo potrebbe distruggere tutto.', scenes: [] },
-  { id: 'ep08', number: 8, title: "L'Assalto alla Rocca", synopsis: 'Tre fronti di battaglia. Mara comincia a ricordare. Teo raggiunge il trono.', scenes: [] },
-  { id: 'ep09', number: 9, title: 'Il Potere degli Osservatori', synopsis: "Re Cenere tenta di assorbire tutta l'energia e perde il controllo. Mosaica si frantuma.", scenes: [] },
-  { id: 'ep10', number: 10, title: 'La Caduta del Sovrano', synopsis: 'Il Cucitore sceglie Teo. Re Cenere torna uomo e accetta, per la prima volta, di non controllare tutto.', scenes: [] },
-  { id: 'ep11', number: 11, title: 'La Ricostruzione', synopsis: 'Teo ricostruisce i mondi, non tutti si salvano. Aldric ritrova Pia ma non Jem.', scenes: [] },
-  { id: 'ep12', number: 12, title: 'Un Nuovo Mosaico', synopsis: 'Epilogo e scena post-credit con gli Osservatori.', scenes: [] },
+  { id: 'ep02', number: 2, title: 'Il Volto del Fato', synopsis: 'Il passato di Orvald a Kethra, il regime delle Case, i figli di Sira come ostaggi. Qualcosa di estraneo sfiora il cielo.', scenes: [] },
+  { id: 'ep03', number: 3, title: "L'Uomo nella Navicella", synopsis: 'Corazza cade nel Nuovo Mondo senza ricordi e riconosce il volto sulla statua. Re Cenere ordina di catturarlo vivo.', scenes: [] },
+  { id: 'ep04', number: 4, title: 'I Ricordi Perduti', synopsis: "Sira scopre nell'Archivio le 4.309 Voci silenziate. Aldric ricorda Jem, Pia e Brontar e si ribella nell'arena.", scenes: [] },
+  { id: 'ep05', number: 5, title: 'La Ribellione', synopsis: 'Rivolta di migliaia di prigionieri, nasce la Resistenza. Dorian non riconosce Sira.', scenes: [] },
+  { id: 'ep06', number: 6, title: 'Due Volti, un Destino', synopsis: 'Corazza e Orvald, stesso volto, vite opposte: il confronto centrale sulla perdita.', scenes: [] },
+  { id: 'ep07', number: 7, title: 'Il Segreto di Mosaica', synopsis: "Naia, l'Accordatrice, regge il mondo dal Diapason. La Resistenza si divide. Lio ritrova il padre.", scenes: [] },
+  { id: 'ep08', number: 8, title: "L'Assalto alla Rocca", synopsis: 'Tre fronti di battaglia, Dorian ricorda. Sira raggiunge il trono.', scenes: [] },
+  { id: 'ep09', number: 9, title: 'Il Potere dei Cantori', synopsis: 'Orvald tenta di assorbire tutto il Bordone e perde il controllo. Mosaica si frantuma.', scenes: [] },
+  { id: 'ep10', number: 10, title: 'La Caduta del Sovrano', synopsis: 'Naia affida il Bordone a Sira. Orvald torna uomo e accetta, per la prima volta, di non controllare tutto.', scenes: [] },
+  { id: 'ep11', number: 11, title: 'La Ricostruzione', synopsis: 'Sira ricostruisce ciò che può e fissa nel Muro dei Nomi ciò che non può. Aldric ritrova Pia ma non Jem.', scenes: [] },
+  { id: 'ep12', number: 12, title: 'Un Nuovo Mosaico', synopsis: 'Epilogo e scena post-credit con i Cantori.', scenes: [] },
 ];
 export function findScene(id: string) { for (const e of EPISODES) for (const s of e.scenes) if (s.def.id === id) return s; return undefined; }
 
 /** TRAMA – guida in italiano ai personaggi e alla storia (tutto originale). */
-export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Tessitore', ilyara: 'La Testimone' };
+export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone' };
 export const STORY = {
-  premise: 'Molti universi sono collassati l\'uno contro l\'altro. Dalle macerie è nato Mosaica, un pianeta cucito con frammenti di mondi diversi: foreste accanto a città di vetro, oceani sospesi nel cielo. A governarlo c\'è Re Cenere, che dichiara di aver salvato ciò che restava. Gli eroi dei mondi perduti sono i suoi prigionieri, o i suoi nemici.',
+  premise: 'La realtà è un Coro di universi, le Voci. Quando alcune stonarono, il Collasso le schiantò l\'una contro l\'altra. Dalle macerie Orvald Keth, Re Cenere, ha cucito Mosaica: un mondo di frammenti che regge solo perché lui ha scelto quali Voci salvare e ha messo a tacere le altre. La Cartografa Sira Valen, sua ex allieva, scopre il prezzo e guida la ribellione.',
   roles: {
-    valdrek: 'Il Sovrano di Mosaica. Antagonista: crede che governare i resti sia l\'unico modo di salvarli.',
-    halcyon: 'L\'inventore in armatura. Alleato degli eroi: cerca una tecnologia per separare i mondi fusi.',
-    brontar: 'Il guerriero della tempesta. Il braccio forte della resistenza, legato da un vecchio giuramento.',
-    filo: 'Il giovane acrobata. Agile e ironico, è il primo a trovare un varco nelle difese di Re Cenere.',
-    ilyara: 'L\'entità cosmica che osserva. Forse ha provocato il collasso: nessuno conosce le sue vere intenzioni.',
+    valdrek: 'Re Cenere (Orvald Keth), il Sovrano di Mosaica. Antagonista: ha perso moglie e figlio e crede che governare i resti sia l\'unico modo di non perdere più nessuno.',
+    halcyon: 'Corazza, l\'inventore in armatura. Una variante di Orvald da un mondo dove la famiglia è salva: l\'opposto del Sovrano.',
+    brontar: 'Tuonante (Brontar), il guerriero della tempesta. Morto nel Collasso a proteggere un bambino; vive nei ricordi di Aldric.',
+    filo: 'Il Funambolo (Nico), giovane acrobata dei cavi di Vetrata: ironico, agile, sempre a un passo dalla guardia.',
+    ilyara: 'La Testimone, un Cantore dissidente. Scende tra i mortali ma non interviene mai: sussurra soltanto.',
   } as Record<string, string>,
-  pilot: 'Scena pilota: nella sala del trono, Re Cenere si risveglia e parla agli eroi sconfitti: ha salvato il mondo costruendolo dalle ceneri degli altri.',
+  pilot: 'Scena pilota (ep. 1, scena 8): nella sala del trono Re Cenere parla agli eroi sconfitti: ha salvato il mondo costruendolo dalle ceneri degli altri.',
 };

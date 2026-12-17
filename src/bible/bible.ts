@@ -77,7 +77,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     voice: { pitch: 0.7, rate: 0.9, note: 'Voce piena e tonante.' },
   },
   filo: {
-    id: 'filo', name: 'Ragnatela', alias: 'Il Tessitore · Acrobata della rete',
+    id: 'filo', name: 'Funambolo', alias: 'Il Funambolo · Acrobata della rete',
     role: 'Archetipo: l\'Eroe acrobata', tagline: 'Qualunque mondo cada, lui trova dove aggrapparsi.',
     colors: {
       suit: '#12131a', suitLight: '#2f3445', suitDark: '#050509', emerald: '#12d98f', emeraldDark: '#054d37', emeraldLight: '#70f5c0',
@@ -86,7 +86,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     swatches: [
       { key: 'suit', label: 'Tuta nera' }, { key: 'suitLight', label: 'Riflessi tuta' },
       { key: 'emerald', label: 'Smeraldo' }, { key: 'emeraldDark', label: 'Smeraldo ombra' },
-      { key: 'thread', label: 'Ragnatela luminoso' }, { key: 'lens', label: 'Lenti ambra' },
+      { key: 'thread', label: 'Funambolo luminoso' }, { key: 'lens', label: 'Lenti ambra' },
       { key: 'boot', label: 'Stivali' }, { key: 'band', label: 'Polsiere' },
     ],
     eyes: { color: '#ffd35c', note: 'Lenti tonde ambra con bordo nero: si stringono, si allargano, si inclinano per esprimere emozioni.' },

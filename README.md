@@ -2,7 +2,7 @@
 
 Sistema di character design + animazione cinematografica nel browser (Vite + TypeScript, zero dipendenze runtime, nessun servizio a pagamento).
 
-**Personaggi originali** costruiti sugli archetipi della saga: Re Cenere (il Sovrano), Corazza (il Genio tecnologico), Tuonante (il Dio guerriero), Ragnatela (l'Acrobata), Onnisciente (l'Entità cosmica).
+**Personaggi originali** costruiti sugli archetipi della saga: Re Cenere (il Sovrano), Corazza (il Genio tecnologico), Tuonante (il Dio guerriero), Funambolo (l'Acrobata), Onnisciente (l'Entità cosmica).
 
 - `npm install && npm run dev` — avvio; `npm run build` — typecheck + build.
 - `src/bible/` Character Bible (unica fonte di colori/proporzioni/tratti; override salvati in localStorage, export/import JSON).
@@ -15,5 +15,5 @@ Sistema di character design + animazione cinematografica nel browser (Vite + Typ
 - **Sala del trono in 3D reale** (`src/scene/hall3d.ts`, Three.js): pavimento riflettente, colonne scanalate, volte, finestre, bracieri con luci tremolanti, raggi di luce, bloom. Se WebGL non è disponibile il player ripiega sulla sala 2D (`hall.ts`).
 - **12 espressioni** per personaggio e livello "vita" (`src/anim/life.ts`): battiti di ciglia, saccadi dello sguardo, rughe dinamiche.
 - **Guida alla storia in italiano** (`STORY` in `src/episodes/registry.ts`): premessa e ruolo di ogni personaggio, mostrati in galleria e nella pagina Episodi.
-- I personaggi sono originali (Re Cenere, Corazza, Tuonante, Ragnatela, Onnisciente): ispirati ad archetipi, senza usare personaggi o nomi protetti.
+- I personaggi sono originali (Re Cenere, Corazza, Tuonante, Funambolo, Onnisciente): ispirati ad archetipi, senza usare personaggi o nomi protetti.
 - Limiti noti: viste laterali/3-4 parametriche; Re Cenere è un overlay SVG 2D sulla scena 3D; voce TTS del browser non testata su telefoni reali.

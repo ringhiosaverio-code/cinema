@@ -47,7 +47,7 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 
 **I resistenti**
 - **Corazza** (rig: halcyon). Variante di Orvald proveniente dalla Voce di **Aelin**, dove la famiglia è salva. Inventore in esoscheletro. Cade con la navicella senza ricordare nulla. È l'opposto del Sovrano.
-- **Il Funambolo** (rig: filo). Ragazzo acrobata di Vetrata, **Nico**, ironico, vive sui cavi dei tram di luce.
+- **Il Funambolo** (rig: nico; il rig filo resta come design archetipico). Ragazzo acrobata di Vetrata, **Nico**, ironico, vive sui cavi dei tram di luce.
 - **Ines Falco**: pilota con ali meccaniche, ex-corriere. Franca, impaziente.
 - **Bruno e Kaa**: due Cambiati, fratelli, uno enorme e gentile, l'altra veloce e tagliente.
 - **Sorella Lume**: guaritrice di Rovereto, ex monaca, calma.
@@ -90,4 +90,4 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 - Scudo di Aldric: tre anelli concentrici (nessun simbolo preso a prestito).
 - I design attuali dei cinque sono archetipi; la mitologia e la storia sono originali. Prima di produrre vanno rivisti per un'identità visiva del tutto propria.
 - Sceneggiature complete in forma di sceneggiatura scena per scena: `ep01.md` … `ep12.md`. Sono la base per le scene animate; ogni scena va ulteriormente espansa in storyboard, inquadrature e doppiaggio.
-- Scene animate: ep. 1 scena 2 (mercato di Vetrata, set 3D esterno, dialogo Nico/Ines a due voci), scena 8 (pilota, sala del trono) e scena 10 (stanza segreta, versione sul podio con Ilse e Anselm). Nessun episodio da 30 minuti completo.
+- Scene animate: tutte le dieci scene dell'episodio 1 (panoramica, mercato di Vetrata, parata, Casa delle Eco, arena, Confine, eroi dispersi, sala del trono, Consiglio, stanza segreta). Episodi 2–12: solo sceneggiatura. Limiti: personaggi SVG sovrapposti ai set 3D (senza occlusione), nessun ciclo di camminata, nessuna scena di massa con comparse animate, musica sempre orchestrale scura.

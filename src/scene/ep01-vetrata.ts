@@ -5,7 +5,7 @@ import type { SceneDef } from './pilot';
 const CX = -1.4;            // Nico's x on the cable (cableY(CX) ≈ 8.0)
 export const EP01_VETRATA: SceneDef = {
   id: 'ep01-vetrata', title: 'IL MERCATO DI VETRATA', duration: 38, world: 'hall', set: 'vetrata',
-  char: 'filo', anchor: { x: CX, y: 8.0, z: 58 }, base: { spread: 8 }, ignite: 1.0,
+  char: 'nico', anchor: { x: CX, y: 8.0, z: 58 }, base: { spread: 8 }, ignite: 1.0,
   camera: {
     // 1 crane down over the market → 2 settle on the cable → 3 two-shot, slow push
     x: tr([0, 6], [7, 1.5, 'inOut'], [11, 0.4, 'inOut'], [38, 0.6, 'inOut']),
@@ -51,11 +51,11 @@ export const EP01_VETRATA: SceneDef = {
     },
   },
   lines: [
-    { t0: 9.0, char: 'filo', who: 'NICO · IL FUNAMBOLO', rate: 0.95, pitch: 1.05, f0: 108, text: 'Scusate! Io non esisto, sono un’illusione ottica!' },
+    { t0: 9.0, char: 'nico', who: 'NICO · IL FUNAMBOLO', rate: 0.95, pitch: 1.05, f0: 108, text: 'Scusate! Io non esisto, sono un’illusione ottica!' },
     { t0: 15.2, char: 'ines', who: 'INES FALCO', rate: 0.95, pitch: 1.25, f0: 150, kind: 'f', text: 'Sei pazzo? Oggi c’è la Parata.' },
-    { t0: 19.3, char: 'filo', who: 'NICO · IL FUNAMBOLO', rate: 0.95, pitch: 1.05, f0: 108, text: 'Le mele erano in saldo.' },
+    { t0: 19.3, char: 'nico', who: 'NICO · IL FUNAMBOLO', rate: 0.95, pitch: 1.05, f0: 108, text: 'Le mele erano in saldo.' },
     { t0: 22.4, char: 'ines', who: 'INES FALCO', rate: 0.95, pitch: 1.25, f0: 150, kind: 'f', text: 'Non c’erano mele in saldo.' },
-    { t0: 26.0, char: 'filo', who: 'NICO · IL FUNAMBOLO', rate: 0.95, pitch: 1.05, f0: 108, text: 'Questo è un dettaglio.' },
+    { t0: 26.0, char: 'nico', who: 'NICO · IL FUNAMBOLO', rate: 0.95, pitch: 1.05, f0: 108, text: 'Questo è un dettaglio.' },
   ],
   dialogue: { t0: 9.0, who: 'NICO', text: '', rate: 0.95, pitch: 1.05, sentenceStarts: [] },
   subtitles: [],

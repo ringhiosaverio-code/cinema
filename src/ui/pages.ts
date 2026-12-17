@@ -39,6 +39,7 @@ export const SAMPLE_LINE: Record<string, string> = {
   lio: 'Non sono scemo, mamma.',
   nera: 'Hai portato la canzone delle formiche?',
   ilse: 'Domani non lavori, vero?',
+  nico: 'Le mele erano in saldo.',
   anselm: 'Papà, non stringere troppo.',
 };
 
@@ -296,7 +297,7 @@ export function episodesPage(root: HTMLElement): Cleanup {
       <ol class="small"><li>Crea un nuovo <code>SceneDef</code> accanto a <code>src/scene/pilot.ts</code> (tracce di camera <code>x,y,z,f,tilt,roll</code>, luce, pose, dialogo).</li>
       <li>Registralo in <code>src/episodes/registry.ts</code> dentro un episodio.</li>
       <li>Per un nuovo personaggio: aggiungi i dati in <code>src/bible/bible.ts</code> e il disegno in <code>src/characters/</code> (il rig fornisce pose, espressioni, sincronia labiale e idle già pronti).</li></ol>
-      <p class="note small">Stato attuale: scene animate disponibili (episodio 1): il mercato di Vetrata (scena 2, dialogo a due voci), il pilota (scena 8) e la stanza segreta (scena 10). Le altre richiedono nuovi fondali 3D (<code>vetrata3d.ts</code> è il modello di un set esterno, <code>hall3d.ts</code> della sala del trono).</p></section>`;
+      <p class="note small">Stato attuale: tutte e dieci le scene dell’episodio 1 sono animate (dialoghi a più voci, set 3D di Vetrata, laboratorio, arena, Confine, Sala delle Case, rovine, deserto, campo). Gli episodi 2–12 hanno copione ma non ancora animazione. Nuovi set: <code>stage3d.ts</code> (preset) e <code>vetrata3d.ts</code>.</p></section>`;
   return () => { /* nothing */ };
 }
 void setBox; void esc;

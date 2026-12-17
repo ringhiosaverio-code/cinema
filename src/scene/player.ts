@@ -16,6 +16,7 @@ import { Hall3D } from './hall3d';
 import { renderPlanet, renderSpace } from './planet';
 import { D_END, SceneDef, Move } from './pilot';
 import { Vetrata3D } from './vetrata3d';
+import { Stage3D } from './stage3d';
 import type { Set3D } from './set3d';
 
 export type VoiceMode = 'auto' | 'tts' | 'formant' | 'off';
@@ -32,7 +33,7 @@ export class ScenePlayer {
   private gl!: HTMLCanvasElement; private hall3d: Set3D | null = null;
   private bg!: HTMLCanvasElement; private fx!: HTMLCanvasElement; private bgc!: CanvasRenderingContext2D; private fxc!: CanvasRenderingContext2D;
   private world!: HTMLElement; private charBox!: HTMLElement; private stage!: HTMLElement;
-  private flashEl!: HTMLElement; private titleEl!: HTMLElement; private lowerEl!: HTMLElement; private subsEl!: HTMLElement; private endEl!: HTMLElement; private fadeEl!: HTMLElement;
+  private insertEl!: HTMLElement; private flashEl!: HTMLElement; private titleEl!: HTMLElement; private lowerEl!: HTMLElement; private subsEl!: HTMLElement; private endEl!: HTMLElement; private fadeEl!: HTMLElement;
   private rig!: Rig;
   private extraRigs: { rig: Rig; e: NonNullable<SceneDef['extras']>[number] }[] = [];
   private W = 0; private H = 0; private dpr = 1;
@@ -97,16 +98,16 @@ export class ScenePlayer {
         </div>
         <div class="grade"></div><div class="flash"></div><div class="fade"></div>
         <div class="bars top"></div><div class="bars bot"></div>
-        <div class="titlecard"></div><div class="lower"></div><div class="endcard"></div><div class="subs"></div>
+        <div class="insert"></div><div class="titlecard"></div><div class="lower"></div><div class="endcard"></div><div class="subs"></div>
         <div class="statusline" role="status"></div>
       </div>`;
     const q = <T extends HTMLElement>(s: string) => this.el.querySelector(s) as T;
     this.stage = q('.stage'); this.world = q('.world');
     this.gl = q('.gl'); this.bg = q('.bg');
-    try { this.hall3d = this.def.set === 'vetrata' ? new Vetrata3D(this.gl) : new Hall3D(this.gl); } catch (e) { console.warn('WebGL non disponibile, uso il fallback 2D', e); this.hall3d = null; this.gl.style.display = 'none'; }
+    try { this.hall3d = this.def.set === 'vetrata' ? new Vetrata3D(this.gl, { parade: !!this.def.parade }) : this.def.set === 'stage' ? new Stage3D(this.gl, this.def.presets!) : new Hall3D(this.gl); } catch (e) { console.warn('WebGL non disponibile, uso il fallback 2D', e); this.hall3d = null; this.gl.style.display = 'none'; }
      this.fx = q('.fx'); this.charBox = q('.charbox');
     this.bgc = this.bg.getContext('2d')!; this.fxc = this.fx.getContext('2d')!;
-    this.flashEl = q('.flash'); this.titleEl = q('.titlecard'); this.lowerEl = q('.lower'); this.subsEl = q('.subs'); this.endEl = q('.endcard'); this.fadeEl = q('.fade');
+    this.insertEl = q('.insert'); this.flashEl = q('.flash'); this.titleEl = q('.titlecard'); this.lowerEl = q('.lower'); this.subsEl = q('.subs'); this.endEl = q('.endcard'); this.fadeEl = q('.fade');
     this.rebuildRig();
   }
 
@@ -148,23 +149,23 @@ export class ScenePlayer {
     if (!this.W) return;
     const { W, H, def } = this;
     const lit = def.lit.at(t);
-    const inHall = t < (def.worldSwitch ?? 1e9);
+    const inHall = def.planetUntil !== undefined ? t >= def.planetUntil : t < (def.worldSwitch ?? 1e9);
     const cam = this.camAt(t);
     const flash = def.flash.at(t);
 
     this.world.style.transform = `rotate(${cam.roll.toFixed(3)}deg) scale(1.03)`;
     this.bgc.save();
     if (inHall) {
-      const near = this.def.set === 'vetrata' ? 0 : clamp((cam.z - ((this.def.anchor?.z ?? 60) - 7)) / 5);
+      const near = this.def.set && this.def.set !== 'hall' ? 0 : clamp((cam.z - ((this.def.anchor?.z ?? 60) - 7)) / 5);
       const blur = near > 0.05 ? `blur(${(near * 5).toFixed(1)}px)` : '';
       if (this.hall3d) {
         this.gl.style.display = ''; this.bg.style.display = 'none';
-        this.hall3d.render(cam, t, lit);
+        this.hall3d.render(cam, t, lit, { fx: def.fx?.at(t) ?? 0, preset: [...(def.cuts ?? [])].reverse().find(c => t >= c.t)?.preset ?? def.presets?.[0] });
         this.fxc.clearRect(0, 0, W, H);
         this.gl.style.filter = blur;
       } else {
         this.bg.style.display = '';
-        if (this.def.set === 'vetrata') { const g = this.bgc.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4a78b8'); g.addColorStop(0.6, '#f4c896'); g.addColorStop(1, '#d9c3a0'); this.bgc.fillStyle = g; this.bgc.fillRect(0, 0, W, H); } else
+        if (this.def.set && this.def.set !== 'hall') { const g = this.bgc.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4a78b8'); g.addColorStop(0.6, '#f4c896'); g.addColorStop(1, '#d9c3a0'); this.bgc.fillStyle = g; this.bgc.fillRect(0, 0, W, H); } else
         renderHall(this.bgc, { cam, W, H, t, lit });
         renderHallFx(this.fxc, { cam, W, H, t, lit });
         this.bg.style.filter = blur;
@@ -184,6 +185,9 @@ export class ScenePlayer {
     this.bgc.restore();
 
     // overlays
+    const ins = def.inserts?.find(i => t >= i.t0 && t < i.t1);
+    if (this.insertEl.dataset.k !== (ins?.html ?? '')) { this.insertEl.dataset.k = ins?.html ?? ''; this.insertEl.innerHTML = ins?.html ?? ''; }
+    this.insertEl.style.opacity = ins ? String(smooth(ins.t0, ins.t0 + 0.5, t) * (1 - smooth(ins.t1 - 0.5, ins.t1, t))) : '0';
     this.flashEl.style.opacity = String(flash);
     const fadeIn = 1 - smooth(0, 0.9, t), fadeOut = smooth(def.duration - 1.1, def.duration, t);
     this.fadeEl.style.opacity = String(Math.max(fadeIn, fadeOut));
@@ -222,6 +226,7 @@ export class ScenePlayer {
 
   private placeExtras(t: number, cam: Cam, lit: number) {
     for (const { rig, e } of this.extraRigs) {
+      if (e.vis && !e.vis.some(([a, b]) => t >= a && t < b)) { rig.svg.style.display = 'none'; continue; }
       const style = getBible(e.char as any).motion.style;
       const p = addPose(makePose((e.base ?? {}) as any, sample(e.pose ?? {}, t) as any), idleLayer(style, t + e.anchor.x, 0.5));
       const m = this.mouthOf(e.char, t);
@@ -265,6 +270,7 @@ export class ScenePlayer {
   }
 
   private placeDoom(t: number, cam: Cam, lit: number) {
+    if (this.def.mainVis && !this.def.mainVis.some(([a, b]) => t >= a && t < b)) { this.rig.svg.style.display = 'none'; return; }
     const pose = this.doomPose(t);
     this.rig.render(pose, t);
     const x = this.doomXform(cam, t);

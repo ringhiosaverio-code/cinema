@@ -85,3 +85,8 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--acc)}
 .world{filter:saturate(1.12) contrast(1.05)}.grade::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,200,210,.10),transparent 45%,rgba(255,150,70,.10));mix-blend-mode:soft-light}
 
 .who{list-style:none;padding:0;margin:.4em 0;font-size:14px;color:#cbd2e6}.who li{margin:.35em 0}.who b{color:#fff}
+.insert{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:rgba(6,6,12,.78)}
+.insert .paper{background:#e9dfc6;color:#241c12;font-family:Georgia,'Times New Roman',serif;padding:calc(22px*var(--u)) calc(34px*var(--u));width:58%;box-shadow:0 10px 50px #000;transform:rotate(-1.2deg);text-align:center;border:1px solid #b9a97f}
+.insert .paper small{display:block;letter-spacing:.3em;font-size:calc(11px*var(--u));text-transform:uppercase;border-bottom:2px double #6a5a3a;padding-bottom:.5em;margin-bottom:.7em}
+.insert .paper b{display:block;font-size:calc(38px*var(--u));line-height:1.05;letter-spacing:.02em}
+.insert .paper span{display:block;margin-top:.7em;font-size:calc(15px*var(--u));font-style:italic}

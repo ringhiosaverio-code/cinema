@@ -6,12 +6,25 @@ import type { Cam } from './camera';
  *  Scene definition = pure data. A new episode scene is a new object of this shape.
  *  ------------------------------------------------------------------ */
 export interface SubtitleCue { t0: number; t1: number; who: string; text: string }
-export interface DialogueLine { t0: number; char: string; who: string; text: string; rate: number; pitch: number; kind?: 'm' | 'f'; f0?: number }
+export type Mood = 'calm' | 'tense' | 'sad' | 'warm' | 'cold' | 'wry' | 'angry';
+export interface DialogueLine { t0: number; char: string; who: string; text: string; rate: number; pitch: number; kind?: 'm' | 'f'; f0?: number; mood?: Mood }
 export interface Move { x?: Track; y?: Track; z?: Track }
 export interface SceneDef {
   id: string; title: string; duration: number;
   /** 3D set used when world === 'hall' (default: the throne hall) */
-  set?: 'hall' | 'vetrata'; shadows?: boolean; groundY?: number;
+  set?: 'hall' | 'vetrata' | 'stage'; shadows?: boolean; groundY?: number;
+  /** Vetrata options: parade of the Mute guards, bronze balcony */
+  parade?: boolean;
+  /** stage presets to build, and the cuts between them */
+  presets?: string[]; cuts?: { t: number; preset: string }[];
+  /** free per-scene effect track passed to the set (e.g. resonator pulse) */
+  fx?: Track;
+  /** show the planet panorama until this time, then the 3D set */
+  planetUntil?: number;
+  /** visibility windows (montage): main actor / extras by index */
+  mainVis?: [number, number][];
+  /** full-frame inserts (newspaper page, letter) */
+  inserts?: { t0: number; t1: number; html: string }[];
   /** several speakers: each line is lip-synced on the rig of `char` (main or extra). Overrides `dialogue` for audio/subtitles */
   lines?: DialogueLine[];
   /** moving anchor for the main actor (added to `anchor`) */
@@ -21,7 +34,7 @@ export interface SceneDef {
   /** music cue: moment of the light 'hit' (default 18.7) and lip-sync end (default D_END) */
   ignite?: number; dEnd?: number;
   /** silent supporting actors placed in the world */
-  extras?: { char: string; anchor: { x: number; y: number; z: number }; move?: Move; base?: Record<string, number>; pose?: Record<string, Track> }[];
+  extras?: { char: string; vis?: [number, number][]; anchor: { x: number; y: number; z: number }; move?: Move; base?: Record<string, number>; pose?: Record<string, Track> }[];
   world: 'hall' | 'planet';
   /** cross-fade point between the hall and the planet panorama */
   worldSwitch?: number;

@@ -12,6 +12,8 @@ import type { Set3D } from './set3d';
  * (x right, y up, Z forward; three-z = −Z). A person is ≈3.7 units tall.
  * The tram cable at Z = 58 is where the acrobat walks: cableY(x).
  */
+/** parade front (Z) at time t: the ceremonial float and its guards advance toward the camera */
+export const paradeZ = (t: number) => 100 - 2.6 * t;
 export const cableY = (x: number, base = 8, k = 3, span = 34) => base + k * (x / span) ** 2;
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat = false, srgb = true) {
@@ -87,7 +89,8 @@ export class Vetrata3D implements Set3D {
   private W = 1; private H = 1;
   private tmp = new THREE.Object3D();
 
-  constructor(public canvas: HTMLCanvasElement) {
+  private float?: THREE.Group; private guards?: { body: THREE.InstancedMesh; head: THREE.InstancedMesh; spear: THREE.InstancedMesh; n: number };
+  constructor(public canvas: HTMLCanvasElement, private opts: { parade?: boolean } = {}) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.78;
     this.scene.fog = new THREE.FogExp2(0xe9bf98, 0.0026);
@@ -130,7 +133,7 @@ export class Vetrata3D implements Set3D {
     const axis = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 200), bronze); axis.rotation.x = -Math.PI / 2; axis.position.set(0, 0.03, -55); S.add(axis);
     for (const r of [14, 20]) { const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.5, 96), bronze); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.03, -104); S.add(ring); }
 
-    this.buildTowers(); this.buildCables(); this.buildStalls(); this.buildStatue(bronze); this.buildScreens(); this.buildCrowd(); this.buildMotes();
+    this.buildTowers(); this.buildCables(); this.buildStalls(); this.buildStatue(bronze); this.buildScreens(); this.buildCrowd(); this.buildMotes(); if (this.opts.parade) this.buildParade(bronze);
   }
 
   private buildTowers() {
@@ -259,6 +262,27 @@ export class Vetrata3D implements Set3D {
     this.scene.add(this.crowdBody, this.crowdHead);
   }
 
+  /** reviewing balcony (x −9, floor y 8) and the parade of the Mute guards led by a ceremonial float */
+  private buildParade(bronze: THREE.MeshStandardMaterial) {
+    const S = this.scene; const stone = this.mat({ color: 0xd8cbb0, roughness: 0.6 });
+    for (const px of [-12, -6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7.4, 1.8), stone); p.position.set(px, 3.7, -58.6); S.add(p); }
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.7, 3.6), stone); deck.position.set(-9, 7.65, -58); S.add(deck);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.16, 3.8), bronze); trim.position.set(-9, 8.02, -58); S.add(trim);
+    for (let i = 0; i <= 8; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.3, 6), bronze); r.position.set(-13.1 + i * 1.025, 8.75, -56.3); S.add(r); }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.12, 0.14), bronze); rail.position.set(-9, 9.4, -56.3); S.add(rail);
+    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), new THREE.MeshBasicMaterial({ color: 0x3a2a7a, side: THREE.DoubleSide })); cloth.position.set(-9, 11, -60); S.add(cloth);
+    // float: a low bronze platform with a glowing ring
+    const f = new THREE.Group(); const base = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 1.2, 24), bronze); base.position.y = 0.6; f.add(base);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color: 0x6ff2e6 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.25; f.add(ring);
+    S.add(f); this.float = f;
+    // guards: smooth masks, indigo tunics, spears; drummers set the pace
+    const rows = 14, cols = 4, n = rows * cols * 2;
+    const body = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.7, 2.6, 8), this.mat({ color: 0x2a2a5a, roughness: 0.7 }), n);
+    const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 8), this.mat({ color: 0xd8d4cc, roughness: 0.35 }), n);
+    const spear = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 6, 5), bronze, n);
+    this.scene.add(body, head, spear); this.guards = { body, head, spear, n };
+  }
+
   private buildMotes() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(260 * 3), 3));
     this.motes = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex(), size: 0.3, color: 0xfff0cc, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); this.motes.frustumCulled = false; this.scene.add(this.motes);
@@ -280,6 +304,20 @@ export class Vetrata3D implements Set3D {
     };
     place(this.tram, 80.3, 30, 4, 40, 3.2, 20); place(this.tram2, 94, 38, 6, 44, -2.4, 70);
     if (this.tram2) this.tram2.rotation.y = Math.PI;
+    if (this.float && this.guards) {
+      const z0 = paradeZ(t);
+      this.float.position.set(0.5, 0, -z0); this.float.rotation.y = 0.0;
+      const { body, head, spear, n } = this.guards; let k = 0;
+      for (const side of [-1, 1]) for (let r = 0; r < 14; r++) for (let c = 0; c < 4; c++) {
+        const z = z0 + 8 + r * 3.4, x = side * (4.2 + c * 1.5) * (side > 0 ? 1 : 1) + (side < 0 ? 0.5 - 0.5 : 0.5) , st = Math.abs(Math.sin(t * 2.6 + r * 0.7 + c));
+        const bob = st * 0.14;
+        this.tmp.position.set(x - (side < 0 ? 0 : 0), 1.3 + bob, -z); this.tmp.rotation.set(0, 0, 0); this.tmp.scale.set(1, 1, 1); this.tmp.updateMatrix(); body.setMatrixAt(k, this.tmp.matrix);
+        this.tmp.position.y = 2.95 + bob; this.tmp.updateMatrix(); head.setMatrixAt(k, this.tmp.matrix);
+        this.tmp.position.set(x + 0.7, 3 + bob, -z); this.tmp.updateMatrix(); spear.setMatrixAt(k, this.tmp.matrix); k++;
+      }
+      body.count = head.count = spear.count = Math.min(k, n);
+      body.instanceMatrix.needsUpdate = head.instanceMatrix.needsUpdate = spear.instanceMatrix.needsUpdate = true;
+    }
     this.flags.forEach((f, i) => { f.rotation.x = Math.sin(t * 1.6 + i * 0.9) * 0.18; });
     this.screens.forEach((m, i) => { const f = 0.92 + 0.08 * Math.sin(t * 1.3 + i * 2.1) + (hash(Math.floor(t * 12) + i) > 0.985 ? -0.25 : 0); m.color.setScalar(Math.max(0.5, f)); });
     // orderly crowd: lanes walking in alternating directions

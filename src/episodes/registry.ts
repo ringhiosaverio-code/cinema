@@ -1,6 +1,7 @@
 import { PILOT, SceneDef } from '../scene/pilot';
 import { EP01_SECRET } from '../scene/ep01';
 import { EP01_VETRATA } from '../scene/ep01-vetrata';
+import { EP01_PANORAMICA, EP01_PARATA, EP01_CASA, EP01_ARENA, EP01_CAMBIATI, EP01_DISPERSI, EP01_CONSIGLIO } from '../scene/ep01-scenes';
 
 export interface Scene { def: SceneDef; cast: string[]; shots: { t: number; name: string }[]; logline: string }
 export interface Episode { id: string; number: number; title: string; synopsis: string; scenes: Scene[] }
@@ -16,9 +17,33 @@ export const EPISODES: Episode[] = [
     id: 'ep01', number: 1, title: 'Frammenti',
     synopsis: 'Il mondo è stato ricucito dalle ceneri di molti universi. Chi lo governa non ha mai spiegato come.',
     scenes: [{
-      def: EP01_VETRATA, cast: ['filo', 'ines'],
+      def: EP01_PANORAMICA, cast: ['sira'],
+      logline: 'Dall’orbita, il pianeta cucito dai frammenti di mille universi; poi la discesa su Vetrata. Sira racconta in voce fuori campo come il Coro si è spezzato.',
+      shots: [{ t: 0, name: 'Il pianeta cucito' }, { t: 16.5, name: 'Discesa su Vetrata' }, { t: 26, name: 'Verso il mercato' }],
+    }, {
+      def: EP01_VETRATA, cast: ['nico', 'ines'],
       logline: 'Sul mercato di Vetrata, un acrobata con un sacco di mele rubate sfugge a una guardia muta e viene intercettato in volo da Ines Falco.',
       shots: [{ t: 0, name: 'Gru sul mercato' }, { t: 7, name: 'Il cavo del tram' }, { t: 13, name: 'Ines lo afferra' }, { t: 26, name: 'Il dettaglio' }],
+    }, {
+      def: EP01_PARATA, cast: ['vesna','brann','nico','ines'],
+      logline: 'Il Generale Brann guida la parata dei Muti; Vesna legge il Decalogo dal balcone. Sul cavo, Nico e Ines guardano la gente dimenticare.',
+      shots: [{ t: 0, name: 'Gru sul viale' }, { t: 8, name: 'Vesna al balcone' }, { t: 19, name: 'Il passaggio dei Muti' }, { t: 25.5, name: 'Nico e Ines sul cavo' }],
+    }, {
+      def: EP01_CASA, cast: ['sira','dorian'],
+      logline: 'Nel laboratorio sotterraneo Dorian, spento, convoca Sira e non riconosce più i propri figli. Il Risonatore vibra, e lui si porta la mano al petto.',
+      shots: [{ t: 0, name: 'Il laboratorio' }, { t: 7.4, name: 'Entra Dorian' }, { t: 25, name: 'I nomi dei figli' }, { t: 39, name: 'Il Risonatore' }],
+    }, {
+      def: EP01_ARENA, cast: ['aldric','tobias','vesna'],
+      logline: 'Nell’Arena del Sole Rosso Aldric abbatte tre creature di vetro; Tobias gli porta l’acqua. Vesna nota i tre anelli sul suo scudo.',
+      shots: [{ t: 0, name: 'Panoramica dell’arena' }, { t: 8, name: 'Primo colpo' }, { t: 16.6, name: 'L’ultima creatura' }, { t: 22, name: 'Aldric e Tobias' }, { t: 38.5, name: 'Il palco' }, { t: 53, name: 'La scheggia di memoria' }],
+    }, {
+      def: EP01_CAMBIATI, cast: ['ruth','cassian','bruno','kaa'],
+      logline: 'Madre Ruth parla ai Cambiati; Cassian le risponde con rabbia. L’assemblea si divide, mentre sullo sfondo la Giuntura brilla.',
+      shots: [{ t: 0, name: 'Il Confine' }, { t: 4, name: 'Madre Ruth' }, { t: 12.4, name: 'Cassian' }, { t: 22, name: 'La folla si divide' }],
+    }, {
+      def: EP01_DISPERSI, cast: ['dax','lume','hui'],
+      logline: 'Montaggio: un cavaliere tra le rovine di Rovereto, una voce nella radio in mezzo alla sabbia, un Maestro in una pagoda; un giornale annuncia la scomparsa del Tonante.',
+      shots: [{ t: 0, name: 'Rovereto' }, { t: 10, name: 'Sabbia Rossa' }, { t: 20, name: 'La pagoda' }, { t: 30, name: 'Il giornale' }, { t: 36, name: 'Il campo' }],
     }, {
       def: PILOT, cast: ['valdrek'],
       logline: 'Nella sala del trono di Mosaica, il Sovrano si risveglia e rivolge agli eroi sconfitti un discorso solenne.',
@@ -27,6 +52,10 @@ export const EPISODES: Episode[] = [
         { t: 15.5, name: 'Il Sovrano alza il capo' }, { t: 18.7, name: 'La sala si illumina' }, { t: 20, name: 'Reveal: la vastità del regno' },
         { t: 25.7, name: 'Il discorso' }, { t: 38.6, name: 'Panoramica del pianeta' },
       ],
+    }, {
+      def: EP01_CONSIGLIO, cast: ['maelis','vesna'],
+      logline: 'Nella Sala delle Case, Maelis e Vesna parlano in privato: il Sovrano vuole che l’ultima Giuntura sia chiusa entro la notte.',
+      shots: [{ t: 0, name: 'La sala' }, { t: 3.6, name: 'Maelis' }, { t: 19, name: 'Il sorriso' }],
     }, {
       def: EP01_SECRET, cast: ['valdrek', 'ilse', 'anselm'],
       logline: 'Di notte, davanti alle ricostruzioni della moglie e del figlio, Re Cenere scopre che il suo potere non ha cancellato il dolore.',
@@ -48,7 +77,7 @@ export const EPISODES: Episode[] = [
 export function findScene(id: string) { for (const e of EPISODES) for (const s of e.scenes) if (s.def.id === id) return s; return undefined; }
 
 /** TRAMA – guida in italiano ai personaggi e alla storia (tutto originale). */
-export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone', sira: 'La Cartografa', dorian: 'Il Custode', aldric: 'Il Gladiatore', naia: 'L\'Accordatrice', vesna: 'L\'Inquisitrice', brann: 'Il Generale', maelis: 'La Reggente', ines: 'La Pilota', bruno: 'Il Cambiato', kaa: 'La Cambiata', ruth: 'La Madre', cassian: 'Il Militante', hui: 'Il Maestro', lume: 'La Guaritrice', dax: 'Il Ladro', tobias: 'Il Ragazzino', lio: 'Il Figlio', nera: 'La Figlia', ilse: 'Il Ricordo', anselm: 'Il Ricordo' };
+export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone', sira: 'La Cartografa', dorian: 'Il Custode', aldric: 'Il Gladiatore', naia: 'L\'Accordatrice', vesna: 'L\'Inquisitrice', brann: 'Il Generale', maelis: 'La Reggente', ines: 'La Pilota', bruno: 'Il Cambiato', kaa: 'La Cambiata', ruth: 'La Madre', cassian: 'Il Militante', hui: 'Il Maestro', lume: 'La Guaritrice', dax: 'Il Ladro', tobias: 'Il Ragazzino', lio: 'Il Figlio', nera: 'La Figlia', ilse: 'Il Ricordo', anselm: 'Il Ricordo', nico: 'Il Funambolo' };
 
 /** GUIDA AL CAST – ruolo, potere e colore di ogni personaggio, in parole semplici. */
 export const CAST: { name: string; title: string; role: string; power: string; color: string }[] = [

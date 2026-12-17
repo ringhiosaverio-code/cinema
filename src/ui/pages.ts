@@ -88,7 +88,7 @@ export function sheetPage(root: HTMLElement, id: CharId): Cleanup {
     const b = getBible(id);
     const poses = posesFor(id);
     root.innerHTML = `
-    <nav class="crumbs"><a href="#/">← Galleria</a>${CHAR_IDS.map(c => `<a class="pill ${c === id ? 'on' : ''}" href="#/character/${c}">${getBible(c).name}</a>`).join('')}</nav>
+    <nav class="crumbs"><a href="#/galleria">← Galleria</a>${CHAR_IDS.map(c => `<a class="pill ${c === id ? 'on' : ''}" href="#/character/${c}">${getBible(c).name}</a>`).join('')}</nav>
     <header class="sheethead"><div><h1>${b.name} <small>— ${TITLES[id]}</small></h1><p class="alias">${b.alias}</p><p class="role">${b.role}</p><p class="tag">“${b.tagline}”</p></div></header>
 
     <h2 class="sec">Turnaround e dettagli</h2>
@@ -176,7 +176,7 @@ export function scenePage(root: HTMLElement, rawId = 'pilot'): Cleanup {
   const sc = findScene(sceneId) ?? findScene('pilot')!;
   const ep = EPISODES.find(e => e.scenes.includes(sc))!; const idx = ep.scenes.indexOf(sc); const next = ep.scenes[idx + 1];
   root.innerHTML = `
-    <nav class="crumbs"><a href="#/">← Galleria</a><a class="pill" href="#/episodes">Episodi</a>${auto ? `<span class="pill">Episodio ${ep.number} · scena ${idx + 1}/${ep.scenes.length}</span>` : ''}</nav>
+    <nav class="crumbs"><a href="#/galleria">← Galleria</a><a class="pill" href="#/episodes">Episodi</a>${auto ? `<span class="pill">Episodio ${ep.number} · scena ${idx + 1}/${ep.scenes.length}</span>` : ''}</nav>
     <h1 class="scenetitle">${sc.def.title}</h1>
     <p class="note">${sc.logline} · ${sc.def.duration} s · animazione in tempo reale, musica orchestrale originale, dialogo sincronizzato.</p>
     <div id="splayer"></div>
@@ -306,3 +306,21 @@ export function episodesPage(root: HTMLElement): Cleanup {
   return () => { /* nothing */ };
 }
 void setBox; void esc;
+
+// ============================================================ EPISODI COMPLETI
+export function completePage(root: HTMLElement): Cleanup {
+  const total = (e: typeof EPISODES[number]) => e.scenes.reduce((a, x) => a + x.def.duration, 0);
+  root.innerHTML = `
+    <h1>Episodi completi</h1>
+    <p class="note">${STORY.premise}</p>
+    <p class="note small">Premi «Guarda» per vedere l’episodio di seguito, con musica, ambienti sonori e doppiaggio italiano. Le scene passano da sole l’una all’altra; al primo clic il browser abilita l’audio.</p>
+    ${EPISODES.map(e => e.scenes.length ? `
+      <section class="ep full"><h2>Episodio ${e.number} — ${e.title}</h2>
+        <p>${e.synopsis}</p>
+        <p class="small">${e.scenes.length} scene animate · durata ${fmt(total(e))} · stato: animatic completo di tutte le scene previste; la durata è inferiore ai 30 minuti dell’episodio finale.</p>
+        <p><a class="primary btn big" href="#/scene/${e.scenes[0].def.id}~auto">▶ Guarda l’episodio ${e.number}</a></p>
+        <ol class="small">${e.scenes.map((s, i) => `<li><a href="#/scene/${s.def.id}">${i + 1}. ${s.def.title}</a> — ${fmt(s.def.duration)}</li>`).join('')}</ol>
+      </section>` : `
+      <section class="ep full soon"><h2>Episodio ${e.number} — ${e.title}</h2><p>${e.synopsis}</p><p class="small">In lavorazione: sceneggiatura scritta (<code>docs/story/ep${String(e.number).padStart(2, '0')}.md</code>), animazione non ancora realizzata.</p></section>`).join('')}`;
+  return () => { /* static page */ };
+}

@@ -23,11 +23,17 @@ export const EPISODES: Episode[] = [
       ],
     }],
   },
-  { id: 'ep02', number: 2, title: 'La Resistenza', synopsis: 'Nelle terre di confine di Mosaica, Tuonante e Corazza si ritrovano. Lui è legato a un giuramento, lei ha un piano: trovare le cuciture tra i mondi fusi, i punti in cui Re Cenere può essere colpito.', scenes: [] },
-  { id: 'ep03', number: 3, title: 'Il Varco', synopsis: 'Ragnatela attraversa da solo la sala del trono per rubare una mappa delle cuciture. Incontra Onnisciente, che lo osserva senza intervenire e gli lascia una domanda: chi ha davvero provocato il collasso?', scenes: [] },
-  { id: 'ep04', number: 4, title: 'Il Prezzo della Pace', synopsis: 'Re Cenere mostra ai prigionieri il suo mondo: nessuno ha fame, nessuno muore. Ma ogni cucitura regge perché un universo intero è stato dimenticato. Gli eroi si dividono tra chi accetta e chi no.', scenes: [] },
-  { id: 'ep05', number: 5, title: 'Cuciture', synopsis: 'La resistenza attacca tre cuciture insieme. Corazza scopre che separare i mondi li distruggerebbe. Brontar rompe il suo giuramento per proteggere un villaggio che non è il suo.', scenes: [] },
-  { id: 'ep06', number: 6, title: 'Cenere e Alba', synopsis: 'Lo scontro finale nella sala del trono. Onnisciente rivela la verità sul collasso e offre una scelta: ricucire tutto o lasciare che ogni mondo torni a essere se stesso, a un costo. Re Cenere deve decidere se è un sovrano o un custode.', scenes: [] },
+  { id: 'ep02', number: 2, title: 'Il Volto del Fato', synopsis: 'Il passato di Re Cenere, il regime, il dilemma di Teo. Prime anomalie nella realtà: qualcosa attraversa il cielo.', scenes: [] },
+  { id: 'ep03', number: 3, title: "L'Uomo nella Navicella", synopsis: 'Corazza cade nel Nuovo Mondo senza ricordi e riconosce il volto sulla statua del Sovrano. Re Cenere ordina di catturarlo vivo.', scenes: [] },
+  { id: 'ep04', number: 4, title: 'I Ricordi Perduti', synopsis: 'Teo scopre che la perfezione di Mosaica è una menzogna. Aldric ricorda il figlio Jem e decide di ribellarsi.', scenes: [] },
+  { id: 'ep05', number: 5, title: 'La Ribellione', synopsis: "Rivolta nell'arena, nasce la Resistenza. Teo scopre che Mara non lo riconosce.", scenes: [] },
+  { id: 'ep06', number: 6, title: 'Due Volti, un Destino', synopsis: 'Corazza e Re Cenere si affrontano: stesso volto, vite opposte.', scenes: [] },
+  { id: 'ep07', number: 7, title: 'Il Segreto di Mosaica', synopsis: 'Il Cucitore tiene in vita la realtà. Liberarlo potrebbe distruggere tutto.', scenes: [] },
+  { id: 'ep08', number: 8, title: "L'Assalto alla Rocca", synopsis: 'Tre fronti di battaglia. Mara comincia a ricordare. Teo raggiunge il trono.', scenes: [] },
+  { id: 'ep09', number: 9, title: 'Il Potere degli Osservatori', synopsis: "Re Cenere tenta di assorbire tutta l'energia e perde il controllo. Mosaica si frantuma.", scenes: [] },
+  { id: 'ep10', number: 10, title: 'La Caduta del Sovrano', synopsis: 'Il Cucitore sceglie Teo. Re Cenere torna uomo e accetta, per la prima volta, di non controllare tutto.', scenes: [] },
+  { id: 'ep11', number: 11, title: 'La Ricostruzione', synopsis: 'Teo ricostruisce i mondi, non tutti si salvano. Aldric ritrova Pia ma non Jem.', scenes: [] },
+  { id: 'ep12', number: 12, title: 'Un Nuovo Mosaico', synopsis: 'Epilogo e scena post-credit con gli Osservatori.', scenes: [] },
 ];
 export function findScene(id: string) { for (const e of EPISODES) for (const s of e.scenes) if (s.def.id === id) return s; return undefined; }
 

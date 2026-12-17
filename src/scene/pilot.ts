@@ -74,7 +74,7 @@ export const PILOT: SceneDef = {
     }),
   },
   dialogue: {
-    t0: D_START, who: 'VALDREK', rate: 0.82, pitch: 0.55,
+    t0: D_START, who: 'VALDREK · IL SOVRANO', rate: 0.82, pitch: 0.55,
     text: 'Avete combattuto per salvare il vostro universo. Io ho fatto ciò che nessuno di voi ha avuto il coraggio di fare. Ho costruito un mondo dalle sue ceneri.',
     sentenceStarts: [0, 48, 114],
   },

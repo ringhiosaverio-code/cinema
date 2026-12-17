@@ -5,7 +5,7 @@ import { Tts } from '../audio/voice';
 import { DEFAULT_BIBLE } from '../bible/bible';
 import { exportBible, getBible, importOverrides, isModified, onBibleChange, resetAll, resetCharacter, setColor } from '../bible/store';
 import { CHAR_IDS, CharId } from '../bible/types';
-import { EPISODES, STORY, findScene } from '../episodes/registry';
+import { EPISODES, STORY, TITLES, findScene } from '../episodes/registry';
 import { CHAPTERS, ScenePlayer, VoiceMode } from '../scene/player';
 import { COSTUME_BOX, FACE_BOX, PORTRAIT_BOX, FULL, liveRig, setBox, staticRig } from './mount';
 import { onFrame } from './loop';
@@ -33,7 +33,7 @@ export function galleryPage(root: HTMLElement): Cleanup {
       <div class="cards">${CHAR_IDS.map(id => { const b = getBible(id); return `
         <a class="card" href="#/character/${id}" aria-label="Scheda di ${b.name}">
           <div class="cardfig" data-live="${id}"></div>
-          <div class="cardtxt"><h2>${b.name}</h2><p class="role">${b.role}</p><p class="tag">“${b.tagline}”</p>
+          <div class="cardtxt"><h2>${b.name} <small>— ${TITLES[id]}</small></h2><p class="role">${b.role}</p><p class="tag">“${b.tagline}”</p>
           <p class="plot">${STORY.roles[id]}</p>
           <div class="sw">${b.swatches.slice(0, 6).map(s => `<i style="background:${b.colors[s.key]}" title="${s.label}"></i>`).join('')}</div></div>
         </a>`; }).join('')}</div>`;
@@ -65,7 +65,7 @@ export function sheetPage(root: HTMLElement, id: CharId): Cleanup {
     const poses = posesFor(id);
     root.innerHTML = `
     <nav class="crumbs"><a href="#/">← Galleria</a>${CHAR_IDS.map(c => `<a class="pill ${c === id ? 'on' : ''}" href="#/character/${c}">${getBible(c).name}</a>`).join('')}</nav>
-    <header class="sheethead"><div><h1>${b.name}</h1><p class="alias">${b.alias}</p><p class="role">${b.role}</p><p class="tag">“${b.tagline}”</p></div></header>
+    <header class="sheethead"><div><h1>${b.name} <small>— ${TITLES[id]}</small></h1><p class="alias">${b.alias}</p><p class="role">${b.role}</p><p class="tag">“${b.tagline}”</p></div></header>
 
     <h2 class="sec">Turnaround e dettagli</h2>
     <div class="views">
@@ -264,7 +264,7 @@ export function episodesPage(root: HTMLElement): Cleanup {
     <h1>Sistema episodi</h1><p class="note">${STORY.premise}</p>
     <p class="note">Ogni scena è un oggetto dati (<code>SceneDef</code>): tracce di camera, luce, posa e dialogo. Il player, le inquadrature, i sottotitoli e l’audio funzionano per qualunque scena registrata; i personaggi vengono sempre letti dalla Character Bible, quindi una modifica al volto, ai colori o al costume si riflette in tutte le scene.</p>
     ${EPISODES.map(e => `<section class="ep"><h2>Episodio ${e.number} — ${e.title}</h2><p>${e.synopsis}</p>
-      ${e.scenes.map(s => `<article class="scenecard"><div><h3>${s.def.title}</h3><p>${s.logline}</p><p class="small">Durata ${s.def.duration} s · Cast: ${s.cast.map(c => getBible(c).name).join(', ')}</p>
+      ${e.scenes.map(s => `<article class="scenecard"><div><h3>${s.def.title}</h3><p>${s.logline}</p><p class="small">Durata ${s.def.duration} s · Cast: ${s.cast.map(c => getBible(c).name + ' (' + TITLES[c] + ')').join(', ')}</p>
         <ol class="small">${s.shots.map(x => `<li>${fmt(x.t)} — ${x.name}</li>`).join('')}</ol></div>
         <a class="primary btn" href="#/scene/${s.def.id}">▶ Apri scena</a></article>`).join('')}</section>`).join('')}
     <section class="ep"><h2>Come aggiungere una scena</h2>

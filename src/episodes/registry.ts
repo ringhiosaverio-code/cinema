@@ -27,6 +27,7 @@ export const EPISODES: Episode[] = [
 export function findScene(id: string) { for (const e of EPISODES) for (const s of e.scenes) if (s.def.id === id) return s; return undefined; }
 
 /** TRAMA – guida in italiano ai personaggi e alla storia (tutto originale). */
+export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Tessitore', ilyara: 'La Testimone' };
 export const STORY = {
   premise: 'Molti universi sono collassati l\'uno contro l\'altro. Dalle macerie è nato Mosaica, un pianeta cucito con frammenti di mondi diversi: foreste accanto a città di vetro, oceani sospesi nel cielo. A governarlo c\'è Valdrek, che dichiara di aver salvato ciò che restava. Gli eroi dei mondi perduti sono i suoi prigionieri, o i suoi nemici.',
   roles: {

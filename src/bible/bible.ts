@@ -8,7 +8,7 @@ import type { CharacterBible } from './types';
  */
 export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
   valdrek: {
-    id: 'valdrek', name: 'Valdrek', alias: 'L\'Imperatore Cavo · Sovrano del Mondo Fratturato',
+    id: 'valdrek', name: 'Re Cenere', alias: 'L\'Imperatore Cavo · Sovrano del Mondo Fratturato',
     role: 'Archetipo: il Sovrano / Antagonista', tagline: 'Un trono costruito sulle ceneri di tutti i mondi.',
     colors: {
       cloak: '#4a42d0', cloakDark: '#0f1038', cloakLining: '#1a1550', collar: '#3a33ae',
@@ -32,7 +32,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     voice: { pitch: 0.55, rate: 0.78, note: 'Voce grave, lenta, dizione scandita.' },
   },
   halcyon: {
-    id: 'halcyon', name: 'Halcyon', alias: 'Unità Prisma · Esoscheletro sperimentale',
+    id: 'halcyon', name: 'Corazza', alias: 'Unità Prisma · Esoscheletro sperimentale',
     role: 'Archetipo: il Genio tecnologico', tagline: 'Se il mondo si piega, si ricalibra.',
     colors: {
       shell: '#e6ecf5', shellDark: '#7c889d', shellLight: '#ffffff', cobalt: '#2b5cff', cobaltDark: '#08195e', cobaltLight: '#6a92ff',
@@ -54,7 +54,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     voice: { pitch: 1.0, rate: 1.05, note: 'Voce brillante, ironica, rapida.' },
   },
   brontar: {
-    id: 'brontar', name: 'Brontar', alias: 'Il Tonante · Campione delle Tempeste',
+    id: 'brontar', name: 'Tuonante', alias: 'Il Tonante · Campione delle Tempeste',
     role: 'Archetipo: il Dio guerriero', tagline: 'Il tuono non chiede il permesso.',
     colors: {
       skin: '#cc8a5a', skinShadow: '#6f3f24', skinLight: '#e9b088', hair: '#dfe6ef', hairDark: '#8793a8',
@@ -77,7 +77,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     voice: { pitch: 0.7, rate: 0.9, note: 'Voce piena e tonante.' },
   },
   filo: {
-    id: 'filo', name: 'Filo', alias: 'Il Tessitore · Acrobata della rete',
+    id: 'filo', name: 'Ragnatela', alias: 'Il Tessitore · Acrobata della rete',
     role: 'Archetipo: l\'Eroe acrobata', tagline: 'Qualunque mondo cada, lui trova dove aggrapparsi.',
     colors: {
       suit: '#12131a', suitLight: '#2f3445', suitDark: '#050509', emerald: '#12d98f', emeraldDark: '#054d37', emeraldLight: '#70f5c0',
@@ -86,7 +86,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     swatches: [
       { key: 'suit', label: 'Tuta nera' }, { key: 'suitLight', label: 'Riflessi tuta' },
       { key: 'emerald', label: 'Smeraldo' }, { key: 'emeraldDark', label: 'Smeraldo ombra' },
-      { key: 'thread', label: 'Filo luminoso' }, { key: 'lens', label: 'Lenti ambra' },
+      { key: 'thread', label: 'Ragnatela luminoso' }, { key: 'lens', label: 'Lenti ambra' },
       { key: 'boot', label: 'Stivali' }, { key: 'band', label: 'Polsiere' },
     ],
     eyes: { color: '#ffd35c', note: 'Lenti tonde ambra con bordo nero: si stringono, si allargano, si inclinano per esprimere emozioni.' },
@@ -99,7 +99,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     voice: { pitch: 1.35, rate: 1.2, note: 'Voce giovane, veloce, ironica.' },
   },
   ilyara: {
-    id: 'ilyara', name: 'Ilyara', alias: 'La Testimone · Entità cosmica',
+    id: 'ilyara', name: 'Onnisciente', alias: 'La Testimone · Entità cosmica',
     role: 'Archetipo: l\'Entità onnipotente', tagline: 'Osserva i mondi come un bambino osserva un formicaio.',
     colors: {
       skin: '#fff0d8', skinShadow: '#d99238', skinLight: '#ffffff', energy: '#ffc45c', energyDeep: '#7a3b08',

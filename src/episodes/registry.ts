@@ -29,13 +29,13 @@ export function findScene(id: string) { for (const e of EPISODES) for (const s o
 /** TRAMA – guida in italiano ai personaggi e alla storia (tutto originale). */
 export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Tessitore', ilyara: 'La Testimone' };
 export const STORY = {
-  premise: 'Molti universi sono collassati l\'uno contro l\'altro. Dalle macerie è nato Mosaica, un pianeta cucito con frammenti di mondi diversi: foreste accanto a città di vetro, oceani sospesi nel cielo. A governarlo c\'è Valdrek, che dichiara di aver salvato ciò che restava. Gli eroi dei mondi perduti sono i suoi prigionieri, o i suoi nemici.',
+  premise: 'Molti universi sono collassati l\'uno contro l\'altro. Dalle macerie è nato Mosaica, un pianeta cucito con frammenti di mondi diversi: foreste accanto a città di vetro, oceani sospesi nel cielo. A governarlo c\'è Re Cenere, che dichiara di aver salvato ciò che restava. Gli eroi dei mondi perduti sono i suoi prigionieri, o i suoi nemici.',
   roles: {
     valdrek: 'Il Sovrano di Mosaica. Antagonista: crede che governare i resti sia l\'unico modo di salvarli.',
     halcyon: 'L\'inventore in armatura. Alleato degli eroi: cerca una tecnologia per separare i mondi fusi.',
     brontar: 'Il guerriero della tempesta. Il braccio forte della resistenza, legato da un vecchio giuramento.',
-    filo: 'Il giovane acrobata. Agile e ironico, è il primo a trovare un varco nelle difese di Valdrek.',
+    filo: 'Il giovane acrobata. Agile e ironico, è il primo a trovare un varco nelle difese di Re Cenere.',
     ilyara: 'L\'entità cosmica che osserva. Forse ha provocato il collasso: nessuno conosce le sue vere intenzioni.',
   } as Record<string, string>,
-  pilot: 'Scena pilota: nella sala del trono, Valdrek si risveglia e parla agli eroi sconfitti: ha salvato il mondo costruendolo dalle ceneri degli altri.',
+  pilot: 'Scena pilota: nella sala del trono, Re Cenere si risveglia e parla agli eroi sconfitti: ha salvato il mondo costruendolo dalle ceneri degli altri.',
 };

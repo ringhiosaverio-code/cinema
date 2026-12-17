@@ -3,7 +3,7 @@ import { hands, Side, torsoPath } from '../rig/body';
 import { Art, ArtCtx, FL, SHN, TH, UL } from '../rig/rig';
 import { f, lg, limbPath, rg, smoothPath, sym, Pt, ST } from '../rig/svg';
 
-/** Filo – l'Acrobata: tuta nera con reticolo smeraldo, maschera con lenti tonde ambra. */
+/** Ragnatela – l'Acrobata: tuta nera con reticolo smeraldo, maschera con lenti tonde ambra. */
 export function filoArt(x: ArtCtx): Art {
   const c = x.c, P = x.P, u = x.u, id = x.id;
   const sw = P.sw, cw = P.cw, ww = P.ww, hw = P.hw, A = P.arm, Lg = P.leg;

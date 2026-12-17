@@ -4,7 +4,7 @@ import { hands, Side, torsoPath } from '../rig/body';
 import { Art, ArtCtx, FL, SHN, TH, UL } from '../rig/rig';
 import { f, lg, limbPath, rg, ST } from '../rig/svg';
 
-/** Ilyara – l'Entità cosmica: luce dorata, veste di nebulosa, alone di raggi, fluttuazione. */
+/** Onnisciente – l'Entità cosmica: luce dorata, veste di nebulosa, alone di raggi, fluttuazione. */
 export function ilyaraArt(x: ArtCtx): Art {
   const c = x.c, P = x.P, u = x.u, id = x.id;
   const sw = P.sw, cw = P.cw, ww = P.ww, hw = P.hw, A = P.arm, Lg = P.leg;

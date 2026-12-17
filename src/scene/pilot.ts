@@ -74,14 +74,14 @@ export const PILOT: SceneDef = {
     }),
   },
   dialogue: {
-    t0: D_START, who: 'VALDREK · IL SOVRANO', rate: 0.82, pitch: 0.55,
+    t0: D_START, who: 'RE CENERE · IL SOVRANO', rate: 0.82, pitch: 0.55,
     text: 'Avete combattuto per salvare il vostro universo. Io ho fatto ciò che nessuno di voi ha avuto il coraggio di fare. Ho costruito un mondo dalle sue ceneri.',
     sentenceStarts: [0, 48, 114],
   },
   subtitles: [],
   titleCard: { t0: 0.5, t1: 4.4, main: 'IL SOVRANO DEL MONDO FRATTURATO', sub: 'Episodio pilota · scena 1' },
   lowerThird: { t0: 6.2, t1: 10.2, main: 'SALA DEL TRONO', sub: 'Mosaica — il mondo cucito dai frammenti di mille realtà' },
-  endCard: { t0: 42.2, main: 'VALDREK', sub: 'Sovrano di Mosaica' },
+  endCard: { t0: 42.2, main: 'RE CENERE', sub: 'Sovrano di Mosaica' },
 };
 // subtitles are derived from the dialogue (sentence by sentence) at runtime, see player.ts
 export type { Cam, PartialPose };

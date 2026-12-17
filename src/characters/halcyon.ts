@@ -3,7 +3,7 @@ import { hands, material, Side, torsoPath } from '../rig/body';
 import { Art, ArtCtx, FL, SHN, TH, UL } from '../rig/rig';
 import { f, lg, limbPath, rg, rivets, smoothPath, sym, Pt, ST } from '../rig/svg';
 
-/** Halcyon – il Genio tecnologico: esoscheletro perla e cobalto con nucleo triangolare. */
+/** Corazza – il Genio tecnologico: esoscheletro perla e cobalto con nucleo triangolare. */
 export function halcyonArt(x: ArtCtx): Art {
   const c = x.c, P = x.P, u = x.u, id = x.id;
   const sw = P.sw, cw = P.cw, ww = P.ww, hw = P.hw, A = P.arm, Lg = P.leg;

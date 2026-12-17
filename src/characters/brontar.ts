@@ -5,7 +5,7 @@ import { Art, ArtCtx, FL, SHN, TH, UL } from '../rig/rig';
 import { f, lg, limbPath, rg, rivets, ST } from '../rig/svg';
 import { hash } from '../core/math';
 
-/** Brontar – il Dio guerriero: massiccio, mantello blu tempesta, capelli argento, fulmini ambra. */
+/** Tuonante – il Dio guerriero: massiccio, mantello blu tempesta, capelli argento, fulmini ambra. */
 export function brontarArt(x: ArtCtx): Art {
   const c = x.c, P = x.P, u = x.u, id = x.id;
   const sw = P.sw, cw = P.cw, ww = P.ww, hw = P.hw, A = P.arm, Lg = P.leg;

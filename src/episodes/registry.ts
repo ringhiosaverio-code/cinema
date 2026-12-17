@@ -38,7 +38,7 @@ export const EPISODES: Episode[] = [
 export function findScene(id: string) { for (const e of EPISODES) for (const s of e.scenes) if (s.def.id === id) return s; return undefined; }
 
 /** TRAMA – guida in italiano ai personaggi e alla storia (tutto originale). */
-export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone' };
+export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone', sira: 'La Cartografa', dorian: 'Il Custode', aldric: 'Il Gladiatore', naia: 'L\'Accordatrice', vesna: 'L\'Inquisitrice', brann: 'Il Generale', maelis: 'La Reggente', ines: 'La Pilota', bruno: 'Il Cambiato', kaa: 'La Cambiata', ruth: 'La Madre', cassian: 'Il Militante', hui: 'Il Maestro', lume: 'La Guaritrice', dax: 'Il Ladro', tobias: 'Il Ragazzino', lio: 'Il Figlio', nera: 'La Figlia' };
 
 /** GUIDA AL CAST – ruolo, potere e colore di ogni personaggio, in parole semplici. */
 export const CAST: { name: string; title: string; role: string; power: string; color: string }[] = [
@@ -48,7 +48,7 @@ export const CAST: { name: string; title: string; role: string; power: string; c
   { name: 'Tuonante (Brontar)', title: 'Il Tonante', role: 'Guerriero della tempesta, morto nel Collasso per proteggere un bambino.', power: 'Fulmini e tempesta.', color: 'Blu e argento' },
   { name: 'Il Funambolo (Nico)', title: 'L\'Acrobata', role: 'Ragazzo ironico che vive sui cavi di Vetrata.', power: 'Agilità estrema, fili tesi come funi.', color: 'Nero e smeraldo' },
   { name: 'La Testimone', title: 'La Quarta Cantore', role: 'Entità cosmica dissidente: scende tra i mortali e sussurra, non interviene.', power: 'Luce e percezione di tutte le Voci.', color: 'Oro e nebulosa' },
-  { name: 'Aldric Vane', title: 'Il Gladiatore', role: 'Soldato nelle arene, senza memoria. Ricorda il figlio Jem e si ribella.', power: 'Scudo con la stella a cinque punte, forza e tattica.', color: 'Grigio acciaio e rosso' },
+  { name: 'Aldric Vane', title: 'Il Gladiatore', role: 'Soldato nelle arene, senza memoria. Ricorda il figlio Jem e si ribella.', power: 'Scudo con i tre anelli concentrici, forza e tattica.', color: 'Grigio acciaio e rosso' },
   { name: 'Dorian Valen', title: 'Il Custode del Trono', role: 'Marito di Sira, plasmato dal Sovrano come guardia fedele.', power: 'Spada e nota incatenata.', color: 'Bronzo scuro e indaco' },
   { name: 'Naia', title: 'L\'Accordatrice', role: 'Prigioniera nel Diapason: sostiene il mondo senza averlo scelto.', power: 'Accorda la materia, può cedere il Bordone.', color: 'Grigio perla' },
   { name: 'Vesna', title: 'L\'Inquisitrice', role: 'Braccio destro del Sovrano, crede nell\'ordine.', power: 'Note imperiose che addormentano la memoria.', color: 'Nero e viola' },

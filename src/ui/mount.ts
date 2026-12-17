@@ -9,12 +9,14 @@ import type { Rig } from '../rig/rig';
 
 export type Box = [number, number, number, number];
 export const FULL: Box = [0, 0, 400, 800];
-export const FACE_BOX: Record<CharId, Box> = {
+const FB: Record<string, Box> = {
   valdrek: [138, 14, 124, 160], halcyon: [146, 6, 108, 164], brontar: [140, 36, 120, 150], filo: [146, 52, 108, 118], ilyara: [132, 4, 136, 160],
 };
-export const PORTRAIT_BOX: Record<CharId, Box> = {
+const PB: Record<string, Box> = {
   valdrek: [84, 6, 232, 236], halcyon: [96, 0, 208, 240], brontar: [88, 24, 224, 226], filo: [100, 38, 200, 190], ilyara: [76, 0, 248, 250],
 };
+export const FACE_BOX = new Proxy(FB, { get: (t, k: string) => t[k] ?? [146, 20, 108, 140] }) as Record<CharId, Box>;
+export const PORTRAIT_BOX = new Proxy(PB, { get: (t, k: string) => t[k] ?? [92, 10, 216, 236] }) as Record<CharId, Box>;
 export const COSTUME_BOX: Box = [96, 168, 208, 270];
 
 export function setBox(rig: Rig, b: Box) {

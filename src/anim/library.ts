@@ -28,7 +28,7 @@ const GENERIC_POSES: Named[] = [
   { id: 'triumph', label: 'Trionfo', pose: { shL: 150, elL: 10, shR: 150, elR: 10, gripL: 1, gripR: 1, headNod: -0.5, spread: 26, mouthOpen: 0.6, power: 0.6 } },
   { id: 'strike', label: 'Colpo', pose: { crouch: 0.35, spread: 56, torsoTilt: -5, shR: 100, elR: -8, gripR: 1, shL: 30, elL: -120, gripL: 1, headYaw: 0.35, lean: 6, headNod: 0.2 } },
 ];
-const SPECIAL: Record<CharId, Named[]> = {
+const SPECIAL: Partial<Record<CharId, Named[]>> = {
   valdrek: [
     { id: 'decree', label: 'Decreto', pose: { shR: 78, elR: -40, gripR: 0.1, shL: 6, elL: -30, headNod: -0.15, power: 0.5, spread: 14 } },
     { id: 'throne', label: 'Sul trono', pose: { sit: 1, shL: 24, elL: -40, shR: 24, elR: -40, gripL: 0.7, gripR: 0.7, spread: 8 } },
@@ -50,7 +50,11 @@ const SPECIAL: Record<CharId, Named[]> = {
     { id: 'watch', label: 'Osserva', pose: { float: 52, shL: 20, elL: -50, shR: 20, elR: -50, headTilt: -5, headNod: 0.1, power: 0.2 } },
   ],
 };
+const DEFAULT_SPECIAL: Named[] = [
+  { id: 'plead', label: 'Appello', pose: { shL: 70, elL: -50, shR: 70, elR: -50, gripL: 0.2, gripR: 0.2, headNod: -0.1, brow: 0.2 } },
+  { id: 'brace', label: 'Si prepara', pose: { crouch: 0.2, spread: 36, shL: 40, elL: -110, shR: 40, elR: -110, gripL: 1, gripR: 1, headNod: 0.15 } },
+];
 /** 8 dynamic poses per character: 6 shared + 2 signature. */
-export function posesFor(id: CharId): Named[] { return [...GENERIC_POSES.slice(0, 6), ...SPECIAL[id]]; }
+export function posesFor(id: CharId): Named[] { return [...GENERIC_POSES.slice(0, 6), ...(SPECIAL[id] ?? DEFAULT_SPECIAL)]; }
 export function expressionById(id: string) { return EXPRESSIONS.find(e => e.id === id) ?? EXPRESSIONS[0]; }
 export function poseById(c: CharId, id: string) { return posesFor(c).find(p => p.id === id) ?? posesFor(c)[0]; }

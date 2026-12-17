@@ -1,4 +1,5 @@
 import type { CharacterBible } from './types';
+import { CAST_BIBLE } from './cast';
 
 /**
  * CHARACTER BIBLE – single source of truth.
@@ -7,6 +8,7 @@ import type { CharacterBible } from './types';
  * (sovrano, genio tecnologico, dio del tuono, acrobata, entità cosmica).
  */
 export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
+  ...CAST_BIBLE,
   valdrek: {
     id: 'valdrek', name: 'Re Cenere', alias: 'L\'Imperatore Cavo · Sovrano del Mondo Fratturato',
     role: 'Archetipo: il Sovrano / Antagonista', tagline: 'Un trono costruito sulle ceneri di tutti i mondi.',

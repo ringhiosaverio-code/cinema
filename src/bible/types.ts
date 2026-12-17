@@ -36,7 +36,17 @@ export interface CharacterBible {
     tempo: number;               // 0..2 global speed multiplier of secondary motion
   };
   voice: { pitch: number; rate: number; note: string };
+  /** parametric look for the shared 'person' rig (cast characters) */
+  look?: PersonLook;
+}
+export interface PersonLook {
+  hair: 'short' | 'long' | 'bun' | 'braid' | 'crop' | 'bald' | 'mohawk';
+  beard?: boolean; outfit: 'tunic' | 'armor' | 'coat' | 'robe' | 'suit';
+  cape?: boolean; shield?: boolean; wings?: boolean; crystalArm?: boolean;
+  mark: 'star' | 'ring' | 'wave' | 'bolt' | 'none'; glow?: boolean; scar?: boolean;
 }
 
-export type CharId = 'valdrek' | 'halcyon' | 'brontar' | 'filo' | 'ilyara';
-export const CHAR_IDS: CharId[] = ['valdrek', 'halcyon', 'brontar', 'filo', 'ilyara'];
+export const MAIN_IDS = ['valdrek', 'halcyon', 'brontar', 'filo', 'ilyara'] as const;
+export const CAST_IDS = ['sira', 'dorian', 'aldric', 'naia', 'vesna', 'brann', 'maelis', 'ines', 'bruno', 'kaa', 'ruth', 'cassian', 'hui', 'lume', 'dax', 'tobias', 'lio', 'nera'] as const;
+export type CharId = typeof MAIN_IDS[number] | typeof CAST_IDS[number];
+export const CHAR_IDS: CharId[] = [...MAIN_IDS, ...CAST_IDS];

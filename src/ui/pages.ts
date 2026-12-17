@@ -4,7 +4,7 @@ import { LipSync, estimateSpeech } from '../anim/lipsync';
 import { Tts } from '../audio/voice';
 import { DEFAULT_BIBLE } from '../bible/bible';
 import { exportBible, getBible, importOverrides, isModified, onBibleChange, resetAll, resetCharacter, setColor } from '../bible/store';
-import { CHAR_IDS, CharId } from '../bible/types';
+import { CHAR_IDS, CharId, MAIN_IDS } from '../bible/types';
 import { EPISODES, STORY, TITLES, CAST, findScene } from '../episodes/registry';
 import { CHAPTERS, ScenePlayer, VoiceMode } from '../scene/player';
 import { COSTUME_BOX, FACE_BOX, PORTRAIT_BOX, FULL, liveRig, setBox, staticRig } from './mount';
@@ -14,12 +14,30 @@ export type Cleanup = () => void;
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
-export const SAMPLE_LINE: Record<CharId, string> = {
+export const SAMPLE_LINE: Record<string, string> = {
   valdrek: 'Ogni mondo che cade è un mattone del mio trono.',
   halcyon: 'Calibrazione completata. Adesso viene la parte divertente.',
   brontar: 'Che la tempesta mi ascolti: oggi nessuno cadrà.',
   filo: 'Ehi, tranquilli! Ho tutto sotto controllo. Più o meno.',
   ilyara: 'Vi osservo da prima che aveste un nome.',
+  sira: 'Ogni persona ha una nota. Io la ascolto.',
+  dorian: 'Ho una sola missione: proteggere il trono.',
+  aldric: 'Avevo un figlio. Si chiamava Jem.',
+  naia: 'Mi dispiace per tutti.',
+  vesna: 'La memoria non si cancella: si addormenta.',
+  brann: 'L\'ordine è una forma di misericordia.',
+  maelis: 'Io sto sempre dalla parte di chi vince.',
+  ines: 'Non c\'è un posto dove io non possa arrivare.',
+  bruno: 'Non sono un mostro. Sono solo grande.',
+  kaa: 'Se corri, ti prendo.',
+  ruth: 'La pace non è debolezza.',
+  cassian: 'Quanto vale una pace con le sbarre?',
+  hui: 'La fiducia è un debito che si paga a rate.',
+  lume: 'Io prego con le mani.',
+  dax: 'C\'è sempre una porta sul retro.',
+  tobias: 'Alla fine ti diranno che sei libero.',
+  lio: 'Non sono scemo, mamma.',
+  nera: 'Hai portato la canzone delle formiche?',
 };
 
 // ============================================================ GALLERY
@@ -29,15 +47,18 @@ export function galleryPage(root: HTMLElement): Cleanup {
     off.splice(0).forEach(f => f());
     root.innerHTML = `
       <section class="hero"><h1>Galleria dei personaggi</h1>
-      <p>Cinque personaggi originali, animati dal vivo: ognuno con la propria firma di movimento. Tocca una scheda per il Character Design completo.</p><details open class="story"><summary>La storia in breve</summary><p>${STORY.premise}</p></details></section>
+      <p>Tutto il cast della serie: i cinque protagonisti animati dal vivo e gli altri personaggi della storia. ognuno con la propria firma di movimento. Tocca una scheda per il Character Design completo.</p><details open class="story"><summary>La storia in breve</summary><p>${STORY.premise}</p></details></section>
       <div class="cards">${CHAR_IDS.map(id => { const b = getBible(id); return `
         <a class="card" href="#/character/${id}" aria-label="Scheda di ${b.name}">
           <div class="cardfig" data-live="${id}"></div>
           <div class="cardtxt"><h2>${b.name} <small>— ${TITLES[id]}</small></h2><p class="role">${b.role}</p><p class="tag">“${b.tagline}”</p>
-          <p class="plot">${STORY.roles[id]}</p>
+          <p class="plot">${STORY.roles[id] ?? b.alias}</p>
           <div class="sw">${b.swatches.slice(0, 6).map(s => `<i style="background:${b.colors[s.key]}" title="${s.label}"></i>`).join('')}</div></div>
         </a>`; }).join('')}</div>`;
-    const lives = CHAR_IDS.map(id => { const host = root.querySelector(`[data-live="${id}"]`) as HTMLElement; return liveRig(host, id, id === 'ilyara' ? [0, 0, 400, 800] : FULL); });
+    CHAR_IDS.filter(id => !(MAIN_IDS as readonly string[]).includes(id)).forEach(id => {
+      const host = root.querySelector(`[data-live="${id}"]`) as HTMLElement; host.innerHTML = ''; host.appendChild(staticRig(id, { expr: 'neutral' }).svg);
+    });
+    const lives = MAIN_IDS.map(id => { const host = root.querySelector(`[data-live="${id}"]`) as HTMLElement; return liveRig(host, id, id === 'ilyara' ? [0, 0, 400, 800] : FULL); });
     // each card cycles through expressions so the gallery is never static
     lives.forEach(({ an }, i) => { an.idleAmp = 1; setTimeout(() => cycle(an, i), 600 + i * 350); });
     off.push(onFrame((dt, t) => lives.forEach(l => l.an.update(dt, t))));

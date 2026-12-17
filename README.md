@@ -17,3 +17,5 @@ Sistema di character design + animazione cinematografica nel browser (Vite + Typ
 - **Guida alla storia in italiano** (`STORY` in `src/episodes/registry.ts`): premessa e ruolo di ogni personaggio, mostrati in galleria e nella pagina Episodi.
 - I personaggi sono originali (Re Cenere, Corazza, Tuonante, Funambolo, Onnisciente): ispirati ad archetipi, senza usare personaggi o nomi protetti.
 - Limiti noti: viste laterali/3-4 parametriche; Re Cenere è un overlay SVG 2D sulla scena 3D; voce TTS del browser non testata su telefoni reali.
+
+- **Cast completo**: 23 personaggi nella galleria (5 con rig dedicato, 18 con il rig parametrico `person.ts` guidato dalla Character Bible). Le sceneggiature dei 12 episodi sono in `docs/story/`.

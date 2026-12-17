@@ -86,7 +86,8 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 
 ## 7. Stato produzione
 - Scena pilota animata (ep. 1, scena 1).
-- Personaggi con rig nell'app: Re Cenere, Corazza, Tuonante (Brontar), Funambolo, Testimone. **Da progettare**: Sira, Dorian, Aldric, Vesna, Brann, Maelis, Ines, Bruno, Kaa, Lume, Dax, Hui, Ruth, Cassian, Naia, Tobias, Lio, Nera.
+- Personaggi con rig nell'app: tutti e 23 (i 5 principali con rig dedicato; Sira, Dorian, Aldric, Naia, Vesna, Brann, Maelis, Ines, Bruno, Kaa, Madre Ruth, Cassian, Hui, Lume, Dax, Tobias, Lio e Nera con il rig parametrico `src/characters/person.ts`, i cui parametri stanno in `src/bible/cast.ts`).
+- Scudo di Aldric: tre anelli concentrici (nessun simbolo preso a prestito).
 - I design attuali dei cinque sono archetipi; la mitologia e la storia sono originali. Prima di produrre vanno rivisti per un'identità visiva del tutto propria.
 - Sceneggiature complete in forma di sceneggiatura scena per scena: `ep01.md` … `ep12.md`. Sono la base per le scene animate; ogni scena va ulteriormente espansa in storyboard, inquadrature e doppiaggio.
 - **Non esiste** ancora un episodio da 30 minuti animato: solo la scena pilota (ep. 1, scena 8).

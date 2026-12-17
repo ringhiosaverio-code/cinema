@@ -1,0 +1,335 @@
+import { LipSync, estimateSpeech } from '../anim/lipsync';
+import { idleLayer } from '../anim/idle';
+import { renderFormantVoice, renderMusic } from '../audio/score';
+import { Tts } from '../audio/voice';
+import { getBible, onBibleChange } from '../bible/store';
+import { createRig } from '../characters';
+import { clamp, noise, smooth } from '../core/math';
+import { sample } from '../core/tracks';
+import { addPose, makePose } from '../rig/pose';
+import type { Rig } from '../rig/rig';
+import { Cam, project } from './camera';
+import { DOOM_WORLD, renderHall, renderHallFx } from './hall';
+import { renderPlanet, renderSpace } from './planet';
+import { D_END, D_START, PILOT, SceneDef } from './pilot';
+
+export type VoiceMode = 'auto' | 'tts' | 'formant' | 'off';
+export const CHAPTERS: [number, string][] = [[0, 'Panoramica'], [5, 'Avanzata'], [11.5, 'Primo piano'], [15.5, 'Il risveglio'], [18.7, 'La luce'], [20, 'Il regno'], [25.7, 'Il discorso'], [38.6, 'Il pianeta']];
+
+export class ScenePlayer {
+  readonly el: HTMLElement;
+  t = 0; playing = false;
+  voiceMode: VoiceMode = 'auto';
+  muted = false;
+  onTick?: (t: number, playing: boolean) => void;
+  onStatus?: (s: string) => void;
+
+  private bg!: HTMLCanvasElement; private fx!: HTMLCanvasElement; private bgc!: CanvasRenderingContext2D; private fxc!: CanvasRenderingContext2D;
+  private world!: HTMLElement; private charBox!: HTMLElement; private stage!: HTMLElement;
+  private flashEl!: HTMLElement; private titleEl!: HTMLElement; private lowerEl!: HTMLElement; private subsEl!: HTMLElement; private endEl!: HTMLElement; private fadeEl!: HTMLElement;
+  private rig!: Rig;
+  private W = 0; private H = 0; private dpr = 1;
+  private raf = 0; private last = 0;
+  private lip: LipSync;
+  private tts = new Tts();
+  private ac: AudioContext | null = null;
+  private music: AudioBuffer | null = null; private formant: AudioBuffer | null = null;
+  private musicSrc: AudioBufferSourceNode | null = null; private formantSrc: AudioBufferSourceNode | null = null;
+  private masterGain: GainNode | null = null; private formantGain: GainNode | null = null;
+  private spoke = false; private ttsStarted = false;
+  private sentences: { t0: number; t1: number; text: string }[] = [];
+  private disposers: (() => void)[] = [];
+  private lowPerf = false;
+  private frameTimes: number[] = [];
+
+  constructor(root: HTMLElement, public def: SceneDef = PILOT) {
+    this.el = root;
+    const dlg = def.dialogue;
+    this.lip = new LipSync(dlg.text, estimateSpeech(dlg.text, dlg.rate + 0.12));
+    this.buildSentences();
+    this.build();
+    this.disposers.push(onBibleChange(() => this.rebuildRig()));
+    this.resize();
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(this.stage); this.disposers.push(() => ro.disconnect());
+    this.renderAt(0);
+  }
+
+  private buildSentences() {
+    const { text } = this.def.dialogue;
+    const parts = text.match(/[^.!?]+[.!?]/g) ?? [text];
+    let idx = 0;
+    this.sentences = parts.map(p => {
+      const start = text.indexOf(p, idx); idx = start + p.length;
+      const a = this.lip.charTime[start] ?? 0, b = this.lip.charTime[Math.min(idx, this.lip.charTime.length - 1)] ?? this.lip.duration;
+      return { t0: D_START + a, t1: D_START + b + 0.35, text: p.trim() };
+    });
+    this.sentences[this.sentences.length - 1].t1 = D_START + this.lip.duration + 0.9;
+  }
+
+  private build() {
+    this.el.innerHTML = `
+      <div class="stage" tabindex="0" aria-label="Scena: ${this.def.title}">
+        <div class="world">
+          <canvas class="bg"></canvas><div class="charbox"></div><canvas class="fx"></canvas>
+        </div>
+        <div class="grade"></div><div class="flash"></div><div class="fade"></div>
+        <div class="bars top"></div><div class="bars bot"></div>
+        <div class="titlecard"></div><div class="lower"></div><div class="endcard"></div><div class="subs"></div>
+        <div class="statusline" role="status"></div>
+      </div>`;
+    const q = <T extends HTMLElement>(s: string) => this.el.querySelector(s) as T;
+    this.stage = q('.stage'); this.world = q('.world');
+    this.bg = q('.bg'); this.fx = q('.fx'); this.charBox = q('.charbox');
+    this.bgc = this.bg.getContext('2d')!; this.fxc = this.fx.getContext('2d')!;
+    this.flashEl = q('.flash'); this.titleEl = q('.titlecard'); this.lowerEl = q('.lower'); this.subsEl = q('.subs'); this.endEl = q('.endcard'); this.fadeEl = q('.fade');
+    this.rebuildRig();
+  }
+
+  private rebuildRig() {
+    this.charBox.innerHTML = '';
+    this.rig = createRig('valdrek');
+    this.rig.svg.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:800px;transform-origin:0 0;overflow:visible';
+    this.charBox.appendChild(this.rig.svg);
+    if (this.W) this.renderAt(this.t);
+  }
+
+  resize() {
+    const r = this.stage.getBoundingClientRect();
+    if (!r.width) return;
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.lowPerf ? 1 : 2);
+    this.W = r.width; this.H = r.height;
+    for (const c of [this.bg, this.fx]) { c.width = Math.round(this.W * this.dpr); c.height = Math.round(this.H * this.dpr); c.style.width = this.W + 'px'; c.style.height = this.H + 'px'; }
+    this.bgc.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.fxc.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.stage.style.setProperty('--u', this.W / 1280 + '');
+    this.renderAt(this.t);
+  }
+
+  // ------------------------------------------------------------------ rendering
+  camAt(t: number): Cam {
+    const c = this.def.camera;
+    const shake = 0.5 + (t > 11 && t < 19.5 ? 0.35 : 0);
+    return {
+      x: c.x.at(t) + noise(t * 0.9, 1) * 0.04 * shake, y: c.y.at(t) + noise(t * 0.8, 2) * 0.03 * shake,
+      z: c.z.at(t), f: c.f.at(t), tilt: c.tilt.at(t), roll: c.roll.at(t) + noise(t * 0.5, 3) * 0.12 * shake,
+    };
+  }
+
+  /** Pure render of the frame at time t (no audio side effects). */
+  renderAt(t: number) {
+    if (!this.W) return;
+    const { W, H, def } = this;
+    const lit = def.lit.at(t);
+    const inHall = t < (def.worldSwitch ?? 1e9);
+    const cam = this.camAt(t);
+    const flash = def.flash.at(t);
+
+    this.world.style.transform = `rotate(${cam.roll.toFixed(3)}deg) scale(1.03)`;
+    this.bgc.save();
+    if (inHall) {
+      renderHall(this.bgc, { cam, W, H, t, lit });
+      this.placeDoom(t, cam, lit);
+      renderHallFx(this.fxc, { cam, W, H, t, lit });
+      this.doomGlow(t, cam);
+      this.charBox.style.display = '';
+      // depth of field: close-ups blur the background/foreground, never the subject
+      const near = clamp((cam.z - 53) / 5);
+      this.bg.style.filter = near > 0.05 ? `blur(${(near * 5).toFixed(1)}px)` : '';
+    } else {
+      this.charBox.style.display = 'none';
+      this.bg.style.filter = '';
+      const pc = def.planetCam!;
+      renderSpace(this.bgc, W, H, t, W * pc.cx.at(t), H * pc.cy.at(t), pc.zoom.at(t), 1);
+      renderPlanet(this.bgc, W, H, t, pc.zoom.at(t), W * pc.cx.at(t), H * pc.cy.at(t));
+      this.fxc.clearRect(0, 0, W, H);
+    }
+    this.bgc.restore();
+
+    // overlays
+    this.flashEl.style.opacity = String(flash);
+    const fadeIn = 1 - smooth(0, 0.9, t), fadeOut = smooth(def.duration - 1.1, def.duration, t);
+    this.fadeEl.style.opacity = String(Math.max(fadeIn, fadeOut));
+    this.overlay(this.titleEl, t, def.titleCard);
+    this.overlay(this.lowerEl, t, def.lowerThird);
+    const e = def.endCard;
+    const ee = smooth(e.t0, e.t0 + 0.9, t) * (1 - smooth(def.duration - 1.2, def.duration - 0.2, t));
+    this.endEl.style.opacity = String(ee);
+    if (ee > 0) this.endEl.innerHTML = `<b>${e.main}</b><span>${e.sub}</span>`;
+    const s = this.sentences.find(s => t >= s.t0 && t < s.t1);
+    const sub = s ? `<span class="who">${def.dialogue.who}</span>${s.text}` : '';
+    if (this.subsEl.dataset.k !== sub) { this.subsEl.dataset.k = sub; this.subsEl.innerHTML = sub; }
+    this.subsEl.style.opacity = s ? String(smooth(s.t0, s.t0 + 0.25, t) * (1 - smooth(s.t1 - 0.3, s.t1, t))) : '0';
+  }
+
+  private overlay(el: HTMLElement, t: number, o: { t0: number; t1: number; main: string; sub: string }) {
+    const a = smooth(o.t0, o.t0 + 0.9, t) * (1 - smooth(o.t1 - 0.9, o.t1, t));
+    el.style.opacity = String(a);
+    if (a > 0 && el.dataset.k !== o.main) { el.dataset.k = o.main; el.innerHTML = `<b>${o.main}</b><span>${o.sub}</span>`; }
+    el.style.letterSpacing = (0.18 + (1 - a) * 0.04) + 'em';
+  }
+
+  private doomPose(t: number) {
+    const d = this.def.doom;
+    const tr = sample(d.pose, t);
+    const style = getBible('valdrek').motion.style;
+    let p = addPose(makePose({ sit: 1, spread: 8 }, tr as any), idleLayer(style, t, 0.8));
+    p.wind = d.wind.at(t);
+    // lip-sync from the dialogue
+    const m = this.lip.at(t - D_START);
+    if (m.active) { p.mouthOpen = clamp(m.open); p.mouthRound = m.round; p.breathBoost = 0.25; p.headNod += m.open * 0.03; }
+    return p;
+  }
+
+  private doomXform(cam: Cam) {
+    const w = DOOM_WORLD;
+    const pr = project(cam, this.W, this.H, w.x, w.y, w.z);
+    if (!pr) return null;
+    const kk = w.pxToWorld * pr.k;
+    return { kk, ox: pr.sx - 200 * kk, oy: pr.sy - 772 * kk, pr };
+  }
+
+  private placeDoom(t: number, cam: Cam, lit: number) {
+    const pose = this.doomPose(t);
+    this.rig.render(pose, t);
+    const x = this.doomXform(cam);
+    if (!x) { this.rig.svg.style.display = 'none'; return; }
+    this.rig.svg.style.display = '';
+    this.rig.svg.style.transform = `translate(${x.ox.toFixed(2)}px,${x.oy.toFixed(2)}px) scale(${x.kk.toFixed(4)})`;
+    const b = 0.5 + 0.5 * lit;
+    this.rig.svg.style.filter = `brightness(${b.toFixed(3)}) saturate(${(0.85 + 0.25 * lit).toFixed(2)}) contrast(${(1.08).toFixed(2)})`;
+  }
+
+  /** Light emitted by the character itself (eyes, sigil, hands) so it reads even in the dark hall. */
+  private doomGlow(t: number, cam: Cam) {
+    const x = this.doomXform(cam); if (!x) return;
+    const p = this.doomPose(t);
+    const ctx = this.fxc;
+    const to = (rx: number, ry: number) => ({ x: x.ox + rx * x.kk, y: x.oy + ry * x.kk });
+    ctx.globalCompositeOperation = 'lighter';
+    const spot = (rx: number, ry: number, r: number, a: number, c0: string, c1: string) => {
+      if (a <= 0.004) return;
+      const q = to(rx, ry), R = r * x.kk;
+      const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, R);
+      g.addColorStop(0, c0.replace('A', String(a))); g.addColorStop(1, c1);
+      ctx.fillStyle = g; ctx.fillRect(q.x - R, q.y - R, R * 2, R * 2);
+    };
+    const nodY = p.headNod * 9 + 104 + 0 - 1;
+    const eo = clamp(p.eyeOpen);
+    for (const s of [-1, 1]) spot(200 + s * 14.5 + p.headYaw * 21, 101 + nodY + 6, 26, 0.55 * eo * (0.8 + p.power * 0.4), 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
+    spot(200, 244, 36, p.power * 0.5, 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
+    // hands (position approximated from the pose chain)
+    for (const side of ['L', 'R'] as const) {
+      const sg = side === 'L' ? 1 : -1;
+      const sh = (side === 'L' ? p.shL : p.shR) * Math.PI / 180, el = (side === 'L' ? p.elL : p.elR) * Math.PI / 180;
+      const sx = 200 - sg * (this.rig.bible.proportions.sw - 9), sy = 198 + 104;
+      const ex = sx - sg * Math.sin(sh) * 112, ey = sy + Math.cos(sh) * 112;
+      const a2 = sh + el;
+      const hx = ex - sg * Math.sin(a2) * 126, hy = ey + Math.cos(a2) * 126;
+      spot(hx, hy, 46, p.power * 0.55, 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    // global bloom on ignition
+    const lit = this.def.lit.at(t);
+    const burst = this.def.flash.at(t);
+    if (burst > 0.02 && t < 30) { ctx.fillStyle = `rgba(255,236,200,${burst * 0.25})`; ctx.fillRect(0, 0, this.W, this.H); }
+    void lit;
+  }
+
+  // ------------------------------------------------------------------ transport
+  async ensureAudio() {
+    if (this.ac && this.music) return;
+    this.onStatus?.('Preparazione dell’audio orchestrale…');
+    this.ac ??= new (window.AudioContext || (window as any).webkitAudioContext)();
+    const cues = { dStart: D_START, dEnd: D_END, flashIgnite: 18.7, flashEnd: this.def.worldSwitch ?? 38.6, duration: this.def.duration };
+    this.music ??= await renderMusic(cues);
+    this.formant ??= await renderFormantVoice(this.lip, D_START, this.lip.duration);
+    this.onStatus?.('');
+  }
+
+  get resolvedVoice(): 'tts' | 'formant' | 'off' {
+    if (this.voiceMode === 'auto') return this.tts.hasItalian ? 'tts' : 'formant';
+    if (this.voiceMode === 'tts') return this.tts.available ? 'tts' : 'formant';
+    return this.voiceMode;
+  }
+
+  private startAudio(at: number) {
+    this.stopAudio();
+    if (!this.ac || !this.music) return;
+    const ac = this.ac;
+    this.masterGain = ac.createGain(); this.masterGain.gain.value = this.muted ? 0 : 1; this.masterGain.connect(ac.destination);
+    this.musicSrc = ac.createBufferSource(); this.musicSrc.buffer = this.music; this.musicSrc.connect(this.masterGain);
+    this.musicSrc.start(0, at);
+    const mode = this.resolvedVoice;
+    if (this.formant) {
+      this.formantGain = ac.createGain(); this.formantGain.gain.value = mode === 'formant' ? 0.9 : 0;
+      this.formantSrc = ac.createBufferSource(); this.formantSrc.buffer = this.formant; this.formantSrc.connect(this.formantGain); this.formantGain.connect(this.masterGain);
+      this.formantSrc.start(0, at);
+    }
+    this.ttsStarted = at > D_START + 0.2;     // seeking inside the line: stay silent (subtitles continue)
+  }
+  private stopAudio() {
+    try { this.musicSrc?.stop(); } catch { /* */ } try { this.formantSrc?.stop(); } catch { /* */ }
+    this.musicSrc = this.formantSrc = null; this.masterGain?.disconnect(); this.masterGain = null;
+    this.tts.cancel();
+  }
+  setMuted(m: boolean) { this.muted = m; if (this.masterGain) this.masterGain.gain.value = m ? 0 : 1; if (m) this.tts.cancel(); }
+  setVoiceMode(m: VoiceMode) {
+    this.voiceMode = m;
+    if (this.formantGain) this.formantGain.gain.value = this.resolvedVoice === 'formant' ? 0.9 : 0;
+    if (m !== 'tts' && m !== 'auto') this.tts.cancel();
+  }
+
+  async play() {
+    if (this.playing) return;
+    if (this.t >= this.def.duration - 0.05) this.t = 0;
+    await this.ensureAudio();
+    await this.ac!.resume();
+    this.playing = true; this.last = performance.now();
+    this.startAudio(this.t);
+    const loop = (now: number) => {
+      if (!this.playing) return;
+      const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+      this.t += dt;
+      this.watchPerf(dt);
+      if (this.t >= this.def.duration) { this.t = this.def.duration; this.pause(); this.renderAt(this.t); this.onTick?.(this.t, false); return; }
+      this.maybeSpeak();
+      this.renderAt(this.t); this.onTick?.(this.t, true);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  pause() {
+    this.playing = false; cancelAnimationFrame(this.raf);
+    this.stopAudio();
+    this.onTick?.(this.t, false);
+  }
+  async toggle() { if (this.playing) this.pause(); else await this.play(); }
+  seek(t: number) {
+    const was = this.playing;
+    this.t = clamp(t, 0, this.def.duration);
+    this.lip.offset = 0;
+    if (was) this.startAudio(this.t);
+    this.renderAt(this.t); this.onTick?.(this.t, this.playing);
+  }
+
+  private maybeSpeak() {
+    if (this.ttsStarted || this.t < D_START || this.resolvedVoice !== 'tts' || this.muted) return;
+    this.ttsStarted = true;
+    const d = this.def.dialogue, t0 = this.t;
+    this.lip.offset = 0;
+    this.tts.speak(d.text, {
+      rate: d.rate, pitch: d.pitch, volume: 1,
+      onBoundary: i => this.lip.syncBoundary(i, this.t - D_START + (this.t - t0) * 0),
+    });
+  }
+
+  /** if frames are consistently slow, drop to DPR 1 (phones) */
+  private watchPerf(dt: number) {
+    this.frameTimes.push(dt);
+    if (this.frameTimes.length < 40) return;
+    const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
+    this.frameTimes.length = 0;
+    if (avg > 1 / 28 && !this.lowPerf && this.dpr > 1) { this.lowPerf = true; this.resize(); }
+  }
+
+  destroy() { this.pause(); this.disposers.forEach(d => d()); this.ac?.close(); this.el.innerHTML = ''; }
+}

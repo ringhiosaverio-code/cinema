@@ -47,6 +47,6 @@ export interface PersonLook {
 }
 
 export const MAIN_IDS = ['valdrek', 'halcyon', 'brontar', 'filo', 'ilyara'] as const;
-export const CAST_IDS = ['sira', 'dorian', 'aldric', 'naia', 'vesna', 'brann', 'maelis', 'ines', 'bruno', 'kaa', 'ruth', 'cassian', 'hui', 'lume', 'dax', 'tobias', 'lio', 'nera'] as const;
+export const CAST_IDS = ['sira', 'dorian', 'aldric', 'naia', 'vesna', 'brann', 'maelis', 'ines', 'bruno', 'kaa', 'ruth', 'cassian', 'hui', 'lume', 'dax', 'tobias', 'lio', 'nera', 'ilse', 'anselm'] as const;
 export type CharId = typeof MAIN_IDS[number] | typeof CAST_IDS[number];
 export const CHAR_IDS: CharId[] = [...MAIN_IDS, ...CAST_IDS];

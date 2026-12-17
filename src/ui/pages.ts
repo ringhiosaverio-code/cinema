@@ -38,6 +38,8 @@ export const SAMPLE_LINE: Record<string, string> = {
   tobias: 'Alla fine ti diranno che sei libero.',
   lio: 'Non sono scemo, mamma.',
   nera: 'Hai portato la canzone delle formiche?',
+  ilse: 'Domani non lavori, vero?',
+  anselm: 'Papà, non stringere troppo.',
 };
 
 // ============================================================ GALLERY
@@ -294,7 +296,7 @@ export function episodesPage(root: HTMLElement): Cleanup {
       <ol class="small"><li>Crea un nuovo <code>SceneDef</code> accanto a <code>src/scene/pilot.ts</code> (tracce di camera <code>x,y,z,f,tilt,roll</code>, luce, pose, dialogo).</li>
       <li>Registralo in <code>src/episodes/registry.ts</code> dentro un episodio.</li>
       <li>Per un nuovo personaggio: aggiungi i dati in <code>src/bible/bible.ts</code> e il disegno in <code>src/characters/</code> (il rig fornisce pose, espressioni, sincronia labiale e idle già pronti).</li></ol>
-      <p class="note small">Stato attuale: 1 episodio, 1 scena (pilota). Le scene successive richiedono nuovi fondali (<code>hall.ts</code> è il modello per la sala del trono; <code>planet.ts</code> per le scene cosmiche).</p></section>`;
+      <p class="note small">Stato attuale: scene animate disponibili: pilota e stanza segreta (episodio 1). Le scene successive richiedono nuovi fondali (<code>hall.ts</code> è il modello per la sala del trono; <code>planet.ts</code> per le scene cosmiche).</p></section>`;
   return () => { /* nothing */ };
 }
 void setBox; void esc;

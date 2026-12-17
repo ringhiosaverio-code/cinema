@@ -32,6 +32,7 @@ export class ScenePlayer {
   private world!: HTMLElement; private charBox!: HTMLElement; private stage!: HTMLElement;
   private flashEl!: HTMLElement; private titleEl!: HTMLElement; private lowerEl!: HTMLElement; private subsEl!: HTMLElement; private endEl!: HTMLElement; private fadeEl!: HTMLElement;
   private rig!: Rig;
+  private extraRigs: { rig: Rig; e: NonNullable<SceneDef['extras']>[number] }[] = [];
   private W = 0; private H = 0; private dpr = 1;
   private raf = 0; private last = 0;
   private lip: LipSync;
@@ -99,6 +100,7 @@ export class ScenePlayer {
     this.rig = createRig(this.cid as any);
     this.rig.svg.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:800px;transform-origin:0 0;overflow:visible';
     this.charBox.appendChild(this.rig.svg);
+    this.extraRigs = (this.def.extras ?? []).map(e => { const rig = createRig(e.char as any); rig.svg.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:800px;transform-origin:0 0;overflow:visible'; this.charBox.insertBefore(rig.svg, this.rig.svg); return { rig, e }; });
     if (this.W) this.renderAt(this.t);
   }
 
@@ -149,6 +151,7 @@ export class ScenePlayer {
         renderHallFx(this.fxc, { cam, W, H, t, lit });
         this.bg.style.filter = blur;
       }
+      this.placeExtras(t, cam, lit);
       this.placeDoom(t, cam, lit);
       if (this.cid === 'valdrek') this.doomGlow(t, cam);
       this.charBox.style.display = '';
@@ -197,6 +200,22 @@ export class ScenePlayer {
     applyLife(p, t, this.cid as any, p.mouthOpen, m.active);
     p.eyeOpen = clamp(p.eyeOpen);
     return p;
+  }
+
+  private placeExtras(t: number, cam: Cam, lit: number) {
+    for (const { rig, e } of this.extraRigs) {
+      const style = getBible(e.char as any).motion.style;
+      const p = addPose(makePose((e.base ?? {}) as any, sample(e.pose ?? {}, t) as any), idleLayer(style, t + e.anchor.x, 0.5));
+      applyLife(p, t, e.char as any, 0, false); p.eyeOpen = clamp(p.eyeOpen);
+      rig.render(p, t);
+      const pr = project(cam, this.W, this.H, e.anchor.x, e.anchor.y, e.anchor.z);
+      if (!pr) { rig.svg.style.display = 'none'; continue; }
+      rig.svg.style.display = '';
+      const kk = DOOM_WORLD.pxToWorld * pr.k;
+      rig.svg.style.transform = `translate(${(pr.sx - 200 * kk).toFixed(2)}px,${(pr.sy - 770 * kk).toFixed(2)}px) scale(${kk.toFixed(4)})`;
+      const b = 0.45 + 0.55 * lit;
+      rig.svg.style.filter = `brightness(${b.toFixed(3)}) saturate(1.05) contrast(1.08)`;
+    }
   }
 
   private doomXform(cam: Cam) {

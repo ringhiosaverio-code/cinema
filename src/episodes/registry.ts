@@ -1,4 +1,5 @@
 import { PILOT, SceneDef } from '../scene/pilot';
+import { EP01_SECRET } from '../scene/ep01';
 
 export interface Scene { def: SceneDef; cast: string[]; shots: { t: number; name: string }[]; logline: string }
 export interface Episode { id: string; number: number; title: string; synopsis: string; scenes: Scene[] }
@@ -21,6 +22,10 @@ export const EPISODES: Episode[] = [
         { t: 15.5, name: 'Il Sovrano alza il capo' }, { t: 18.7, name: 'La sala si illumina' }, { t: 20, name: 'Reveal: la vastità del regno' },
         { t: 25.7, name: 'Il discorso' }, { t: 38.6, name: 'Panoramica del pianeta' },
       ],
+    }, {
+      def: EP01_SECRET, cast: ['valdrek', 'ilse', 'anselm'],
+      logline: 'Di notte, davanti alle ricostruzioni della moglie e del figlio, Re Cenere scopre che il suo potere non ha cancellato il dolore.',
+      shots: [{ t: 0, name: 'Apertura sul podio' }, { t: 7.5, name: 'Il Sovrano parla' }, { t: 22, name: 'Silenzio' }, { t: 29, name: 'Chiusura' }],
     }],
   },
   { id: 'ep02', number: 2, title: 'Il Volto del Fato', synopsis: 'Il passato di Orvald a Kethra, il regime delle Case, i figli di Sira come ostaggi. Qualcosa di estraneo sfiora il cielo.', scenes: [] },
@@ -38,7 +43,7 @@ export const EPISODES: Episode[] = [
 export function findScene(id: string) { for (const e of EPISODES) for (const s of e.scenes) if (s.def.id === id) return s; return undefined; }
 
 /** TRAMA – guida in italiano ai personaggi e alla storia (tutto originale). */
-export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone', sira: 'La Cartografa', dorian: 'Il Custode', aldric: 'Il Gladiatore', naia: 'L\'Accordatrice', vesna: 'L\'Inquisitrice', brann: 'Il Generale', maelis: 'La Reggente', ines: 'La Pilota', bruno: 'Il Cambiato', kaa: 'La Cambiata', ruth: 'La Madre', cassian: 'Il Militante', hui: 'Il Maestro', lume: 'La Guaritrice', dax: 'Il Ladro', tobias: 'Il Ragazzino', lio: 'Il Figlio', nera: 'La Figlia' };
+export const TITLES: Record<string, string> = { valdrek: 'Il Sovrano', halcyon: 'L\'Armato', brontar: 'Il Tonante', filo: 'Il Funambolo', ilyara: 'La Testimone', sira: 'La Cartografa', dorian: 'Il Custode', aldric: 'Il Gladiatore', naia: 'L\'Accordatrice', vesna: 'L\'Inquisitrice', brann: 'Il Generale', maelis: 'La Reggente', ines: 'La Pilota', bruno: 'Il Cambiato', kaa: 'La Cambiata', ruth: 'La Madre', cassian: 'Il Militante', hui: 'Il Maestro', lume: 'La Guaritrice', dax: 'Il Ladro', tobias: 'Il Ragazzino', lio: 'Il Figlio', nera: 'La Figlia', ilse: 'Il Ricordo', anselm: 'Il Ricordo' };
 
 /** GUIDA AL CAST – ruolo, potere e colore di ogni personaggio, in parole semplici. */
 export const CAST: { name: string; title: string; role: string; power: string; color: string }[] = [

@@ -81,3 +81,5 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--acc)}
 .scenecard{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#0b0d15;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.scenecard h3{margin:.2em 0;color:var(--gold);font-family:Georgia,serif;font-weight:400;letter-spacing:.08em}
 @media(max-width:760px){.play,.biblegrid{grid-template-columns:1fr}.views .tall{grid-row:auto}.subs{font-size:calc(15px*var(--u)*2.2)}.titlecard b{font-size:calc(34px*var(--u)*1.6)}.vsel{width:100%}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+.plot{font-size:13px;color:#cbd2e6}.story{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-top:12px;max-width:90ch}.story p{margin:.5em 0;color:#cbd2e6;font-size:14px}
+.world{filter:saturate(1.12) contrast(1.05)}.grade::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,200,210,.10),transparent 45%,rgba(255,150,70,.10));mix-blend-mode:soft-light}

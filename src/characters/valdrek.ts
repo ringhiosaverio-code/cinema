@@ -187,10 +187,10 @@ export function valdrekArt(x: ArtCtx): Art {
         r.attr('eyeG' + s, 'transform', `translate(${f(pose.lookX * 2.2 + pose.headYaw * 1.2)} ${f(pose.lookY * 0.9 - pose.headNod * 0.6)})`);
         r.attr('eyeG' + s, 'opacity', f(clamp(eo * pulse * (0.55 + pose.power * 0.45 + (pose.browTilt < 0 ? -pose.browTilt * 0.25 : 0)))));
         r.attr('eyeLid' + s, 'y', f(101 - 8 - 0.2 + (1 - eo) * 11));
-        r.tf('slit' + s, `translate(${f(pose.brow * 0)} ${f(-pose.brow * 1.5)}) rotate(${f(k * -pose.browTilt * -11)} ${200 - k * 14.5} 101)`);
+        r.tf('slit' + s, `translate(${f(0)} ${f(-pose.brow * 1.5 - pose.browAsym * k * 1.6)}) rotate(${f(k * -pose.browTilt * -11)} ${200 - k * 14.5} 101)`);
       }
       const op = pose.mouthOpen;
-      r.tf('jaw', `translate(0 ${f(op * 3.4)})`);
+      r.tf('jaw', `translate(${f(pose.mouthSkew * 1.6)} ${f(op * 3.4)})`);
       r.attr('mGap', 'height', f(2 + op * 3.8));
       r.attr('mGlow', 'opacity', f(clamp(op * 0.95 + pose.power * 0.5) * (0.6 + 0.4 * pulse)));
       r.attr('mGlow', 'height', f(2.6 + op * 3.6));

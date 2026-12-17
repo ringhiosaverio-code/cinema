@@ -132,10 +132,10 @@ export function halcyonArt(x: ArtCtx): Art {
         // lid shutters from the top; squint raises from the bottom; browTilt rotates the segment
         r.attr('visL' + s, 'opacity', 1);
         r.attr('visL' + s, 'height', f(14 * (1 - eo) + pose.squint * 5));
-        r.tf('vis' + s, `translate(${f(pose.lookX * 1.5)} ${f(-pose.brow * 1.2)}) rotate(${f(k * -pose.browTilt * -9)} ${200 + (s === 'L' ? -14 : 14)} 102)`);
+        r.tf('vis' + s, `translate(${f(pose.lookX * 1.5)} ${f(-pose.brow * 1.2 - pose.browAsym * k * 1.4)}) rotate(${f(k * -pose.browTilt * -9)} ${200 + (s === 'L' ? -14 : 14)} 102)`);
       }
       const op = pose.mouthOpen;
-      r.tf('jaw', `translate(0 ${f(op * 3.6)})`);
+      r.tf('jaw', `translate(${f(pose.mouthSkew * 1.6)} ${f(op * 3.6)})`);
       r.attr('mGap', 'height', f(2 + op * 3.8));
       r.attr('mGlow', 'opacity', f(clamp(op * 1.0 + pose.power * 0.6) * flick));
       const pulse = 0.75 + Math.sin(t * 3.2) * 0.2 + pose.power * 0.4;

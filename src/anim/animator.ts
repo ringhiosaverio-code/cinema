@@ -6,6 +6,7 @@ import type { Rig } from '../rig/rig';
 import { expressionById, poseById } from './library';
 import { idleLayer } from './idle';
 import { LipSync } from './lipsync';
+import { applyLife } from './life';
 
 const ANG: PoseKey[] = ['shL', 'elL', 'wrL', 'shR', 'elR', 'wrR', 'headTilt', 'torsoTilt'];
 const PX: PoseKey[] = ['lean', 'bob', 'crouch', 'sit', 'spread', 'float'];
@@ -76,6 +77,7 @@ export class Animator {
       if (!m.active && t - this.lip.t0 > this.lip.ls.duration + 0.2) this.lip = undefined;
       else { p.mouthOpen = clamp(p.mouthOpen * 0.4 + m.open); p.mouthRound = clamp(p.mouthRound + m.round); p.breathBoost += m.active ? 0.2 : 0; }
     }
+    applyLife(p, t, this.id, p.mouthOpen, !!this.lip);
     p.eyeOpen = clamp(p.eyeOpen, 0, 1);
     this.rig.render(p, t);
     this.lastTime = t;

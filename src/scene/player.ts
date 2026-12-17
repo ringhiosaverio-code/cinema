@@ -4,12 +4,15 @@ import { renderFormantVoice, renderMusic } from '../audio/score';
 import { Tts } from '../audio/voice';
 import { getBible, onBibleChange } from '../bible/store';
 import { createRig } from '../characters';
+import { applyLife } from '../anim/life';
 import { clamp, noise, smooth } from '../core/math';
 import { sample } from '../core/tracks';
 import { addPose, makePose } from '../rig/pose';
 import type { Rig } from '../rig/rig';
 import { Cam, project } from './camera';
-import { DOOM_WORLD, renderHall, renderHallFx } from './hall';
+import { DOOM_WORLD } from './hall';
+import { renderHall, renderHallFx } from './hall';
+import { Hall3D } from './hall3d';
 import { renderPlanet, renderSpace } from './planet';
 import { D_END, D_START, PILOT, SceneDef } from './pilot';
 
@@ -24,6 +27,7 @@ export class ScenePlayer {
   onTick?: (t: number, playing: boolean) => void;
   onStatus?: (s: string) => void;
 
+  private gl!: HTMLCanvasElement; private hall3d: Hall3D | null = null;
   private bg!: HTMLCanvasElement; private fx!: HTMLCanvasElement; private bgc!: CanvasRenderingContext2D; private fxc!: CanvasRenderingContext2D;
   private world!: HTMLElement; private charBox!: HTMLElement; private stage!: HTMLElement;
   private flashEl!: HTMLElement; private titleEl!: HTMLElement; private lowerEl!: HTMLElement; private subsEl!: HTMLElement; private endEl!: HTMLElement; private fadeEl!: HTMLElement;
@@ -70,7 +74,7 @@ export class ScenePlayer {
     this.el.innerHTML = `
       <div class="stage" tabindex="0" aria-label="Scena: ${this.def.title}">
         <div class="world">
-          <canvas class="bg"></canvas><div class="charbox"></div><canvas class="fx"></canvas>
+          <canvas class="gl"></canvas><canvas class="bg"></canvas><div class="charbox"></div><canvas class="fx"></canvas>
         </div>
         <div class="grade"></div><div class="flash"></div><div class="fade"></div>
         <div class="bars top"></div><div class="bars bot"></div>
@@ -79,7 +83,9 @@ export class ScenePlayer {
       </div>`;
     const q = <T extends HTMLElement>(s: string) => this.el.querySelector(s) as T;
     this.stage = q('.stage'); this.world = q('.world');
-    this.bg = q('.bg'); this.fx = q('.fx'); this.charBox = q('.charbox');
+    this.gl = q('.gl'); this.bg = q('.bg');
+    try { this.hall3d = new Hall3D(this.gl); } catch (e) { console.warn('WebGL non disponibile, uso il fallback 2D', e); this.hall3d = null; this.gl.style.display = 'none'; }
+     this.fx = q('.fx'); this.charBox = q('.charbox');
     this.bgc = this.bg.getContext('2d')!; this.fxc = this.fx.getContext('2d')!;
     this.flashEl = q('.flash'); this.titleEl = q('.titlecard'); this.lowerEl = q('.lower'); this.subsEl = q('.subs'); this.endEl = q('.endcard'); this.fadeEl = q('.fade');
     this.rebuildRig();
@@ -99,6 +105,7 @@ export class ScenePlayer {
     this.dpr = Math.min(window.devicePixelRatio || 1, this.lowPerf ? 1 : 2);
     this.W = r.width; this.H = r.height;
     for (const c of [this.bg, this.fx]) { c.width = Math.round(this.W * this.dpr); c.height = Math.round(this.H * this.dpr); c.style.width = this.W + 'px'; c.style.height = this.H + 'px'; }
+    this.hall3d?.resize(this.W, this.H, this.dpr); this.gl.style.width = this.W + 'px'; this.gl.style.height = this.H + 'px';
     this.bgc.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.fxc.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.stage.style.setProperty('--u', this.W / 1280 + '');
     this.renderAt(this.t);
@@ -126,17 +133,25 @@ export class ScenePlayer {
     this.world.style.transform = `rotate(${cam.roll.toFixed(3)}deg) scale(1.03)`;
     this.bgc.save();
     if (inHall) {
-      renderHall(this.bgc, { cam, W, H, t, lit });
+      const near = clamp((cam.z - 53) / 5);
+      const blur = near > 0.05 ? `blur(${(near * 5).toFixed(1)}px)` : '';
+      if (this.hall3d) {
+        this.gl.style.display = ''; this.bg.style.display = 'none';
+        this.hall3d.render(cam, t, lit);
+        this.fxc.clearRect(0, 0, W, H);
+        this.gl.style.filter = blur;
+      } else {
+        this.bg.style.display = '';
+        renderHall(this.bgc, { cam, W, H, t, lit });
+        renderHallFx(this.fxc, { cam, W, H, t, lit });
+        this.bg.style.filter = blur;
+      }
       this.placeDoom(t, cam, lit);
-      renderHallFx(this.fxc, { cam, W, H, t, lit });
       this.doomGlow(t, cam);
       this.charBox.style.display = '';
-      // depth of field: close-ups blur the background/foreground, never the subject
-      const near = clamp((cam.z - 53) / 5);
-      this.bg.style.filter = near > 0.05 ? `blur(${(near * 5).toFixed(1)}px)` : '';
     } else {
       this.charBox.style.display = 'none';
-      this.bg.style.filter = '';
+      this.gl.style.display = 'none'; this.bg.style.display = ''; this.bg.style.filter = '';
       const pc = def.planetCam!;
       renderSpace(this.bgc, W, H, t, W * pc.cx.at(t), H * pc.cy.at(t), pc.zoom.at(t), 1);
       renderPlanet(this.bgc, W, H, t, pc.zoom.at(t), W * pc.cx.at(t), H * pc.cy.at(t));
@@ -176,6 +191,8 @@ export class ScenePlayer {
     // lip-sync from the dialogue
     const m = this.lip.at(t - D_START);
     if (m.active) { p.mouthOpen = clamp(m.open); p.mouthRound = m.round; p.breathBoost = 0.25; p.headNod += m.open * 0.03; }
+    applyLife(p, t, 'valdrek', p.mouthOpen, m.active);
+    p.eyeOpen = clamp(p.eyeOpen);
     return p;
   }
 

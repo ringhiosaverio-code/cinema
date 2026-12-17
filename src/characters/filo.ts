@@ -127,11 +127,11 @@ export function filoArt(x: ArtCtx): Art {
         const lw = pose.squint * 8 + Math.max(0, pose.browTilt) * 2;
         r.attr('low' + s, 'd', `M${f(cx - 16)} ${f(cy + 16)} L${f(cx + 16)} ${f(cy + 16)} L${f(cx + 16)} ${f(cy + 16 - lw)} Q${f(cx)} ${f(cy + 15 - lw - 2.4)} ${f(cx - 16)} ${f(cy + 16 - lw)}Z`);
         r.attr('pup' + s, 'transform', `translate(${f(pose.lookX * 4 + pose.headYaw * 1.5)} ${f(pose.lookY * 3)})`);
-        r.attr('lensG' + s, 'transform', `translate(0 ${f(-pose.brow * 1.5)})`);
+        r.attr('lensG' + s, 'transform', `translate(0 ${f(-pose.brow * 1.5 - pose.browAsym * (s === 'L' ? 1 : -1) * 1.8)})`);
       }
       // hidden mouth cue: crease reacts to open / smile
       const mo = pose.mouthOpen, sm = pose.mouthSmile;
-      r.attr('crease', 'd', `M${f(191 - mo * 1.5)} ${f(141 - sm * 2)} Q200 ${f(143 + mo * 7 + sm * 1)} ${f(209 + mo * 1.5)} ${f(141 - sm * 2)}`);
+      r.attr('crease', 'd', `M${f(191 - mo * 1.5)} ${f(141 - sm * 2 - pose.mouthSkew * 2)} Q200 ${f(143 + mo * 7 + sm * 1)} ${f(209 + mo * 1.5)} ${f(141 - sm * 2 + pose.mouthSkew * 2)}`);
       r.attr('crease', 'opacity', f(0.35 + mo * 0.5));
       const pulse = 0.8 + Math.sin(t * 4) * 0.2 + pose.power * 0.4;
       r.attr('emblem', 'opacity', f(clamp(pulse)));

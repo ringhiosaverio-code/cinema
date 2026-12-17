@@ -9,3 +9,11 @@ Sistema di character design + animazione cinematografica nel browser (Vite + Typ
 - `src/rig/` rig SVG parametrico (posa → fotogramma, funzione pura), `src/characters/` disegno dei 5 personaggi, `src/anim/` espressioni, pose, idle per stile, spring, lip-sync.
 - `src/scene/` motore scena (camera, sala del trono Canvas, pianeta), `pilot.ts` = scena dati-driven; `src/audio/` musica orchestrale procedurale (render offline) e voce.
 - `src/episodes/registry.ts` sistema episodi: ogni scena è un `SceneDef`.
+
+## Aggiornamento: sala 3D e storia
+
+- **Sala del trono in 3D reale** (`src/scene/hall3d.ts`, Three.js): pavimento riflettente, colonne scanalate, volte, finestre, bracieri con luci tremolanti, raggi di luce, bloom. Se WebGL non è disponibile il player ripiega sulla sala 2D (`hall.ts`).
+- **12 espressioni** per personaggio e livello "vita" (`src/anim/life.ts`): battiti di ciglia, saccadi dello sguardo, rughe dinamiche.
+- **Guida alla storia in italiano** (`STORY` in `src/episodes/registry.ts`): premessa e ruolo di ogni personaggio, mostrati in galleria e nella pagina Episodi.
+- I personaggi sono originali (Valdrek, Halcyon, Brontar, Filo, Ilyara): ispirati ad archetipi, senza usare personaggi o nomi protetti.
+- Limiti noti: viste laterali/3-4 parametriche; Valdrek è un overlay SVG 2D sulla scena 3D; voce TTS del browser non testata su telefoni reali.

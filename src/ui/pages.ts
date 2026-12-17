@@ -5,7 +5,7 @@ import { Tts } from '../audio/voice';
 import { DEFAULT_BIBLE } from '../bible/bible';
 import { exportBible, getBible, importOverrides, isModified, onBibleChange, resetAll, resetCharacter, setColor } from '../bible/store';
 import { CHAR_IDS, CharId } from '../bible/types';
-import { EPISODES, findScene } from '../episodes/registry';
+import { EPISODES, STORY, findScene } from '../episodes/registry';
 import { CHAPTERS, ScenePlayer, VoiceMode } from '../scene/player';
 import { COSTUME_BOX, FACE_BOX, PORTRAIT_BOX, FULL, liveRig, setBox, staticRig } from './mount';
 import { onFrame } from './loop';
@@ -29,12 +29,12 @@ export function galleryPage(root: HTMLElement): Cleanup {
     off.splice(0).forEach(f => f());
     root.innerHTML = `
       <section class="hero"><h1>Galleria dei personaggi</h1>
-      <p>Cinque personaggi originali, animati dal vivo: ognuno con la propria firma di movimento. Tocca una scheda per il Character Design completo.</p></section>
+      <p>Cinque personaggi originali, animati dal vivo: ognuno con la propria firma di movimento. Tocca una scheda per il Character Design completo.</p><details open class="story"><summary>La storia in breve</summary><p>${STORY.premise}</p></details></section>
       <div class="cards">${CHAR_IDS.map(id => { const b = getBible(id); return `
         <a class="card" href="#/character/${id}" aria-label="Scheda di ${b.name}">
           <div class="cardfig" data-live="${id}"></div>
           <div class="cardtxt"><h2>${b.name}</h2><p class="role">${b.role}</p><p class="tag">“${b.tagline}”</p>
-          <p class="mot"><b>${labelStyle(b.motion.style)}</b> — ${b.motion.summary}</p>
+          <p class="plot">${STORY.roles[id]}</p>
           <div class="sw">${b.swatches.slice(0, 6).map(s => `<i style="background:${b.colors[s.key]}" title="${s.label}"></i>`).join('')}</div></div>
         </a>`; }).join('')}</div>`;
     const lives = CHAR_IDS.map(id => { const host = root.querySelector(`[data-live="${id}"]`) as HTMLElement; return liveRig(host, id, id === 'ilyara' ? [0, 0, 400, 800] : FULL); });
@@ -261,7 +261,7 @@ export function biblePage(root: HTMLElement): Cleanup {
 // ============================================================ EPISODES
 export function episodesPage(root: HTMLElement): Cleanup {
   root.innerHTML = `
-    <h1>Sistema episodi</h1>
+    <h1>Sistema episodi</h1><p class="note">${STORY.premise}</p>
     <p class="note">Ogni scena è un oggetto dati (<code>SceneDef</code>): tracce di camera, luce, posa e dialogo. Il player, le inquadrature, i sottotitoli e l’audio funzionano per qualunque scena registrata; i personaggi vengono sempre letti dalla Character Bible, quindi una modifica al volto, ai colori o al costume si riflette in tutte le scene.</p>
     ${EPISODES.map(e => `<section class="ep"><h2>Episodio ${e.number} — ${e.title}</h2><p>${e.synopsis}</p>
       ${e.scenes.map(s => `<article class="scenecard"><div><h3>${s.def.title}</h3><p>${s.logline}</p><p class="small">Durata ${s.def.duration} s · Cast: ${s.cast.map(c => getBible(c).name).join(', ')}</p>

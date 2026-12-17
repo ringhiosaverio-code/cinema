@@ -11,9 +11,9 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     id: 'valdrek', name: 'Valdrek', alias: 'L\'Imperatore Cavo · Sovrano del Mondo Fratturato',
     role: 'Archetipo: il Sovrano / Antagonista', tagline: 'Un trono costruito sulle ceneri di tutti i mondi.',
     colors: {
-      cloak: '#3b3b9a', cloakDark: '#0f1038', cloakLining: '#1a1550', collar: '#2d2d82',
-      tunic: '#24242f', armor: '#3d4454', armorDark: '#151821', armorLight: '#a3b0cc',
-      gold: '#b9894a', mask: '#c69c5e', maskDark: '#5a4124', eyeGlow: '#6ff2e6',
+      cloak: '#4a42d0', cloakDark: '#0f1038', cloakLining: '#1a1550', collar: '#3a33ae',
+      tunic: '#24242f', armor: '#4a5675', armorDark: '#151821', armorLight: '#a3b0cc',
+      gold: '#b9894a', mask: '#e0b366', maskDark: '#5a4124', eyeGlow: '#6ff2e6',
       leather: '#14121a', sigil: '#e0b068', energy: '#3ff0dc',
     },
     swatches: [
@@ -35,8 +35,8 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     id: 'halcyon', name: 'Halcyon', alias: 'Unità Prisma · Esoscheletro sperimentale',
     role: 'Archetipo: il Genio tecnologico', tagline: 'Se il mondo si piega, si ricalibra.',
     colors: {
-      shell: '#e6ecf5', shellDark: '#7c889d', shellLight: '#ffffff', cobalt: '#1f50d8', cobaltDark: '#08195e', cobaltLight: '#6a92ff',
-      amber: '#ffb040', glow: '#ffe2a8', core: '#ffc765', metalDark: '#12141b', joint: '#252a37', repulsor: '#ffd890',
+      shell: '#e6ecf5', shellDark: '#7c889d', shellLight: '#ffffff', cobalt: '#2b5cff', cobaltDark: '#08195e', cobaltLight: '#6a92ff',
+      amber: '#ffb228', glow: '#ffe2a8', core: '#ffc765', metalDark: '#12141b', joint: '#252a37', repulsor: '#ffd890',
     },
     swatches: [
       { key: 'shell', label: 'Guscio perla' }, { key: 'shellDark', label: 'Ombra guscio' },
@@ -57,8 +57,8 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     id: 'brontar', name: 'Brontar', alias: 'Il Tonante · Campione delle Tempeste',
     role: 'Archetipo: il Dio guerriero', tagline: 'Il tuono non chiede il permesso.',
     colors: {
-      skin: '#bd8157', skinShadow: '#6f3f24', skinLight: '#e9b088', hair: '#dfe6ef', hairDark: '#8793a8',
-      beard: '#cfd7e2', cape: '#244aa8', capeDark: '#0a1a48', armor: '#8c6c3a', armorDark: '#2c2217',
+      skin: '#cc8a5a', skinShadow: '#6f3f24', skinLight: '#e9b088', hair: '#dfe6ef', hairDark: '#8793a8',
+      beard: '#cfd7e2', cape: '#2d5be0', capeDark: '#0a1a48', armor: '#8c6c3a', armorDark: '#2c2217',
       armorLight: '#e5c780', leather: '#2f2118', gold: '#f0bf4c', suit: '#1b1e28', lightning: '#ffe27a', paint: '#e8f0ff',
     },
     swatches: [
@@ -80,7 +80,7 @@ export const DEFAULT_BIBLE: Record<string, CharacterBible> = {
     id: 'filo', name: 'Filo', alias: 'Il Tessitore · Acrobata della rete',
     role: 'Archetipo: l\'Eroe acrobata', tagline: 'Qualunque mondo cada, lui trova dove aggrapparsi.',
     colors: {
-      suit: '#12131a', suitLight: '#2f3445', suitDark: '#050509', emerald: '#13b97b', emeraldDark: '#054d37', emeraldLight: '#70f5c0',
+      suit: '#12131a', suitLight: '#2f3445', suitDark: '#050509', emerald: '#12d98f', emeraldDark: '#054d37', emeraldLight: '#70f5c0',
       lens: '#ffd35c', lensRim: '#06070b', thread: '#8ff7cf', boot: '#0c5b42', band: '#8c97ad',
     },
     swatches: [

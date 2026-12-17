@@ -106,6 +106,14 @@ export function humanFace(x: ArtCtx, o: HumanFaceOpts): HeadParts {
       <path id="${N('lipL')}" fill="none" stroke="${mix(o.lip, o.skinLight, 0.25)}" stroke-width="3.6" stroke-linecap="round" opacity=".95"/>
     </g>
     ${mustache}
+    <g id="${N('wr')}" fill="none" stroke="${o.skinShadow}" stroke-linecap="round" stroke-width="1.3">
+      <path id="${N('crowL')}" d="M${CX - ex - 15} ${ey - 1} l-5 -3 M${CX - ex - 15} ${ey + 2} l-6 0 M${CX - ex - 14} ${ey + 5} l-5 3"/>
+      <path id="${N('crowR')}" d="M${CX + ex + 15} ${ey - 1} l5 -3 M${CX + ex + 15} ${ey + 2} l6 0 M${CX + ex + 14} ${ey + 5} l5 3"/>
+      <path id="${N('nasoL')}" d="M${CX - 9} ${CY + 14} Q${CX - 15} ${CY + 24} ${CX - 14} ${my - 3}"/>
+      <path id="${N('nasoR')}" d="M${CX + 9} ${CY + 14} Q${CX + 15} ${CY + 24} ${CX + 14} ${my - 3}"/>
+      <path id="${N('fore')}" d="M${CX - 17} ${ey - 24} q17 -4 34 0 M${CX - 14} ${ey - 28} q14 -3 28 0"/>
+      <path id="${N('frown')}" d="M${CX - 4} ${ey - 13} l0 -7 M${CX + 4} ${ey - 13} l0 -7"/>
+    </g>
     <path d="M${CX - 4} ${my + (o.beard ? 12 : 11)} q4 2 8 0" stroke="${o.skinShadow}" opacity=".35" fill="none" stroke-width="1.6"/>`;
 
   const update = (r: Rig, pose: Pose, t: number) => {
@@ -129,27 +137,32 @@ export function humanFace(x: ArtCtx, o: HumanFaceOpts): HeadParts {
       // brows
       const ix = cx + inner * eyeW * -0.0;
       const bIn = cx + inner * 11, bOut = cx - inner * 13;
-      const bY = ey - 13.5 - pose.brow * 5.2 - (o.ethereal ? 99 : 0);
+      const bY = ey - 13.5 - pose.brow * 5.2 - pose.browAsym * (s === 'L' ? 1 : -1) * 3.6;
       const bInY = bY + pose.browTilt * -4.4 - (pose.brow < 0 ? 0 : 0);
       const bOutY = bY + pose.browTilt * 1.8 + 1.2;
       const bMidY = Math.min(bInY, bOutY) - 2.4 - pose.brow * 1.4;
       void ix;
       r.attr('brow' + s, 'd', o.ethereal ? '' : `M${f(bIn)} ${f(bInY)} Q${f((bIn + bOut) / 2)} ${f(bMidY)} ${f(bOut)} ${f(bOutY)}`);
     }
+    const E = o.ethereal ? 0.3 : 1, sm0 = pose.mouthSmile;
+    r.attr('crowL', 'opacity', f(clamp(pose.squint * 0.8 + Math.max(0, sm0) * 0.9) * 0.8 * E)); r.attr('crowR', 'opacity', f(clamp(pose.squint * 0.8 + Math.max(0, sm0) * 0.9) * 0.8 * E));
+    const nz = clamp(Math.abs(sm0) * 0.7 + (pose.browTilt < -0.3 ? 0.3 : 0)) * 0.75 * E;
+    r.attr('nasoL', 'opacity', f(nz)); r.attr('nasoR', 'opacity', f(nz));
+    r.attr('fore', 'opacity', f(clamp(pose.brow) * 0.8 * E)); r.attr('frown', 'opacity', f(clamp(-pose.brow * 0.7 - pose.browTilt * 0.7) * 0.9 * E));
     // mouth
     const W = (13 + pose.mouthSmile * 2.2) * (1 - 0.34 * pose.mouthRound) + pose.mouthOpen * 0.5;
     const yc = my + 1, sm = pose.mouthSmile * 3.6, op = pose.mouthOpen * 10.5;
     const xl = CX - W, xr = CX + W;
-    const cy = yc - sm;
-    const up = `M${f(xl)} ${f(cy)} Q${f(CX - W * 0.5)} ${f(yc - 2.6 - op * 0.08)} ${f(CX)} ${f(yc - 2.2)} Q${f(CX + W * 0.5)} ${f(yc - 2.6 - op * 0.08)} ${f(xr)} ${f(cy)}`;
-    const low = `Q${f(CX + W * 0.55)} ${f(yc + op + 3.6 + pose.mouthRound * 1.5 - sm * 0.5)} ${f(CX)} ${f(yc + op + 4.2 + pose.mouthRound * 1.5)} Q${f(CX - W * 0.55)} ${f(yc + op + 3.6 + pose.mouthRound * 1.5 - sm * 0.5)} ${f(xl)} ${f(cy)}`;
+    const cy = yc - sm, cyl = cy - pose.mouthSkew * 2.8, cyr = cy + pose.mouthSkew * 2.8;
+    const up = `M${f(xl)} ${f(cyl)} Q${f(CX - W * 0.5)} ${f(yc - 2.6 - op * 0.08)} ${f(CX)} ${f(yc - 2.2)} Q${f(CX + W * 0.5)} ${f(yc - 2.6 - op * 0.08)} ${f(xr)} ${f(cyr)}`;
+    const low = `Q${f(CX + W * 0.55)} ${f(yc + op + 3.6 + pose.mouthRound * 1.5 - sm * 0.5)} ${f(CX)} ${f(yc + op + 4.2 + pose.mouthRound * 1.5)} Q${f(CX - W * 0.55)} ${f(yc + op + 3.6 + pose.mouthRound * 1.5 - sm * 0.5)} ${f(xl)} ${f(cyl)}`;
     r.attr('mouthIn', 'd', up + low + 'Z');
     r.attr('mouthClipP', 'd', up + low + 'Z');
     r.attr('mouthIn', 'opacity', op > 0.4 ? 1 : 0);
     r.attr('teeth', 'y', f(yc - 3)); r.attr('teeth', 'width', 40); r.attr('teeth', 'height', f(Math.min(op, 4.2)));
     r.attr('lipU', 'd', up);
     const lowY = yc + op + 4.2 + pose.mouthRound * 1.5;
-    r.attr('lipL', 'd', `M${f(xr - 2)} ${f(cy + 1.2)} Q${f(CX + W * 0.55)} ${f(lowY - 0.6 - sm * 0.5)} ${f(CX)} ${f(lowY)} Q${f(CX - W * 0.55)} ${f(lowY - 0.6 - sm * 0.5)} ${f(xl + 2)} ${f(cy + 1.2)}`);
+    r.attr('lipL', 'd', `M${f(xr - 2)} ${f(cyr + 1.2)} Q${f(CX + W * 0.55)} ${f(lowY - 0.6 - sm * 0.5)} ${f(CX)} ${f(lowY)} Q${f(CX - W * 0.55)} ${f(lowY - 0.6 - sm * 0.5)} ${f(xl + 2)} ${f(cyl + 1.2)}`);
   };
   return { back, face, front: '', defs, update };
 }

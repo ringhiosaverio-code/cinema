@@ -3,6 +3,7 @@ import { clamp, noise, TAU } from '../core/math';
 import { Pose } from './pose';
 import { f } from './svg';
 
+const RIM: Record<string, string> = { valdrek: '#7ff7ea', halcyon: '#ffe0a8', brontar: '#ffe9a0', filo: '#9bffd8', ilyara: '#ffffff' };
 export const SH_Y = 198;      // shoulder joint y
 export const HIP_Y = 420;     // hip joint y (standing)
 export const FLOOR_Y = 770;
@@ -70,11 +71,16 @@ export class Rig {
     this.svg.setAttribute('aria-label', opts.title ?? bible.name);
     this.svg.style.overflow = 'visible';
     this.svg.innerHTML = `
-      <defs>${a.defs.replace(/<(linearGradient|radialGradient) id="([^"]+)"/g, (m, t, n) => n.startsWith(p) ? m : `<${t} id="${p}${n}"`)}</defs>
+      <defs><filter id="${p}grade" x="-20%" y="-10%" width="140%" height="120%" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="1.22" result="s"/>
+        <feComponentTransfer in="s" result="c"><feFuncR type="linear" slope="1.07" intercept="-0.025"/><feFuncG type="linear" slope="1.07" intercept="-0.025"/><feFuncB type="linear" slope="1.07" intercept="-0.02"/></feComponentTransfer>
+        <feOffset in="SourceAlpha" dx="-2.2" dy="-2.2" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="edge"/>
+        <feFlood flood-color="${RIM[bible.id] ?? '#fff'}" flood-opacity=".75"/><feComposite in2="edge" operator="in" result="rim"/>
+        <feMerge><feMergeNode in="c"/><feMergeNode in="rim"/></feMerge></filter>${a.defs.replace(/<(linearGradient|radialGradient) id="([^"]+)"/g, (m, t, n) => n.startsWith(p) ? m : `<${t} id="${p}${n}"`)}</defs>
       <g ${I('fxBack')}>
         ${a.hover ? '' : `<ellipse ${I('shadow')} cx="200" cy="776" rx="96" ry="9" fill="#000" opacity=".38"/>`}${a.fxBack ?? ''}
       </g>
-      <g ${I('yaw')}>
+      <g ${I('yaw')} filter="url(#${p}grade)">
         ${cape}
         ${a.back ?? ''}
         <g ${I('legs')}>${leg('L')}${leg('R')}</g>

@@ -5,7 +5,7 @@ export interface Pose {
   headYaw: number; headTilt: number; headNod: number;
   lookX: number; lookY: number;
   eyeOpen: number; squint: number; brow: number; browTilt: number;
-  mouthOpen: number; mouthSmile: number; mouthRound: number;
+  mouthOpen: number; mouthSmile: number; mouthRound: number; mouthSkew: number; browAsym: number;
   shL: number; elL: number; wrL: number; shR: number; elR: number; wrR: number;
   gripL: number; gripR: number;
   power: number; wind: number; breathBoost: number;
@@ -19,7 +19,7 @@ export const NEUTRAL: Pose = {
   headYaw: 0, headTilt: 0, headNod: 0,
   lookX: 0, lookY: 0,
   eyeOpen: 1, squint: 0, brow: 0, browTilt: 0,
-  mouthOpen: 0, mouthSmile: 0, mouthRound: 0,
+  mouthOpen: 0, mouthSmile: 0, mouthRound: 0, mouthSkew: 0, browAsym: 0,
   shL: 8, elL: -10, wrL: 0, shR: 8, elR: -10, wrR: 0,
   gripL: 0.3, gripR: 0.3,
   power: 0, wind: 0.3, breathBoost: 0,

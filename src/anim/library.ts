@@ -12,6 +12,10 @@ export const EXPRESSIONS: Named[] = [
   { id: 'surprise', label: 'Sorpresa', pose: { brow: 1, mouthOpen: 0.75, mouthRound: 0.85, browTilt: 0.2, eyeOpen: 1 } },
   { id: 'sad', label: 'Tristezza', pose: { brow: -0.15, browTilt: 0.9, mouthSmile: -0.85, eyeOpen: 0.72, headNod: 0.45 } },
   { id: 'determined', label: 'Determinazione', pose: { brow: -0.25, browTilt: -0.65, squint: 0.3, mouthSmile: -0.2, headNod: 0.15 } },
+  { id: 'contempt', label: 'Disprezzo', pose: { mouthSkew: 0.9, mouthSmile: 0.3, browAsym: 0.9, brow: -0.1, squint: 0.35, headTilt: -3, headNod: 0.1 } },
+  { id: 'fear', label: 'Paura', pose: { brow: 0.9, browTilt: 0.9, mouthOpen: 0.4, mouthSmile: -0.5, eyeOpen: 1, headNod: 0.2, lookX: 0.6 } },
+  { id: 'joy', label: 'Gioia', pose: { mouthSmile: 1, mouthOpen: 0.3, brow: 0.35, squint: 0.5, headTilt: 3 } },
+  { id: 'suspicious', label: 'Sospetto', pose: { browAsym: 1, squint: 0.4, mouthSkew: -0.4, browTilt: -0.3, lookX: -0.5, headYaw: 0.1 } },
   { id: 'shout', label: 'Grido', pose: { mouthOpen: 1, brow: -0.45, browTilt: -0.85, squint: 0.45, power: 0.8 } },
 ];
 

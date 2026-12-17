@@ -8,6 +8,10 @@ import type { Cam } from './camera';
 export interface SubtitleCue { t0: number; t1: number; who: string; text: string }
 export interface SceneDef {
   id: string; title: string; duration: number;
+  /** protagonist of the shot (Bible id, default 'valdrek'), its world anchor (feet/seat) and neutral pose */
+  char?: string; anchor?: { x: number; y: number; z: number }; base?: Record<string, number>;
+  /** music cue: moment of the light 'hit' (default 18.7) and lip-sync end (default D_END) */
+  ignite?: number; dEnd?: number;
   world: 'hall' | 'planet';
   /** cross-fade point between the hall and the planet panorama */
   worldSwitch?: number;

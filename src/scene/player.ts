@@ -14,7 +14,7 @@ import { DOOM_WORLD } from './hall';
 import { renderHall, renderHallFx } from './hall';
 import { Hall3D } from './hall3d';
 import { renderPlanet, renderSpace } from './planet';
-import { D_END, D_START, PILOT, SceneDef } from './pilot';
+import { D_END, SceneDef } from './pilot';
 
 export type VoiceMode = 'auto' | 'tts' | 'formant' | 'off';
 export const CHAPTERS: [number, string][] = [[0, 'Panoramica'], [5, 'Avanzata'], [11.5, 'Primo piano'], [15.5, 'Il risveglio'], [18.7, 'La luce'], [20, 'Il regno'], [25.7, 'Il discorso'], [38.6, 'Il pianeta']];
@@ -46,7 +46,7 @@ export class ScenePlayer {
   private lowPerf = false;
   private frameTimes: number[] = [];
 
-  constructor(root: HTMLElement, public def: SceneDef = PILOT) {
+  constructor(root: HTMLElement, public def: SceneDef) {
     this.el = root;
     const dlg = def.dialogue;
     this.lip = new LipSync(dlg.text, estimateSpeech(dlg.text, dlg.rate + 0.12));
@@ -58,6 +58,9 @@ export class ScenePlayer {
     this.renderAt(0);
   }
 
+  private get cid() { return this.def.char ?? 'valdrek'; }
+  private get dStart() { return this.def.dialogue.t0; }
+
   private buildSentences() {
     const { text } = this.def.dialogue;
     const parts = text.match(/[^.!?]+[.!?]/g) ?? [text];
@@ -65,9 +68,9 @@ export class ScenePlayer {
     this.sentences = parts.map(p => {
       const start = text.indexOf(p, idx); idx = start + p.length;
       const a = this.lip.charTime[start] ?? 0, b = this.lip.charTime[Math.min(idx, this.lip.charTime.length - 1)] ?? this.lip.duration;
-      return { t0: D_START + a, t1: D_START + b + 0.35, text: p.trim() };
+      return { t0: this.dStart + a, t1: this.dStart + b + 0.35, text: p.trim() };
     });
-    this.sentences[this.sentences.length - 1].t1 = D_START + this.lip.duration + 0.9;
+    this.sentences[this.sentences.length - 1].t1 = this.dStart + this.lip.duration + 0.9;
   }
 
   private build() {
@@ -93,7 +96,7 @@ export class ScenePlayer {
 
   private rebuildRig() {
     this.charBox.innerHTML = '';
-    this.rig = createRig('valdrek');
+    this.rig = createRig(this.cid as any);
     this.rig.svg.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:800px;transform-origin:0 0;overflow:visible';
     this.charBox.appendChild(this.rig.svg);
     if (this.W) this.renderAt(this.t);
@@ -133,7 +136,7 @@ export class ScenePlayer {
     this.world.style.transform = `rotate(${cam.roll.toFixed(3)}deg) scale(1.03)`;
     this.bgc.save();
     if (inHall) {
-      const near = clamp((cam.z - 53) / 5);
+      const near = clamp((cam.z - ((this.def.anchor?.z ?? 60) - 7)) / 5);
       const blur = near > 0.05 ? `blur(${(near * 5).toFixed(1)}px)` : '';
       if (this.hall3d) {
         this.gl.style.display = ''; this.bg.style.display = 'none';
@@ -147,7 +150,7 @@ export class ScenePlayer {
         this.bg.style.filter = blur;
       }
       this.placeDoom(t, cam, lit);
-      this.doomGlow(t, cam);
+      if (this.cid === 'valdrek') this.doomGlow(t, cam);
       this.charBox.style.display = '';
     } else {
       this.charBox.style.display = 'none';
@@ -185,23 +188,23 @@ export class ScenePlayer {
   private doomPose(t: number) {
     const d = this.def.doom;
     const tr = sample(d.pose, t);
-    const style = getBible('valdrek').motion.style;
-    let p = addPose(makePose({ sit: 1, spread: 8 }, tr as any), idleLayer(style, t, 0.8));
+    const style = getBible(this.cid as any).motion.style;
+    let p = addPose(makePose((this.def.base ?? { sit: 1, spread: 8 }) as any, tr as any), idleLayer(style, t, 0.8));
     p.wind = d.wind.at(t);
     // lip-sync from the dialogue
-    const m = this.lip.at(t - D_START);
+    const m = this.lip.at(t - this.dStart);
     if (m.active) { p.mouthOpen = clamp(m.open); p.mouthRound = m.round; p.breathBoost = 0.25; p.headNod += m.open * 0.03; }
-    applyLife(p, t, 'valdrek', p.mouthOpen, m.active);
+    applyLife(p, t, this.cid as any, p.mouthOpen, m.active);
     p.eyeOpen = clamp(p.eyeOpen);
     return p;
   }
 
   private doomXform(cam: Cam) {
-    const w = DOOM_WORLD;
+    const a = this.def.anchor; const w = a ? { ...DOOM_WORLD, ...a } : DOOM_WORLD;
     const pr = project(cam, this.W, this.H, w.x, w.y, w.z);
     if (!pr) return null;
     const kk = w.pxToWorld * pr.k;
-    return { kk, ox: pr.sx - 200 * kk, oy: pr.sy - 772 * kk, pr };
+    return { kk, ox: pr.sx - 200 * kk, oy: pr.sy - (this.def.anchor ? 770 : 772) * kk, pr };
   }
 
   private placeDoom(t: number, cam: Cam, lit: number) {
@@ -256,9 +259,9 @@ export class ScenePlayer {
     if (this.ac && this.music) return;
     this.onStatus?.('Preparazione dell’audio orchestrale…');
     this.ac ??= new (window.AudioContext || (window as any).webkitAudioContext)();
-    const cues = { dStart: D_START, dEnd: D_END, flashIgnite: 18.7, flashEnd: this.def.worldSwitch ?? 38.6, duration: this.def.duration };
+    const cues = { dStart: this.dStart, dEnd: this.def.dEnd ?? D_END, flashIgnite: this.def.ignite ?? 18.7, flashEnd: this.def.worldSwitch ?? (this.def.duration - 1.5), duration: this.def.duration };
     this.music ??= await renderMusic(cues);
-    this.formant ??= await renderFormantVoice(this.lip, D_START, this.lip.duration);
+    this.formant ??= await renderFormantVoice(this.lip, this.dStart, this.lip.duration);
     this.onStatus?.('');
   }
 
@@ -281,7 +284,7 @@ export class ScenePlayer {
       this.formantSrc = ac.createBufferSource(); this.formantSrc.buffer = this.formant; this.formantSrc.connect(this.formantGain); this.formantGain.connect(this.masterGain);
       this.formantSrc.start(0, at);
     }
-    this.ttsStarted = at > D_START + 0.2;     // seeking inside the line: stay silent (subtitles continue)
+    this.ttsStarted = at > this.dStart + 0.2;     // seeking inside the line: stay silent (subtitles continue)
   }
   private stopAudio() {
     try { this.musicSrc?.stop(); } catch { /* */ } try { this.formantSrc?.stop(); } catch { /* */ }
@@ -329,13 +332,13 @@ export class ScenePlayer {
   }
 
   private maybeSpeak() {
-    if (this.ttsStarted || this.t < D_START || this.resolvedVoice !== 'tts' || this.muted) return;
+    if (this.ttsStarted || this.t < this.dStart || this.resolvedVoice !== 'tts' || this.muted) return;
     this.ttsStarted = true;
     const d = this.def.dialogue, t0 = this.t;
     this.lip.offset = 0;
     this.tts.speak(d.text, {
       rate: d.rate, pitch: d.pitch, volume: 1,
-      onBoundary: i => this.lip.syncBoundary(i, this.t - D_START + (this.t - t0) * 0),
+      onBoundary: i => this.lip.syncBoundary(i, this.t - this.dStart + (this.t - t0) * 0),
     });
   }
 

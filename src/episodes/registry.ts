@@ -23,6 +23,11 @@ export const EPISODES: Episode[] = [
       ],
     }],
   },
+  { id: 'ep02', number: 2, title: 'La Resistenza', synopsis: 'Nelle terre di confine di Mosaica, Tuonante e Corazza si ritrovano. Lui è legato a un giuramento, lei ha un piano: trovare le cuciture tra i mondi fusi, i punti in cui Re Cenere può essere colpito.', scenes: [] },
+  { id: 'ep03', number: 3, title: 'Il Varco', synopsis: 'Ragnatela attraversa da solo la sala del trono per rubare una mappa delle cuciture. Incontra Onnisciente, che lo osserva senza intervenire e gli lascia una domanda: chi ha davvero provocato il collasso?', scenes: [] },
+  { id: 'ep04', number: 4, title: 'Il Prezzo della Pace', synopsis: 'Re Cenere mostra ai prigionieri il suo mondo: nessuno ha fame, nessuno muore. Ma ogni cucitura regge perché un universo intero è stato dimenticato. Gli eroi si dividono tra chi accetta e chi no.', scenes: [] },
+  { id: 'ep05', number: 5, title: 'Cuciture', synopsis: 'La resistenza attacca tre cuciture insieme. Corazza scopre che separare i mondi li distruggerebbe. Brontar rompe il suo giuramento per proteggere un villaggio che non è il suo.', scenes: [] },
+  { id: 'ep06', number: 6, title: 'Cenere e Alba', synopsis: 'Lo scontro finale nella sala del trono. Onnisciente rivela la verità sul collasso e offre una scelta: ricucire tutto o lasciare che ogni mondo torni a essere se stesso, a un costo. Re Cenere deve decidere se è un sovrano o un custode.', scenes: [] },
 ];
 export function findScene(id: string) { for (const e of EPISODES) for (const s of e.scenes) if (s.def.id === id) return s; return undefined; }
 

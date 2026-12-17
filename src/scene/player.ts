@@ -1,6 +1,6 @@
 import { LipSync, estimateSpeech } from '../anim/lipsync';
 import { idleLayer } from '../anim/idle';
-import { renderFormantVoice, renderMusic } from '../audio/score';
+import { renderFormantLines, renderMusic } from '../audio/score';
 import { Tts } from '../audio/voice';
 import { getBible, onBibleChange } from '../bible/store';
 import { createRig } from '../characters';
@@ -14,7 +14,9 @@ import { DOOM_WORLD } from './hall';
 import { renderHall, renderHallFx } from './hall';
 import { Hall3D } from './hall3d';
 import { renderPlanet, renderSpace } from './planet';
-import { D_END, SceneDef } from './pilot';
+import { D_END, SceneDef, Move } from './pilot';
+import { Vetrata3D } from './vetrata3d';
+import type { Set3D } from './set3d';
 
 export type VoiceMode = 'auto' | 'tts' | 'formant' | 'off';
 export const CHAPTERS: [number, string][] = [[0, 'Panoramica'], [5, 'Avanzata'], [11.5, 'Primo piano'], [15.5, 'Il risveglio'], [18.7, 'La luce'], [20, 'Il regno'], [25.7, 'Il discorso'], [38.6, 'Il pianeta']];
@@ -27,7 +29,7 @@ export class ScenePlayer {
   onTick?: (t: number, playing: boolean) => void;
   onStatus?: (s: string) => void;
 
-  private gl!: HTMLCanvasElement; private hall3d: Hall3D | null = null;
+  private gl!: HTMLCanvasElement; private hall3d: Set3D | null = null;
   private bg!: HTMLCanvasElement; private fx!: HTMLCanvasElement; private bgc!: CanvasRenderingContext2D; private fxc!: CanvasRenderingContext2D;
   private world!: HTMLElement; private charBox!: HTMLElement; private stage!: HTMLElement;
   private flashEl!: HTMLElement; private titleEl!: HTMLElement; private lowerEl!: HTMLElement; private subsEl!: HTMLElement; private endEl!: HTMLElement; private fadeEl!: HTMLElement;
@@ -35,22 +37,23 @@ export class ScenePlayer {
   private extraRigs: { rig: Rig; e: NonNullable<SceneDef['extras']>[number] }[] = [];
   private W = 0; private H = 0; private dpr = 1;
   private raf = 0; private last = 0;
-  private lip: LipSync;
+  private lines: { t0: number; char: string; who: string; text: string; rate: number; pitch: number; kind: 'm' | 'f'; f0: number; ls: LipSync }[] = [];
+  private spoken = new Set<number>();
+  private shadowEls: HTMLElement[] = [];
   private tts = new Tts();
   private ac: AudioContext | null = null;
   private music: AudioBuffer | null = null; private formant: AudioBuffer | null = null;
   private musicSrc: AudioBufferSourceNode | null = null; private formantSrc: AudioBufferSourceNode | null = null;
   private masterGain: GainNode | null = null; private formantGain: GainNode | null = null;
-  private spoke = false; private ttsStarted = false;
-  private sentences: { t0: number; t1: number; text: string }[] = [];
+  private sentences: { t0: number; t1: number; text: string; who: string }[] = [];
   private disposers: (() => void)[] = [];
   private lowPerf = false;
   private frameTimes: number[] = [];
 
   constructor(root: HTMLElement, public def: SceneDef) {
     this.el = root;
-    const dlg = def.dialogue;
-    this.lip = new LipSync(dlg.text, estimateSpeech(dlg.text, dlg.rate + 0.12));
+    const src = def.lines ?? [{ ...def.dialogue, char: def.char ?? 'valdrek' }];
+    this.lines = src.map(l => ({ ...l, kind: l.kind ?? 'm', f0: l.f0 ?? 74, ls: new LipSync(l.text, estimateSpeech(l.text, l.rate + 0.12)) }));
     this.buildSentences();
     this.build();
     this.disposers.push(onBibleChange(() => this.rebuildRig()));
@@ -60,18 +63,30 @@ export class ScenePlayer {
   }
 
   private get cid() { return this.def.char ?? 'valdrek'; }
-  private get dStart() { return this.def.dialogue.t0; }
+  private get dStart() { return this.lines[0].t0; }
+  private get dEndAll() { const l = this.lines[this.lines.length - 1]; return l.t0 + l.ls.duration; }
 
   private buildSentences() {
-    const { text } = this.def.dialogue;
-    const parts = text.match(/[^.!?]+[.!?]/g) ?? [text];
-    let idx = 0;
-    this.sentences = parts.map(p => {
-      const start = text.indexOf(p, idx); idx = start + p.length;
-      const a = this.lip.charTime[start] ?? 0, b = this.lip.charTime[Math.min(idx, this.lip.charTime.length - 1)] ?? this.lip.duration;
-      return { t0: this.dStart + a, t1: this.dStart + b + 0.35, text: p.trim() };
+    this.sentences = [];
+    this.lines.forEach((ln, li) => {
+      const { text, ls } = ln;
+      const parts = text.match(/[^.!?]+[.!?]/g) ?? [text];
+      let idx = 0;
+      const mine = parts.map(p => {
+        const start = text.indexOf(p, idx); idx = start + p.length;
+        const a = ls.charTime[start] ?? 0, b = ls.charTime[Math.min(idx, ls.charTime.length - 1)] ?? ls.duration;
+        return { t0: ln.t0 + a, t1: ln.t0 + b + 0.35, text: p.trim(), who: ln.who };
+      });
+      const next = this.lines[li + 1]?.t0 ?? 1e9;
+      mine[mine.length - 1].t1 = Math.min(ln.t0 + ls.duration + 0.9, next - 0.05);
+      this.sentences.push(...mine);
     });
-    this.sentences[this.sentences.length - 1].t1 = this.dStart + this.lip.duration + 0.9;
+  }
+
+  /** mouth state of whoever speaks as `char` at scene time t */
+  private mouthOf(char: string, t: number) {
+    for (const l of this.lines) if (l.char === char) { const m = l.ls.at(t - l.t0); if (m.active) return m; }
+    return { open: 0, round: 0, active: false };
   }
 
   private build() {
@@ -88,7 +103,7 @@ export class ScenePlayer {
     const q = <T extends HTMLElement>(s: string) => this.el.querySelector(s) as T;
     this.stage = q('.stage'); this.world = q('.world');
     this.gl = q('.gl'); this.bg = q('.bg');
-    try { this.hall3d = new Hall3D(this.gl); } catch (e) { console.warn('WebGL non disponibile, uso il fallback 2D', e); this.hall3d = null; this.gl.style.display = 'none'; }
+    try { this.hall3d = this.def.set === 'vetrata' ? new Vetrata3D(this.gl) : new Hall3D(this.gl); } catch (e) { console.warn('WebGL non disponibile, uso il fallback 2D', e); this.hall3d = null; this.gl.style.display = 'none'; }
      this.fx = q('.fx'); this.charBox = q('.charbox');
     this.bgc = this.bg.getContext('2d')!; this.fxc = this.fx.getContext('2d')!;
     this.flashEl = q('.flash'); this.titleEl = q('.titlecard'); this.lowerEl = q('.lower'); this.subsEl = q('.subs'); this.endEl = q('.endcard'); this.fadeEl = q('.fade');
@@ -96,7 +111,9 @@ export class ScenePlayer {
   }
 
   private rebuildRig() {
-    this.charBox.innerHTML = '';
+    this.charBox.innerHTML = ''; this.shadowEls = [];
+    const mkShadow = () => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;width:100px;height:100px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,14,10,.55),rgba(20,14,10,0));pointer-events:none;display:none'; this.charBox.appendChild(d); this.shadowEls.push(d); };
+    if (this.def.shadows) for (let i = 0; i <= (this.def.extras?.length ?? 0); i++) mkShadow();
     this.rig = createRig(this.cid as any);
     this.rig.svg.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:800px;transform-origin:0 0;overflow:visible';
     this.charBox.appendChild(this.rig.svg);
@@ -138,7 +155,7 @@ export class ScenePlayer {
     this.world.style.transform = `rotate(${cam.roll.toFixed(3)}deg) scale(1.03)`;
     this.bgc.save();
     if (inHall) {
-      const near = clamp((cam.z - ((this.def.anchor?.z ?? 60) - 7)) / 5);
+      const near = this.def.set === 'vetrata' ? 0 : clamp((cam.z - ((this.def.anchor?.z ?? 60) - 7)) / 5);
       const blur = near > 0.05 ? `blur(${(near * 5).toFixed(1)}px)` : '';
       if (this.hall3d) {
         this.gl.style.display = ''; this.bg.style.display = 'none';
@@ -147,6 +164,7 @@ export class ScenePlayer {
         this.gl.style.filter = blur;
       } else {
         this.bg.style.display = '';
+        if (this.def.set === 'vetrata') { const g = this.bgc.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4a78b8'); g.addColorStop(0.6, '#f4c896'); g.addColorStop(1, '#d9c3a0'); this.bgc.fillStyle = g; this.bgc.fillRect(0, 0, W, H); } else
         renderHall(this.bgc, { cam, W, H, t, lit });
         renderHallFx(this.fxc, { cam, W, H, t, lit });
         this.bg.style.filter = blur;
@@ -176,7 +194,7 @@ export class ScenePlayer {
     this.endEl.style.opacity = String(ee);
     if (ee > 0) this.endEl.innerHTML = `<b>${e.main}</b><span>${e.sub}</span>`;
     const s = this.sentences.find(s => t >= s.t0 && t < s.t1);
-    const sub = s ? `<span class="who">${def.dialogue.who}</span>${s.text}` : '';
+    const sub = s ? `<span class="who">${s.who}</span>${s.text}` : '';
     if (this.subsEl.dataset.k !== sub) { this.subsEl.dataset.k = sub; this.subsEl.innerHTML = sub; }
     this.subsEl.style.opacity = s ? String(smooth(s.t0, s.t0 + 0.25, t) * (1 - smooth(s.t1 - 0.3, s.t1, t))) : '0';
   }
@@ -195,7 +213,7 @@ export class ScenePlayer {
     let p = addPose(makePose((this.def.base ?? { sit: 1, spread: 8 }) as any, tr as any), idleLayer(style, t, 0.8));
     p.wind = d.wind.at(t);
     // lip-sync from the dialogue
-    const m = this.lip.at(t - this.dStart);
+    const m = this.mouthOf(this.cid, t);
     if (m.active) { p.mouthOpen = clamp(m.open); p.mouthRound = m.round; p.breathBoost = 0.25; p.headNod += m.open * 0.03; }
     applyLife(p, t, this.cid as any, p.mouthOpen, m.active);
     p.eyeOpen = clamp(p.eyeOpen);
@@ -206,9 +224,13 @@ export class ScenePlayer {
     for (const { rig, e } of this.extraRigs) {
       const style = getBible(e.char as any).motion.style;
       const p = addPose(makePose((e.base ?? {}) as any, sample(e.pose ?? {}, t) as any), idleLayer(style, t + e.anchor.x, 0.5));
-      applyLife(p, t, e.char as any, 0, false); p.eyeOpen = clamp(p.eyeOpen);
+      const m = this.mouthOf(e.char, t);
+      if (m.active) { p.mouthOpen = clamp(m.open); p.mouthRound = m.round; p.breathBoost = 0.25; p.headNod += m.open * 0.03; }
+      applyLife(p, t, e.char as any, p.mouthOpen, m.active); p.eyeOpen = clamp(p.eyeOpen);
       rig.render(p, t);
-      const pr = project(cam, this.W, this.H, e.anchor.x, e.anchor.y, e.anchor.z);
+      const an = this.at(e.anchor, e.move, t);
+      this.shadow(1 + this.extraRigs.findIndex(x => x.rig === rig), cam, an);
+      const pr = project(cam, this.W, this.H, an.x, an.y, an.z);
       if (!pr) { rig.svg.style.display = 'none'; continue; }
       rig.svg.style.display = '';
       const kk = DOOM_WORLD.pxToWorld * pr.k;
@@ -218,8 +240,24 @@ export class ScenePlayer {
     }
   }
 
-  private doomXform(cam: Cam) {
-    const a = this.def.anchor; const w = a ? { ...DOOM_WORLD, ...a } : DOOM_WORLD;
+  private at(a: { x: number; y: number; z: number }, m: Move | undefined, t: number) {
+    return { x: a.x + (m?.x?.at(t) ?? 0), y: a.y + (m?.y?.at(t) ?? 0), z: a.z + (m?.z?.at(t) ?? 0) };
+  }
+  /** soft contact shadow on the ground under an actor (DOM, behind the rig) */
+  private shadow(i: number, cam: Cam, a: { x: number; y: number; z: number }) {
+    const el = this.shadowEls[i]; if (!el) return;
+    const gy = this.def.groundY ?? 0;
+    const pr = project(cam, this.W, this.H, a.x, gy, a.z);
+    if (!pr) { el.style.display = 'none'; return; }
+    const lift = clamp(1 - (a.y - gy) / 14, 0.25, 1);
+    const w = 2.8 * pr.k, h = 0.7 * pr.k;
+    el.style.display = ''; el.style.opacity = String(0.9 * lift);
+    el.style.width = w.toFixed(1) + 'px'; el.style.height = h.toFixed(1) + 'px';
+    el.style.transform = `translate(${(pr.sx - w / 2).toFixed(1)}px,${(pr.sy - h / 2).toFixed(1)}px)`;
+  }
+
+  private doomXform(cam: Cam, t = 0) {
+    const a = this.def.anchor; const w = a ? { ...DOOM_WORLD, ...this.at(a, this.def.move, t) } : DOOM_WORLD;
     const pr = project(cam, this.W, this.H, w.x, w.y, w.z);
     if (!pr) return null;
     const kk = w.pxToWorld * pr.k;
@@ -229,8 +267,9 @@ export class ScenePlayer {
   private placeDoom(t: number, cam: Cam, lit: number) {
     const pose = this.doomPose(t);
     this.rig.render(pose, t);
-    const x = this.doomXform(cam);
+    const x = this.doomXform(cam, t);
     if (!x) { this.rig.svg.style.display = 'none'; return; }
+    if (this.def.anchor) this.shadow(0, cam, this.at(this.def.anchor, this.def.move, t));
     this.rig.svg.style.display = '';
     this.rig.svg.style.transform = `translate(${x.ox.toFixed(2)}px,${x.oy.toFixed(2)}px) scale(${x.kk.toFixed(4)})`;
     const b = 0.5 + 0.5 * lit;
@@ -239,7 +278,7 @@ export class ScenePlayer {
 
   /** Light emitted by the character itself (eyes, sigil, hands) so it reads even in the dark hall. */
   private doomGlow(t: number, cam: Cam) {
-    const x = this.doomXform(cam); if (!x) return;
+    const x = this.doomXform(cam, t); if (!x) return;
     const p = this.doomPose(t);
     const ctx = this.fxc;
     const to = (rx: number, ry: number) => ({ x: x.ox + rx * x.kk, y: x.oy + ry * x.kk });
@@ -278,9 +317,9 @@ export class ScenePlayer {
     if (this.ac && this.music) return;
     this.onStatus?.('Preparazione dell’audio orchestrale…');
     this.ac ??= new (window.AudioContext || (window as any).webkitAudioContext)();
-    const cues = { dStart: this.dStart, dEnd: this.def.dEnd ?? D_END, flashIgnite: this.def.ignite ?? 18.7, flashEnd: this.def.worldSwitch ?? (this.def.duration - 1.5), duration: this.def.duration };
+    const cues = { dStart: this.dStart, dEnd: this.def.dEnd ?? (this.def.lines ? this.dEndAll : D_END), flashIgnite: this.def.ignite ?? 18.7, flashEnd: this.def.worldSwitch ?? (this.def.duration - 1.5), duration: this.def.duration };
     this.music ??= await renderMusic(cues);
-    this.formant ??= await renderFormantVoice(this.lip, this.dStart, this.lip.duration);
+    this.formant ??= await renderFormantLines(this.lines.map(l => ({ ls: l.ls, t0: l.t0, f0: l.f0 })));
     this.onStatus?.('');
   }
 
@@ -303,7 +342,7 @@ export class ScenePlayer {
       this.formantSrc = ac.createBufferSource(); this.formantSrc.buffer = this.formant; this.formantSrc.connect(this.formantGain); this.formantGain.connect(this.masterGain);
       this.formantSrc.start(0, at);
     }
-    this.ttsStarted = at > this.dStart + 0.2;     // seeking inside the line: stay silent (subtitles continue)
+    this.spoken = new Set(this.lines.map((l, i) => (l.t0 < at - 0.2 ? i : -1)).filter(i => i >= 0));   // seeking inside a line: stay silent (subtitles continue)
   }
   private stopAudio() {
     try { this.musicSrc?.stop(); } catch { /* */ } try { this.formantSrc?.stop(); } catch { /* */ }
@@ -345,19 +384,21 @@ export class ScenePlayer {
   seek(t: number) {
     const was = this.playing;
     this.t = clamp(t, 0, this.def.duration);
-    this.lip.offset = 0;
+    this.lines.forEach(l => (l.ls.offset = 0));
     if (was) this.startAudio(this.t);
     this.renderAt(this.t); this.onTick?.(this.t, this.playing);
   }
 
   private maybeSpeak() {
-    if (this.ttsStarted || this.t < this.dStart || this.resolvedVoice !== 'tts' || this.muted) return;
-    this.ttsStarted = true;
-    const d = this.def.dialogue, t0 = this.t;
-    this.lip.offset = 0;
+    if (this.resolvedVoice !== 'tts' || this.muted) return;
+    const i = this.lines.findIndex((l, k) => !this.spoken.has(k) && this.t >= l.t0);
+    if (i < 0) return;
+    this.spoken.add(i);
+    const d = this.lines[i];
+    d.ls.offset = 0;
     this.tts.speak(d.text, {
-      rate: d.rate, pitch: d.pitch, volume: 1,
-      onBoundary: i => this.lip.syncBoundary(i, this.t - this.dStart + (this.t - t0) * 0),
+      rate: d.rate, pitch: d.pitch, volume: 1, kind: d.kind,
+      onBoundary: c => d.ls.syncBoundary(c, this.t - d.t0),
     });
   }
 

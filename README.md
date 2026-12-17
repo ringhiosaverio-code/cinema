@@ -7,7 +7,7 @@ Sistema di character design + animazione cinematografica nel browser (Vite + Typ
 - `npm install && npm run dev` — avvio; `npm run build` — typecheck + build.
 - `src/bible/` Character Bible (unica fonte di colori/proporzioni/tratti; override salvati in localStorage, export/import JSON).
 - `src/rig/` rig SVG parametrico (posa → fotogramma, funzione pura), `src/characters/` disegno dei 5 personaggi, `src/anim/` espressioni, pose, idle per stile, spring, lip-sync.
-- `src/scene/` motore scena (camera, sala del trono Canvas, pianeta), `pilot.ts` = scena dati-driven; `src/audio/` musica orchestrale procedurale (render offline) e voce.
+- `src/scene/` motore scena (camera, set 3D: sala del trono `hall3d.ts` e città di Vetrata `vetrata3d.ts`, pianeta), `pilot.ts` = tipi dati-driven della scena, `ep01*.ts` = scene dell’episodio 1; dialogo a più voci con `lines`; `src/audio/` musica orchestrale procedurale (render offline) e voce.
 - `src/episodes/registry.ts` sistema episodi: ogni scena è un `SceneDef`.
 
 ## Aggiornamento: sala 3D e storia

@@ -208,7 +208,7 @@ export async function renderMusic(cues: ScoreCues, sr = 22050): Promise<AudioBuf
 }
 
 /** Formant "voice" – locked to the lip-sync keys, used when no speech-synthesis voice is available. */
-export async function renderFormantVoice(ls: LipSync, t0: number, duration: number, sr = 22050): Promise<AudioBuffer> {
+export async function renderFormantVoice(ls: LipSync, t0: number, duration: number, sr = 22050, f0 = 74): Promise<AudioBuffer> {
   const ctx = new OfflineAudioContext(1, Math.ceil((t0 + duration + 2.2) * sr), sr);
   const out = ctx.createGain(); out.gain.value = 0;
   const conv = ctx.createConvolver(); conv.buffer = reverbIR(ctx, 2.4, 2.8);
@@ -221,7 +221,6 @@ export async function renderFormantVoice(ls: LipSync, t0: number, duration: numb
   const bank = [0, 1, 2].map(i => { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = [6, 9, 12][i]; const g = ctx.createGain(); g.gain.value = [1.0, 0.7, 0.3][i]; src.connect(b); subG.connect(b); b.connect(g); g.connect(out); return b; });
   const F: Record<string, [number, number, number]> = { a: [800, 1200, 2500], e: [500, 1900, 2500], i: [300, 2300, 3000], o: [500, 900, 2400], u: [320, 800, 2400] };
   const text = ls.text.toLowerCase();
-  const f0 = 74;
   src.frequency.setValueAtTime(f0, t0); sub.frequency.setValueAtTime(f0 / 2, t0);
   [...text].forEach((ch, i) => {
     const t = t0 + ls.keys[i].t, open = ls.keys[i].open;
@@ -235,4 +234,14 @@ export async function renderFormantVoice(ls: LipSync, t0: number, duration: numb
   });
   src.start(t0); sub.start(t0); src.stop(t0 + duration + 0.2); sub.stop(t0 + duration + 0.2);
   return ctx.startRendering();
+}
+
+/** several lines (different speakers) mixed into one mono buffer */
+export async function renderFormantLines(lines: { ls: LipSync; t0: number; f0: number }[], sr = 22050): Promise<AudioBuffer> {
+  const bufs = await Promise.all(lines.map(l => renderFormantVoice(l.ls, l.t0, l.ls.duration, sr, l.f0)));
+  const len = Math.max(...bufs.map(b => b.length));
+  const out = new AudioBuffer({ length: len, sampleRate: sr, numberOfChannels: 1 });
+  const d = out.getChannelData(0);
+  for (const b of bufs) { const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) d[i] += c[i]; }
+  return out;
 }

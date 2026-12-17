@@ -1,5 +1,6 @@
 import { PILOT, SceneDef } from '../scene/pilot';
 import { EP01_SECRET } from '../scene/ep01';
+import { EP01_VETRATA } from '../scene/ep01-vetrata';
 
 export interface Scene { def: SceneDef; cast: string[]; shots: { t: number; name: string }[]; logline: string }
 export interface Episode { id: string; number: number; title: string; synopsis: string; scenes: Scene[] }
@@ -15,6 +16,10 @@ export const EPISODES: Episode[] = [
     id: 'ep01', number: 1, title: 'Frammenti',
     synopsis: 'Il mondo è stato ricucito dalle ceneri di molti universi. Chi lo governa non ha mai spiegato come.',
     scenes: [{
+      def: EP01_VETRATA, cast: ['filo', 'ines'],
+      logline: 'Sul mercato di Vetrata, un acrobata con un sacco di mele rubate sfugge a una guardia muta e viene intercettato in volo da Ines Falco.',
+      shots: [{ t: 0, name: 'Gru sul mercato' }, { t: 7, name: 'Il cavo del tram' }, { t: 13, name: 'Ines lo afferra' }, { t: 26, name: 'Il dettaglio' }],
+    }, {
       def: PILOT, cast: ['valdrek'],
       logline: 'Nella sala del trono di Mosaica, il Sovrano si risveglia e rivolge agli eroi sconfitti un discorso solenne.',
       shots: [

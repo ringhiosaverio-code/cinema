@@ -6,14 +6,22 @@ import type { Cam } from './camera';
  *  Scene definition = pure data. A new episode scene is a new object of this shape.
  *  ------------------------------------------------------------------ */
 export interface SubtitleCue { t0: number; t1: number; who: string; text: string }
+export interface DialogueLine { t0: number; char: string; who: string; text: string; rate: number; pitch: number; kind?: 'm' | 'f'; f0?: number }
+export interface Move { x?: Track; y?: Track; z?: Track }
 export interface SceneDef {
   id: string; title: string; duration: number;
+  /** 3D set used when world === 'hall' (default: the throne hall) */
+  set?: 'hall' | 'vetrata'; shadows?: boolean; groundY?: number;
+  /** several speakers: each line is lip-synced on the rig of `char` (main or extra). Overrides `dialogue` for audio/subtitles */
+  lines?: DialogueLine[];
+  /** moving anchor for the main actor (added to `anchor`) */
+  move?: Move;
   /** protagonist of the shot (Bible id, default 'valdrek'), its world anchor (feet/seat) and neutral pose */
   char?: string; anchor?: { x: number; y: number; z: number }; base?: Record<string, number>;
   /** music cue: moment of the light 'hit' (default 18.7) and lip-sync end (default D_END) */
   ignite?: number; dEnd?: number;
   /** silent supporting actors placed in the world */
-  extras?: { char: string; anchor: { x: number; y: number; z: number }; base?: Record<string, number>; pose?: Record<string, Track> }[];
+  extras?: { char: string; anchor: { x: number; y: number; z: number }; move?: Move; base?: Record<string, number>; pose?: Record<string, Track> }[];
   world: 'hall' | 'planet';
   /** cross-fade point between the hall and the planet panorama */
   worldSwitch?: number;

@@ -90,4 +90,4 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 - Scudo di Aldric: tre anelli concentrici (nessun simbolo preso a prestito).
 - I design attuali dei cinque sono archetipi; la mitologia e la storia sono originali. Prima di produrre vanno rivisti per un'identità visiva del tutto propria.
 - Sceneggiature complete in forma di sceneggiatura scena per scena: `ep01.md` … `ep12.md`. Sono la base per le scene animate; ogni scena va ulteriormente espansa in storyboard, inquadrature e doppiaggio.
-- Scene animate: ep. 1 scena 8 (pilota, sala del trono) e scena 10 (stanza segreta, versione sul podio con Ilse e Anselm). Nessun episodio da 30 minuti completo.
+- Scene animate: ep. 1 scena 2 (mercato di Vetrata, set 3D esterno, dialogo Nico/Ines a due voci), scena 8 (pilota, sala del trono) e scena 10 (stanza segreta, versione sul podio con Ilse e Anselm). Nessun episodio da 30 minuti completo.

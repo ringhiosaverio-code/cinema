@@ -1,62 +1,57 @@
 #!/usr/bin/env python3
-"""Neural dubbing (offline): renders every spoken line into public/audio/<scene>/<n>.mp3 + manifest.json.
+"""Neural dubbing (offline). Reads a dialogue file (src/universes/<u>/dialogue/<ep>.json) and renders every line.
 
-Engine: Supertonic 3 (Italian, 44.1 kHz) through sherpa-onnx. Every character has an own timbre (a preset voice or a
-blend of two), and every line has a direction: phrases, pauses, pace. Several takes are generated per phrase; takes the
-speech recogniser does not transcribe correctly are discarded, and the one whose intonation best fits the mood wins.
+  python -I tools/make_voices.py <dialogue.json> <supertonic-dir> <whisper-dir> <wav-out-dir> [--part i/n] [--only id,id]
+  python -I tools/make_voices.py --timing <dialogue.json> <wav-out-dir>      -> writes <dialogue>.timing.json
 
-Usage: python -I tools/make_voices.py <lines.json> <supertonic-model-dir> <whisper-model-dir> [scene ...]
-Then:  python -I tools/make_voices.py --manifest <lines.json>
-Requires: pip install sherpa-onnx numpy soundfile; ffmpeg with rubberband. lines.json: tools/dump-lines.cjs."""
-import json, os, re, subprocess, sys, tempfile, difflib, unicodedata
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'audio')
+Engine: Supertonic 3 (Italian, 44.1 kHz) through sherpa-onnx. Every character owns a timbre (a preset or a blend); every
+line has a mood. Several takes per phrase: those the recogniser does not transcribe correctly are discarded, and the one
+whose intonation best fits the mood wins. The timing file holds the real length and the mouth envelope of every line, so
+the animation follows the recording and the edit never waits for a voice that has already finished.
+Requires: sherpa-onnx numpy soundfile; ffmpeg with rubberband."""
+import difflib, json, os, re, subprocess, sys, tempfile, unicodedata
+import numpy as np
 SR = 44100
-# char -> ({preset: weight}, pitch semitones, formant follows pitch, speed, ffmpeg colour)
 F1, F2, F3, F4, F5, M1, M2, M3, M4, M5 = range(10)
+# voice -> ({preset: weight}, pitch semitones, formant follows pitch, speed, ffmpeg colour)
 V = {
-  'sira':    ({F1: 1}, 0, 0, .96, ''),
-  'vesna':   ({F5: 1}, -.6, 0, .92, ''),
-  'ines':    ({F2: .8, F4: .2}, -1, 0, 1.06, ''),
-  'maelis':  ({F3: 1}, .4, 0, .98, ''),
-  'ruth':    ({F5: .5, F4: .5}, -1.6, 1, .86, ''),
-  'lume':    ({F4: 1}, .5, 0, .98, 'highpass=f=260,lowpass=f=4200,acompressor=threshold=0.1:ratio=4'),  # radio
-  'tobias':  ({F2: .6, F4: .4}, 2.6, 1, 1.0, ''),
-  'nico':    ({M1: 1}, .8, 0, 1.08, ''),
-  'cassian': ({M4: 1}, 0, 0, 1.02, ''),
-  'dax':     ({M3: .6, M1: .4}, 0, 0, .96, ''),
-  'dorian':  ({M3: 1}, -.8, 0, .92, ''),
-  'aldric':  ({M2: 1}, -.6, 1, .92, ''),
-  'hui':     ({M5: .55, M4: .45}, -.5, 0, .84, ''),
-  'valdrek': ({M5: 1}, -1.8, 1, .86, 'equalizer=f=130:t=q:w=1:g=3,aecho=0.9:0.5:23|41:0.16|0.1'),  # behind the mask
+  'sira':    ({F1: 1}, 0, 0, 1.0, ''),
+  'vesna':   ({F5: 1}, -.6, 0, .98, ''),
+  'ines':    ({F2: .8, F4: .2}, -1, 0, 1.1, ''),
+  'maelis':  ({F3: 1}, .4, 0, 1.02, ''),
+  'ruth':    ({F5: .5, F4: .5}, -1.6, 1, .92, ''),
+  'lume':    ({F4: 1}, .5, 0, 1.0, ''),
+  'donna':   ({F4: .6, F1: .4}, .6, 0, 1.02, ''),
+  'figlio':  ({F2: .7, F4: .3}, 3.4, 1, 1.03, ''),
+  'jem':     ({F2: .5, F1: .5}, 4, 1, 1.02, ''),
+  'anselm':  ({F4: .7, F2: .3}, 3.8, 1, .94, ''),
+  'tobias':  ({F2: .6, F4: .4}, 2.6, 1, 1.06, ''),
+  'nico':    ({M1: 1}, .8, 0, 1.12, ''),
+  'cassian': ({M4: 1}, 0, 0, 1.06, ''),
+  'dax':     ({M3: .6, M1: .4}, 0, 0, 1.04, ''),
+  'dorian':  ({M3: 1}, -.8, 0, .98, ''),
+  'dorian_vivo': ({M3: .75, M1: .25}, .5, 0, .98, ''),
+  'aldric':  ({M2: 1}, -.6, 1, .99, ''),
+  'brann':   ({M2: .6, M5: .4}, -2.2, 1, 1.02, ''),
+  'hui':     ({M5: .55, M4: .45}, -.5, 0, .9, ''),
+  'valdrek': ({M5: 1}, -1.8, 1, .97, 'equalizer=f=130:t=q:w=1:g=3,aecho=0.9:0.5:23|41:0.16|0.1'),  # behind the mask
+  'orvald':  ({M5: 1}, -.8, 0, .95, ''),                                                          # without it
 }
-PACE = .87  # unhurried, acted delivery
 # target intonation spread (semitones): flat = cold, wide = lively
-SPREAD = {'cold': 1.7, 'calm': 2.0, 'sad': 2.3, 'warm': 2.8, 'tense': 3.2, 'wry': 3.6, 'angry': 4.0, None: 3.8}
-# direction: "scene/index" -> [(phrase, speed factor, pause after)]
-D = {
-  'ep01-panoramica/0': [('Prima c’era il Coro.', .92, .5), ('Infinite voci, infinite canzoni.', .95, 0)],
-  'ep01-panoramica/1': [('Poi… qualcosa ha stonato.', .9, 0)],
-  'ep01-panoramica/2': [('Qualcuno ha ricostruito ciò che restava.', .97, .45), ('Ha chiamato il risultato: pace.', .9, 0)],
-  'ep01-vetrata/0': [('Scusate!', 1.05, .15), ('Io non esisto, sono un’illusione ottica!', 1.05, 0)],
-  'ep01-vetrata/1': [('Sei pazzo?!', 1.05, .15), ('Oggi c’è la Parata!', 1.03, 0)],
-  'ep01-parata/6': [('Voglio dire che non lo so.', .95, .45), ('E questo è peggio.', .9, 0)],
-  'ep01-casa/0': [('La Cartografa è convocata.', .95, .35), ('Domattina.', .92, 0)],
-  'ep01-casa/1': [('Dorian…', .85, .35), ('Sono io.', .85, 0)],
-  'ep01-casa/2': [('Lo so.', .92, .4), ('Sei la Cartografa.', .95, 0)],
-  'ep01-arena/4': [('Sul tuo scudo c’è un segno.', .98, .35), ('Tre anelli concentrici.', .94, .4), ('Cos’era?', .95, 0)],
-  'ep01-arena/6': [('Lasciatelo in vita.', .96, .4), ('Il Sovrano vuole vederlo.', .94, 0)],
-  'ep01-cambiati/1': [('Parli di pace a un popolo in gabbia!', 1.02, .35), ('Dimmi, Madre: quanto vale una pace, con le sbarre?', .97, 0)],
-  'ep01-dispersi/1': [('Pronto?', .98, .4), ('Mi sentite?', .98, .5), ('Niente.', .9, .35), ('Solo sabbia.', .88, 0)],
-  'ep01-dispersi/2': [('Il silenzio non è assenza.', 1, .5), ('È attesa.', .92, 0)],
-  'pilot/0': [('Avete combattuto per salvare il vostro universo.', 1, .5), ('Io ho fatto ciò che nessuno di voi ha avuto il coraggio di fare.', 1, .6), ('Ho costruito un mondo… dalle sue ceneri.', .92, 0)],
-  'ep01-consiglio/0': [('Il Sovrano è inquieto.', .98, .35), ('Si vede.', .95, 0)],
-  'ep01-stanza/0': [('Oggi la città di vetro ha cantato.', .97, .45), ('Ti sarebbe piaciuto, Ilse.', .95, .7), ('Anselm, ho riparato il tuo aquilone.', .97, .8), ('Perché non parlate?', .88, 0)],
+SPREAD = {'cold': 1.7, 'calm': 2.1, 'sad': 2.3, 'warm': 2.8, 'tense': 3.0, 'wry': 3.6, 'fear': 3.8, 'joy': 4.0, 'angry': 4.0}
+FX = {  # name -> (speed, pitch, level dB, ffmpeg)
+  'shout': (1.04, .5, 1.5, 'acompressor=threshold=0.08:ratio=5:attack=3:release=80:makeup=2.2,asoftclip=type=tanh:threshold=0.85'),
+  'whisper': (.97, 0, -4, 'highpass=f=180'),
+  'memory': (.98, 0, -1, 'highpass=f=260,lowpass=f=6500,aecho=0.85:0.75:60|140|260|420:0.42|0.3|0.2|0.12'),
+  'speaker': (1, 0, 0, 'highpass=f=320,lowpass=f=3600,aecho=0.9:0.6:170|330:0.22|0.1'),
+  'voice-over': (1, 0, 0, 'equalizer=f=180:t=q:w=1:g=1.5'),
 }
-norm = lambda s: re.sub(r'[^a-z ]', '', ''.join(c for c in unicodedata.normalize('NFD', s.lower().replace('’', ' ').replace("'", ' ').replace('…', ' ')) if not unicodedata.combining(c)))
+norm = lambda s: re.sub(r'[^a-z ]', '', ''.join(c for c in unicodedata.normalize('NFD', re.sub(r'<\w+>', '', s).lower().replace('’', ' ').replace("'", ' ').replace('…', ' ')) if not unicodedata.combining(c)))
 same = lambda a, b: difflib.SequenceMatcher(None, norm(a).replace(' ', ''), norm(b).replace(' ', '')).ratio()
+lines_of = lambda path: [(sc, l) for sc, ls in json.load(open(path))['scenes'].items() for l in ls]
 
-def main(path, md, wd, only):
-    import numpy as np, sherpa_onnx as s, soundfile as sf
+def main(path, md, wd, out, part, only):
+    import sherpa_onnx as s, soundfile as sf
     raw = open(os.path.join(md, 'voice.bin'), 'rb').read(); dim = np.frombuffer(raw[:48], '<i8').copy()
     n, a, b, _, c, d = (int(x) for x in dim); dat = np.frombuffer(raw[48:], '<f4')
     ttl, dp = dat[:n*a*b].reshape(n, -1), dat[n*a*b:].reshape(n, -1)
@@ -70,10 +65,10 @@ def main(path, md, wd, only):
     tts = s.OfflineTts(s.OfflineTtsConfig(model=m)); w = lambda x: os.path.join(wd, x)
     rec = s.OfflineRecognizer.from_whisper(encoder=w('small-encoder.int8.onnx'), decoder=w('small-decoder.int8.onnx'), tokens=w('small-tokens.txt'), language='it', num_threads=1)
     def say(text, sid, speed):
-        g = s.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = sid, speed, 20, {'lang': 'it'}
+        g = s.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = sid, speed, 16, {'lang': 'it'}
         x = np.array(tts.generate(text, g).samples, dtype=np.float32); on = np.where(np.abs(x) > .012)[0]
         if not len(on): return x[:0]
-        x = x[max(0, on[0] - 700):on[-1] + 2600].copy(); k = min(1500, len(x) // 4); x[-k:] *= np.linspace(1, 0, k); x[:200] *= np.linspace(0, 1, 200)[:len(x[:200])]
+        x = x[max(0, on[0] - 500):on[-1] + 2000].copy(); k = min(1200, len(x) // 4); x[-k:] *= np.linspace(1, 0, k); x[:200] *= np.linspace(0, 1, 200)[:len(x[:200])]
         return x
     def spread(x):
         q = 1764; o = []
@@ -85,34 +80,47 @@ def main(path, md, wd, only):
         o = np.array(o); return float(np.std(np.clip(12*np.log2(o/np.median(o)), -8, 8))) if len(o) > 3 else 0
     def heard(x):
         st = rec.create_stream(); st.accept_waveform(SR, np.concatenate([np.zeros(8000, np.float32), x, np.zeros(12000, np.float32)])); rec.decode_stream(st); return st.result.text.strip()
-    for sc, lines in json.load(open(path)).items():
-        if only and sc not in only: continue
-        os.makedirs(os.path.join(ROOT, sc), exist_ok=True)
-        for i, l in enumerate(lines):
-            ch, mood = l['char'], l.get('mood'); _, pit, form, spd, col = V[ch]
-            parts = []; log = []
-            for text, k, pause in D.get(f'{sc}/{i}', [(l['text'], 1, 0)]):
-                takes = [say(text, names.index(ch), spd * k * (1 if ch == 'valdrek' else PACE)) for _ in range(7)]
-                takes = sorted((x for x in takes if len(x)), key=lambda x: abs(spread(x) - SPREAD[mood])); best = (0, None, '')
-                for x in takes:
-                    h = heard(x); q = same(h, text)
-                    if q > best[0]: best = (q, x, h)
-                    if q > .96: break
-                parts += [best[1], np.zeros(int(pause * SR), np.float32)]; log.append(f'{best[0]:.2f} «{best[2]}»')
-            wav = tempfile.mktemp(suffix='.wav'); sf.write(wav, np.concatenate(parts), SR)
-            nxt = lines[i+1]['t0'] - .15 if i + 1 < len(lines) else 1e9
-            room = nxt - l['t0']; dur = sum(len(p) for p in parts) / SR; tempo = max(1.0, dur / room)
-            af = [f'rubberband=pitch={2**(pit/12):.4f}:tempo={tempo:.4f}:formant={"shifted" if form else "preserved"}:pitchq=quality' if pit or tempo > 1 else '',
-                  'highpass=f=65', col, 'acompressor=threshold=0.12:ratio=2.5:attack=8:release=120:makeup=1.6', 'loudnorm=I=-16:TP=-1.5:LRA=11']
-            out = os.path.join(ROOT, sc, f'{i}.mp3')
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', ','.join(x for x in af if x), '-ar', '44100', '-ac', '1', '-b:a', '96k', out], check=True); os.remove(wav)
-            print(f'{sc}/{i} {ch} {dur:.2f}s room {room:.1f} tempo {tempo:.2f}', ' | '.join(log), flush=True)
+    os.makedirs(out, exist_ok=True); i0, np_ = part
+    for k, (sc, l) in enumerate(lines_of(path)):
+        if k % np_ != i0 or (only and l['id'] not in only): continue
+        dst = os.path.join(out, l['id'] + '.wav')
+        if os.path.exists(dst) and not only: continue
+        vid, mood = l.get('voice', l['char']), l.get('mood', 'calm'); _, pit, form, spd, col = V[vid]
+        fs, fp, lvl, fcol = FX.get(l.get('fx'), (1, 0, 0, '')); pit += fp
+        parts = []; log = []
+        for text, sk, pause in l.get('say') or [(l['text'], 1, 0)]:
+            takes = [x for x in (say(text, names.index(vid), spd * fs * sk) for _ in range(6)) if len(x)]
+            takes.sort(key=lambda x: abs(spread(x) - SPREAD[mood])); best = (-1, takes[0], '')
+            for x in takes:
+                h = heard(x); q = same(h, text)
+                if q > best[0]: best = (q, x, h)
+                if q > .95: break
+            parts += [best[1], np.zeros(int(pause * SR), np.float32)]; log.append(f'{best[0]:.2f} «{best[2]}»')
+        wav = tempfile.mktemp(suffix='.wav'); sf.write(wav, np.concatenate(parts), SR)
+        af = [f'rubberband=pitch={2**(pit/12):.4f}:formant={"shifted" if form else "preserved"}:pitchq=quality' if pit else '',
+              'highpass=f=65', col, 'acompressor=threshold=0.12:ratio=2.5:attack=8:release=120:makeup=1.6', fcol]
+        tail = 0.9 if l.get('fx') in ('memory', 'speaker') else 0.05
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', ','.join(x for x in af if x) + f',apad=pad_dur={tail}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True); os.remove(wav)
+        x, _ = sf.read(dst, dtype='float32'); act = np.abs(x) > .02
+        x *= 10 ** ((-17 + lvl) / 20) / max(1e-4, float(np.sqrt((x[act] ** 2).mean())))      # same loudness for everybody
+        pk = np.abs(x).max()
+        if pk > .97: x = np.tanh(x / pk * 1.2) / np.tanh(1.2) * .97
+        sf.write(dst, x, SR, subtype='PCM_16')
+        print(f'{l["id"]} {vid} {len(x)/SR:.2f}s', ' | '.join(log), flush=True)
 
-def manifest(path):
-    out = {}
-    for sc, lines in json.load(open(path)).items():
-        out[sc] = [{'t0': l['t0'], 'file': f'audio/{sc}/{i}.mp3', 'dur': round(float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(ROOT, sc, f'{i}.mp3')])), 3)} for i, l in enumerate(lines)]
-    json.dump(out, open(os.path.join(ROOT, 'manifest.json'), 'w'), indent=1); print('lines:', sum(map(len, out.values())))
+def timing(path, out):
+    """real length + mouth envelope (24 values per second, one hex digit each)"""
+    import soundfile as sf
+    res = {}
+    for sc, l in lines_of(path):
+        x, _ = sf.read(os.path.join(out, l['id'] + '.wav'), dtype='float32'); tail = 0.9 if l.get('fx') in ('memory', 'speaker') else 0.05
+        n = len(x) - int(tail * SR); h = SR / 24; env = np.array([np.sqrt((x[int(i*h):int((i+1)*h)] ** 2).mean()) for i in range(int(np.ceil(n / h)))])
+        env = np.clip(env / max(1e-4, np.percentile(env, 92)), 0, 1) ** .8
+        res[l['id']] = {'dur': round(n / SR, 3), 'env': ''.join('%x' % int(round(v * 15)) for v in env)}
+    dst = re.sub(r'\.json$', '.timing.json', path); json.dump(res, open(dst, 'w'), indent=0); print(len(res), 'battute,', round(sum(v['dur'] for v in res.values()), 1), 's di parlato ->', dst)
 
-if sys.argv[1] == '--manifest': manifest(sys.argv[2])
-else: main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:])
+if sys.argv[1] == '--timing': timing(sys.argv[2], sys.argv[3])
+else:
+    av = sys.argv[1:]; opt = lambda k, d: av[av.index(k) + 1] if k in av else d
+    p = [int(x) for x in opt('--part', '0/1').split('/')]; o = opt('--only', '')
+    main(*av[:4], p, set(o.split(',')) if o else None)

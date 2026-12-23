@@ -1,3 +1,2 @@
-import './ui/style.css';
-import { startApp } from './ui/app';
+import { startApp } from './studio/app';
 startApp(document.getElementById('app')!);

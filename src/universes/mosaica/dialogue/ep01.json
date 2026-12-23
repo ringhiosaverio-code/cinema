@@ -1,0 +1,897 @@
+{
+ "episode": "ep01",
+ "title": "Il Regno di Dio",
+ "scenes": {
+  "ep01-tetti": [
+   {
+    "id": "t01",
+    "char": "nico",
+    "mood": "joy",
+    "fx": "shout",
+    "text": "Buongiorno! Non fate caso a me!"
+   },
+   {
+    "id": "t02",
+    "char": "nico",
+    "mood": "wry",
+    "fx": "shout",
+    "text": "Ragazzi, parliamone! Era solo un prestito!"
+   },
+   {
+    "id": "t03",
+    "char": "nico",
+    "mood": "wry",
+    "text": "Uno davanti, due dietro. E nessuno che dica mai una parola."
+   },
+   {
+    "id": "t04",
+    "char": "nico",
+    "mood": "fear",
+    "fx": "shout",
+    "text": "Ines? Ines! Ines!",
+    "say": [
+     [
+      "Ines?",
+      1,
+      0.18
+     ],
+     [
+      "Ines! Ines!",
+      1.05,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "t05",
+    "char": "ines",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Ti lascio solo dieci minuti!"
+   },
+   {
+    "id": "t06",
+    "char": "nico",
+    "mood": "wry",
+    "text": "Erano nove."
+   },
+   {
+    "id": "t07",
+    "char": "ines",
+    "mood": "tense",
+    "text": "Che cosa hai rubato, stavolta?"
+   },
+   {
+    "id": "t08",
+    "char": "nico",
+    "mood": "wry",
+    "text": "Un diapason. Vesna ne ha una cassa piena."
+   },
+   {
+    "id": "t09",
+    "char": "ines",
+    "mood": "angry",
+    "text": "Hai derubato l'Inquisitrice? Buttalo. Subito!"
+   },
+   {
+    "id": "t10",
+    "char": "nico",
+    "mood": "calm",
+    "text": "Prima ascolta."
+   },
+   {
+    "id": "t11",
+    "char": "jem",
+    "mood": "joy",
+    "fx": "memory",
+    "text": "Papà! Guardami! Papà!",
+    "say": [
+     [
+      "<laugh>",
+      1,
+      0.05
+     ],
+     [
+      "Papà! Guardami!",
+      1,
+      0.12
+     ],
+     [
+      "Papà!",
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "t12",
+    "char": "ines",
+    "mood": "fear",
+    "text": "È la voce di un bambino."
+   },
+   {
+    "id": "t13",
+    "char": "nico",
+    "mood": "sad",
+    "text": "È il ricordo di qualcuno. E quel qualcuno non sa nemmeno di averlo perso."
+   },
+   {
+    "id": "t14",
+    "char": "ines",
+    "mood": "tense",
+    "text": "Per le mele ti danno una notte in cella. Per questo ti tolgono il nome."
+   },
+   {
+    "id": "t15",
+    "char": "nico",
+    "mood": "calm",
+    "text": "Allora portiamolo alla Cartografa."
+   },
+   {
+    "id": "t16",
+    "char": "ines",
+    "mood": "angry",
+    "text": "Lavora per il Sovrano!"
+   },
+   {
+    "id": "t17",
+    "char": "nico",
+    "mood": "wry",
+    "text": "Di giorno."
+   },
+   {
+    "id": "t18",
+    "char": "sira",
+    "mood": "sad",
+    "fx": "voice-over",
+    "who": "SIRA",
+    "text": "C'erano infiniti mondi. Un uomo ha cucito insieme i pezzi rimasti, e lo ha chiamato Mosaica.",
+    "say": [
+     [
+      "C'erano infiniti mondi.",
+      1,
+      0.25
+     ],
+     [
+      "Un uomo ha cucito insieme i pezzi rimasti, e lo ha chiamato Mosaica.",
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "t19",
+    "char": "sira",
+    "mood": "sad",
+    "fx": "voice-over",
+    "who": "SIRA",
+    "text": "Poi ci ha tolto il ricordo di tutti gli altri."
+   }
+  ],
+  "ep01-piazza": [
+   {
+    "id": "p01",
+    "char": "vesna",
+    "mood": "cold",
+    "fx": "speaker",
+    "text": "Cittadini! Le Voci non si cercano. I morti non si chiamano."
+   },
+   {
+    "id": "p02",
+    "char": "donna",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Marco! Mio marito si chiamava Marco!"
+   },
+   {
+    "id": "p03",
+    "char": "figlio",
+    "mood": "fear",
+    "text": "Mamma, ti prego, stai zitta!"
+   },
+   {
+    "id": "p04",
+    "char": "brann",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Prendetela!"
+   },
+   {
+    "id": "p05",
+    "char": "vesna",
+    "mood": "warm",
+    "text": "Non avere paura. Fa male ricordare, vero?"
+   },
+   {
+    "id": "p06",
+    "char": "donna",
+    "mood": "sad",
+    "text": "È tutto quello che mi resta di lui."
+   },
+   {
+    "id": "p07",
+    "char": "vesna",
+    "mood": "cold",
+    "text": "Lo so. Per questo te lo tolgo."
+   },
+   {
+    "id": "p08",
+    "char": "donna",
+    "mood": "fear",
+    "text": "No! Marco! Marco…",
+    "say": [
+     [
+      "No! Marco!",
+      1.05,
+      0.12
+     ],
+     [
+      "Marco…",
+      0.9,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "p09",
+    "char": "figlio",
+    "mood": "fear",
+    "text": "Mamma? Quando torna papà?"
+   },
+   {
+    "id": "p10",
+    "char": "donna",
+    "mood": "warm",
+    "text": "Quale papà, tesoro?"
+   },
+   {
+    "id": "p11",
+    "char": "nico",
+    "mood": "angry",
+    "text": "Io scendo."
+   },
+   {
+    "id": "p12",
+    "char": "ines",
+    "mood": "tense",
+    "text": "Fermo! Siamo in due contro duecento."
+   },
+   {
+    "id": "p13",
+    "char": "nico",
+    "mood": "sad",
+    "text": "L'hai vista? Lo ha dimenticato in tre secondi."
+   },
+   {
+    "id": "p14",
+    "char": "vesna",
+    "mood": "tense",
+    "text": "Manca una nota. C'è un ladro, lassù."
+   },
+   {
+    "id": "p15",
+    "char": "brann",
+    "mood": "angry",
+    "text": "Chiudo le porte della città!"
+   },
+   {
+    "id": "p16",
+    "char": "vesna",
+    "mood": "cold",
+    "text": "No. Lascialo correre. Ci porterà da chi la sa suonare."
+   }
+  ],
+  "ep01-arena": [
+   {
+    "id": "a01",
+    "char": "tobias",
+    "mood": "fear",
+    "fx": "shout",
+    "text": "Aldric! A sinistra!"
+   },
+   {
+    "id": "a02",
+    "char": "tobias",
+    "mood": "fear",
+    "fx": "shout",
+    "text": "Attento! Ce n'è un'altra!"
+   },
+   {
+    "id": "a03",
+    "char": "aldric",
+    "mood": "tense",
+    "fx": "shout",
+    "text": "Stai dietro il muro, ragazzo!"
+   },
+   {
+    "id": "a04",
+    "char": "tobias",
+    "mood": "tense",
+    "fx": "shout",
+    "text": "La spada! Prendila!"
+   },
+   {
+    "id": "a05",
+    "char": "aldric",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Tobias, no! Giù!"
+   },
+   {
+    "id": "a06",
+    "char": "tobias",
+    "mood": "calm",
+    "text": "Ti sei buttato davanti a me."
+   },
+   {
+    "id": "a07",
+    "char": "aldric",
+    "mood": "calm",
+    "text": "Le braccia si sono mosse da sole."
+   },
+   {
+    "id": "a08",
+    "char": "tobias",
+    "mood": "calm",
+    "text": "Avevi un figlio?"
+   },
+   {
+    "id": "a09",
+    "char": "aldric",
+    "mood": "sad",
+    "text": "Non lo so. È questa la cosa peggiore.",
+    "say": [
+     [
+      "<sigh> Non lo so.",
+      0.97,
+      0.22
+     ],
+     [
+      "È questa la cosa peggiore.",
+      0.95,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "a10",
+    "char": "vesna",
+    "mood": "cold",
+    "text": "Bel gesto, gladiatore. Che cosa sono quei tre anelli?"
+   },
+   {
+    "id": "a11",
+    "char": "aldric",
+    "mood": "angry",
+    "text": "Ditemelo voi. Vi siete presi tutto il resto."
+   },
+   {
+    "id": "a12",
+    "char": "vesna",
+    "mood": "cold",
+    "text": "La nota rubata è la sua. Portatelo alla Rocca."
+   },
+   {
+    "id": "a13",
+    "char": "tobias",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Ma ha vinto! Chi vince è libero!"
+   },
+   {
+    "id": "a14",
+    "char": "vesna",
+    "mood": "wry",
+    "text": "Lo diciamo sempre."
+   }
+  ],
+  "ep01-casa": [
+   {
+    "id": "c01",
+    "char": "sira",
+    "mood": "tense",
+    "text": "Chi vi ha visti entrare?"
+   },
+   {
+    "id": "c02",
+    "char": "nico",
+    "mood": "calm",
+    "text": "Nessuno."
+   },
+   {
+    "id": "c03",
+    "char": "ines",
+    "mood": "wry",
+    "text": "Quasi nessuno."
+   },
+   {
+    "id": "c04",
+    "char": "sira",
+    "mood": "tense",
+    "text": "Dammelo."
+   },
+   {
+    "id": "c05",
+    "char": "jem",
+    "mood": "joy",
+    "fx": "memory",
+    "text": "Papà! Guardami!",
+    "say": [
+     [
+      "<laugh>",
+      1,
+      0.05
+     ],
+     [
+      "Papà! Guardami!",
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "c06",
+    "char": "sira",
+    "mood": "sad",
+    "text": "Allora è vero. Non è stato il Collasso a toglierci la memoria. Sono loro. Una nota alla volta."
+   },
+   {
+    "id": "c07",
+    "char": "ines",
+    "mood": "tense",
+    "text": "Ma perché?"
+   },
+   {
+    "id": "c08",
+    "char": "sira",
+    "mood": "cold",
+    "text": "Perché chi ricorda il suo mondo non si inginocchia davanti a questo."
+   },
+   {
+    "id": "c09",
+    "char": "nico",
+    "mood": "fear",
+    "fx": "whisper",
+    "text": "Aspettavi qualcuno?"
+   },
+   {
+    "id": "c10",
+    "char": "sira",
+    "mood": "sad",
+    "text": "Mio marito. Nascondetevi!"
+   },
+   {
+    "id": "c11",
+    "char": "dorian",
+    "mood": "cold",
+    "text": "Cartografa. Il Sovrano ti vuole alla Rocca. Adesso."
+   },
+   {
+    "id": "c12",
+    "char": "sira",
+    "mood": "sad",
+    "text": "Dorian, guardami. Sono io."
+   },
+   {
+    "id": "c13",
+    "char": "dorian",
+    "mood": "cold",
+    "text": "So chi sei. Disegni le mappe."
+   },
+   {
+    "id": "c14",
+    "char": "sira",
+    "mood": "sad",
+    "text": "Sono tua moglie. Abbiamo due figli, Lio e Nera."
+   },
+   {
+    "id": "c15",
+    "char": "dorian",
+    "mood": "cold",
+    "text": "Il Custode del Trono non ha figli."
+   },
+   {
+    "id": "c16",
+    "char": "sira",
+    "mood": "warm",
+    "text": "Nera ha paura del buio. Ogni sera le canti la canzone delle formiche."
+   },
+   {
+    "id": "c17",
+    "char": "dorian",
+    "mood": "angry",
+    "text": "Basta così!"
+   },
+   {
+    "id": "c18",
+    "char": "sira",
+    "mood": "warm",
+    "text": "Una formica porta il sole…"
+   },
+   {
+    "id": "c19",
+    "char": "dorian",
+    "voice": "dorian_vivo",
+    "mood": "warm",
+    "text": "Una formica porta il pane… Sira? Dove sono i bambini?",
+    "say": [
+     [
+      "Una formica porta il pane…",
+      0.92,
+      0.35
+     ],
+     [
+      "Sira?",
+      0.95,
+      0.25
+     ],
+     [
+      "Dove sono i bambini?",
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "c20",
+    "char": "sira",
+    "mood": "joy",
+    "text": "Sono vivi! Dorian, resta con me, resta!"
+   },
+   {
+    "id": "c21",
+    "char": "dorian",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Che cosa mi hai fatto?"
+   },
+   {
+    "id": "c22",
+    "char": "sira",
+    "mood": "sad",
+    "text": "Ti ho ritrovato. Per tre secondi."
+   },
+   {
+    "id": "c23",
+    "char": "dorian",
+    "mood": "cold",
+    "text": "Cammina."
+   },
+   {
+    "id": "c24",
+    "char": "nico",
+    "mood": "calm",
+    "text": "Tre secondi, con un diapason così piccolo."
+   },
+   {
+    "id": "c25",
+    "char": "ines",
+    "mood": "tense",
+    "text": "E con uno grande?"
+   }
+  ],
+  "ep01-trono": [
+   {
+    "id": "r01",
+    "char": "maelis",
+    "mood": "wry",
+    "text": "Un consiglio: inchinatevi. Fa male una volta sola."
+   },
+   {
+    "id": "r02",
+    "char": "cassian",
+    "mood": "angry",
+    "text": "I Cambiati non si inchinano a nessuno!"
+   },
+   {
+    "id": "r03",
+    "char": "valdrek",
+    "mood": "cold",
+    "text": "Avete combattuto per salvare il vostro universo.",
+    "say": [
+     [
+      "Avete combattuto per salvare il vostro universo.",
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "r04",
+    "char": "valdrek",
+    "mood": "cold",
+    "text": "Io ho fatto ciò che nessuno di voi ha avuto il coraggio di fare. Ho costruito un mondo dalle sue ceneri.",
+    "say": [
+     [
+      "Io ho fatto ciò che nessuno di voi ha avuto il coraggio di fare.",
+      1.04,
+      0.3
+     ],
+     [
+      "Ho costruito un mondo dalle sue ceneri.",
+      0.96,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "r05",
+    "char": "cassian",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Hai costruito una gabbia!"
+   },
+   {
+    "id": "r06",
+    "char": "valdrek",
+    "mood": "cold",
+    "text": "Con questa mano tengo insieme il cielo. Vuoi che la apra?"
+   },
+   {
+    "id": "r07",
+    "char": "aldric",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Lascialo! Così lo uccidi!"
+   },
+   {
+    "id": "r08",
+    "char": "sira",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Maestro! Fermati!"
+   },
+   {
+    "id": "r09",
+    "char": "valdrek",
+    "mood": "warm",
+    "text": "Sira. Nessuno mi chiama più così.",
+    "say": [
+     [
+      "Sira.",
+      0.95,
+      0.35
+     ],
+     [
+      "Nessuno mi chiama più così.",
+      0.98,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "r10",
+    "char": "sira",
+    "mood": "sad",
+    "text": "Mi hai insegnato ad ascoltare le note. Non a rubarle."
+   },
+   {
+    "id": "r11",
+    "char": "valdrek",
+    "mood": "calm",
+    "text": "Ho tolto loro il dolore. Guardali: nessuno piange più."
+   },
+   {
+    "id": "r12",
+    "char": "sira",
+    "mood": "cold",
+    "text": "E nessuno ride."
+   },
+   {
+    "id": "r13",
+    "char": "valdrek",
+    "mood": "cold",
+    "text": "È rimasta aperta una sola Giuntura. Stanotte la chiuderai, e nessuno ricorderà più niente."
+   },
+   {
+    "id": "r14",
+    "char": "sira",
+    "mood": "tense",
+    "text": "E se mi rifiuto?"
+   },
+   {
+    "id": "r15",
+    "char": "valdrek",
+    "mood": "cold",
+    "text": "Domani, i tuoi figli ti daranno del lei."
+   },
+   {
+    "id": "r16",
+    "char": "sira",
+    "mood": "sad",
+    "text": "A mezzanotte. Avrai la tua Giuntura.",
+    "say": [
+     [
+      "A mezzanotte.",
+      0.92,
+      0.3
+     ],
+     [
+      "Avrai la tua Giuntura.",
+      0.95,
+      0
+     ]
+    ]
+   }
+  ],
+  "ep01-nota": [
+   {
+    "id": "n01",
+    "char": "valdrek",
+    "voice": "orvald",
+    "mood": "warm",
+    "who": "RE CENERE",
+    "text": "Ilse, oggi la città ti avrebbe fatto ridere. Anselm, guarda: ho riparato il tuo aquilone."
+   },
+   {
+    "id": "n02",
+    "char": "valdrek",
+    "voice": "orvald",
+    "mood": "sad",
+    "who": "RE CENERE",
+    "text": "Perché non mi rispondete mai?",
+    "say": [
+     [
+      "<sigh> Perché non mi rispondete mai?",
+      0.95,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "n03",
+    "char": "dorian",
+    "mood": "cold",
+    "text": "L'ultima Giuntura. Chiudila."
+   },
+   {
+    "id": "n04",
+    "char": "sira",
+    "mood": "calm",
+    "text": "Sai che cos'è? Una corda, tesa tra due mondi. Se la chiudi, tace."
+   },
+   {
+    "id": "n05",
+    "char": "nico",
+    "mood": "joy",
+    "fx": "shout",
+    "text": "Sira! Prendi!"
+   },
+   {
+    "id": "n06",
+    "char": "sira",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Ma se la suoni, canta!"
+   },
+   {
+    "id": "n07",
+    "char": "donna",
+    "mood": "joy",
+    "fx": "shout",
+    "text": "Marco! Si chiamava Marco!"
+   },
+   {
+    "id": "n08",
+    "char": "aldric",
+    "mood": "joy",
+    "fx": "shout",
+    "text": "Jem! Mio figlio si chiama Jem!"
+   },
+   {
+    "id": "n09",
+    "char": "dorian",
+    "voice": "dorian_vivo",
+    "mood": "sad",
+    "text": "Nera… ha paura del buio."
+   },
+   {
+    "id": "n10",
+    "char": "anselm",
+    "mood": "calm",
+    "text": "Papà?"
+   },
+   {
+    "id": "n11",
+    "char": "valdrek",
+    "voice": "orvald",
+    "mood": "fear",
+    "who": "RE CENERE",
+    "fx": "shout",
+    "text": "Anselm?"
+   },
+   {
+    "id": "n12",
+    "char": "aldric",
+    "mood": "sad",
+    "text": "Jem… Chi è Jem?",
+    "say": [
+     [
+      "Jem…",
+      0.9,
+      0.35
+     ],
+     [
+      "Chi è Jem?",
+      0.92,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "n13",
+    "char": "dorian",
+    "mood": "angry",
+    "fx": "shout",
+    "text": "Guardie! Prendetela!"
+   },
+   {
+    "id": "n14",
+    "char": "ines",
+    "mood": "tense",
+    "fx": "shout",
+    "text": "Tieniti forte!"
+   },
+   {
+    "id": "n15",
+    "char": "sira",
+    "mood": "angry",
+    "text": "Tre secondi, Dorian. La prossima volta sarà per sempre!"
+   },
+   {
+    "id": "n16",
+    "char": "valdrek",
+    "voice": "orvald",
+    "mood": "sad",
+    "who": "RE CENERE",
+    "text": "Parla ancora. Ti prego… Anselm.",
+    "say": [
+     [
+      "Parla ancora.",
+      0.95,
+      0.2
+     ],
+     [
+      "Ti prego…",
+      0.92,
+      0.25
+     ],
+     [
+      "Anselm.",
+      0.9,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "n17",
+    "char": "vesna",
+    "mood": "cold",
+    "text": "La Cartografa è fuggita. La uccidiamo?"
+   },
+   {
+    "id": "n18",
+    "char": "valdrek",
+    "mood": "cold",
+    "text": "No. La voglio viva. Lei li fa parlare.",
+    "say": [
+     [
+      "No.",
+      1,
+      0.25
+     ],
+     [
+      "La voglio viva.",
+      0.96,
+      0.4
+     ],
+     [
+      "Lei li fa parlare.",
+      0.92,
+      0
+     ]
+    ]
+   }
+  ]
+ }
+}

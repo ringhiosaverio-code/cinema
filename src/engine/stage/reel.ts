@@ -17,13 +17,16 @@ const CSS = `
 .reel .actors svg{position:absolute;left:0;top:0;width:400px;height:800px;transform-origin:0 0;overflow:visible}
 .reel .vig{background:radial-gradient(ellipse 78% 82% at 50% 46%,transparent 64%,rgba(20,8,44,.26) 100%);pointer-events:none}
 .reel .card{position:absolute;bottom:20cqh;display:flex;flex-direction:column;gap:.5cqh;padding:1.5cqh 3.4cqh 1.4cqh;color:#fff;font-family:Nunito,system-ui,sans-serif;clip-path:polygon(0 0,100% 0,calc(100% - 2.6cqh) 100%,0 100%);background:linear-gradient(90deg,rgba(18,12,34,.94),rgba(18,12,34,.82))}
-.reel .card[hidden],.reel .title[hidden]{display:none}.reel .card.l{left:0;padding-left:6cqh}.reel .card.r{right:0;padding-right:6cqh;text-align:right;clip-path:polygon(2.6cqh 0,100% 0,100% 100%,0 100%)}
+.reel .card.l{left:0;padding-left:6cqh}.reel .card.r{right:0;padding-right:6cqh;text-align:right;clip-path:polygon(2.6cqh 0,100% 0,100% 100%,0 100%)}
 .reel .card i{position:absolute;top:0;bottom:0;width:1.6cqh}.reel .card.l i{left:0}.reel .card.r i{right:0}
 .reel .card b{font:900 5.2cqh/1 Nunito,system-ui,sans-serif;letter-spacing:.01em}.reel .card span{font:700 2.7cqh/1.15 Nunito,system-ui,sans-serif;opacity:.94}
 .reel .subs{position:absolute;left:9%;right:9%;bottom:4.2cqh;text-align:center;font:800 3.7cqh/1.26 Nunito,system-ui,sans-serif;color:#fff;text-wrap:balance;-webkit-text-stroke:.75cqh rgba(16,9,30,.92);paint-order:stroke fill;text-shadow:0 .3cqh .9cqh rgba(0,0,0,.45)}
 .reel .title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff3d2;font-family:Cinzel,serif}
 .reel .title.big b{font:900 15cqh/1 Cinzel,serif;letter-spacing:.09em;color:#ffe9b8;-webkit-text-stroke:.9cqh rgba(28,14,48,.85);paint-order:stroke fill;text-shadow:0 0 5cqh rgba(255,196,92,.7)}
 .reel .title.big span{margin-top:2.4cqh;font:700 4.2cqh/1.2 Cinzel,serif;letter-spacing:.24em;-webkit-text-stroke:.7cqh rgba(28,14,48,.85);paint-order:stroke fill}
+.reel .title.loc{inset:auto auto auto 0;top:5cqh;display:block;text-align:left;padding:1.1cqh 3cqh 1.2cqh 5cqh;background:linear-gradient(90deg,rgba(18,12,34,.86),rgba(18,12,34,0));font:800 3.4cqh/1.2 Nunito,system-ui,sans-serif;color:#ffe9b8;transform-origin:0 50%}
+.reel .title.cap{background:rgba(10,6,20,.62)}.reel .title.cap b{font:900 7cqh/1.2 Cinzel,serif;letter-spacing:.06em;color:#ffe9b8;max-width:80%;text-wrap:balance}
+.reel .card[hidden],.reel .title[hidden]{display:none}
 .reel .title.end b{font:900 8cqh/1.1 Cinzel,serif;letter-spacing:.12em;color:#ffe9b8}.reel .title.end span{margin-top:2cqh;font:700 3.6cqh/1.3 Nunito,sans-serif;letter-spacing:.06em}
 `;
 let styled = false;
@@ -40,7 +43,7 @@ export class Reel {
   }
   resize() {
     const r = this.el.getBoundingClientRect(); if (!r.width) return; this.W = r.width; this.H = r.height; this.dpr = this.o.dpr ?? Math.min(2, window.devicePixelRatio || 1); const sd = this.o.setDpr ?? Math.min(1.5, this.dpr);
-    for (const g of [this.under, this.over]) { g.canvas.width = Math.round(this.W * this.dpr); g.canvas.height = Math.round(this.H * this.dpr); } this.painter.resize(this.W, this.H, sd); for (const g of [this.bg, ...this.occ]) { g.canvas.width = this.gl.width; g.canvas.height = this.gl.height; } this.P = new Projector(this.W, this.H);
+    for (const g of [this.under, this.over]) { g.canvas.width = Math.round(this.W * this.dpr); g.canvas.height = Math.round(this.H * this.dpr); } this.painter.resize(this.W, this.H, sd); for (const g of [this.bg, ...this.occ]) { g.canvas.width = this.gl.width; g.canvas.height = this.gl.height; } this.P = new Projector(this.W, this.H); this.left.clear();
   }
   private fig(a: Actor, cast: string) { const k = a.name + '|' + cast; let f = this.figs.get(k); if (!f) { f = new Figure(getChar(cast)); f.svg.style.display = 'none'; this.box.append(f.svg); this.figs.set(k, f); } return f; }
   /** cast shadow: the body outline laid on the ground away from the light */
@@ -50,6 +53,12 @@ export class Reel {
     g.save(); g.fillStyle = rgba('#1a1034', L.shadow * fade); g.beginPath(); let ok = true; for (const [s, w] of prof) { const c = P.p(q(s, w)); ok &&= c.ok; g.lineTo(c.x, c.y); } for (const [s, w] of prof.slice().reverse()) { const c = P.p(q(s, -w)); ok &&= c.ok; g.lineTo(c.x, c.y); } g.closePath(); if (ok) g.fill();
     const c = P.p([p[0], gy + 0.01, p[2]]), e = P.p([p[0], gy + 0.01, p[2] + 0.2]); if (c.ok) { g.fillStyle = rgba('#1a1034', L.shadow * 0.8 * fade * fade); g.beginPath(); g.ellipse(c.x, c.y, c.s * 0.34 * S, Math.max(1.5, Math.abs(e.y - c.y) * 1.1 + c.s * 0.02), 0, 0, Math.PI * 2); g.fill(); } g.restore();
   }
+  private left = new Map<object, Set<Actor>>();
+  /** people left out of a clean shot, decided once for the whole shot so that nobody pops in or out */
+  private out(t: number): Set<Actor> | undefined {
+    const { d, W, H } = this, s = d.shotAt(t); if (!s?.a.clean) return undefined; let x = this.left.get(s); if (x) return x; x = new Set(); this.left.set(s, x); const P = new Projector(W, H), end = Math.min(s.end, d.duration || 1e9), keep = new Set([...s.a.clean, s.a.ots]);
+    for (const q of [0.04, 0.5, 0.96]) { const u = s.t + (end - s.t) * q; P.set(d.camAt(u)); const near = Math.min(...s.a.clean.filter(a => a.visible(u)).map(a => P.p(a.chest(u)).z)); for (const a of d.actors) { if (keep.has(a) || !a.visible(u)) continue; const p = P.p(a.chest(u)), w = p.s * (a.def.toon?.body ? 1 : 0.34) * a.size; if (!p.ok || p.x + w < 0 || p.x - w > W) continue; if (p.z < near - 0.15 || p.x - w * 0.8 < 0 || p.x + w * 0.8 > W) x.add(a); } } return x;
+  }
   /** builds every set of the scene and waits for the drawn bystanders */
   async prepare() { for (const w of new Set(this.d.worlds.map(x => x.id))) this.painter.world(w); await crowdsReady(); }
   figure(name: string) { return [...this.figs].find(([k]) => k.startsWith(name + '|'))?.[1]; }
@@ -57,7 +66,7 @@ export class Reel {
   /** true when nothing slides between t and the next 24th: a drawing held for two frames, as in hand-made animation */
   held(t: number) {
     const { d } = this, s = d.shotAt(t), n = t + 1 / 24; if (!s || s.b || s.a.follow || (s.a.hand ?? 0.5) > 1 || d.shotAt(n) !== s || d.worldAt(n) !== d.worldAt(t) || d.shaking(t) || d.shaking(n)) return false; const on = (a: number, b: number) => n >= a - 0.05 && t < b + 0.05;
-    return !d.fx.some(e => on(e.t0, e.t0 + e.dur)) && !d.washes.some(e => on(e.t0, e.t0 + e.fi + 0.05) || on(e.t1 - e.fo, e.t1)) && !d.cards.some(e => on(e.t0, e.t0 + 0.25) || on(e.t1 - 0.25, e.t1)) && !d.titles.some(e => on(e.t0, e.t1)) && !d.actors.some(a => { if (!a.visible(t)) return a.visible(n); if (!a.visible(n) || a.ghostAt(t) !== a.ghostAt(n)) return true; const p = a.posAt(t), q = a.posAt(n); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.002; });
+    return !d.fx.some(e => on(e.t0, e.t0 + e.dur)) && !d.washes.some(e => on(e.t0, e.t0 + e.fi + 0.05) || on(e.t1 - e.fo, e.t1)) && !d.cards.some(e => on(e.t0, e.t0 + 0.25) || on(e.t1 - 0.25, e.t1)) && !d.titles.some(e => on(e.t0, e.t1)) && !d.actors.some(a => { if (!a.visible(t)) return a.visible(n); if (a.smooth(t) || a.smooth(n)) return true; if (!a.visible(n) || a.ghostAt(t) !== a.ghostAt(n)) return true; const p = a.posAt(t), q = a.posAt(n); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.002; });
   }
   renderAt(t: number) {
     if (!this.W) this.resize(); if (!this.W) return; this.t = t; const { d, P, W, H } = this, cam = d.camAt(t), env = d.envAt(t), wid = d.worldAt(t), w = this.painter.world(wid), K = H / 720;
@@ -65,9 +74,9 @@ export class Reel {
     P.set(cam); this.painter.draw(wid, t, cam, env); this.bg.globalCompositeOperation = 'copy'; this.bg.drawImage(this.gl, 0, 0);
     const soft = `${cam.blur > 0.2 ? `blur(${(cam.blur * K).toFixed(2)}px)` : ''}${dim > 0.01 ? ` brightness(${(1 - dim * 0.58).toFixed(3)}) saturate(${(1 - dim * 0.35).toFixed(3)})` : ''}`, bs = this.bg.canvas.style; bs.filter = soft; bs.transform = cam.blur > 0.2 ? 'scale(1.012)' : '';
     for (const g of [U, O]) { g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, W, H); }
-    const ots = d.shotAt(t)?.a.ots, used = new Set<Figure>(), info: { fig: Figure; z: number; gy: number }[] = [];
+    const ots = d.shotAt(t)?.a.ots, out = this.out(t), used = new Set<Figure>(), info: { fig: Figure; z: number; gy: number }[] = [];
     for (const a of d.actors) {
-      if (!a.visible(t)) continue; const { pos, yaw, pose } = a.frame(t), S = a.size, ff = P.f[0] * P.f[0] + P.f[2] * P.f[2], along = ((pos[0] - cam.p[0]) * P.f[0] + (pos[2] - cam.p[2]) * P.f[2]) / Math.max(ff, 1e-4), hp = ff < 0.02 || along <= 0 ? 380 : clamp((cam.p[1] + P.f[1] * along - pos[1]) / (PX * S), 110, 640), hub: V3 = [pos[0], pos[1] + hp * PX * S, pos[2]], s = P.p(hub); if (!s.ok || s.z < 0.18 || (a !== ots && s.z < Math.min(1.2, fw * 0.46))) continue;
+      if (!a.visible(t) || out?.has(a)) continue; const { pos, yaw, pose } = a.frame(t), S = a.size, ff = P.f[0] * P.f[0] + P.f[2] * P.f[2], along = ((pos[0] - cam.p[0]) * P.f[0] + (pos[2] - cam.p[2]) * P.f[2]) / Math.max(ff, 1e-4), hp = ff < 0.02 || along <= 0 ? 380 : clamp((cam.p[1] + P.f[1] * along - pos[1]) / (PX * S), 110, 640), hub: V3 = [pos[0], pos[1] + hp * PX * S, pos[2]], s = P.p(hub); if (!s.ok || s.z < 0.18 || (a !== ots && s.z < Math.min(1.2, fw * 0.46))) continue;
       const k = s.s * PX * S, ext = 740 * k; if (s.x < -ext || s.x > W + ext || s.y < -ext * 1.2 || s.y > H + ext * 1.2) continue;
       const L = w.light(pos, t, env), az = azim(pos, cam.p), dist = Math.hypot(cam.p[0] - pos[0], cam.p[1] - hub[1], cam.p[2] - pos[2]), pitch = Math.atan2(cam.p[1] - hub[1], Math.hypot(cam.p[0] - pos[0], cam.p[2] - pos[2])) * 180 / Math.PI, rel = wrap(L.az - az), back = clamp(-Math.cos(rel * Math.PI / 180));
       const li: Light = { key: back > 0.3 ? mix(L.key, L.amb, 0.2 * back) : L.key, amb: L.amb, side: Math.sin(rel * Math.PI / 180) >= 0 ? 1 : -1, rim: L.rim, rimK: Math.min(1, L.rimK * (1 + back * 0.8)), soft: L.soft }, fig = this.fig(a, a.castAt(t)), lw = clamp((1.35 + 0.95 * Math.sqrt(k / K)) / (2.8 * k / K), 0.32, 2.8);

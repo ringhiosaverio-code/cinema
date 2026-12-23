@@ -25,6 +25,7 @@ export interface ShotSpec {
   /** explicit camera */ pos?: V3; look?: Who; /** camera distance multiplier with the framing kept: small = wide lens */ dist?: number;
   /** keeps the subject framed while it moves */ follow?: boolean;
   hand?: number; blur?: number;
+  /** who the picture is about: anybody else who would cover them, or be cut by the edge, is left out */ clean?: Actor[];
 }
 interface Shot { t: number; end: number; a: ShotSpec; b?: Partial<ShotSpec>; e: EaseName; ref: number }
 export interface Card { t0: number; t1: number; who: Actor; name: string; role: string; side: -1 | 1 }

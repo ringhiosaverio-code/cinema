@@ -149,7 +149,7 @@ export class Figure {
       if (wear.pauldron) o += this.pauldron(a.sh, a.el, K, a.s, A * (wear.pauldron === 'spike' && l ? 1.2 : 1), C, wear.pauldron, view);
       if (S.lamp && l) o += shoulderLamp(pen, view, mad(mad(a.sh, K.y, 25), K.x, 4), K, S.lamp, C.trim, t, pose.power);
       if (!handFirst && wear.sleeves !== 'wide') o += h2;
-      if (L?.shield && l) o += this.shield(a.el, a.wr, K, C, view);
+      if (L?.shield && l && pose.shield > 0.5) o += this.shield(a.el, a.wr, K, C, view);
       if (!wear.pauldron && col === C.outfit) { const j = Q[0], n1 = pr(at(waist, K, a.s * B.sw * 0.6, Y(B.shY - 2) + up, 0)), r1 = 15.4 * A * j.s; o += pen.fl(smoothPath(hull([...ring(j.x, j.y + 1, r1, r1, 10), ...ring(lp(j.x, n1.x, 0.75), lp(j.y, n1.y, 0.75) + 3, r1 * 0.72, r1 * 0.72, 8)]), true, 0.8), pen.lit(col)); }
       if (S.moss) o += moss(pen, pr(mad(mad(a.sh, K.y, 15), K.x, a.s * -3)), 31 * A * 0.8, S.moss, S.flower ?? '#ffd9e6', a.s + 3);
       const mid = pr(mix3(a.el, a.wr, 0.5)).d * 0.65 + Q[1].d * 0.35 - chestD, eyeY = pr(at(head, H, 0, -40 * hk, 0)), high = Q[2].y < eyeY.y + 30 && mid > 14;
@@ -252,7 +252,9 @@ export class Figure {
     const disc = (r: number, d = 0) => { const p: Pt[] = []; for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; p.push(xy(view.p(add(mad(c, n, d), add(mulS(u, Math.cos(a) * r), mulS(v, Math.sin(a) * r)))))); } return smoothPath(p, true, 0.9); };
     if (!face) return pen.cel(disc(64), shade(C.metal, -0.45), { off: [-6, -6], w: 3 });
     const hl = [[-0.6, 44], [-0.1, 48], [0.1, 40], [-0.5, 36]].map(([a, r]) => xy(view.p(add(mad(c, n, 8), add(mulS(u, -Math.cos(a) * r), mulS(v, Math.sin(a) * r))))));
-    return pen.cel(disc(66), C.metal, { off: [-10, -10], w: 3.2 }) + pen.cel(disc(54, 4), C.trim, { off: [-8, -8], w: 2.4 }) + pen.cel(disc(44, 6), C.metal, { off: [-7, -7], w: 2.2 }) + pen.cel(disc(33, 8), C.accent, { off: [-5, -5], w: 2.2 }) + pen.cel(disc(22, 10), C.metal, { off: [-4, -4], w: 2 }) + pen.cel(disc(11, 13), C.trim, { off: [-3, -3], w: 2 }) + pen.fl(pen.poly(hl), '#fff', 0.35);
+    // dark iron with three thin rings of bronze let into it, one inside the other, rivets on the rim, the dents of the arena
+    const iron = shade(C.metal, -0.5), bronze = '#c08a4a', on = (a: number, r: number, d: number) => xy(view.p(add(mad(c, n, d), add(mulS(u, Math.cos(a) * r), mulS(v, Math.sin(a) * r))))), ring = (r: number, w: number) => pen.ln(disc(r, 6), w + 2.4, INK) + pen.ln(disc(r, 6), w, pen.lit(bronze)), dent = (a: number, r: number, l: number) => pen.ln(pen.poly([on(a, r, 7), on(a + l, r - 7, 7)], false), 2, shade(iron, -0.4));
+    return pen.cel(disc(66), shade(C.metal, -0.18), { off: [-10, -10], w: 3.2 }) + pen.cel(disc(58, 5), iron, { off: [-9, -9], w: 2.2 }) + Array.from({ length: 10 }, (_, i) => { const p = on(i / 10 * TAU, 62, 5); return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="2.4" fill="${INK}"/>`; }).join('') + ring(45, 3.4) + ring(31, 3.4) + ring(17, 3.4) + dent(0.9, 53, 0.16) + dent(3.6, 38, 0.24) + dent(5.2, 52, 0.12) + pen.fl(pen.poly(hl), '#fff', 0.16);
   }
 
   // ------------------------------------------------------------------ cloth and gear

@@ -1,6 +1,6 @@
 import type { Episode, Universe } from '../types';
 import { CAST } from './characters/index';
-import { PLACES } from './places';
+import { PLACES, WORDS } from './places';
 import { WORLDS } from './sets/index';
 
 const scripts = import.meta.glob<string>('./scripts/ep*.md', { query: '?raw', import: 'default' });
@@ -35,6 +35,6 @@ export const MOSAICA: Universe = {
   premise: 'C’erano infiniti mondi, poi si sono spezzati l’uno contro l’altro. Un uomo, Re Cenere, ha cucito insieme i frammenti rimasti e lo ha chiamato Mosaica. Ma perché regga ha tolto a tutti il ricordo di ciò che hanno perso. Sira, che disegna le mappe di quel mondo, è una delle poche persone che ricordano ancora.',
   rights: { origin: 'original', note: 'Personaggi, storia, disegni, musica e voci sono nati con questo progetto.' },
   characters: CAST, groups: ['La famiglia Valen', 'La resistenza', 'I combattenti', 'L’uomo di Aelin', 'I Cambiati', 'Il potere', 'La stanza segreta', 'Il segreto di Mosaica', 'I ricordi', 'Il popolo', 'Le creature'],
-  worlds: WORLDS, places: PLACES, episodes: EPISODES,
+  worlds: WORLDS, places: PLACES, words: WORDS, episodes: EPISODES,
   direct: async id => (await import('./episodes/ep01/index')).direct(id),
 };

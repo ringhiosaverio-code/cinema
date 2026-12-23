@@ -22,7 +22,7 @@ export interface Pose {
   brow: number; browTilt: number; browAsym: number; eyeOpen: number; squint: number; lookX: number; lookY: number; iris: number;
   mouthOpen: number; mouthSmile: number; mouthRound: number; mouthSkew: number; teeth: number; tear: number; sweat: number; blush: number;
   // props, glow of the hands, wind, breath
-  prop: number; rp: number; /** 0..1: the left hand holds the same object, tw rig px along it */ two: number; tw: number; power: number; wind: number; breath: number;
+  /** 0 = the shield is put away */ shield: number; prop: number; rp: number; /** 0..1: the left hand holds the same object, tw rig px along it */ two: number; tw: number; power: number; wind: number; breath: number;
   // wings (0 folded, 1 open), flap, motion of the whole figure in its own space (cloth and hair trail behind it)
   wing: number; flap: number; dx: number; dy: number; dz: number;
 }
@@ -30,7 +30,7 @@ export type PoseKey = keyof Pose;
 export type PartialPose = Partial<Pose>;
 /** hand shapes (never interpolated) */
 export const HAND = { relax: 0, fist: 1, open: 2, point: 3, grip: 4, flat: 5, pinch: 6 } as const;
-const STEP: Partial<Record<PoseKey, 1>> = { lh: 1, rh: 1, prop: 1 };
+const STEP: Partial<Record<PoseKey, 1>> = { lh: 1, rh: 1, prop: 1, shield: 1 };
 
 export const NEUTRAL: Pose = {
   lift: 0, hip: 5, px: 0, pz: 0, turn: 0, flip: 0, roll: 0, pYaw: 0, pTilt: 0,
@@ -40,7 +40,7 @@ export const NEUTRAL: Pose = {
   walk: 0, run: 0, phase: 0,
   brow: 0, browTilt: 0, browAsym: 0, eyeOpen: 1, squint: 0, lookX: 0, lookY: 0, iris: 1,
   mouthOpen: 0, mouthSmile: 0, mouthRound: 0, mouthSkew: 0, teeth: 0, tear: 0, sweat: 0, blush: 0,
-  prop: 0, rp: 85, two: 0, tw: 60, power: 0, wind: 0.25, breath: 0, wing: 0, flap: 0, dx: 0, dy: 0, dz: 0,
+  shield: 1, prop: 0, rp: 85, two: 0, tw: 60, power: 0, wind: 0.25, breath: 0, wing: 0, flap: 0, dx: 0, dy: 0, dz: 0,
 };
 export const POSE_KEYS = Object.keys(NEUTRAL) as PoseKey[];
 export const makePose = (...layers: (PartialPose | undefined)[]): Pose => Object.assign({ ...NEUTRAL }, ...layers.filter(Boolean));

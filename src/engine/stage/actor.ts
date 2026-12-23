@@ -33,7 +33,7 @@ const last = <T extends { t: number }>(L: T[], t: number) => { let i = L.length 
 const CUT = 0.03;
 export class Actor {
   private P: PK[] = []; private F: FK[] = []; private G: GK[] = []; private M: MK[] = []; private Y: YK[] = []; private V: { t: number; on: boolean }[] = []; private from: (Pose | undefined)[] = []; private O: { t: number; p: PartialPose }[] = [];
-  private C: { t: number; cast: string }[] = []; readonly talk: TalkLine[] = []; private T: { t: number; to: Actor | null; side: 1 | -1 | 0; by: 1 | -1; o: V3 }[] = []; private A: { t: number; d: number; a: number }[] = []; private I: { t: number; k: PropKind | null }[] = []; readonly h: number; readonly size: number; readonly seed: number; twos = true; private B: Dims; private S: ToonSpec; readonly crown: number;
+  private C: { t: number; cast: string }[] = []; readonly talk: TalkLine[] = []; private T: { t: number; to: Actor | null; side: 1 | -1 | 0; by: 1 | -1; o: V3 }[] = []; private A: { t: number; d: number; a: number }[] = []; private I: { t: number; k: PropKind | null }[] = []; readonly h: number; readonly size: number; readonly seed: number; twos = true; private N: [number, number][] = []; private B: Dims; private S: ToonSpec; readonly crown: number;
   constructor(readonly name: string, cast: string, private d: Director) { this.C.push({ t: 0, cast }); const b = baseChar(cast); this.h = b.proportions.heightCm / 100; this.size = b.toon?.stage ?? this.h / 1.8; const def = getChar(cast); this.S = resolveToon(def); this.B = dims(def, this.S); this.crown = (this.S.crown ?? 88) * PX * this.size; this.seed = [...name].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 97; }
 
   // ------------------------------------------------------------------ authoring (times are relative to the director's clock)
@@ -41,6 +41,8 @@ export class Actor {
   put(at: V3, facing: Target = 0, a: Attitude = 'stand', face: FaceName | PartialPose = 'neutral', after = 0) {
     const t = this.d.t + after; if (this.T.length) this.T.push({ t, to: null, side: 0, by: 1, o: [0, 0, 0] }); this.V.push({ t, on: true }); this.M.push({ t, d: 0, p: at, e: 'lin', gait: 0, arc: 0, len: 0 }); this.Y.push({ t, d: 0, to: facing }); this.P.push({ t, d: 0, p: this.full(a, t), e: 'lin' }); this.F.push({ t, d: 0, p: typeof face === 'string' ? FACES[face] : face }); this.G.push({ t, to: null, k: 1, d: 0 }); return this;
   }
+  /** forgets what was planned for later (a new instruction takes over) */
+  clear() { const t = this.d.t + 1e-6; for (const L of [this.P, this.F, this.G, this.M, this.Y, this.V, this.T] as { t: number }[][]) for (let i = L.length - 1; i >= 0; i--) if (L[i].t > t) L.splice(i, 1); this.from = []; return this; }
   private full(a: Attitude, t: number) { return makePose(...this.O.filter(o => o.t <= t + 1e-6).map(o => o.p), attitude(a)); }
   /** values kept under every following attitude (a prop in the hand, open wings ...) */
   hold(p: PartialPose, after = 0) { this.O.push({ t: this.d.t + after, p }); return this; }
@@ -64,6 +66,9 @@ export class Actor {
   /** a memory made of light: alpha 0..1 (undefined = flesh and blood) */
   ghost(a: number, d = 0, after = 0) { this.A.push({ t: this.d.t + after, d, a }); this.A.sort((x, y) => x.t - y.t); return this; }
   ghostAt(t: number): number | undefined { if (!this.A.length) return undefined; let v = 0; for (const k of this.A) { if (k.t > t + 1e-6) break; v += (k.a - v) * (k.d ? clamp((t - k.t) / k.d) : 1); } return v; }
+  /** a new drawing on every frame while a fast action lasts (otherwise one every two, as in hand-made animation) */
+  ones(d: number, after = 0) { this.N.push([this.d.t + after, this.d.t + after + d]); return this; }
+  smooth(t: number) { return !this.twos || this.N.some(n => t >= n[0] && t < n[1]); }
   /** change of costume, e.g. "valdrek@senza-maschera" */
   wear(cast: string, after = 0) { this.C.push({ t: this.d.t + after, cast }); return this; }
 
@@ -78,7 +83,7 @@ export class Actor {
     return this.M.length ? this.seg(last(this.M, t), t) : [0, 0, 0];
   }
   private az(k: Target, t: number, prev: number): number { if (k === null) return prev; if (typeof k === 'number') return k; const p = this.posAt(t), q = k === 'cam' ? this.d.camPos(t) : k instanceof Actor ? k.posAt(t) : k; return azim(p, q); }
-  yawAt(t: number): number { let y = 0; for (let i = 0; i <= last(this.Y, t) && i < this.Y.length; i++) { const k = this.Y[i], b = this.az(k.to, t, y); const u = k.d < CUT ? 1 : clamp((t - k.t) / k.d); y = y + wrap(b - y) * (u * u * (3 - 2 * u)); } return y; }
+  yawAt(t: number): number { let y = 0; const n = last(this.Y, t); let i = n; while (i > 0 && this.Y[i].d >= CUT) i--; for (i = Math.max(0, i); i <= n && i < this.Y.length; i++) { const k = this.Y[i], b = this.az(k.to, t, y); const u = k.d < CUT ? 1 : clamp((t - k.t) / k.d); y = y + wrap(b - y) * (u * u * (3 - 2 * u)); } return y; }
   private res(i: number, t: number): Pose { const k = this.P[i]; if (i === 0 || k.d < CUT) return k.p; const u = (t - k.t) / k.d; if (u >= 1) return k.p; this.from[i] ??= this.res(i - 1, k.t); return lerpPose(this.from[i]!, k.p, EASE[k.e](clamp(u))); }
   /** rig space -> stage */
   private out(v: V3, p: V3, yaw: number): V3 { const k = PX * this.size, a = yaw * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [p[0] + k * (v[0] * c + v[2] * s), p[1] + k * v[1], p[2] + k * (v[2] * c - v[0] * s)]; }
@@ -98,7 +103,7 @@ export class Actor {
   chest(t: number): V3 { const q = this.res(last(this.P, t), t), b = bones(q, this.B, this.S, 0, true); return this.out(rooted(b, b.neck), this.posAt(t), this.yawAt(t)); }
   speaking(t: number) { return this.talk.find(l => t >= l.t0 && t < l.t0 + l.dur); }
 
-  frame(t0: number, twos = this.twos): { pos: V3; yaw: number; pose: Pose } {
+  frame(t0: number, twos = !this.smooth(t0)): { pos: V3; yaw: number; pose: Pose } {
     // drawn on twos, but a cut always starts from its own drawing
     const t = twos ? Math.max(Math.floor(t0 * 12 + 1e-4) / 12, Math.min(t0, this.d.shotAt(t0)?.t ?? 0)) : t0, pos = this.posAt(t0), yaw = this.yawAt(t); let p = { ...this.res(last(this.P, t), t) }; const def = getChar(this.castAt(t)), s = this.seed;
     // face: a new expression takes two or three drawings

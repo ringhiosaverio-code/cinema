@@ -34,7 +34,7 @@ export const MOSAICA: Universe = {
   id: 'mosaica', name: 'Mosaica', tagline: 'Un mondo cucito con i pezzi di altri mondi.',
   premise: 'C’erano infiniti mondi, poi si sono spezzati l’uno contro l’altro. Un uomo, Re Cenere, ha cucito insieme i frammenti rimasti e lo ha chiamato Mosaica. Ma perché regga ha tolto a tutti il ricordo di ciò che hanno perso. Sira, che disegna le mappe di quel mondo, è una delle poche persone che ricordano ancora.',
   rights: { origin: 'original', note: 'Personaggi, storia, disegni, musica e voci sono nati con questo progetto.' },
-  characters: CAST, groups: ['La protagonista', 'La resistenza', 'I combattenti', 'I Cambiati', 'Il potere', 'La stanza segreta', 'Fuori dal tempo', 'I ricordi', 'Il popolo'],
+  characters: CAST, groups: ['La famiglia Valen', 'La resistenza', 'I combattenti', 'L’uomo di Aelin', 'I Cambiati', 'Il potere', 'La stanza segreta', 'Il segreto di Mosaica', 'I ricordi', 'Il popolo', 'Le creature'],
   worlds: WORLDS, places: PLACES, episodes: EPISODES,
   direct: async id => (await import('./episodes/ep01/index')).direct(id),
 };

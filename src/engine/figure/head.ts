@@ -171,7 +171,7 @@ function styleLocks(S: ToonSpec): { locks: Lock[]; spikes: Spike[] } {
   // fringe, taken from the model sheet (screen-style heights are turned upside down: head units go up)
   for (const [ar, yr, at2, yt] of bangs) L.push({ a: ar, y: -yr + 8, da: at2 - ar, dy: -(yt - yr) - 6, out: 0.05 + sp * 0.2, w: 12.5, curl: (at2 - ar) * 0.14, tone: 0 });
   if (H.kind === 'bald' || H.kind === 'mohawk') return { locks: L, spikes: P };
-  if (H.kind === 'short' || H.kind === 'braid') {
+  if (H.kind === 'short' || H.kind === 'braid' || H.kind === 'comet') {
     if (big) {
       const k = 0.72 + sp * 2;
       for (let i = 0; i < 6; i++) { const a = lp(-62, 62, i / 5), r = a * RAD; P.push({ a, y: 47, d: [Math.sin(r) * 0.62 + 0.24 + j(i) * 0.3, 0.92, Math.cos(r) * 0.42 - 0.1], len: (25 + j(i, 1) * 12) * k, w: 13, tone: j(i, 2) }); }

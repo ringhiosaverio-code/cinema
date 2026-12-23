@@ -15,7 +15,7 @@ export interface Proportions {
 }
 export interface PersonLook {
   hair: 'short' | 'long' | 'bun' | 'braid' | 'crop' | 'bald' | 'mohawk';
-  beard?: boolean; outfit: 'tunic' | 'armor' | 'coat' | 'robe' | 'suit' | 'jacket' | 'dress' | 'guard' | 'gladiator' | 'sovereign';
+  beard?: boolean; outfit: 'tunic' | 'armor' | 'coat' | 'robe' | 'suit' | 'jacket' | 'dress' | 'guard' | 'gladiator' | 'sovereign' | 'exo' | 'shepherd';
   cape?: boolean; shield?: boolean; wings?: boolean; crystalArm?: boolean;
   mark: 'star' | 'ring' | 'wave' | 'bolt' | 'none'; glow?: boolean; scar?: boolean;
 }
@@ -23,11 +23,17 @@ export interface PersonLook {
 export type Bang = [aRoot: number, yRoot: number, aTip: number, yTip: number];
 export type BangStyle = 'swept' | 'parted' | 'tidy' | 'messy' | 'crop' | 'fringe' | 'none';
 export interface HairSpec { kind: 'short' | 'long' | 'bun' | 'braid' | 'mohawk' | 'bald' | 'comet'; vol: number; nape: number; bangs: Bang[] | BangStyle; spikes?: number; len?: number }
+/** printed or sewn motif of a cloth */
+export type MotifKind = 'rain' | 'stars' | 'patches' | 'leaves' | 'notes';
 export type HatKind = 'hood' | 'cap' | 'helm' | 'kerchief' | 'straw' | 'laurel' | 'crown' | 'circlet';
 export type PropKind = 'sword' | 'radio' | 'pike' | 'staff' | 'lantern' | 'basket' | 'broom' | 'sickle' | 'horn' | 'kite' | 'book' | 'rod' | 'toysword' | 'flask' | 'scroll' | 'fork' | 'greatfork';
 /** what the drawn renderer needs beyond colours and body */
 export interface ToonSpec {
-  head?: 'mask' | 'mute' | 'strings'; fem?: boolean; kid?: boolean;
+  head?: 'mask' | 'mute' | 'strings' | 'visor'; fem?: boolean; kid?: boolean;
+  /** body made of blocks instead of flesh; four legs or none at all */
+  matter?: 'stone' | 'crystal'; body?: 'beast' | 'horse' | 'drone';
+  /** part of the sheet that contains the whole figure, when it is not a person's (x, y, w, h) */
+  frame?: [number, number, number, number];
   /** head scale (kids > 1.15), default facing (+1 right) */
   hk: number; face: number;
   /** jaw width 0..1, eye size, brow thickness, nose size, age 0..1 */
@@ -38,10 +44,16 @@ export interface ToonSpec {
   hat?: { kind: HatKind; color?: string; trim?: string };
   /** object in the right hand while pose.prop > 0.5 */
   prop?: PropKind;
-  shawl?: string; apron?: string; lamp?: string; sails?: string; bell?: string;
+  shawl?: string; apron?: string; fleece?: string; pattern?: MotifKind; patternCol?: string;
+  /** diver's gear: shoulder lamp, kite sails on the back, bell-shaped collar, light of the closed visor */
+  lamp?: string; sails?: string; bell?: string; visor?: string;
+  /** moss that grows on the shoulders, and its flowers */
+  moss?: string; flower?: string;
   /** broken golden ring behind the head; number of strings of a faceless singer */
   ring?: string; strings?: number;
   aura?: string;
+  /** cables of light that tie the figure to something above it */
+  cables?: string;
   /** golden mending seams on the face: polylines of [angle from the nose, height] in head units */
   seams?: [number, number][][]; seamCol?: string;
   /** long scarf trailing behind; bare arms; gloves; wrapped forearms; chest harness; satchel */

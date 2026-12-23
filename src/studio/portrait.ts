@@ -10,6 +10,12 @@ import { onFrame } from './dom';
 /** part of the model sheet that is shown (rig px: 200 = middle, 770 = ground) */
 export type Crop = [x: number, y: number, w: number, h: number];
 export const CROP = { full: [20, 0, 360, 800] as Crop, bust: [84, 22, 232, 262] as Crop, face: [118, 58, 164, 164] as Crop, wide: [-90, 0, 580, 800] as Crop };
+/** the crop that contains a whole figure (creatures and giants bring their own), its bust or its face */
+export const cropOf = (c: CharacterDef, kind: 'full' | 'bust' | 'face' | 'move' = 'full'): Crop => {
+  const f = c.toon?.frame; if (f) return kind === 'move' ? [f[0] - 70, f[1] - 40, f[2] + 140, f[3] + 80] : kind !== 'full' && c.toon?.matter ? [f[0] + 40, f[1] + (c.toon.matter === 'crystal' ? 10 : 60), f[2] - 80, 440] : f; const k = c.toon?.kid, s = c.toon?.head === 'strings', crest = Math.max(0, (c.toon?.crown ?? 100) - 104), tail = c.toon?.hair?.kind === 'comet';
+  if (kind === 'face') return k ? [108, 78, 184, 184] : CROP.face; if (kind === 'bust') return k ? (crest > 8 ? [56, 6, 288, 324] : [70, 40, 260, 290]) : s ? [60, -30, 280, 330] : tail ? [40, 4, 280, 300] : crest > 8 ? [74, 6 - crest * 0.6, 252, 280 + crest * 0.4] : CROP.bust;
+  return kind === 'move' ? [-60, -40, 520, 860] : c.look?.wings || c.toon?.sails ? CROP.wide : s || tail ? [-40, -30, 480, 830] : CROP.full;
+};
 export interface Shown { pose?: KeyName | PartialPose; face?: FaceName | PartialPose; yaw?: number; pitch?: number; crop?: Crop; lw?: number; t?: number; item?: PropKind; light?: Light; extra?: PartialPose; hold?: boolean }
 const P = (p: KeyName | PartialPose | undefined) => typeof p === 'string' ? KEYS[p] as PartialPose : p, F = (p: FaceName | PartialPose | undefined) => typeof p === 'string' ? FACES[p] as PartialPose : p;
 

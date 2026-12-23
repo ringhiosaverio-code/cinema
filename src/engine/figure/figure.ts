@@ -9,6 +9,8 @@ import { bones, Dims, dims } from './skeleton';
 import { crownMask, muteHead } from './masks';
 import { drawHand } from './hands';
 import { drawProp } from './props';
+import { auraOf, bellCollar, brokenRing, cometTail, fleece, kiteSails, lightCables, moss, motes, motif, shoulderLamp, singerHead, visorHead } from './gear';
+import { BodyOut, drone, giant, quadruped } from './solid';
 
 /** how the stage looks at the figure */
 export interface Look { yaw: number; pitch?: number; persp?: number; /** height of the vanishing axis above the ground, rig px */ hub?: number; light?: Light; lw?: number; /** object in the right hand instead of the usual one */ item?: PropKind }
@@ -49,7 +51,7 @@ export class Figure {
       return [0, 1, 2].map(i => lp(wS[i], rS[i], clamp(run)));
     };
     view.root = Q0.root;
-    view.set(look.yaw, look.pitch ?? 0, look.persp ?? 0.00035, look.hub ?? 380); const pr = (v: V3) => view.p(v), PT = (v: V3) => xy(view.p(v));
+    view.set(look.yaw, look.pitch ?? 0, look.persp ?? 0.00035, look.hub ?? 380); if (S.body) return this.solidBody(S.body === 'drone' ? drone(pen, view, C, pose, t) : quadruped(pen, view, S, C, pose, t)); const pr = (v: V3) => view.p(v), PT = (v: V3) => xy(view.p(v));
     const ty = ((look.yaw + pose.turn + 540) % 360) - 180;      // facing of the body relative to the viewer
 
     // torso rings, bottom to top
@@ -71,6 +73,8 @@ export class Figure {
       const heel = Math.sin(clamp(pit, 0, 80) * RAD) * 26, an: V3 = [X, 15 + yy + pose.lift + heel, zz], pole = at([0, 0, 0], turn(P, s * (out * 0.7 + kn), 0), 0, 0.12, 1), b = bend(hip, an, B.ul, B.ll, pole);
       const F = turn(turn(ID, s * out + pose.pYaw * 0.4, 0), 0, pit); return { s, hip, kn: b.mid, an: b.end, F };
     });
+
+    if (S.matter) return this.solidBody(giant(pen, view, Q0, B, S, C, legs, pose, t));
 
     // ================================================================ drawing helpers bound to this frame
     const chestD = pr(at(waist, K, 0, Y(B.chestY), 0)).d, tube = (a: V3, b: V3, c2: V3, w: [number, number, number, number, number], from = 0, to = 1, caps = true) => this.tube(pr(a), pr(b), pr(c2), w, from, to, caps);
@@ -98,6 +102,7 @@ export class Figure {
         const d = 'M' + T1.map(p => `${f(p[0])} ${f(p[1])}`).join('L') + q2(a1, T1[T1.length - 1], H1[H1.length - 1]) + smoothPath(H1.slice().reverse(), false, 0.7).replace(/^M[^C]*/, '') + q2(a0, H1[0], T1[0]) + 'Z';
         if (inside) return pen.cel(d, o.col, { off: [0, -8], w: o.line ?? 2.6, flat: true });
         let inn = ''; const nf = o.folds ?? 5; for (let i = 0; i < nf; i++) { const a = lp(a0, a1, (i + 0.55 + (hash(i * 3.3 + o.y1) - 0.5) * 0.5) / nf), h0 = PT(hemP(a - 3.4)), h1 = PT(hemP(a + 4.4)), md = PT(midP(a)), sk = 0.25 + hash(i + o.flare) * 0.35, st = lpt(md, PT(hemP(a)), sk); inn += pen.fl(`M${f(st[0])} ${f(st[1])}Q${f(lp(st[0], h0[0], 0.6))} ${f(lp(st[1], h0[1], 0.55))} ${f(h0[0])} ${f(h0[1] + 6)}L${f(h1[0])} ${f(h1[1] + 6)}Q${f(lp(st[0], h1[0], 0.45))} ${f(lp(st[1], h1[1], 0.5))} ${f(st[0])} ${f(st[1])}Z`, pen.sh(o.col), 0.62) + pen.ln(`M${f(st[0])} ${f(st[1])}Q${f(lp(st[0], h1[0], 0.45))} ${f(lp(st[1], h1[1], 0.5))} ${f(h1[0])} ${f(h1[1])}`, 1.4, pen.held(o.col), 0.75); }
+        if (S.pattern) { const pc = S.patternCol ?? C.trim, big2 = S.pattern === 'patches'; let i = 0; for (let k = big2 ? 0.3 : 0.12; k < 0.97; k += big2 ? 0.27 : 0.13) for (let a = a0 + (i % 2 ? 6 : 13); a < a1 - 5; a += big2 ? 44 : 19) { i++; if (hash(i * 4.1 + o.y1) < 0.18) continue; const q = a + (hash(i) - 0.5) * 9, m = midP(q); inn += motif(pen, S.pattern, PT(mix3(mix3(topP(q), m, k), mix3(m, hemP(q), k), k)), i, pc, o.col); } }
         if (o.hem) inn += pen.ln(smoothPath(s.map(a => { const p = hemP(a), b = midP(a); return PT(mix3(p, b, 0.045)); }), false, 0.7), 8, pen.lit(o.hem));
         return pen.cel(d, o.col, { off: [-11, -3], w: o.line ?? 2.8, inner: inn });
       }).join('');
@@ -120,6 +125,7 @@ export class Figure {
         o += pen.cel(tube(g.hip, g.kn, g.an, [28 * LW, 25 * LW, 19.5 * LW, 19.5 * LW, 13.4 * LW], bootK, 1), C.boot, { off: [-7 * LW, 0], w: 2.7 });
         const a = pr(mix3(g.kn, g.an, (bootK - 0.5) * 2)), b = pr(mix3(g.kn, g.an, (bootK - 0.5) * 2 + 0.1)), w = 20.5 * LW * a.s; o += pen.cel(this.band(a, b, w, w * 0.96), wear.cuffTrim ? C.trim : C.bootTop, { off: [-8, 0], w: 2.2, flat: true });
       }
+      if (wear.segment) o += this.segments([pr(g.hip), pr(g.kn), pr(g.an)], pr(mix3(g.hip, g.kn, 0.84)), pr(mix3(g.kn, g.an, 0.14)), 20 * LW, pants, C.dark, bootK);
       if (wear.greave) { const a = mix3(g.kn, g.an, 0.02), b = mix3(g.kn, g.an, 0.86), n = pr(g.kn); o += pen.cel(tube(a, mix3(a, b, 0.5), b, [20 * LW, 19 * LW, 16 * LW, 13.6 * LW, 12.6 * LW]), C.metal, { off: [-8, -2], w: 2.6 }) + pen.cel(smoothPath(ring(n.x, n.y, 16.5 * LW * n.s, 17 * LW * n.s, 8), true, 0.8), C.metal, { off: [-6, -6], w: 2.4, inner: pen.fl(smoothPath(ring(n.x - 5, n.y - 6, 5, 4, 6), true, 0.8), '#fff', 0.35) }); }
       return { d: near, s: o };
     }).sort((a, b) => a.d - b.d);
@@ -136,13 +142,16 @@ export class Figure {
       if (handFirst || wear.sleeves === 'wide') o += h2;
       if (cut < 0.95 && !crys) o += pen.cel(tube(a.sh, a.el, a.wr, slim), C.skin, { off: [-6 * A, -3], w: 2.7, inner: this.muscle(Q, A, big) });
       o += pen.cel(tube(a.sh, a.el, a.wr, w, 0, crys ? 1 : cut), col, { off: [-7 * A, -3], w: 2.8, inner: (crys ? this.crystal(Q, A) : this.elbowFolds(Q, A * (wear.sleeves === 'fit' ? 1 : 1.3), flex, col, cut)) });
+      if (wear.segment) o += this.segments(Q, pr(mix3(a.sh, a.el, 0.82)), pr(mix3(a.el, a.wr, 0.18)), w[2], col, C.dark);
       if (wear.sleeves === 'wide') { const p1 = pr(mix3(a.el, a.wr, 0.9)), p2 = pr(mix3(a.el, a.wr, 0.98)); o += pen.ln(poly([this.sideP(Q[1], Q[2], 0.93, 28 * A * p1.s), xy(p2), this.sideP(Q[1], Q[2], 0.93, -28 * A * p1.s)], false), 5, pen.lit(C.trim)); }
       if (!crys && wear.bracer) { const col2 = wear.bracer === 'metal' ? C.metal : wear.bracer === 'boot' ? C.boot : C.dark; o += pen.cel(tube(mix3(a.el, a.wr, 0.2), mix3(a.el, a.wr, 0.6), a.wr, [17 * A, 17 * A, 15.4 * A, 13.6 * A, 12.4 * A], 0, 0.99, false), col2, { off: [-6, -2], w: 2.5, inner: pen.ln(poly([this.sideP(Q[1], Q[2], 0.34, 20 * A), this.sideP(Q[1], Q[2], 0.34, -20 * A)], false), 3.6, pen.lit(C.trim)) + pen.ln(poly([this.sideP(Q[1], Q[2], 0.9, 20 * A), this.sideP(Q[1], Q[2], 0.9, -20 * A)], false), 3, pen.lit(C.trim)) }); }
       if (S.wraps && !crys) { o += pen.cel(tube(mix3(a.el, a.wr, 0.28), mix3(a.el, a.wr, 0.65), a.wr, [15.6 * A, 15.4 * A, 14 * A, 12 * A, 11.4 * A], 0, 1, false), S.wraps, { off: [-5, -2], w: 2.2, inner: [0.36, 0.48, 0.6, 0.72, 0.84].map(k => pen.ln(poly([this.sideP(Q[1], Q[2], k, 18 * A), this.sideP(Q[1], Q[2], k + 0.07, -18 * A)], false), 1.4, pen.held(S.wraps!), 0.8)).join('') }); }
       if (wear.pauldron) o += this.pauldron(a.sh, a.el, K, a.s, A * (wear.pauldron === 'spike' && l ? 1.2 : 1), C, wear.pauldron, view);
+      if (S.lamp && l) o += shoulderLamp(pen, view, mad(mad(a.sh, K.y, 25), K.x, 4), K, S.lamp, C.trim, t, pose.power);
       if (!handFirst && wear.sleeves !== 'wide') o += h2;
       if (L?.shield && l) o += this.shield(a.el, a.wr, K, C, view);
       if (!wear.pauldron && col === C.outfit) { const j = Q[0], n1 = pr(at(waist, K, a.s * B.sw * 0.6, Y(B.shY - 2) + up, 0)), r1 = 15.4 * A * j.s; o += pen.fl(smoothPath(hull([...ring(j.x, j.y + 1, r1, r1, 10), ...ring(lp(j.x, n1.x, 0.75), lp(j.y, n1.y, 0.75) + 3, r1 * 0.72, r1 * 0.72, 8)]), true, 0.8), pen.lit(col)); }
+      if (S.moss) o += moss(pen, pr(mad(mad(a.sh, K.y, 15), K.x, a.s * -3)), 31 * A * 0.8, S.moss, S.flower ?? '#ffd9e6', a.s + 3);
       const mid = pr(mix3(a.el, a.wr, 0.5)).d * 0.65 + Q[1].d * 0.35 - chestD, eyeY = pr(at(head, H, 0, -40 * hk, 0)), high = Q[2].y < eyeY.y + 30 && mid > 14;
       return { d: mid, s: o, front: mid > -7, high };
     });
@@ -154,6 +163,7 @@ export class Figure {
     let inner = wear.inner ? wear.inner(ctx) : '';
     // cloth creases at the waist and under the arms
     if (!wear.plate) for (const k of [-1, 1]) { const e0 = edge(R[2], k), e1 = edge(R[3], k), e2 = edge(R[5], k), ic = pen.held(C.outfit); inner += pen.ln(`M${f(e0[0])} ${f(e0[1] - 3)}q${f(-k * 11)} -3 ${f(-k * 19)} 3M${f(e0[0])} ${f(e0[1] + 6)}q${f(-k * 9)} 2 ${f(-k * 14)} 9`, 1.5, ic, 0.75) + pen.ln(`M${f(lp(e1[0], e2[0], 0.6))} ${f(lp(e1[1], e2[1], 0.6))}q${f(-k * 12)} 3 ${f(-k * 20)} 13`, 1.5, ic, 0.6); }
+    if (S.pattern && !wear.plate) { let i = 0; const big2 = S.pattern === 'patches'; for (let y = WY + 8; y < SY - 4; y += big2 ? 40 : 22) for (let a = -160 + (i % 2) * 11; a < 180; a += big2 ? 58 : 23) { i++; if (see(a) < 0.18 || Math.abs(a) < 20 || hash(i * 3.7) < 0.25) continue; inner += motif(pen, S.pattern, T(a + (hash(i) - 0.5) * 8, y + (hash(i * 2) - 0.5) * 8), i, S.patternCol ?? C.trim, C.outfit, 0.86); } }
     // chin shadow on the chest
     const ns = pr(neck); inner += `<ellipse cx="${f(ns.x - pen.light.side * 8)}" cy="${f(ns.y + 8)}" rx="${f(B.nw * 2.5)}" ry="${f(kid ? 13 : 19)}" fill="${pen.sh(C.outfit)}" opacity=".75"/>`;
     let torso = pen.cel(tor, C.outfit, { off: [-12, -4], inner }); if (wear.over) torso += wear.over(ctx);
@@ -172,6 +182,7 @@ export class Figure {
     this.anchors.head = PT(head);
     if (S.head === 'mask') { const o = crownMask(pen, hg, def, C, pose, t); hBack = o.back; hFront = o.front; this.anchors.eyes = o.eyes; this.anchors.mouth = xy(hg.ridge(-44)); }
     else if (S.head === 'mute') { const o = muteHead(pen, hg, S, C, pose, t); hBack = o.back; hFront = o.front; this.anchors.eyes = o.eyes; this.anchors.mouth = xy(hg.ridge(-44)); }
+    else if (S.head === 'strings' || S.head === 'visor') { const o = (S.head === 'visor' ? visorHead : singerHead)(pen, hg, S, C, pose, t); hBack = o.back; hFront = o.front; this.anchors.eyes = o.eyes; this.anchors.mouth = xy(hg.ridge(-44)); }
     else {
       const hr = this.hair.draw(pen, hg, HC, pose, t), F = drawFace(pen, hg, S, HC, pose, t, m.blinkEvery, hr.shadow), E = hr.ears ? ears(pen, hg, C.skin) : { far: '', near: '' }, behind = Math.abs(hg.yaw) > 105;
       hBack = hr.back; hFront = behind ? F.base + E.far + hr.cap + hr.front + E.near : E.far + F.base + F.feats + hr.cap + hr.front + E.near; braid = this.hair.over;
@@ -179,18 +190,26 @@ export class Figure {
     }
     // ---- neck and collar
     const n0 = pr(at(waist, K, 0, Y(SY + 17), 0)), n1 = pr(hg.p(0, 0, 0) && at(head, H, 0, -44 * hk, -10 * hk)), nw = B.nw, neckD = `M${f(n1.x - nw)} ${f(n1.y)}Q${f(n0.x - nw * 0.98)} ${f(lp(n1.y, n0.y, 0.62))} ${f(n0.x - nw * 1.75)} ${f(n0.y + 5)}Q${f(n0.x)} ${f(n0.y + 16)} ${f(n0.x + nw * 1.75)} ${f(n0.y + 5)}Q${f(n0.x + nw * 0.98)} ${f(lp(n1.y, n0.y, 0.62))} ${f(n1.x + nw)} ${f(n1.y)}Z`;
-    const neckS = pen.cel(neckD, S.head === 'mask' || S.head === 'mute' ? C.dark : C.skin, { off: [-7, 19], w: 2.4, flat: true }); let collar = wear.collar ? wear.collar(ctx, n0, nw) : '', scarf = { back: '', front: '' }; if (S.scarf) scarf = this.scarf(ctx, neck, S.scarf, nw, pr);
+    const turned = Math.abs(ty) > 96; let behindHead = '', overHead = '';
+    if (S.hair.kind === 'comet') { const q = cometTail(pen, hg, C.hair, C.accent, pose, t); behindHead += q.back; overHead += q.front; }
+    if (S.ring) { const q = brokenRing(pen, hg, S.ring, t); if (turned) overHead += q; else behindHead = q + behindHead; }
+    const neckS = pen.cel(neckD, S.head === 'mask' || S.head === 'mute' || S.head === 'visor' ? C.dark : C.skin, { off: [-7, 19], w: 2.4, flat: true }); let collar = wear.collar ? wear.collar(ctx, n0, nw) : '', scarf = { back: '', front: '' }; if (S.scarf) scarf = this.scarf(ctx, neck, S.scarf, nw, pr);
+    if (S.bell) { const q = bellCollar(pen, view, waist, K, B, S.bell, C.trim, ty); behindHead += q.far; if (turned) overHead = q.near + overHead; else collar += q.near; }
     // ---- cape, wings, back gear
     let capeIn = '', capeOut = ''; if (L?.cape || outfit === 'sovereign') { const col = outfit === 'sovereign' ? c.cloak : S.cape ?? mix(C.outfit, C.accent, 0.5), k = outfit === 'sovereign' ? 1.35 : 1, o = this.cape(ctx, col, k, waist, pel, pr); capeIn = o.back; capeOut = o.front; }
     let wing = { back: '', front: '' }; if (L?.wings) wing = this.wings(ctx, waist, K, pr);
+    if (S.sails) { const q = kiteSails(pen, view, waist, K, B, S.sails, C.accent, C.dark, pose, t).map(x => x.s).join(''); if (Math.abs(ty) > 92) wing.front += q; else wing.back += q; }
+    const cab = S.cables ? [arms[0].wr, arms[1].wr, at(waist, K, B.sw * 0.7, Y(B.shY), -10), at(waist, K, -B.sw * 0.7, Y(B.shY), -10), at(waist, K, 20, Y(B.chestY), -B.cw * 0.7), at(waist, K, -20, Y(B.chestY), -B.cw * 0.7)].map(PT) : [], cabB = cab.length ? lightCables(pen, cab.slice(2), this.anchors.chest, S.cables!, t) : '', cabF = cab.length ? lightCables(pen, cab.slice(0, 2), this.anchors.chest, S.cables!, t) : '';
+    const halo = S.aura ? auraOf(pen, this.anchors.chest, this.anchors.head, 1 + pose.power * 0.5, t) : '', dust = S.aura ? motes(pen, this.anchors.chest, S.aura, t) : '';
 
     // ================================================================ painter's order
     const back = Math.abs(ty) > 96, [aF, aN] = armS.slice().sort((a, b) => a.d - b.d), A0 = (a: typeof aF) => a.front ? '' : a.s, A1 = (a: typeof aF) => a.front && !a.high ? a.s : '', A2 = (a: typeof aF) => a.front && a.high ? a.s : '', robe = wear.legs === false;
-    const headG = hFront + cap, tr = lowBack + pelvis + legS[0].s + legS[1].s + this.legJoin, shawl = wear.overArms ? wear.overArms(ctx) : '';
-    this.g.innerHTML = back
-      ? A0(aF) + A0(aN) + tr + (Math.abs(ty) > 150 ? '' : '') + low + torso + belt + neckS + collar + A1(aF) + scarf.front + wing.back + capeOut + A1(aN) + shawl + hBack + headG + scarf.back + wing.front + A2(aF) + A2(aN)
-      : capeIn + wing.back + scarf.back + hBack + A0(aF) + A0(aN) + tr + (wear.torsoOverSkirt ? low + torso : torso + low) + belt + neckS + collar + capeOut + scarf.front + A1(aF) + A1(aN) + shawl + braid + headG + wing.front + A2(aF) + A2(aN);
+    const headG = hFront + cap, tr = lowBack + pelvis + legS[0].s + legS[1].s + this.legJoin, shawl = (wear.overArms ? wear.overArms(ctx) : '') + (S.fleece ? fleece(pen, view, waist, K, B, S.fleece, ty) : '');
+    this.g.innerHTML = halo + (turned ? '' : cabB) + (back
+      ? A0(aF) + A0(aN) + tr + (Math.abs(ty) > 150 ? '' : '') + low + torso + belt + neckS + collar + A1(aF) + scarf.front + wing.back + capeOut + A1(aN) + shawl + behindHead + hBack + headG + overHead + scarf.back + wing.front + A2(aF) + A2(aN)
+      : capeIn + wing.back + scarf.back + behindHead + hBack + A0(aF) + A0(aN) + tr + (wear.torsoOverSkirt ? low + torso : torso + low) + belt + neckS + collar + capeOut + scarf.front + A1(aF) + A1(aN) + shawl + braid + headG + overHead + wing.front + A2(aF) + A2(aN)) + (turned ? cabB : '') + cabF + dust;
   }
+  private solidBody(o: BodyOut) { this.g.innerHTML = o.svg; this.anchors.eyes = o.eyes; this.anchors.mouth = o.mouth; this.anchors.head = o.head; this.anchors.chest = o.chest; this.anchors.hands = o.hands; this.anchors.tip = o.tip; }
 
   // ------------------------------------------------------------------ limbs
   /** tapered limb through three projected joints, with round ends so that it survives foreshortening */
@@ -214,6 +233,11 @@ export class Figure {
   }
   private kneeFolds(a: P2, b: P2, c: P2, k: number, col: string) { const ink = this.pen.held(col), p = this.sideP(a, b, 0.9, 15 * k), q = this.sideP(a, b, 0.95, 3 * k), r = this.sideP(b, c, 0.12, -14 * k), u = this.sideP(b, c, 0.06, -2 * k), h = this.sideP(a, b, 0.12, 20 * k), i = this.sideP(a, b, 0.24, 6 * k); return this.pen.ln(poly2([p, q]) + poly2([r, u]) + poly2([h, i]), 1.6, ink, 0.7); }
   private muscle(Q: P2[], A: number, big: boolean) { const ink = this.pen.held(this.def.colors.skin), [s, e, w] = Q, p = this.sideP(s, e, 0.34, 8 * A), q = this.sideP(s, e, 0.72, 9 * A), r = this.sideP(e, w, 0.14, 7 * A), u = this.sideP(e, w, 0.42, 9 * A); return this.pen.ln(poly2([p, lpt(p, q, 0.5), q]) + poly2([r, u]), 1.5, ink, big ? 0.7 : 0.35); }
+  /** concertina joints of a pressure suit: rings across the limb, a dark hinge at the elbow or knee */
+  private segments(Q: P2[], j0: P2, j1: P2, w: number, col: string, dark: string, to = 1) {
+    const pen = this.pen, [s, e, q] = Q, ink = pen.held(col), R = (a: P2, b: P2, k: number, r: number) => { const p = this.sideP(a, b, k, r), u = this.sideP(a, b, k, -r), m = this.sideP(a, b, k + 0.05, 0); return `M${f(p[0])} ${f(p[1])}Q${f(m[0])} ${f(m[1])} ${f(u[0])} ${f(u[1])}`; };
+    return pen.ln([0.22, 0.36, 0.5, 0.64].map(k => R(s, e, k, w * 1.3 * s.s)).join('') + (to > 0.7 ? [0.42, 0.58].map(k => R(e, q, k, w * 1.16 * e.s)).join('') : ''), 2, ink, 0.85) + pen.cel(this.tube(j0, e, j1, [w * 0.98, w * 1.1, w * 1.12, w * 1.08, w * 0.98], 0, 1, false), dark, { off: [-5, -2], w: 2.4, inner: pen.ln(R(j0, e, 0.5, w * 1.3) + R(j0, e, 1, w * 1.3) + R(e, j1, 0.5, w * 1.3), 1.8, pen.held(dark), 0.9) });
+  }
   private crystal(Q: P2[], A: number) { const [s, e, w] = Q, pen = this.pen, P = [this.sideP(s, e, 0.05, 12 * A), this.sideP(s, e, 0.45, -8 * A), this.sideP(s, e, 0.9, 10 * A), this.sideP(e, w, 0.35, -9 * A), this.sideP(e, w, 0.8, 6 * A)]; return pen.fl(pen.poly([P[0], P[1], this.sideP(s, e, 0.5, 22 * A)]), '#fff', 0.35) + pen.fl(pen.poly([P[2], P[3], this.sideP(e, w, 0.3, 20 * A)]), '#fff', 0.3) + pen.ln(pen.poly(P, false), 1.8, '#ffffff', 0.85); }
   private pauldron(sh: V3, el: V3, K: Frame, s: number, k: number, C: Colors, kind: string, view: View) {
     const pen = this.pen, up = norm(add(mulS(norm(sub(el, sh)), -0.55), mulS(K.y, 0.75))), out = norm(add(mulS(K.x, s), mulS(up, 0.35))), fw = K.z, c = mad(sh, out, 4), D = (x: number, y: number, z: number): Pt => xy(view.p(add(c, add(add(mulS(out, x * k), mulS(up, y * k)), mulS(fw, z * k)))));
@@ -270,6 +294,10 @@ export class Figure {
   private hat(g: HeadGeo, C: Colors, h: NonNullable<ToonSpec['hat']>) {
     const pen = this.pen, col = h.color ?? C.outfit, tr = h.trim ?? C.trim, z = g.hk, vis = Array.from({ length: 13 }, (_, i) => lp(-90, 90, i / 12) - g.yaw), rimY = (a: number) => { const q = Math.abs(((a + 540) % 360) - 180); return q < 70 ? 30 : lp(30, -20, clamp((q - 70) / 60)); }, low = vis.map(a => g.P(a, rimY(a), 1.13)), up = (k: number, y0: number) => Array.from({ length: 7 }, (_, i) => g.edge(lp(y0, 58, i / 6), k, 1.17, false)), dome = 'M' + low.map(p => `${f(p[0])} ${f(p[1])}`).join('L') + 'L' + smoothPath([...up(1, rimY(90 - g.yaw)), xy(g.p(0, 74, -4)), ...up(-1, rimY(-90 - g.yaw)).reverse()], false, 0.6).slice(1) + 'Z';
     if (h.kind === 'kerchief') { const kn = g.p(0, -26, -56); return pen.cel(dome, col, { off: [-8, -6], w: 2.5, inner: pen.ln(smoothPath(low.map(p => [p[0], p[1] - 6 * z] as Pt), false, 0.7), 4, pen.lit(tr)) }) + (Math.abs(g.yaw) > 60 ? pen.cel(`M${f(kn.x)} ${f(kn.y)}l-13 26l10 -4l6 8l6 -26Z`, col, { off: [-3, -3], w: 2.2 }) : ''); }
+    if (h.kind === 'straw') {
+      const br = (a: number, r: number): Pt => { const A = a * RAD, c = Math.cos(A), q = Math.sin(A); return xy(g.p(q * r, 33 + c * 9 - Math.abs(q) * 7, c * r * 0.98 - 4)); }, near = Array.from({ length: 17 }, (_, i) => lp(-90, 90, i / 16) - g.yaw), rimB = [...near.map(a => br(a, 92)), ...near.map(a => br(a + 180, 92))], crown = 'M' + near.map(a => g.P(a, 37, 1.18)).map(p => `${f(p[0])} ${f(p[1])}`).join('L') + 'L' + smoothPath([...[40, 52, 60].map(y => g.edge(y, 1, 1.2, false)), xy(g.p(0, 82, -4)), ...[60, 52, 40].map(y => g.edge(y, -1, 1.2, false))], false, 0.7).slice(1) + 'Z', weave = near.filter((_, i) => i % 2 === 0).map(a => pen.ln(pen.poly([br(a, 58), br(a, 90)], false), 1.4, pen.held(col), 0.55)).join('');
+      return pen.cel(smoothPath(rimB, true, 0.7), col, { off: [-6, -8], w: 2.7, inner: weave + pen.ln(smoothPath(near.map(a => br(a, 74)), false, 0.7), 1.4, pen.held(col), 0.5) }) + pen.cel(crown, col, { off: [-8, -6], w: 2.5, inner: [48, 58].map(y => pen.ln(smoothPath(near.map(a => g.P(a, y, 1.19)), false, 0.7), 1.4, pen.held(col), 0.5)).join('') }) + pen.ln(smoothPath(near.map(a => g.P(a, 41, 1.2)), false, 0.7), 9, pen.held(tr)) + pen.ln(smoothPath(near.map(a => g.P(a, 41, 1.2)), false, 0.7), 6, pen.lit(tr));
+    }
     if (h.kind === 'cap') { const m = (a: number, y: number, r: number) => g.P(a, y, r), v = g.vis(0) > -0.1 ? pen.cel(smoothPath([m(-52, 26, 1.14), m(-30, 20, 1.62), m(0, 17, 1.76), m(30, 20, 1.62), m(52, 26, 1.14), m(0, 31, 1.18)], true, 0.6), shade(col, -0.15), { off: [-4, -4], w: 2.4 }) : ''; return pen.cel(dome, col, { off: [-8, -6], w: 2.5 }) + v; }
     if (h.kind === 'helm') { const cr = [-46, -20, 6, 30, 46].map(q => g.p(0, 64 + 22 * Math.cos(q / 46), -q * 0.9 - 6)); return pen.cel(dome, col, { off: [-10, -8], w: 2.8, inner: pen.ln(smoothPath(low.map(p => [p[0], p[1] - 7 * z] as Pt), false, 0.7), 7, pen.lit(tr)) }) + pen.ln(smoothPath(cr.map(xy), false, 0.8), 12, pen.held(tr)) + pen.ln(smoothPath(cr.map(xy), false, 0.8), 8, pen.lit(tr)); }
     if (h.kind === 'circlet' || h.kind === 'laurel') { const p = vis.map(a => g.P(a, 27, 1.16)); return pen.ln(smoothPath(p, false, 0.7), 7.5, pen.held(tr)) + pen.ln(smoothPath(p, false, 0.7), 4.6, pen.lit(tr)) + (g.vis(0) > 0.1 ? pen.cel(mp(g.plane(0, 29), 'M0 9L6 0L0 -9L-6 0Z'), C.accent, { off: [-2, -2], w: 1.8 }) : ''); }
@@ -286,7 +314,7 @@ export interface WearCtx {
 }
 type SkirtSpec = { y0: number; y1: number; flare: number; from: number; to: number; col: string; hem?: string; inside?: string; trail?: number; folds?: number; k0?: number; mid?: number };
 interface Wear {
-  sleeves: 'fit' | 'loose' | 'wide'; sleeve: 'outfit' | 'dark' | 'skin'; sleeveTo: number; bracer?: 'metal' | 'boot' | 'dark'; pauldron?: 'round' | 'spike'; glove?: boolean; pants: 'dark' | 'outfit' | 'skin'; loose?: boolean; boot: number; cuffTrim?: boolean; greave?: boolean; plate?: boolean; legs?: boolean; torsoOverSkirt?: boolean; short?: boolean; overArms?: (x: WearCtx) => string;
+  sleeves: 'fit' | 'loose' | 'wide'; sleeve: 'outfit' | 'dark' | 'skin'; sleeveTo: number; bracer?: 'metal' | 'boot' | 'dark'; pauldron?: 'round' | 'spike'; glove?: boolean; pants: 'dark' | 'outfit' | 'skin'; loose?: boolean; segment?: boolean; boot: number; cuffTrim?: boolean; greave?: boolean; plate?: boolean; legs?: boolean; torsoOverSkirt?: boolean; short?: boolean; overArms?: (x: WearCtx) => string;
   inner?: (x: WearCtx) => string; over?: (x: WearCtx) => string; skirts?: ((x: WearCtx) => SkirtSpec)[]; straps?: boolean; belt?: 'boot' | 'trim'; beltGear?: (x: WearCtx) => string; collar?: (x: WearCtx, n: P2, nw: number) => string;
 }
 const DEFAULT_WEAR: Partial<Wear> = { sleeves: 'fit', sleeve: 'outfit', sleeveTo: 0.97, pants: 'dark', boot: 0.64 };
@@ -316,6 +344,17 @@ const WEAR: Record<string, Partial<Wear>> = {
   tunic: { sleeves: 'loose', sleeveTo: 0.44, pants: 'dark', loose: true, boot: 0.74, inner: x => { const { patch, seam, SY, WY, C, pen } = x; return patch([[-22, SY + 24], [22, SY + 24], [0, SY - 22]], C.skin) + seam([[-24, SY + 22], [0, SY - 24]], 4.4, pen.lit(C.trim), 1, 0) + seam([[24, SY + 22], [0, SY - 24]], 4.4, pen.lit(C.trim), 1, 0) + seam([[0, SY - 24], [1, WY]], 1.7, pen.held(C.outfit), 0.8); }, skirts: [x => ({ y0: x.WY, y1: x.H0 - 92, flare: 16, from: 0, to: 360, col: x.C.outfit, hem: x.C.trim, trail: 30, folds: 5 })], belt: 'boot' },
   // townswoman: blouse, long skirt, shawl
   dress: { sleeves: 'loose', sleeveTo: 0.88, pants: 'dark', boot: 0.7, inner: x => x.patch([[-26, x.SY + 24], [26, x.SY + 24], [0, x.SY - 14]], x.C.skin) + x.seam([[0, x.SY - 14], [0, x.WY]], 1.8, x.pen.held(x.C.outfit), 0.8), skirts: [x => ({ y0: x.WY, y1: 40, flare: 34, from: 0, to: 360, col: x.S.apron ?? x.C.dark, hem: x.C.trim, trail: 50, folds: 7 })], belt: 'trim', overArms: x => { const { pen, S, T3, PT, SY, ty, C } = x, col = S.shawl ?? C.trim, a = [-90, -60, -30, 0, 30, 60, 90].map(q => q - ty), u = a.map(q => PT(T3(q, SY + 17, 1.12))), front = (q: number) => Math.max(0, Math.cos(q * RAD)), d = a.map(q => PT(T3(q, SY - 30 - 50 * front(q) ** 2 - 40 * Math.max(0, -Math.cos(q * RAD)), 1.42 - 0.2 * front(q)))); return pen.cel(smoothPath([...u, ...d.reverse()], true, 0.55), col, { off: [-9, -5], w: 2.6, inner: pen.ln(smoothPath(d, false, 0.55), 5, pen.lit(shade(col, 0.25))) + x.seam([[8, SY + 6], [4, SY - 40], [0, SY - 74]], 2, pen.held(col), 0.9) }); } },
+  // diver of the lighthouse: jointed pressure suit, corselet with bolts, lead weights
+  exo: { plate: true, short: true, sleeves: 'loose', pants: 'outfit', loose: true, boot: 0.62, glove: true, bracer: 'boot', cuffTrim: true, segment: true, inner: x => [10, 24, 38].map(d => x.seam([[-88, x.WY + d], [0, x.WY + d - 5], [88, x.WY + d]], 2, x.pen.held(x.C.outfit), 0.9)).join('') + [-8, -24].map(d => x.seam([[-88, x.WY + d], [0, x.WY + d - 4], [88, x.WY + d]], 2, x.pen.held(x.C.outfit), 0.8)).join(''),
+    over: x => { const { pen, T, SY, CY, C, see } = x, L: [number, number][] = [[-86, SY + 8], [0, SY + 14], [86, SY + 8], [84, SY - 34], [58, CY - 6], [22, CY - 30], [0, CY - 36], [-22, CY - 30], [-58, CY - 6], [-84, SY - 34]], off = see(0) < -0.2 ? 180 : 0, P = L.map(([a, y]) => T(a + off, y, 1.08)), bolt = ([a, y]: [number, number]) => { if (see(a + off) < 0.12) return ''; const p = T(a + off, y, 1.09); return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4.6" fill="${pen.lit(C.trim)}" stroke="${INK}" stroke-width="1.6"/>`; };
+      return pen.cel(smoothPath(P, true, 0.7), shade(C.outfit, 0.1), { off: [-12, -8], w: 2.7, inner: x.seam([[off - 30, SY - 8], [off - 26, CY - 6]], 5, pen.lit(C.dark)) + x.seam([[off + 30, SY - 8], [off + 26, CY - 6]], 5, pen.lit(C.dark)) }) + ([[-70, SY - 40], [-44, CY - 2], [-15, CY - 22], [15, CY - 22], [44, CY - 2], [70, SY - 40]] as [number, number][]).map(bolt).join(''); },
+    belt: 'boot', beltGear: x => { const { pen, T, WY, see, C } = x; return [-64, -34, 34, 64].map(a => { if (see(a) < 0.1) return ''; const p = T(a, WY - 6, 1.1), w = 10 * see(a); return pen.cel(pen.poly([[p[0] - w, p[1] - 9], [p[0] + w, p[1] - 9], [p[0] + w * 1.05, p[1] + 17], [p[0] - w * 1.05, p[1] + 17]]), C.metal, { off: [-3, -3], w: 2.1, flat: true }); }).join(''); } },
+  // storm shepherd: long tunic under a wide shawl of rain
+  shepherd: { sleeves: 'loose', sleeve: 'dark', pants: 'dark', loose: true, boot: 0.68, bracer: 'boot', inner: x => x.wrapP(x.H0 - 50, x.WY - 4, mix(x.C.dark, x.C.outfit, 0.2), 1.1), skirts: [x => ({ y0: x.WY, y1: 118, flare: 26, from: 16, to: 344, col: mix(x.C.outfit, x.C.dark, 0.35), hem: x.C.trim, trail: 44, folds: 5 })], belt: 'boot',
+    overArms: x => { const { pen, S, C, T3, PT, SY, WY, ty, B, t, pose } = x, a = Array.from({ length: 13 }, (_, i) => -90 + i * 15 - ty), fr = (q: number) => Math.max(0, Math.cos(q * RAD)), u = a.map(q => PT(T3(q, SY + 18, 1.1))), low = (q: number, k: number): V3 => { const y = lp(SY + 18, WY - 34 - 34 * fr(q) ** 1.5 - 20 * Math.max(0, -Math.cos(q * RAD)), k), r = T3(q, Math.max(y, WY + 4), 1), w = 1 + 0.62 * Math.sin(Math.min(1, k * 1.15) * Math.PI / 2), sw = Math.sin(t * 1.9 + q * 0.06) * 5 * pose.wind * k; return [r[0] * w + sw, y + Math.sin(q * 0.13) * 5 * k, r[2] * (w * 0.96) + sw]; }, hem = a.map(q => PT(low(q, 1)));
+      let inn = ''; const pc = S.patternCol ?? C.trim; let i = 0; for (let k = 0.24; k < 0.95; k += 0.15) for (let q = -84 + (i % 2) * 9; q < 88; q += 17) { i++; if (hash(i * 2.9) < 0.15) continue; inn += motif(pen, S.pattern ?? 'rain', PT(low(q - ty, k)), i, pc, S.shawl ?? C.outfit); } void B;
+      for (const q of [-62, -28, 14, 50]) inn += pen.ln(smoothPath([0.3, 0.6, 1].map(k => PT(low(q - ty, k))), false, 0.6), 1.7, pen.held(S.shawl ?? C.outfit), 0.55);
+      return pen.cel(smoothPath([...u, ...hem.slice().reverse()], true, 0.5), S.shawl ?? C.outfit, { off: [-13, -7], w: 2.9, inner: inn + pen.ln(smoothPath(hem, false, 0.5), 13, pen.lit(C.trim)) + pen.ln(smoothPath(hem, false, 0.5), 2, pen.held(C.trim)) }); } },
   // faceless guards
   guard: { sleeves: 'fit', pants: 'dark', boot: 0.62, glove: true, bracer: 'metal', pauldron: 'round', inner: x => both(k => x.seam([[k * 16, x.SY + 10], [k * 14, x.WY], [k * 18, x.H0 - 20]], 3.4, x.pen.lit(x.C.trim))) + x.seam([[0, x.SY + 8], [0, x.H0 - 30]], 2, x.pen.held(x.C.outfit)), skirts: [x => ({ y0: x.WY, y1: 168, flare: 20, from: 12, to: 348, col: x.C.outfit, hem: x.C.trim, trail: 40, folds: 4 })], belt: 'boot', over: x => emblem(x, 'wave', x.SY - 44, 0.9), collar: x => flaps(x, 12, 16, x.C.outfit, x.C.trim) },
   // the Sovereign

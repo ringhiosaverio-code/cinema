@@ -15,7 +15,7 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 - **Le Giunture**: i punti dove Voci diverse sono state saldate. Sono fragili: lì il mondo "stona".
 - **Il Diapason**: macchina nella **Camera del Bordone** sotto la Rocca, che trasmette la nota di **Naia** per tenere stabile Mosaica. Il potere del Sovrano nasce da lì.
 - **Naia l'Accordatrice**: donna di una Voce piccola, capace per natura di accordare la materia. Il Sovrano l'ha tenuta viva nel Diapason: lei sostiene Mosaica senza averlo scelto, ed è sempre stata in parte libera. Può cedere il Bordone a chi vuole.
-- **I Cantori**: tre entità (non "Osservatori") (Prima, Seconda, Terza) che ascoltano il Coro. Il Collasso è, per loro, una **Prova**: vedere se un mortale sa reggere un mondo senza distruggerlo. Una quarta, **la Testimone** (Onnisciente), ha scelto di scendere e di sussurrare agli umani, per cui è stata esclusa dal canto.
+- **I Cantori**: tre entità (Prima, Seconda, Terza) che ascoltano il Coro. Il Collasso è, per loro, una **Prova**: vedere se un mortale sa reggere un mondo senza distruggerlo. Una quarta, **la Testimone**, ha scelto di scendere e di sussurrare agli umani, per cui è stata esclusa dal canto.
 - **Le Voci silenziate**: Voci intere cancellate da Orvald per far posto a Mosaica. Milioni di vite.
 
 ## 2. Mosaica: geografia
@@ -30,7 +30,7 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 
 ## 3. Cast
 **Il Sovrano e il suo entourage**
-- **Orvald Keth — "Re Cenere"** (rig: valdrek). Un tempo il più grande armonista di Kethra, maestro di Sira. Perse la moglie **Ilse** e il figlio **Anselm** nella Dissonanza di Kethra. Ha ricostruito il mondo "perché nessuno debba più perdere nessuno". Maschera di bronzo con corona, mantello indaco. Si presenta come Dio-Imperatore. Nella stanza segreta tiene le ricostruzioni di Ilse e Anselm, che non parlano.
+- **Orvald Keth — "Re Cenere"**. Un tempo il più grande armonista di Kethra, maestro di Sira. Perse la moglie **Ilse** e il figlio **Anselm** nella Dissonanza di Kethra. Ha ricostruito il mondo "perché nessuno debba più perdere nessuno". Maschera di bronzo con corona, mantello indaco. Si presenta come Dio-Imperatore. Nella stanza segreta tiene le ricostruzioni di Ilse e Anselm, che non parlano.
 - **Vesna**: inquisitrice, braccio destro del Sovrano. Crede davvero nell'ordine; non è crudele per piacere. Cade in disgrazia nell'ep. 9.
 - **Generale Brann**: comandante dell'esercito, corazzato, leale.
 - **Maelis**: reggente di Rovereto, doppiogiochista.
@@ -43,11 +43,11 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 
 **Il guerriero-gladiatore**
 - **Aldric Vane — "Il Gladiatore"**. Soldato di una Voce in guerra. Combatte nelle Arene senza memoria. Ricorda: il figlio **Jem**, la compagna **Pia**, l'amico **Brontar**.
-- **Brontar — "Tuonante"** (rig: brontar). Guerriero-tempesta, amico di Aldric. Morto nel Collasso, proteggendo Jem. Appare solo nei ricordi e nell'epilogo.
+- **Brontar — "Tuonante"**. Guerriero-tempesta, amico di Aldric. Morto nel Collasso, proteggendo Jem. Appare solo nei ricordi e nell'epilogo.
 
 **I resistenti**
-- **Corazza** (rig: halcyon). Variante di Orvald proveniente dalla Voce di **Aelin**, dove la famiglia è salva. Inventore in esoscheletro. Cade con la navicella senza ricordare nulla. È l'opposto del Sovrano.
-- **Il Funambolo** (rig: nico; il rig filo resta come design archetipico). Ragazzo acrobata di Vetrata, **Nico**, ironico, vive sui cavi dei tram di luce.
+- **Corazza**. Variante di Orvald proveniente dalla Voce di **Aelin**, dove la famiglia è salva. Inventore in scafandro da palombaro, con una lanterna sulla spalla e vele da aquilone. Cade con la navicella senza ricordare nulla. È l'opposto del Sovrano.
+- **Il Funambolo**. Ragazzo acrobata di Vetrata, **Nico**, ironico, vive sui cavi dei tram di luce.
 - **Ines Falco**: pilota con ali meccaniche, ex-corriere. Franca, impaziente.
 - **Bruno e Kaa**: due Cambiati, fratelli, uno enorme e gentile, l'altra veloce e tagliente.
 - **Sorella Lume**: guaritrice di Rovereto, ex monaca, calma.
@@ -56,7 +56,7 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 - **Madre Ruth** e **Cassian**: i due leader dei Cambiati. Lei è pacifista, lui sostiene la guerra. Si dividono in ep. 7.
 - **Tobias**: ragazzino delle Arene, amico di Aldric.
 
-**La Testimone** (rig: ilyara). Cantore dissidente che scende a Mosaica. Appare in ep. 3, 7, 9, 11. Non interviene mai direttamente.
+**La Testimone**. Cantore dissidente che scende a Mosaica. Appare in ep. 3, 7, 9, 11. Non interviene mai direttamente.
 
 **Naia l'Accordatrice**. Donna piccola e stanca, prigioniera nel Diapason, voce dolce, determinata.
 
@@ -85,9 +85,7 @@ Tema: il confine tra amare ciò che si è perso e pretendere che il mondo smetta
 - **ATTO IV — L'ULTIMA SCELTA**: ep. 10–12 (+ post-credit).
 
 ## 7. Stato produzione
-- Scena pilota animata (ep. 1, scena 1).
-- Personaggi con rig nell'app: tutti e 23 (i 5 principali con rig dedicato; Sira, Dorian, Aldric, Naia, Vesna, Brann, Maelis, Ines, Bruno, Kaa, Madre Ruth, Cassian, Hui, Lume, Dax, Tobias, Lio e Nera con il rig parametrico `src/characters/person.ts`, i cui parametri stanno in `src/bible/cast.ts`).
-- Scudo di Aldric: tre anelli concentrici (nessun simbolo preso a prestito).
-- I design attuali dei cinque sono archetipi; la mitologia e la storia sono originali. Prima di produrre vanno rivisti per un'identità visiva del tutto propria.
-- Sceneggiature complete in forma di sceneggiatura scena per scena: `ep01.md` … `ep12.md`. Sono la base per le scene animate; ogni scena va ulteriormente espansa in storyboard, inquadrature e doppiaggio.
-- Scene animate: tutte le dieci scene dell'episodio 1 (panoramica, mercato di Vetrata, parata, Casa delle Eco, arena, Confine, eroi dispersi, sala del trono, Consiglio, stanza segreta). Episodi 2–12: solo sceneggiatura. Limiti: personaggi SVG sovrapposti ai set 3D (senza occlusione), nessun ciclo di camminata, nessuna scena di massa con comparse animate, musica sempre orchestrale scura.
+- **Personaggi**: 56, tutti disegnati e animabili dal motore (`src/engine/figure`), con costumi alternativi per i ricordi e per l'epilogo. Schede in `src/universes/mosaica/characters`.
+- **Episodio 1**: girato per intero (sei scene, 108 battute, 4 minuti e 43), con voci, musica ed effetti originali. La regia è in `src/universes/mosaica/episodes/ep01`; i dialoghi definitivi in `ep01.md`.
+- **Episodi 2–12**: sceneggiature complete scena per scena (`ep02.md` … `ep12.md`). Per girarli servono la riduzione a ritmo serrato, come fatto per il primo, la regia, le voci e i luoghi che mancano (Kethra, giardino della Rocca, Nuovo Mondo, Ardenna, Camera del Bordone, Muro dei Nomi).
+- **Luoghi pronti**: Piazza di Vetrata, tetti e campanile, Arena, Casa delle Eco, sala del trono, stanza segreta, celle, vicolo, Giuntura, vuoto tra i mondi.

@@ -9,6 +9,8 @@ export interface Pose {
   shL: number; elL: number; wrL: number; shR: number; elR: number; wrR: number;
   gripL: number; gripR: number;
   power: number; wind: number; breathBoost: number;
+  /** walk cycle: amount 0..1, screen direction -1..1 (0 = towards/away from camera), phase (rad); prop 1 = weapon in hand */
+  walk: number; walkDir: number; phase: number; prop: number;
 }
 export type PoseKey = keyof Pose;
 export type PartialPose = Partial<Pose>;
@@ -23,6 +25,7 @@ export const NEUTRAL: Pose = {
   shL: 8, elL: -10, wrL: 0, shR: 8, elR: -10, wrR: 0,
   gripL: 0.3, gripR: 0.3,
   power: 0, wind: 0.3, breathBoost: 0,
+  walk: 0, walkDir: 0, phase: 0, prop: 0,
 };
 export const POSE_KEYS = Object.keys(NEUTRAL) as PoseKey[];
 

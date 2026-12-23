@@ -1,4 +1,5 @@
 import { tr } from '../core/tracks';
+import { camPath } from './acting';
 import type { SceneDef } from './pilot';
 
 const T0 = 7.5;
@@ -6,14 +7,8 @@ const T0 = 7.5;
 export const EP01_SECRET: SceneDef = {
   id: 'ep01-stanza', title: 'LA STANZA SEGRETA', duration: 34, world: 'hall',
   char: 'valdrek', anchor: { x: 0, y: 1.2, z: 59 }, base: { spread: 8 }, ignite: 2.0, dEnd: T0 + 15,
-  camera: {
-    x: tr([0, 1.4], [14, -0.4, 'inOut'], [34, 0.2, 'inOut']),
-    y: tr([0, 3.0], [14, 2.9, 'inOut'], [34, 2.85]),
-    z: tr([0, 43], [14, 46.5, 'inOut'], [34, 49, 'inOut']),
-    f: tr([0, 0.95], [34, 1.05]),
-    tilt: tr([0, 0]), roll: tr([0, 0.1], [14, -0.1], [34, 0]),
-  },
-  lit: tr([0, 0.28], [34, 0.34]),
+  camera: camPath([[0, 1.4, 3.6, 42, 0.95], [6.9, 0.2, 3.6, 46, 0.98], [7.2, 0, 3.85, 53.2, 1.3, 'cut'], [10.3, 0, 3.9, 53.7, 1.3], [10.5, -3.1, 3.75, 53.8, 1.3, 'cut'], [12.8, -3.1, 3.8, 54.2, 1.3], [13.0, 3.0, 2.95, 53.9, 1.3, 'cut'], [16.4, 3.0, 3.0, 54.4, 1.3], [16.6, 0, 3.95, 53.8, 1.3, 'cut'], [21.5, 0, 4.0, 54.8, 1.3], [21.9, 0, 3.4, 47, 1, 'cut'], [34, 0, 4.2, 38, 0.95]]),
+  lit: tr([0, 0.85], [34, 0.8]),
   flash: tr([0, 0]),
   extras: [
     { char: 'ilse', anchor: { x: -3.2, y: 1.2, z: 59 }, base: { spread: 8, shL: 8, shR: 8 } },

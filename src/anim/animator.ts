@@ -2,7 +2,7 @@ import { clamp } from '../core/math';
 import type { CharId, MotionStyle } from '../bible/types';
 import { getBible } from '../bible/store';
 import { addPose, makePose, NEUTRAL, Pose, PoseKey, POSE_KEYS, PartialPose } from '../rig/pose';
-import type { Rig } from '../rig/rig';
+import type { AnyRig } from '../characters';
 import { expressionById, poseById } from './library';
 import { idleLayer } from './idle';
 import { LipSync } from './lipsync';
@@ -29,7 +29,7 @@ export class Animator {
   idleAmp = 1;
   time = 0;
   private lastTime = 0;
-  constructor(public rig: Rig, public id: CharId) { this.cur = this.target(0); }
+  constructor(public rig: AnyRig, public id: CharId) { this.cur = this.target(0); }
 
   get style(): MotionStyle { return getBible(this.id).motion.style; }
 

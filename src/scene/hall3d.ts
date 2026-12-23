@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import type { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { toonComposer, toonPass } from './toonpass';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -86,8 +87,8 @@ export class Hall3D {
     this.scene.background = new THREE.Color(0x04050d);
     this.scene.fog = new THREE.FogExp2(0x070a18, 0.016);
     this.build();
-    this.composer = new EffectComposer(this.renderer);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer = toonComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass(toonPass(this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), 0.6, 0.7, 0.78);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());

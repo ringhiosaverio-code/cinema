@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import type { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { Crowd, CREATURE_ARM, CREATURE_BODY, drawnPlane, ROW } from './crowd';
+import { toonComposer, toonPass } from './toonpass';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -47,8 +49,8 @@ export class Stage3D implements Set3D {
     const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(240 * 3), 3));
     this.dust = new THREE.Points(dg, new THREE.PointsMaterial({ map: glowTex(), size: 0.22, color: 0xffe8c8, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending })); this.dust.frustumCulled = false; this.scene.add(this.dust);
     for (const n of names) this.add(n);
-    this.composer = new EffectComposer(this.renderer);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer = toonComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass(toonPass(this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), 0.4, 0.8, 0.85);
     this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass());
     this.use(names[0]);
@@ -145,14 +147,9 @@ export class Stage3D implements Set3D {
       const r0 = R + i * 2.8, h = 5.5 + i * 2.3;
       const rise = new THREE.Mesh(new THREE.CylinderGeometry(r0 + 2.8, r0 + 2.8, 2.3, 72, 1, true), riseM); rise.position.set(0, h - 1.15 + 2.3, -CZ); rise.position.y = h + 1.15; g.add(rise);
       const top = new THREE.Mesh(new THREE.RingGeometry(r0, r0 + 2.8, 72), tierM); top.rotation.x = -Math.PI / 2; top.position.set(0, h, -CZ); g.add(top);
-      for (let a = 0; a < 90; a++) { const ang = (a / 90) * TAU; if (hash(a * 3 + i * 17) < 0.12) continue; const rr = r0 + 1.4 + (hash(a + i) - 0.5) * 0.8; const m = new THREE.Matrix4().makeTranslation(Math.sin(ang) * rr, h + 1.0, -CZ - Math.cos(ang) * rr); seats.push(m); }
+      for (let a = 0; a < 90; a++) { const ang = (a / 90) * TAU; if (hash(a * 3 + i * 17) < 0.12) continue; const rr = r0 + 1.4 + (hash(a + i) - 0.5) * 0.8; const m = new THREE.Matrix4().makeTranslation(Math.sin(ang) * rr, h, -CZ - Math.cos(ang) * rr); seats.push(m); }
     }
-    const pal = [0xa04a3a, 0x3a5a7a, 0xc89a54, 0x6a4a7a, 0x5a7a4a, 0xd8c8a8, 0x8a8a96];
-    const bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.55, 1.6, 7), this.M(0xffffff, { roughness: 0.9 }), seats.length);
-    const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.4, 8, 6), this.M(0xffffff, { roughness: 0.8 }), seats.length);
-    const skins = [0xf0cfae, 0xd9a577, 0xa8714b, 0x7a4b2e];
-    seats.forEach((m, i) => { bodies.setMatrixAt(i, m); bodies.setColorAt(i, new THREE.Color(pal[i % pal.length])); heads.setMatrixAt(i, m); heads.setColorAt(i, new THREE.Color(skins[i % 4])); });
-    g.add(bodies, heads);
+    const crowdA = new Crowd('city', seats.length, 0xffe0c4, 1.15); g.add(crowdA.mesh);
     const base = seats.map(m => new THREE.Vector3().setFromMatrixPosition(m));
     // royal box with canopy
     const stoneM = this.M(0xb88a6a); this.box(g, 9, 3, 4, stoneM, 0, 7, CZ + R + 4.4); this.box(g, 9.6, 0.5, 4.6, this.M(0x7a2a24), 0, 8.8, CZ + R + 4.4);
@@ -165,16 +162,12 @@ export class Stage3D implements Set3D {
     const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(34, 48), new THREE.MeshBasicMaterial({ color: 0xff8a50, fog: false })); sunDisc.position.set(-90, 120, -520); g.add(sunDisc);
     const sunSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xff7a3a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sunSpr.scale.set(520, 520, 1); sunSpr.position.copy(sunDisc.position); g.add(sunSpr);
     // creatures of the Dissonance: cracked glass bodies
-    const glass = new THREE.MeshStandardMaterial({ color: 0x9fe8e4, emissive: 0x2fd6c8, emissiveIntensity: 0.55, roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.78, flatShading: true });
-    const wire = new THREE.MeshBasicMaterial({ color: 0xbffcf4, wireframe: true, transparent: true, opacity: 0.5 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x9fe8e4, emissive: 0x2fd6c8, emissiveIntensity: 0.3, roughness: 0.4, metalness: 0.1, flatShading: true });
     const makeCreature = () => {
       const c = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 0), glass); body.scale.set(0.95, 1.7, 0.85); body.position.y = 2.4; c.add(body);
-      const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(1.52, 0), wire); cage.scale.copy(body.scale); cage.position.copy(body.position); c.add(cage);
-      for (const s of [-1, 1]) { const arm = new THREE.Mesh(new THREE.ConeGeometry(0.38, 3.2, 5), glass); arm.position.set(s * 1.5, 2.6, 0); arm.rotation.z = s * 2.2; c.add(arm); }
-      const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.8, 0), glass); head.position.y = 4.6; c.add(head);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xcffff8 })); eye.position.set(0, 4.7, 0.7); c.add(eye);
-      const frags = Array.from({ length: 12 }, (_, i) => { const f = new THREE.Mesh(new THREE.TetrahedronGeometry(0.5 + hash(i) * 0.4), glass); f.visible = false; c.add(f); return f; });
+      const body = drawnPlane(CREATURE_BODY, 4.4, 5.5, 800, 1000, [0.5, 0.965], 0.9); c.add(body);
+      for (const s of [-1, 1]) { const arm = drawnPlane(CREATURE_ARM, 2.3, 4.4, 440, 840, [0.3, 0.1], 0.9); arm.scale.x = s; arm.position.set(s * 1.45, 3.75, s * 0.05 + 0.03); c.add(arm); }
+      const frags = Array.from({ length: 16 }, (_, i) => { const f = new THREE.Mesh(new THREE.TetrahedronGeometry(0.4 + hash(i) * 0.5), glass); f.visible = false; c.add(f); return f; });
       g.add(c); return { c, frags };
     };
     const cre = [makeCreature(), makeCreature(), makeCreature()];
@@ -189,9 +182,11 @@ export class Stage3D implements Set3D {
         o.c.visible = t > hit - 3.4 && t < hit + 2.4;
         const rise = Math.min(1, Math.max(0, (t - (hit - 3.4)) / 0.8));
         o.c.position.set(x0 + (x1 - x0) * e, -3 * (1 - rise), -(z0 + (z1 - z0) * e));
-        o.c.rotation.y = Math.atan2(x1 - x0, -(z1 - z0)) * 0.0 + Math.sin(t * 3 + i) * 0.1; o.c.rotation.z = Math.sin(t * 5 + i) * 0.05;
+        const q = Math.floor(t * 12) / 12; o.c.rotation.z = Math.sin(q * 5 + i) * 0.07; o.c.position.y += Math.abs(Math.sin(q * 5 + i)) * 0.35 * rise;
+        // claws: swing while it charges, rear up just before the blow
+        const rear = Math.max(0, 1 - Math.abs(t - hit + 0.35) / 0.6); for (const k of [1, 2]) { const s = k === 1 ? -1 : 1; o.c.children[k].rotation.z = s * (0.25 + 0.3 * Math.sin(q * 5 + i + k * 2.4) + rear * 1.9); }
         const dt = t - hit; const broken = dt > 0;
-        o.c.children.slice(0, 6).forEach(ch => (ch.visible = !broken || dt < 0.02));
+        o.c.children.slice(0, 3).forEach(ch => (ch.visible = !broken || dt < 0.02));
         o.frags.forEach((f, k) => {
           f.visible = broken && dt < 2.2; if (!f.visible) return;
           const vx = (hash(k * 3 + i) - 0.5) * 7, vy = 3 + hash(k * 5 + i) * 6, vz = (hash(k * 7 + i) - 0.5) * 5;
@@ -199,8 +194,9 @@ export class Stage3D implements Set3D {
         });
       });
       const hits = FIGHT_HITS.filter(h => t > h).length; const cheer = 0.6 + hits * 0.25;
-      base.forEach((p, i) => { this.tmp.position.set(p.x, p.y + Math.max(0, Math.sin(t * (3 + hash(i) * 3) + i)) * 0.35 * cheer * (hash(i * 3) > 0.4 ? 1 : 0.3), p.z); this.tmp.updateMatrix(); bodies.setMatrixAt(i, this.tmp.matrix); this.tmp.position.y += 1.15; this.tmp.updateMatrix(); heads.setMatrixAt(i, this.tmp.matrix); });
-      bodies.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
+      const q = Math.floor(t * 12) / 12;
+      base.forEach((p, i) => { const w = Math.sin(q * (3 + hash(i) * 3) + i), up = w > (hits && t - FIGHT_HITS[hits - 1] < 2.5 ? -0.5 : 0.55); crowdA.set(i, p.x, p.y + Math.max(0, w) * 0.25 * cheer * (up ? 1 : 0.2), -p.z, 0.8 + hash(i * 7) * 0.1, Math.floor(hash(i * 13.7) * 12), up ? ROW.cheerB : ROW.cheerA, hash(i * 3) > 0.5); });
+      crowdA.commit();
       const dp = dust.geometry.attributes.position as THREE.BufferAttribute; for (let i = 0; i < 120; i++) dp.setXYZ(i, (hash(i * 1.3) - 0.5) * 40 + Math.sin(t * 0.3 + i) * 1.5, 0.3 + ((hash(i * 4.1) * 6 + t * 0.35 * (0.5 + hash(i))) % 6), -(40 + hash(i * 9.3) * 40)); dp.needsUpdate = true;
     };
     return { group: g, cfg: { bg: 0x9a5a44, fog: [0xd09a78, 0.0075], hemi: [0xffd0b0, 0x8a4a30, 0.9], key: [0xffc08a, 2.6, -60, 70, 220], exposure: 0.9, bloom: [0.3, 0.88] }, update: upd };
@@ -223,18 +219,17 @@ export class Stage3D implements Set3D {
     const wood = this.M(0x6a4a34, { roughness: 0.8 }); this.box(g, 9, 1, 5, wood, 0, 0.5, 59); this.box(g, 10, 0.2, 5.6, this.M(0x8a6a4a), 0, 1.05, 59);
     const cols = [0xffb347, 0x41e0d4, 0xc08aff, 0x9be66a]; for (let i = 0; i < 4; i++) { const sx = i < 2 ? -1 : 1; const x = sx * (6 + (i % 2) * 7); this.cyl(g, 0.12, 0.12, 9, wood, x, 4.5, 62 + (i % 2) * 3, 6); const b = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 4.5), new THREE.MeshBasicMaterial({ color: cols[i], side: THREE.DoubleSide })); b.position.set(x + 0.9, 6.6, -(62 + (i % 2) * 3)); g.add(b); }
     // the assembly: silhouettes of the Changed, on the flanks, facing the podium
-    const N = 150; const body = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 0.7, 2.4, 7), this.M(0xffffff, { roughness: 0.9 }), N), head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), this.M(0xffffff, { roughness: 0.8 }), N);
-    const sk = [0x9fc8a0, 0xc8a0d0, 0xe0a070, 0x90b0e0, 0xd0d090, 0xb08a70]; const crowd: { x: number; Z: number; s: number; ph: number }[] = [];
+    const N = 110; const crowdC = new Crowd('changed', N, 0xe0d0ff, 0.9); g.add(crowdC.mesh);
+    const crowd: { x: number; Z: number; s: number; ph: number }[] = [];
     for (let i = 0; i < N; i++) {
       const side = i % 2 ? 1 : -1; const x = side * (7 + hash(i * 3.1) * 14), Z = 46 + hash(i * 5.7) * 30; if (Math.abs(x) < 8 && Z < 64) { crowd.push({ x: x * 1.6, Z, s: 1, ph: i }); } else crowd.push({ x, Z, s: 0.85 + hash(i) * 0.7, ph: i });
-      body.setColorAt(i, new THREE.Color(sk[i % 6]).multiplyScalar(0.55)); head.setColorAt(i, new THREE.Color(sk[(i * 5) % 6]));
     }
-    g.add(body, head);
+    crowd.sort((a, b) => b.Z - a.Z);
     const motes = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex(), size: 0.5, color: 0xd8b0ff, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })); motes.frustumCulled = false; motes.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(160 * 3), 3)); g.add(motes);
     return { group: g, cfg: { bg: 0x2a1840, fog: [0x4a2e66, 0.0085], hemi: [0xb89ae0, 0x3a2a4a, 0.75], key: [0xe0c0ff, 1.5, 0, 40, 10], fill: [0xc08aff, 120, 0, 16, 90, 90], exposure: 0.95, bloom: [0.5, 0.78] }, update: (t, lit) => {
       seam.material.opacity = 0.75 + 0.25 * Math.sin(t * 2.1) * Math.sin(t * 5.3); seamG.material.opacity = 0.55 + 0.2 * Math.sin(t * 1.4);
-      crowd.forEach((p, i) => { const b = Math.abs(Math.sin(t * 1.7 + p.ph)) * 0.08 * (1 + lit); this.tmp.position.set(p.x, 1.2 * p.s + b, -p.Z); this.tmp.scale.set(1, p.s, 1); this.tmp.rotation.set(0, 0, 0); this.tmp.updateMatrix(); body.setMatrixAt(i, this.tmp.matrix); this.tmp.position.y = 2.7 * p.s + b; this.tmp.scale.setScalar(p.s * 0.95); this.tmp.updateMatrix(); head.setMatrixAt(i, this.tmp.matrix); });
-      body.instanceMatrix.needsUpdate = true; head.instanceMatrix.needsUpdate = true;
+      const q = Math.floor(t * 12) / 12;
+      crowd.forEach((p, i) => { const roar = lit > 0.6 && hash(p.ph) > 0.5 && Math.sin(q * 5 + p.ph) > 0; crowdC.set(i, p.x, Math.max(0, Math.sin(q * 1.7 + p.ph)) * 0.06 * (1 + lit), p.Z, p.s * 0.86, Math.floor(hash(p.ph * 3.7) * 12), roar ? ROW.cheerB : ROW.cheerA, p.x > 0 !== (Math.floor(hash(p.ph * 3.7) * 12) % 2 === 0)); }); crowdC.tint(0xd8c4ff, 0.55 + 0.45 * lit); crowdC.commit();
       const mp = motes.geometry.attributes.position as THREE.BufferAttribute; for (let i = 0; i < 160; i++) mp.setXYZ(i, (hash(i * 1.1) - 0.5) * 18 + Math.sin(t * 0.5 + i) * 0.6, 0.5 + ((hash(i * 3.3) * 40 + t * (0.8 + hash(i))) % 40), -(92 + hash(i * 8.1) * 8)); mp.needsUpdate = true;
     } };
   }

@@ -10,14 +10,15 @@ export function L(t0: number, char: string, who: string, text: string, mood: Moo
 }
 export const lineEnd = (l: DialogueLine) => l.t0 + estimateSpeech(l.text, l.rate + 0.12);
 
+// tilt > 0 raises the inner brow (sorrow), tilt < 0 lowers it (anger)
 const MOOD: Record<Mood, { brow: number; tilt: number; smile: number; nod: number; sq: number }> = {
-  calm: { brow: 0.05, tilt: 0.05, smile: 0.05, nod: 0, sq: 0 },
-  tense: { brow: 0.35, tilt: 0.5, smile: -0.2, nod: 0.05, sq: 0.1 },
-  sad: { brow: 0.1, tilt: -0.9, smile: -0.4, nod: 0.25, sq: 0 },
-  warm: { brow: 0.15, tilt: -0.2, smile: 0.5, nod: 0.05, sq: 0 },
-  cold: { brow: -0.1, tilt: 0.3, smile: -0.1, nod: -0.05, sq: 0.25 },
-  wry: { brow: 0.45, tilt: 0.1, smile: 0.4, nod: 0, sq: 0.1 },
-  angry: { brow: -0.2, tilt: 1.0, smile: -0.5, nod: 0.1, sq: 0.35 },
+  calm: { brow: 0.05, tilt: -0.05, smile: 0.05, nod: 0, sq: 0 },
+  tense: { brow: 0.35, tilt: -0.5, smile: -0.2, nod: 0.05, sq: 0.1 },
+  sad: { brow: 0.1, tilt: 0.9, smile: -0.4, nod: 0.25, sq: 0 },
+  warm: { brow: 0.15, tilt: 0.2, smile: 0.5, nod: 0.05, sq: 0 },
+  cold: { brow: -0.1, tilt: -0.3, smile: -0.1, nod: -0.05, sq: 0.25 },
+  wry: { brow: 0.45, tilt: -0.1, smile: 0.4, nod: 0, sq: 0.1 },
+  angry: { brow: -0.2, tilt: -1.0, smile: -0.5, nod: 0.1, sq: 0.35 },
 };
 const h = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 

@@ -215,7 +215,7 @@ export function scenePage(root: HTMLElement, rawId = 'pilot'): Cleanup {
   root.querySelectorAll<HTMLElement>('[data-t]').forEach(b => b.onclick = () => { player.seek(+b.dataset.t!); });
   const info = () => {
     const v = player.resolvedVoice;
-    $('#vinfo').textContent = v === 'rec' ? 'Doppiaggio italiano preregistrato per ogni battuta (voce sintetica distinta per personaggio), con ambienti sonori ed effetti; le labbra seguono la durata reale della registrazione.'
+    $('#vinfo').textContent = v === 'rec' ? 'Doppiaggio italiano preregistrato per ogni battuta (voci neurali italiane, un timbro per personaggio, generate al computer), con ambienti sonori ed effetti; le labbra seguono la durata reale della registrazione.'
       : v === 'tts' ? 'Il dialogo è pronunciato dalla voce italiana del tuo browser (nessun servizio a pagamento); il movimento delle labbra si risincronizza sulle parole.'
       : v === 'formant' ? 'Nessuna voce italiana nel browser: il dialogo usa una voce sintetica a formanti, bloccata al movimento delle labbra (è un effetto vocale, non parlato). I sottotitoli riportano il testo.'
       : 'Solo sottotitoli: musica e sincronia labiale restano attive.';

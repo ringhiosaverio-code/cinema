@@ -11,5 +11,5 @@ for s in $ORDER; do
     -c:v libx264 -preset medium -crf 24 -r 24 -c:a aac -b:a 160k -ar 44100 -shortest "$T/$s.mp4"
   echo "file '$T/$s.mp4'" >> "$T/list.txt"
 done
-ffmpeg -v error -y -f concat -safe 0 -i "$T/list.txt" -c copy -movflags +faststart "$OUT"
+ffmpeg -v error -y -f concat -safe 0 -i "$T/list.txt" -c:v copy -af "loudnorm=I=-15:TP=-1.2:LRA=9" -c:a aac -b:a 192k -ar 44100 -movflags +faststart "$OUT"
 ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$OUT"

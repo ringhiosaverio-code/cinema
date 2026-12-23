@@ -1,4 +1,5 @@
 import { tr } from '../core/tracks';
+import { camPath } from './acting';
 import type { SceneDef } from './pilot';
 
 /** EP.1 · scena 2 – IL MERCATO DI VETRATA. Il Funambolo (Nico) sul cavo del tram, Ines Falco lo intercetta in volo. */
@@ -6,14 +7,7 @@ const CX = -1.4;            // Nico's x on the cable (cableY(CX) ≈ 8.0)
 export const EP01_VETRATA: SceneDef = {
   id: 'ep01-vetrata', title: 'IL MERCATO DI VETRATA', duration: 38, world: 'hall', set: 'vetrata',
   char: 'nico', anchor: { x: CX, y: 8.0, z: 58 }, base: { spread: 8 }, ignite: 1.0,
-  camera: {
-    // 1 crane down over the market → 2 settle on the cable → 3 two-shot, slow push
-    x: tr([0, 6], [7, 1.5, 'inOut'], [11, 0.4, 'inOut'], [38, 0.6, 'inOut']),
-    y: tr([0, 26], [7, 11, 'inOut'], [11, 9.2, 'inOut'], [38, 9.0, 'inOut']),
-    z: tr([0, 10], [7, 38, 'inOut'], [11, 44.5, 'inOut'], [38, 48, 'inOut']),
-    f: tr([0, 0.78], [7, 0.95, 'inOut'], [38, 1.02]),
-    tilt: tr([0, 0.1], [7, 0.02, 'inOut'], [38, 0]), roll: tr([0, 0.3], [11, 0, 'inOut'], [38, -0.1]),
-  },
+  camera: camPath([[0, 6, 26, 10, 0.78], [7, 1.5, 11, 38, 0.95], [10.6, 0.4, 9.6, 45, 1], [14.6, 0.5, 9.8, 46.5, 1], [14.9, 2.4, 11.25, 53, 1.3, 'cut'], [18.7, 2.4, 11.3, 53.5, 1.3], [19.0, -1.3, 10.5, 53, 1.3, 'cut'], [22.0, -1.3, 10.52, 53.4, 1.3], [22.2, 2.4, 11.25, 53.2, 1.3, 'cut'], [25.4, 2.4, 11.3, 53.6, 1.3], [25.7, -1.3, 10.5, 53.1, 1.3, 'cut'], [29.4, -1.3, 10.55, 53.7, 1.3], [29.7, 0.5, 9.6, 45, 1, 'cut'], [38, 0.6, 10.4, 39, 1]]),
   lit: tr([0, 0.9], [38, 1]),
   flash: tr([0, 0]),
   extras: [{
@@ -39,7 +33,7 @@ export const EP01_VETRATA: SceneDef = {
       shL: tr([0, 62], [3, 76, 'inOut'], [6, 58, 'inOut'], [9, 84, 'inOut'], [12.4, 70], [13.4, 30, 'out'], [18, 20, 'inOut'], [24, 10, 'inOut'], [38, 10]),
       shR: tr([0, 66], [3, 54, 'inOut'], [6, 80, 'inOut'], [9, 70, 'inOut'], [12.4, 78], [13.4, 70], [17.5, 62, 'inOut'], [22.5, 36, 'inOut'], [24, 66, 'inOut'], [27, 24, 'inOut'], [38, 12]),   // sack of apples held up
       elL: tr([0, -12], [9, -8], [13.4, -30, 'out'], [18, -25]), elR: tr([0, -14], [9, -10], [17.5, -52], [24, -30], [27, -70, 'inOut'], [29, -12]),
-      lean: tr([0, 0.5], [2, -0.6, 'inOut'], [4, 0.7, 'inOut'], [6, -0.5, 'inOut'], [8, 0.6, 'inOut'], [10, -0.7, 'inOut'], [12, 0.2, 'inOut'], [13.4, -0.8, 'out'], [16, 0, 'inOut']),
+      lean: tr([0, 15], [2, -18, 'inOut'], [4, 21, 'inOut'], [6, -15, 'inOut'], [8, 18, 'inOut'], [10, -21, 'inOut'], [12, 6, 'inOut'], [13.4, -24, 'out'], [16, 0, 'inOut']),
       torsoTilt: tr([0, 0], [10, 0], [13.4, -1.6, 'out'], [17, 0, 'inOut'], [26, 1.4, 'inOut']),
       crouch: tr([0, 0], [12.4, 0.1], [13.6, 0.35, 'out'], [18, 0.15, 'inOut']),
       headYaw: tr([0, -0.3], [5, 0.25, 'inOut'], [9, -0.15, 'inOut'], [13.6, -0.35, 'out'], [19, 0.35, 'inOut'], [24, -0.3, 'inOut'], [30, 0.2, 'inOut']),

@@ -5,12 +5,11 @@ import { renderAmbience } from '../audio/ambience';
 import { soundPlan } from './soundplan';
 import { Tts } from '../audio/voice';
 import { getBible, onBibleChange } from '../bible/store';
-import { createRig } from '../characters';
+import { createRig, AnyRig } from '../characters';
 import { applyLife } from '../anim/life';
 import { clamp, noise, smooth } from '../core/math';
 import { sample } from '../core/tracks';
-import { addPose, makePose } from '../rig/pose';
-import type { Rig } from '../rig/rig';
+import { addPose, makePose, Pose } from '../rig/pose';
 import { Cam, project } from './camera';
 import { DOOM_WORLD } from './hall';
 import { renderHall, renderHallFx } from './hall';
@@ -18,6 +17,7 @@ import { Hall3D } from './hall3d';
 import { renderPlanet, renderSpace } from './planet';
 import { D_END, SceneDef, Move } from './pilot';
 import { Vetrata3D } from './vetrata3d';
+import { crowdsReady } from './crowd';
 import { Stage3D } from './stage3d';
 import type { Set3D } from './set3d';
 
@@ -39,8 +39,8 @@ export class ScenePlayer {
   private bg!: HTMLCanvasElement; private fx!: HTMLCanvasElement; private bgc!: CanvasRenderingContext2D; private fxc!: CanvasRenderingContext2D;
   private world!: HTMLElement; private charBox!: HTMLElement; private stage!: HTMLElement;
   private insertEl!: HTMLElement; private flashEl!: HTMLElement; private titleEl!: HTMLElement; private lowerEl!: HTMLElement; private subsEl!: HTMLElement; private endEl!: HTMLElement; private fadeEl!: HTMLElement;
-  private rig!: Rig;
-  private extraRigs: { rig: Rig; e: NonNullable<SceneDef['extras']>[number] }[] = [];
+  private rig!: AnyRig;
+  private extraRigs: { rig: AnyRig; e: NonNullable<SceneDef['extras']>[number] }[] = [];
   private W = 0; private H = 0; private dpr = 1;
   private raf = 0; private last = 0;
   private lines: { t0: number; char: string; who: string; text: string; rate: number; pitch: number; kind: 'm' | 'f'; f0: number; ls: LipSync }[] = [];
@@ -67,7 +67,7 @@ export class ScenePlayer {
     this.disposers.push(onBibleChange(() => this.rebuildRig()));
     this.resize();
     const ro = new ResizeObserver(() => this.resize()); ro.observe(this.stage); this.disposers.push(() => ro.disconnect());
-    this.renderAt(0);
+    this.renderAt(0); void crowdsReady().then(() => { if (!this.playing) this.renderAt(this.t); });
     void loadManifest().then(m => { const e = m[def.id]; if (e && e.length === this.lines.length) { this.hasRec = true; this.onStatus?.(''); } });
   }
 
@@ -152,6 +152,9 @@ export class ScenePlayer {
     };
   }
 
+  /** drawn textures (crowds, creatures) are decoded asynchronously */
+  readonly ready = crowdsReady;
+
   /** Pure render of the frame at time t (no audio side effects). */
   renderAt(t: number) {
     if (!this.W) return;
@@ -232,24 +235,38 @@ export class ScenePlayer {
     return p;
   }
 
-  private placeExtras(t: number, cam: Cam, lit: number) {
+  /** real height of the character relative to the 180 cm model sheet */
+  private tall(id: string) { return id === 'valdrek' ? 1 : clamp(getBible(id as any).proportions.heightCm / 180, 0.6, 1.25); }
+  /** drawn on twos: the characters change drawing 12 times a second while camera and sets move at full rate */
+  private two(t: number) { return Math.floor(t * 12 + 1e-4) / 12; }
+  /** walk cycle from the actual displacement of the anchor, so the steps match the ground covered */
+  private gait(p: Pose, m: Move | undefined, t: number) {
+    if (!m || p.float > 8 || p.sit > 0.3) return;
+    const g = (k: 'x' | 'z', q: number) => m[k]?.at(q) ?? 0, vx = (g('x', t + 0.06) - g('x', t - 0.06)) / 0.12, vz = (g('z', t + 0.06) - g('z', t - 0.06)) / 0.12, v = Math.hypot(vx, vz);
+    const w = clamp((v - 0.15) / 1.1); if (w <= 0) return;
+    p.walk = w; p.walkDir = Math.abs(vx) > 0.2 ? clamp(vx / v * 1.2, -1, 1) : 0; p.phase = (Math.abs(vx) > Math.abs(vz) ? g('x', t) * Math.sign(vx) : g('z', t) * Math.sign(vz)) * 2.4;
+    p.bodyYaw += p.walkDir * 0.5 * w;
+  }
+
+  private placeExtras(t0: number, cam: Cam, lit: number) {
+    const t = this.two(t0);
     for (const { rig, e } of this.extraRigs) {
       if (e.vis && !e.vis.some(([a, b]) => t >= a && t < b)) { rig.svg.style.display = 'none'; continue; }
       const style = getBible(e.char as any).motion.style;
       const p = addPose(makePose((e.base ?? {}) as any, sample(e.pose ?? {}, t) as any), idleLayer(style, t + e.anchor.x, 0.5));
       const m = this.mouthOf(e.char, t);
       if (m.active) { p.mouthOpen = clamp(m.open); p.mouthRound = m.round; p.breathBoost = 0.25; p.headNod += m.open * 0.03; }
-      applyLife(p, t, e.char as any, p.mouthOpen, m.active); p.eyeOpen = clamp(p.eyeOpen);
+      applyLife(p, t, e.char as any, p.mouthOpen, m.active); p.eyeOpen = clamp(p.eyeOpen); this.gait(p, e.move, t);
       rig.render(p, t);
-      const an = this.at(e.anchor, e.move, t);
+      const an = this.at(e.anchor, e.move, t0);
       this.shadow(1 + this.extraRigs.findIndex(x => x.rig === rig), cam, an);
       const pr = project(cam, this.W, this.H, an.x, an.y, an.z);
       if (!pr) { rig.svg.style.display = 'none'; continue; }
       rig.svg.style.display = '';
-      const kk = DOOM_WORLD.pxToWorld * pr.k;
+      const kk = DOOM_WORLD.pxToWorld * pr.k * this.tall(e.char);
       rig.svg.style.transform = `translate(${(pr.sx - 200 * kk).toFixed(2)}px,${(pr.sy - 770 * kk).toFixed(2)}px) scale(${kk.toFixed(4)})`;
       const b = 0.45 + 0.55 * lit;
-      rig.svg.style.filter = `brightness(${b.toFixed(3)}) saturate(1.05) contrast(1.08)`;
+      rig.svg.style.filter = `brightness(${b.toFixed(3)})`;
     }
   }
 
@@ -273,21 +290,21 @@ export class ScenePlayer {
     const a = this.def.anchor; const w = a ? { ...DOOM_WORLD, ...this.at(a, this.def.move, t) } : DOOM_WORLD;
     const pr = project(cam, this.W, this.H, w.x, w.y, w.z);
     if (!pr) return null;
-    const kk = w.pxToWorld * pr.k;
+    const kk = w.pxToWorld * pr.k * this.tall(this.cid);
     return { kk, ox: pr.sx - 200 * kk, oy: pr.sy - (this.def.anchor ? 770 : 772) * kk, pr };
   }
 
   private placeDoom(t: number, cam: Cam, lit: number) {
     if (this.def.mainVis && !this.def.mainVis.some(([a, b]) => t >= a && t < b)) { this.rig.svg.style.display = 'none'; return; }
-    const pose = this.doomPose(t);
-    this.rig.render(pose, t);
+    const td = this.two(t), pose = this.doomPose(td); this.gait(pose, this.def.move, td);
+    this.rig.render(pose, td);
     const x = this.doomXform(cam, t);
     if (!x) { this.rig.svg.style.display = 'none'; return; }
     if (this.def.anchor) this.shadow(0, cam, this.at(this.def.anchor, this.def.move, t));
     this.rig.svg.style.display = '';
     this.rig.svg.style.transform = `translate(${x.ox.toFixed(2)}px,${x.oy.toFixed(2)}px) scale(${x.kk.toFixed(4)})`;
     const b = 0.5 + 0.5 * lit;
-    this.rig.svg.style.filter = `brightness(${b.toFixed(3)}) saturate(${(0.85 + 0.25 * lit).toFixed(2)}) contrast(${(1.08).toFixed(2)})`;
+    this.rig.svg.style.filter = `brightness(${b.toFixed(3)})`;
   }
 
   /** Light emitted by the character itself (eyes, sigil, hands) so it reads even in the dark hall. */
@@ -304,19 +321,11 @@ export class ScenePlayer {
       g.addColorStop(0, c0.replace('A', String(a))); g.addColorStop(1, c1);
       ctx.fillStyle = g; ctx.fillRect(q.x - R, q.y - R, R * 2, R * 2);
     };
-    const nodY = p.headNod * 9 + 104 + 0 - 1;
-    const eo = clamp(p.eyeOpen);
-    for (const s of [-1, 1]) spot(200 + s * 14.5 + p.headYaw * 21, 101 + nodY + 6, 26, 0.55 * eo * (0.8 + p.power * 0.4), 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
-    spot(200, 244, 36, p.power * 0.5, 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
-    // hands (position approximated from the pose chain)
-    for (const side of ['L', 'R'] as const) {
-      const sg = side === 'L' ? 1 : -1;
-      const sh = (side === 'L' ? p.shL : p.shR) * Math.PI / 180, el = (side === 'L' ? p.elL : p.elR) * Math.PI / 180;
-      const sx = 200 - sg * (this.rig.bible.proportions.sw - 9), sy = 198 + 104;
-      const ex = sx - sg * Math.sin(sh) * 112, ey = sy + Math.cos(sh) * 112;
-      const a2 = sh + el;
-      const hx = ex - sg * Math.sin(a2) * 126, hy = ey + Math.cos(a2) * 126;
-      spot(hx, hy, 46, p.power * 0.55, 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
+    const eo = clamp(p.eyeOpen), an = 'anchors' in this.rig ? this.rig.anchors : null;
+    if (an) {
+      for (const [ex, ey] of an.eyes) spot(ex, ey, 24, 0.5 * eo * (0.8 + p.power * 0.4), 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
+      spot(an.chest[0], an.chest[1], 36, p.power * 0.5, 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
+      for (const [hx, hy] of an.hands) spot(hx, hy, 46, p.power * 0.5, 'rgba(120,255,235,A)', 'rgba(60,230,215,0)');
     }
     ctx.globalCompositeOperation = 'source-over';
     // global bloom on ignition
@@ -354,12 +363,18 @@ export class ScenePlayer {
     return this.voiceMode;
   }
 
+  /** the score steps back while somebody speaks */
+  private duck(g: AudioParam, base: number, at: number, now: number) {
+    const low = base * 0.42, speaking = this.lines.some((l, i) => at >= l.t0 && at < l.t0 + (this.rec[i]?.duration ?? l.ls.duration));
+    g.setValueAtTime(speaking ? low : base, now);
+    this.lines.forEach((l, i) => { const a = l.t0 - 0.35 - at, b = l.t0 + (this.rec[i]?.duration ?? l.ls.duration) + 0.25 - at; if (a > 0) g.setTargetAtTime(low, now + a, 0.12); if (b > 0) g.setTargetAtTime(base, now + b, 0.35); });
+  }
   private startAudio(at: number) {
     this.stopAudio();
     if (!this.ac || !this.music) return;
     const ac = this.ac;
     this.masterGain = ac.createGain(); this.masterGain.gain.value = this.muted ? 0 : 1; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 10; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.2; this.masterGain.connect(lim); lim.connect(ac.destination);
-    this.musicSrc = ac.createBufferSource(); this.musicSrc.buffer = this.music; this.musicSrc.connect(this.masterGain);
+    this.musicSrc = ac.createBufferSource(); this.musicSrc.buffer = this.music; const mg = ac.createGain(); this.duck(mg.gain, 1, at, ac.currentTime); this.musicSrc.connect(mg); mg.connect(this.masterGain);
     this.musicSrc.start(0, at);
     if (this.amb) { this.ambSrc = ac.createBufferSource(); this.ambSrc.buffer = this.amb; const ag = ac.createGain(); ag.gain.value = 0.9; this.ambSrc.connect(ag); ag.connect(this.masterGain); this.ambSrc.start(0, at); }
     if (this.rec.length) {
@@ -394,8 +409,8 @@ export class ScenePlayer {
     await this.ensureAudio();
     const oc = new OfflineAudioContext(2, Math.ceil(this.def.duration * sr), sr);
     const lim = oc.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 10; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.2; lim.connect(oc.destination);
-    const add = (b: AudioBuffer | null, t: number, g: number) => { if (!b) return; const s = oc.createBufferSource(); s.buffer = b; const gn = oc.createGain(); gn.gain.value = g; s.connect(gn); gn.connect(lim); s.start(Math.max(0, t)); };
-    add(this.music, 0, 1); add(this.amb, 0, 0.9);
+    const add = (b: AudioBuffer | null, t: number, g: number, duck = false) => { if (!b) return; const s = oc.createBufferSource(); s.buffer = b; const gn = oc.createGain(); gn.gain.value = g; if (duck) this.duck(gn.gain, g, 0, 0); s.connect(gn); gn.connect(lim); s.start(Math.max(0, t)); };
+    add(this.music, 0, 1, true); add(this.amb, 0, 0.9);
     if (this.rec.length && this.rec.every(Boolean)) this.lines.forEach((l, i) => add(this.rec[i], l.t0, 1.25));
     else add(this.formant, 0, 0.9);
     return oc.startRendering();

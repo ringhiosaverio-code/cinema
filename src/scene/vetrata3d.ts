@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import type { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { Crowd, ROW } from './crowd';
+import { toonComposer, toonPass } from './toonpass';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -83,20 +85,20 @@ export class Vetrata3D implements Set3D {
   private sky!: THREE.Mesh; private sunSprite!: THREE.Sprite; private sunDisc!: THREE.Mesh;
   private sun!: THREE.DirectionalLight; private hemi!: THREE.HemisphereLight; private key!: THREE.DirectionalLight;
   private tram!: THREE.Group; private tram2!: THREE.Group;
-  private crowdBody!: THREE.InstancedMesh; private crowdHead!: THREE.InstancedMesh;
+  private people!: Crowd;
   private crowd: { lane: number; z0: number; dir: number; h: number; ph: number }[] = [];
   private screens: THREE.MeshBasicMaterial[] = []; private flags: THREE.Mesh[] = []; private motes!: THREE.Points;
   private W = 1; private H = 1;
   private tmp = new THREE.Object3D();
 
-  private float?: THREE.Group; private guards?: { body: THREE.InstancedMesh; head: THREE.InstancedMesh; spear: THREE.InstancedMesh; n: number };
+  private float?: THREE.Group; private guards?: { body: Crowd; spear: THREE.InstancedMesh; n: number };
   constructor(public canvas: HTMLCanvasElement, private opts: { parade?: boolean } = {}) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.78;
     this.scene.fog = new THREE.FogExp2(0xe9bf98, 0.0026);
     this.build();
-    this.composer = new EffectComposer(this.renderer);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer = toonComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera)); this.composer.addPass(toonPass(this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), 0.35, 0.8, 0.86);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
@@ -244,22 +246,15 @@ export class Vetrata3D implements Set3D {
 
   private buildCrowd() {
     const N = 240;
-    const bodyGeo = new THREE.CylinderGeometry(0.5, 0.72, 2.5, 8), headGeo = new THREE.SphereGeometry(0.5, 10, 8);
-    this.crowdBody = new THREE.InstancedMesh(bodyGeo, this.mat({ roughness: 0.85 }), N); this.crowdHead = new THREE.InstancedMesh(headGeo, this.mat({ roughness: 0.7 }), N);
-    const palette = [0x6b5a48, 0x4f6270, 0x7a4f4a, 0x56604a, 0x8a7a5e, 0x3f4b66, 0x9a8f80, 0x5a4a66];
-    const skins = [0xf0cfae, 0xd9a577, 0xa8714b, 0x7a4b2e, 0xf6dcc0];
     let n = 0;
     for (let lane = -10; lane <= 10 && n < N; lane++) for (let row = 0; row < 24 && n < N; row++) {
       const hh = hash(lane * 17 + row * 5.3); if (hh > 0.34) continue;
       const x = lane * 1.9 + (hash(row * 9 + lane) - 0.5) * 0.8;
       if (Math.abs(x) < 6 && row * 4.6 + 20 > 38 && row * 4.6 + 20 < 70) continue;     // keep the actors' corridor clear
       this.crowd.push({ lane: x, z0: row * 4.6, dir: lane % 2 === 0 ? 1 : -1, h: 0.9 + hash(lane + row) * 0.25, ph: hash(row * 3 + lane) * TAU });
-      this.crowdBody.setColorAt(n, new THREE.Color(palette[(lane + row + 40) % palette.length]));
-      this.crowdHead.setColorAt(n, new THREE.Color(skins[(lane * 3 + row + 40) % skins.length])); n++;
+      n++;
     }
-    this.crowdBody.count = this.crowdHead.count = n;
-    this.crowdBody.instanceColor!.needsUpdate = true; this.crowdHead.instanceColor!.needsUpdate = true;
-    this.scene.add(this.crowdBody, this.crowdHead);
+    this.people = new Crowd('city', Math.max(1, n), 0xfff0dc, 1.1); this.scene.add(this.people.mesh);
   }
 
   /** reviewing balcony (x −9, floor y 8) and the parade of the Mute guards led by a ceremonial float */
@@ -270,17 +265,16 @@ export class Vetrata3D implements Set3D {
     const trim = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.16, 3.8), bronze); trim.position.set(-9, 8.02, -58); S.add(trim);
     for (let i = 0; i <= 8; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.3, 6), bronze); r.position.set(-13.1 + i * 1.025, 8.75, -56.3); S.add(r); }
     const rail = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.12, 0.14), bronze); rail.position.set(-9, 9.4, -56.3); S.add(rail);
-    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), new THREE.MeshBasicMaterial({ color: 0x3a2a7a, side: THREE.DoubleSide })); cloth.position.set(-9, 11, -60); S.add(cloth);
+    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(512, 320, c => { c.fillStyle = '#3f2f86'; c.fillRect(0, 0, 512, 320); c.fillStyle = '#33246f'; for (let i = 0; i < 6; i++) c.fillRect(20 + i * 90, 0, 26, 320); c.strokeStyle = '#e0b050'; c.lineWidth = 12; c.strokeRect(14, 14, 484, 292); c.lineWidth = 9; c.beginPath(); c.arc(256, 150, 74, 0, TAU); c.stroke(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; c.beginPath(); c.moveTo(256 + Math.cos(a) * 86, 150 + Math.sin(a) * 86); c.lineTo(256 + Math.cos(a) * 112, 150 + Math.sin(a) * 112); c.stroke(); } c.beginPath(); c.ellipse(256, 150, 56, 26, 0, 0, TAU); c.stroke(); c.fillStyle = '#e0b050'; c.beginPath(); c.arc(256, 150, 16, 0, TAU); c.fill(); }) })); cloth.position.set(-9, 11, -60); S.add(cloth);
     // float: a low bronze platform with a glowing ring
     const f = new THREE.Group(); const base = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.9, 1.2, 24), bronze); base.position.y = 0.6; f.add(base);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color: 0x6ff2e6 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.25; f.add(ring);
     S.add(f); this.float = f;
     // guards: smooth masks, indigo tunics, spears; drummers set the pace
     const rows = 14, cols = 4, n = rows * cols * 2;
-    const body = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.7, 2.6, 8), this.mat({ color: 0x2a2a5a, roughness: 0.7 }), n);
-    const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 8), this.mat({ color: 0xd8d4cc, roughness: 0.35 }), n);
+    const body = new Crowd('guard', n, 0xfff0dc, 1.1);
     const spear = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 6, 5), bronze, n);
-    this.scene.add(body, head, spear); this.guards = { body, head, spear, n };
+    this.scene.add(body.mesh, spear); this.guards = { body, spear, n };
   }
 
   private buildMotes() {
@@ -307,16 +301,14 @@ export class Vetrata3D implements Set3D {
     if (this.float && this.guards) {
       const z0 = paradeZ(t);
       this.float.position.set(0.5, 0, -z0); this.float.rotation.y = 0.0;
-      const { body, head, spear, n } = this.guards; let k = 0;
+      const { body, spear, n } = this.guards; let k = 0;
       for (const side of [-1, 1]) for (let r = 0; r < 14; r++) for (let c = 0; c < 4; c++) {
         const z = z0 + 8 + r * 3.4, x = side * (4.2 + c * 1.5) * (side > 0 ? 1 : 1) + (side < 0 ? 0.5 - 0.5 : 0.5) , st = Math.abs(Math.sin(t * 2.6 + r * 0.7 + c));
         const bob = st * 0.14;
-        this.tmp.position.set(x - (side < 0 ? 0 : 0), 1.3 + bob, -z); this.tmp.rotation.set(0, 0, 0); this.tmp.scale.set(1, 1, 1); this.tmp.updateMatrix(); body.setMatrixAt(k, this.tmp.matrix);
-        this.tmp.position.y = 2.95 + bob; this.tmp.updateMatrix(); head.setMatrixAt(k, this.tmp.matrix);
+        body.set(k, x, bob, z, 0.92, c + r, Math.sin(t * 2.6 * 2 + r * 0.0) > 0 ? ROW.frontA : ROW.frontB); this.tmp.rotation.set(0, 0, 0); this.tmp.scale.set(1, 1, 1);
         this.tmp.position.set(x + 0.7, 3 + bob, -z); this.tmp.updateMatrix(); spear.setMatrixAt(k, this.tmp.matrix); k++;
       }
-      body.count = head.count = spear.count = Math.min(k, n);
-      body.instanceMatrix.needsUpdate = head.instanceMatrix.needsUpdate = spear.instanceMatrix.needsUpdate = true;
+      body.commit(Math.min(k, n)); spear.count = Math.min(k, n); spear.instanceMatrix.needsUpdate = true;
     }
     this.flags.forEach((f, i) => { f.rotation.x = Math.sin(t * 1.6 + i * 0.9) * 0.18; });
     this.screens.forEach((m, i) => { const f = 0.92 + 0.08 * Math.sin(t * 1.3 + i * 2.1) + (hash(Math.floor(t * 12) + i) > 0.985 ? -0.25 : 0); m.color.setScalar(Math.max(0.5, f)); });
@@ -325,10 +317,10 @@ export class Vetrata3D implements Set3D {
     this.crowd.forEach((p, i) => {
       const z = 14 + ((p.z0 + p.dir * t * 0.55 + loop * 4) % loop);
       const bob = Math.abs(Math.sin(t * 3 + p.ph)) * 0.1;
-      this.tmp.position.set(p.lane + Math.sin(t * 0.7 + p.ph) * 0.06, 1.25 * p.h + bob, -z); this.tmp.rotation.set(0, p.dir > 0 ? 0 : Math.PI, 0); this.tmp.scale.set(1, p.h, 1); this.tmp.updateMatrix(); this.crowdBody.setMatrixAt(i, this.tmp.matrix);
-      this.tmp.position.set(p.lane, 2.75 * p.h + bob, -z); this.tmp.scale.setScalar(1); this.tmp.updateMatrix(); this.crowdHead.setMatrixAt(i, this.tmp.matrix);
+      const st = Math.sin(Math.floor(t * 12) / 12 * 6 + p.ph) > 0;   // dir > 0 walks away from the camera
+      this.people.set(i, p.lane + Math.sin(t * 0.7 + p.ph) * 0.06, bob, z, p.h * 0.95, Math.floor(hash(p.ph * 9.1) * 12), p.dir > 0 ? (st ? ROW.backA : ROW.backB) : st ? ROW.frontA : ROW.frontB);
     });
-    this.crowdBody.instanceMatrix.needsUpdate = true; this.crowdHead.instanceMatrix.needsUpdate = true;
+    this.people.commit();
     const mp = this.motes.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < 260; i++) mp.setXYZ(i, (hash(i * 1.7) - 0.5) * 70 + Math.sin(t * 0.2 + i) * 1.2, 0.5 + ((hash(i * 4.1) * 30 + t * (0.2 + hash(i) * 0.3)) % 30), -(hash(i * 9.3) * 90 + 12));
     mp.needsUpdate = true;

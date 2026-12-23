@@ -3,9 +3,8 @@ import { expressionById, poseById } from '../anim/library';
 import { idleLayer } from '../anim/idle';
 import { getBible } from '../bible/store';
 import type { CharId } from '../bible/types';
-import { createRig } from '../characters';
+import { createRig, AnyRig } from '../characters';
 import { addPose, makePose, PartialPose } from '../rig/pose';
-import type { Rig } from '../rig/rig';
 
 export type Box = [number, number, number, number];
 export const FULL: Box = [0, 0, 400, 800];
@@ -19,14 +18,14 @@ export const FACE_BOX = new Proxy(FB, { get: (t, k: string) => t[k] ?? [146, 20,
 export const PORTRAIT_BOX = new Proxy(PB, { get: (t, k: string) => t[k] ?? [92, 10, 216, 236] }) as Record<CharId, Box>;
 export const COSTUME_BOX: Box = [96, 168, 208, 270];
 
-export function setBox(rig: Rig, b: Box) {
+export function setBox(rig: AnyRig, b: Box) {
   rig.svg.setAttribute('viewBox', b.join(' '));
   rig.svg.style.aspectRatio = `${b[2]} / ${b[3]}`;
   rig.svg.style.overflow = 'hidden'; rig.svg.style.width = '100%'; rig.svg.style.height = 'auto'; rig.svg.style.display = 'block';
 }
 
 /** Static (single frame) render of a character with the given pose/expression ids. */
-export function staticRig(id: CharId, opts: { pose?: string; expr?: string; extra?: PartialPose; box?: Box; t?: number; yaw?: number; speak?: number } = {}): Rig {
+export function staticRig(id: CharId, opts: { pose?: string; expr?: string; extra?: PartialPose; box?: Box; t?: number; yaw?: number; speak?: number } = {}): AnyRig {
   const rig = createRig(id);
   const style = getBible(id).motion.style;
   const base = makePose(poseById(id, opts.pose ?? 'stand').pose, expressionById(opts.expr ?? 'neutral').pose, opts.extra);

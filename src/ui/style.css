@@ -9,11 +9,12 @@ html,body{margin:0;background:#07080d;color:#e8ecf4;font-family:system-ui,sans-s
 .fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .bars{position:absolute;left:0;right:0;height:6.5%;background:#000;pointer-events:none}.bars.top{top:0}.bars.bot{bottom:0}
 .titlecard,.lower,.endcard{position:absolute;pointer-events:none;opacity:0;text-align:center;left:0;right:0;font-family:Georgia,'Times New Roman',serif;color:#f1e6cf;text-shadow:0 2px 18px #000}
-.titlecard{top:38%}.titlecard b{display:block;font-size:calc(34px*var(--u));font-weight:400;letter-spacing:.18em}.titlecard span,.lower span,.endcard span{display:block;font-size:calc(14px*var(--u));letter-spacing:.3em;margin-top:.8em;opacity:.75;text-transform:uppercase}
-.lower{left:6%;right:auto;text-align:left;bottom:15%}.lower b{display:block;font-size:calc(22px*var(--u));font-weight:400;letter-spacing:.3em}
+.titlecard{top:38%}.titlecard b{display:block;font-size:calc(34px*var(--u));font-weight:400;letter-spacing:.18em}.titlecard span,.lower span,.endcard span{display:block;font-size:calc(14px*var(--u));letter-spacing:.3em;margin-top:.8em;opacity:.95;text-transform:uppercase}
+.lower{left:6%;right:auto;text-align:left;top:12%}.lower span,.titlecard span,.endcard span,.subs .who{-webkit-text-stroke:calc(1.6px*var(--u)) #17101c}.lower b{display:block;font-size:calc(22px*var(--u));font-weight:400;letter-spacing:.3em}
 .endcard{bottom:17%}.endcard b{font-size:calc(28px*var(--u));font-weight:400;letter-spacing:.5em}
-.subs{position:absolute;left:8%;right:8%;bottom:9%;text-align:center;font-size:calc(21px*var(--u));line-height:1.35;color:#fff;text-shadow:0 2px 6px #000,0 0 20px #000;opacity:0;pointer-events:none;font-family:Georgia,serif}
-.subs .who{display:block;font-size:.6em;letter-spacing:.35em;color:#6ff2e6;margin-bottom:.3em;font-family:system-ui,sans-serif}
+.subs,.lower,.titlecard,.endcard{-webkit-text-stroke:calc(4px*var(--u)) #17101c;paint-order:stroke fill;stroke-linejoin:round}
+.subs{position:absolute;left:8%;right:8%;bottom:8.5%;text-align:center;font-size:calc(25px*var(--u));line-height:1.35;color:#fff;text-shadow:0 2px 6px #000,0 0 20px #000;opacity:0;pointer-events:none;font-family:Georgia,serif}
+.subs .who{display:block;font-size:.62em;font-weight:700;letter-spacing:.22em;color:#6ff2e6;margin-bottom:.3em;font-family:system-ui,sans-serif}
 .statusline{position:absolute;top:8%;left:0;right:0;text-align:center;font-size:13px;color:#9cd}
 
 /* ===== app shell ===== */

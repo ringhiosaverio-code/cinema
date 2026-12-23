@@ -29,7 +29,7 @@ export interface ShotSpec {
 }
 interface Shot { t: number; end: number; a: ShotSpec; b?: Partial<ShotSpec>; e: EaseName; ref: number }
 export interface Card { t0: number; t1: number; who: Actor; name: string; role: string; side: -1 | 1 }
-export interface Sfx { t: number; id: string; gain: number; pan: number; rate: number }
+export interface Sfx { t: number; id: string; gain: number; pan: number; rate: number; /** how long it lasts, for the noises that can go on */ dur?: number }
 export interface SceneLine extends TalkLine { id: string; char: string; who: string; voice: string; fx: string; pan: number }
 interface KF { t: number; v: number; d: number; e: EaseName }
 export interface Wash { t0: number; t1: number; color: string; a: number; blend: string; fi: number; fo: number }
@@ -56,7 +56,7 @@ export class Director {
     this.t += o.keep !== undefined ? Math.max(0.1, tm.dur - o.keep) : tm.dur + (o.gap ?? 0.14); return line;
   }
   fxAt(name: FxName, o: Omit<Partial<FxEvent>, 'name' | 't0'> & { after?: number } = {}) { const { after = 0, dur = 0.5, ...r } = o; this.fx.push({ name, t0: this.t + after, dur, at: [0, 0, 0], ...r }); return this; }
-  sfx(id: string, o: { after?: number; gain?: number; pan?: number; rate?: number } = {}) { this.sfxs.push({ t: this.t + (o.after ?? 0), id, gain: o.gain ?? 1, pan: o.pan ?? 0, rate: o.rate ?? 1 }); return this; }
+  sfx(id: string, o: { after?: number; gain?: number; pan?: number; rate?: number; dur?: number } = {}) { this.sfxs.push({ t: this.t + (o.after ?? 0), id, gain: o.gain ?? 1, pan: o.pan ?? 0, rate: o.rate ?? 1, dur: o.dur }); return this; }
   mark(id: string) { this.marks.push({ t: this.t, id }); return this; }
   /** drives a number of the set */
   set(k: string, v: number, d = 0, o: { after?: number; e?: EaseName } = {}) { (this.env[k] ??= []).push({ t: this.t + (o.after ?? 0), v, d, e: o.e ?? 'inOut' }); this.env[k].sort((a, b) => a.t - b.t); return this; }

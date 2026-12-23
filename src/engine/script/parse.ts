@@ -8,6 +8,7 @@
  * names and places come from outside.
  */
 import { lineId, linesOf } from './lines';
+import { MUSIC, musicId } from './music';
 
 export type Mood = 'neutral' | 'ask' | 'angry' | 'shout' | 'sad' | 'cry' | 'tender' | 'whisper' | 'fear' | 'shock' | 'cold' | 'irony' | 'joy' | 'stern' | 'doubt' | 'strain' | 'awe' | 'plead';
 export type Act = 'enter' | 'exit' | 'approach' | 'walk' | 'run' | 'jump' | 'fly' | 'land' | 'attack' | 'fight' | 'block' | 'dodge' | 'power' | 'fall' | 'rise' | 'kneel' | 'hug' | 'give' | 'take' | 'show' | 'point' | 'look' | 'turn' | 'cry' | 'laugh' | 'smile' | 'angry' | 'scared' | 'shock' | 'cheer' | 'think' | 'nod' | 'no' | 'vanish' | 'appear' | 'raise' | 'sing' | 'caress' | 'sit' | 'break';
@@ -20,7 +21,7 @@ export type Beat = Say | Do | Fx | Caption;
 export interface SceneDoc { title: string; place: string; night: boolean; memory: boolean; beats: Beat[]; cast: string[]; music?: string; line: number }
 export interface Problem { line: number; text: string; fix?: string }
 export interface Script { title: string; sub: string; scenes: SceneDoc[]; problems: Problem[] }
-export interface Lexicon { people: { ref: string; names: string[]; /** good only as the label of a line: "UOMO:" */ labels?: string[] }[]; places: { id: string; name: string; words: string[] }[]; /** where to go when a place is not known */ inside: string; outside: string }
+export interface Lexicon { people: { ref: string; names: string[]; /** good only as the label of a line: "UOMO:" */ labels?: string[] }[]; places: { id: string; name: string; words: string[] }[]; /** where to go when a place is not known */ inside: string; outside: string; /** names of the person's own pieces of music */ tunes?: string[] }
 
 export const NARRATOR = 'narratore', EVERYONE = 'tutti';
 export const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`´]/g, "'").replace(/[«»"“”*_.,;:!?()[\]–—…]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -126,7 +127,7 @@ export function parseScript(src: string, lex: Lexicon): Script {
   const here = (line: number) => sc ??= open('Scena 1', lex.places[0]?.name ?? '', line), join = (r?: string) => { if (r && r !== NARRATOR && r !== EVERYONE && sc && !sc.cast.includes(r)) sc.cast.push(r); };
   src.replace(/\r/g, '').split('\n').forEach((raw, i) => {
     const line = i + 1; let l = raw.trim(); if (!l || l.startsWith('//') || /^[-=_*]{3,}$/.test(l)) return; if (/^(cast|personaggi)\s*:/i.test(l)) return;
-    const mus = l.match(/^musica\s*:\s*(.+)$/i); if (mus) { here(line).music = plain(mus[1]); return; }
+    const mus = l.match(/^musica\s*:\s*(.+)$/i); if (mus) { const s = here(line), id = musicId(mus[1], lex.tunes, plain); if (id) s.music = id; else warn(line, `Non ho la musica «${mus[1].slice(0, 40)}».`, `Scegli tra: ${MUSIC.map(m => m.id).join(', ')}, nessuna${lex.tunes?.length ? ', ' + lex.tunes.join(', ') : ''}. Altrimenti la scelgo io dall’umore della scena.`); return; }
     if (/^#\s/.test(l)) { out.title ||= l.replace(/^#\s*/, '').replace(/^episodio\s+\d+\s*[—–-]\s*/i, ''); return; }
     if (/^#{2,}\s/.test(l)) { const h = l.replace(/^#+\s*/, '').replace(/\s*\([\d:]+\s*[–-]\s*[\d:]+\)\s*$/, ''), t = h.replace(/^scena\s*\d*\s*[—–:-]*\s*/i, ''); if (/^(cast|note|musica|produzione)/i.test(t)) { sc = undefined; return; } sc = open(t || h, t || h, line, t !== h); return; }
     const slug = l.match(/^(?:\*\*)?((?:ESTERNO|INTERNO|EST\.|INT\.|RICORDO|FLASHBACK|LUOGO|SCENA)\b[^*]*?)(?:\*\*)?\s*$/) ?? l.match(/^\*\*((?:ESTERNO|INTERNO|RICORDO|FLASHBACK)\b[^*]*)\*\*\s*(.*)$/); if (slug) {

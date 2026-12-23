@@ -16,15 +16,16 @@ import { polar, wrap } from './cam';
 import { Dialogue, Director, ShotSpec, SIZE, Timing } from './director';
 import { MOVES, SETFX } from './moves';
 import type { Env } from './painter';
+import type { RoomName, SoundPlan } from '../sound/mix';
 
 /** PLACE – what the automatic director must know of a set to work in it */
 export interface Place {
   id: string; name: string; /** set to build (several places may share one) */ world: string; /** other names a writer may use */ words: string[]; text: string;
   /** middle of the acting area, azimuth of the camera side, free radius (m) */ o: V3; az: number; r: number;
   /** establishing shot, slowly moving to `to` */ wide: { pos: V3; look: V3; fov?: number; to?: V3 };
-  env?: Env; /** values that turn day into night, if the set can */ night?: Env; /** always dark */ dark?: boolean; /** air of the place for the sound department */ air?: 'wind' | 'crowd' | 'hall' | 'rift' | 'none';
+  env?: Env; /** values that turn day into night, if the set can */ night?: Env; /** always dark */ dark?: boolean; /** air of the place and how it answers, for the sound department */ air?: 'wind' | 'crowd' | 'hall' | 'rift' | 'none'; room?: RoomName;
 }
-export interface SceneSpan { t0: number; t1: number; title: string; place: string; air: string; mood: string; line: number }
+export interface SceneSpan { t0: number; t1: number; title: string; place: string; air: string; room: RoomName; memory: boolean; /** music */ mood: string; line: number }
 export interface Staged { d: Director; scenes: SceneSpan[]; /** line of the script being played, in time order */ cues: { t: number; line: number }[]; cast: string[] }
 export type XZ = [x: number, z: number];
 
@@ -192,7 +193,7 @@ export class Stage {
     d.mark(sc.music ?? mood(sc)); if (sc.memory) { d.flash('#fff6d8', 0.9, 0.35).sfx('memory', { gain: 0.6 }); } this.wide(); this.fresh = true; this.titled = i === 0;
     if (i === 0) { d.title(`<b>${esc(this.script.title)}</b>${this.script.sub ? `<span>${esc(this.script.sub)}</span>` : ''}`, 2.2, 'big').sfx('title', { gain: 0.7 }); d.wait(1.7); } else { const n = sc.title.replace(/[,–-]?\s*(notte|giorno|sera|alba|tramonto)\.?$/i, '').replace(/[.*#]/g, '').trim(); if (n && !/^scena\b/i.test(n)) d.title(esc(n[0].toUpperCase() + n.slice(1)), 1.7, 'loc', 0.08); }
     sc.beats.forEach((b, j) => { this.cues.push({ t: d.t, line: b.line }); this.beat(b, sc.beats[j + 1]); });
-    if (d.t - (d.shotAt(d.t)?.t ?? 0) < 0.35) d.wait(0.35); d.wait(0.12); if (sc.memory) d.washes.push({ t0, t1: d.t, color: '#ffc55e', a: 0.2, blend: 'soft-light', fi: 0.2, fo: 0.2 }); this.spans.push({ t0, t1: d.t, title: sc.title, place: this.place.name, air: this.place.air ?? 'none', mood: sc.music ?? mood(sc), line: sc.line });
+    if (d.t - (d.shotAt(d.t)?.t ?? 0) < 0.35) d.wait(0.35); d.wait(0.12); if (sc.memory) d.washes.push({ t0, t1: d.t, color: '#ffc55e', a: 0.2, blend: 'soft-light', fi: 0.2, fo: 0.2 }); this.spans.push({ t0, t1: d.t, title: sc.title, place: this.place.name, air: this.place.air ?? 'none', room: this.place.room ?? 'house', memory: sc.memory, mood: sc.music ?? mood(sc), line: sc.line });
   }
   private beat(b: Beat, next?: Beat) {
     const d = this.d; if (b.k === 'say') return this.say(b); if (b.k === 'caption') { d.title(`<b>${esc(b.text)}</b>`, 1.6, 'cap'); d.wait(1.5); return; } if (b.k === 'fx') { SETFX[b.fx](this, b, next); return; }
@@ -212,10 +213,13 @@ export class Stage {
   build(): Staged { this.script.scenes.forEach((s, i) => this.scene(s, i)); const d = this.d; d.wash('#000000', 1, 0.9, { fi: 0.8, fo: 0, after: -0.25 }); d.wait(0.6); d.end(); return { d, scenes: this.spans, cues: this.cues, cast: [...this.people.keys()] }; }
 }
 /** what the music should say, from what happens */
+/** the music of a scene that does not ask for one: what people do and how they speak decide */
 function mood(sc: SceneDoc) {
   const n = (re: RegExp) => sc.beats.reduce((a, b) => a + (b.k === 'say' ? +re.test(b.mood) : b.k === 'do' ? 1.6 * +re.test(b.act) : +(b.k === 'fx' && re.test(b.fx))), 0) / Math.max(1, sc.beats.length);
-  const S: [string, number][] = [['battaglia', n(/attack|fight|block|dodge|shout|boom|run/) * 1.5], ['tensione', n(/angry|cold|fear|stern|shock|scared|dark|crack/) * 1.1], ['triste', n(/sad|cry|^fall|kneel|strain/) * 1.2], ['tenero', n(/tender|hug|caress|smile|whisper/) * 1.4], ['meraviglia', n(/awe|magic|light|appear|fly|sing/) * 1.4], ['allegro', n(/joy|irony|laugh|cheer/) * 1.3], ['mistero', n(/doubt|ask|silence|vanish|think/) * 0.8]]; const b = S.sort((x, y) => y[1] - x[1])[0]; return b[1] > 0.16 ? b[0] : 'calmo';
+  const S: [string, number][] = [['battaglia', n(/attack|fight|block|dodge|shout|boom|run/) * 1.5], ['epico', n(/raise|cheer|rise|^land|power|awe/) * 1.5], ['tensione', n(/angry|fear|stern|shock|scared|crack/) * 1.1], ['oscuro', n(/cold|dark|whisper|vanish/) * 1.25], ['triste', n(/sad|cry|^fall|kneel|strain/) * 1.2], ['tenero', n(/tender|hug|caress|smile|whisper/) * 1.4], ['meraviglia', n(/awe|magic|light|appear|fly|sing/) * 1.4], ['allegro', n(/joy|irony|laugh|cheer/) * 1.3], ['mistero', n(/doubt|ask|silence|vanish|think/) * 0.8]]; const b = S.sort((x, y) => y[1] - x[1])[0]; return b[1] > 0.16 ? b[0] : 'calmo';
 }
 /** voices that are not ready yet are replaced by their estimated length, so that a script can be watched at once */
 export function stage(script: Script, places: Place[], voices: Timing = {}): Staged { const T: Timing = {}; for (const l of linesOf(script)) T[l.id!] = voices[l.id!] ?? estimate(l.text, l.mood); return new Stage(script, places, T).build(); }
+/** what the sound desk needs to know of a staged script */
+export const soundOf = (s: Staged): SoundPlan => ({ duration: s.d.duration, lines: s.d.lines.map(l => ({ id: l.id, t: l.t0, dur: l.dur, fx: l.fx, pan: l.pan, mood: l.mood })), sfx: s.d.sfxs, scenes: s.scenes.map(x => ({ t0: x.t0, t1: x.t1, air: x.air, music: x.mood, room: x.room, memory: x.memory })) });
 export type { Kind };

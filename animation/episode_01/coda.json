@@ -63,5 +63,9 @@
 {"id": "f11", "chi": "6", "fa": "finale 11 --crf 22"},
 {"id": "f2", "chi": "6", "fa": "finale 2 --crf 22"},
 {"id": "r10b", "chi": "5", "fa": "gira 10"},
-{"id": "f10", "chi": "5", "fa": "finale 10 --crf 22"}
+{"id": "f10", "chi": "5", "fa": "finale 10 --crf 22"},
+{"id": "f14", "chi": "1", "fa": "finale 14 --crf 22"},
+{"id": "f4", "chi": "4", "fa": "finale 4 --crf 22"},
+{"id": "f5", "chi": "4", "fa": "finale 5 --crf 22"},
+{"id": "f9", "chi": "5", "fa": "finale 9 --crf 22"}
 ]}

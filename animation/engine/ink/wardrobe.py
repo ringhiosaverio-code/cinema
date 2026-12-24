@@ -21,6 +21,7 @@ def cape(a, m, inner, w=1., L=1.32, nu=30, nv=66, spread=150, flare=1.5, pleats=
     pin = np.zeros((nu, nv)); pin[:pinrows] = 1; pin[pinrows] = .5; wi, ww = near(a, X.reshape(-1, 3), 6); return Sheet(X, pin, wi, ww, mat=m, inner=inner, oid=oid, **{**dict(fat=1.06, bend=.45), **kw})
 def skirt(a, m, inner=None, v=.12, L=.85, nu=16, nv=48, flare=1.5, off=.012, arc=None, oid=9, src=None, pleats=11, depth=.016, bulge=.035, **kw):
     """hangs from the hips; arc=(from, to) degrees for a panel, 0 is front"""
+    if arc is None and L > .5: from .wear import XNF; a.hide |= (XNF[:, 1] < 1.0) & (XNF[:, 1] > 1.02 - L * .88) & (np.abs(XNF[:, 0]) < .30) # the knees stay under the cloth
     P_, d = ring(a, v=v, off=off, src=src, n=96); th = np.arctan2(d[:, 0], d[:, 2]); g = np.radians(np.linspace(*(arc or (-180, 180)), nv, endpoint=arc is not None)); X = np.zeros((nu, nv, 3)); c = np.array([P_[:, 0].mean(), 0, P_[:, 2].mean()]); s = a.b.height / 1.75; hipw = a.b.h[BN['upperleg01.L'], 0] + .085 * s
     for j, f in enumerate(g):
         i = int(np.argmin(np.abs((th - f + np.pi) % (2 * np.pi) - np.pi))); p = P_[i]; q = p - c; q[1] = 0; r = np.linalg.norm(q); wv = np.cos(j / nv * pleats * 2 * np.pi)
@@ -66,7 +67,7 @@ def fur(a, mesh, c, c2=None, n=900, L=.05, w=.008, lift=.55, grav=.35, oid=18, o
     """tufts growing from a garment"""
     rng = np.random.default_rng(seed + a.seed); P_, N, T = np.asarray(mesh.P, float), np.asarray(mesh.N, float), mesh.T; W = np.ones(len(P_)) if where is None else where(P_, N).astype(float); X, Nn, t, B = seeds(P_, N, T, W, n, rng, .75); cb = comb or (lambda p, s: np.stack([p[:, 0] * 2.2, -np.ones(len(p)), (p[:, 2] - .02) * 2.], 1)); LL = L * (1 + rng.uniform(-jitter, jitter, len(X))); C, O = grow(X, Nn, lambda p, s: nz(nz(cb(p, s)) + Nn * out), LL, None, seg, lift, 0, height, grav, rng=rng, wander=.35); ms = tubes(C, O, w * (1 + rng.uniform(-.3, .4, len(X))), .5, 5, 1.5, rid=rng.random(len(X)), soft=.6); a.add(ms, *(weights(ms.P) if weights else near(a, np.repeat(X, len(ms.P) // len(X), 0), 4)), m or S.hairmat(c, c2, halo=.35, strands=.5), oid); return ms
 def apron(a, m, inner=None, v=.24, L=.62, w=56, bib=.72, oid=12, off=.022, host=None, **k):
-    z = zone(torso=(.20, bib)); z &= (_X[:, 2] > _midz + .02) & (np.abs(_X[:, 0]) < .125); put(a, shell(a, z, off, 6, cover=False), m, oid); tie = strap(a, [(.095, bib - .02), (.075, 1.0)], m, .012, .003, off - .004, oid=oid + 1); strap(a, [(-.095, bib - .02), (-.075, 1.0)], m, .012, .003, off - .004, oid=oid + 1); belt(a, v + .02, m, .011, .004, off - .002, oid=oid + 2); s = skirt(a, m, inner, v=v, L=L, arc=(-w, w), nv=26, flare=1.18, off=off, oid=oid + 3, pleats=2, depth=.008, **k); return s.follow(host, w) if host else s
+    z = zone(torso=(.20, bib)); z &= (_X[:, 2] > _midz + .02) & (np.abs(_X[:, 0]) < .125); put(a, shell(a, z, off, 6, cover=False, tese=(160, .075)), m, oid); tie = strap(a, [(.095, bib - .02), (.075, 1.0)], m, .012, .003, off - .004, oid=oid + 1); strap(a, [(-.095, bib - .02), (-.075, 1.0)], m, .012, .003, off - .004, oid=oid + 1); belt(a, v + .02, m, .011, .004, off - .002, oid=oid + 2); s = skirt(a, m, inner, v=v, L=L, arc=(-w, w), nv=26, flare=1.18, off=off, oid=oid + 3, pleats=2, depth=.008, **k); return s.follow(host, w) if host else s
 def pocket(a, x, v, w, h, m, off=.012, src=None, flap=True, button=None, oid=19, side=1):
     P_, N = path_on(a, [(x, v + h / 2), (x, v - h / 2)], src, off, side=side); q = slab(P_, N, w, .003); a.add(q, *near(a, q.P), m, oid)
     if flap: P2, N2 = path_on(a, [(x, v + h / 2 + .004), (x, v + h * .16)], src, off + .003, side=side); q = slab(P2, N2, w * 1.06, .003); a.add(q, *near(a, q.P), m, oid + 1)
@@ -78,6 +79,7 @@ def seam(a, pts, w=.0011, off=.011, src=None, side=1, col=None, n=5):
     """an ink line on a garment: follows the body"""
     P_, N = path_on(a, pts, src, off, n=n, side=side); bi, bw = near(a, P_); k = np.sin(np.linspace(.25, 2.9, len(P_))) * w
     def f(s, pg, M, oid, flags): X, Nn = skin(f4(P_), f4(N), bi, bw, M); vis = ((pg.eye - X) * Nn).sum(1) > -.05; pg.stroke(X + Nn * .0015, k * vis, col=col)
+    if off < .005: f.k, f.P = k, P_ # on the skin: goes away where something is worn over it
     a.extra.append(f)
 def pads(a, m, r=.082, sq=(1.05, .75, 1.0), up=.028, out=.02, oid=22, n=1, sides=(1, -1), step=.055):
     """shoulder plates"""
@@ -113,6 +115,7 @@ def limbseam(a, pts, w, off, leg=False, col=None):
         for _ in range(3): Pt[1:-1] = Pt[1:-1] * .5 + (Pt[2:] + Pt[:-2]) * .25
         Pt = Pt + Nn * off; bi, bw = near(a, Pt); k = np.sin(np.linspace(.2, 2.95, len(Pt))) * w
         def f(s, pg, M, oid, flags, P1=f4(Pt), N1=f4(Nn), bi=bi, bw=bw, k=k): X, n_ = skin(P1, N1, bi, bw, M); vis = ((pg.eye - X) * n_).sum(1) > -.05; pg.stroke(X + n_ * .0015, k * vis, col=col)
+        if off < .005: f.k, f.P = k, Pt
         a.extra.append(f)
 def limbs(a, k=1., off=.001):
     """shoulder cap, the two heads of the arm, forearm cords; thigh, the drop above the knee, calf"""

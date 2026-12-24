@@ -9,6 +9,7 @@ L.ink_strokes.argtypes = [vp, ci, vp, vp, vp, vp, vp]; L.ink_style.argtypes = [v
 L.ink_render.argtypes = [vp, vp, ci, ci, ci, ci]; L.ink_times.argtypes = [vp, vp]; L.ink_depth.argtypes = [vp, vp]; L.ink_ids.argtypes = [vp, vp]
 L.ink_warp.argtypes = [vp, vp, vp, cf, cf, cf, cf, vp, ci, ci, vp]
 L.ink_skin.argtypes = [ci, vp, vp, vp, vp, ci, vp, vp, vp]; L.ink_normals.argtypes = [ci, vp, ci, vp, vp]
+L.ink_drape.argtypes = [ci, ci, vp, vp, vp, vp, vp, ci, vp, cf, cf, cf, vp, vp, vp]
 L.ink_ao.argtypes = [ci, vp, vp, ci, vp, ci, ci, cf, vp]
 def P(a): return None if a is None else a.ctypes.data_as(vp)
 def f4(a): return np.ascontiguousarray(a, 'f4')
@@ -30,8 +31,8 @@ def mat(kind='flat', c0='#888888', c1=None, c2=None, c3=None, p=(), **k):
     return m
 
 # ---------------------------------------------------------------- style: the hand that draws
-STYLE = dict(line=(0, 1), lmin=(1, 1), ink=(2, 3), t1=(5, 1), soft=(6, 1), hb=(7, 1), hbk=(8, 1), tb=(9, 1), fw=(10, 1), hsp=(11, 1), hk=(12, 1), paint=(13, 1), psc=(14, 1), dot=(15, 1), dotpx=(16, 1), dotdir=(17, 2), expo=(19, 1), light=(20, 3), mid=(23, 3), shade=(26, 3), rim=(29, 3), rimdir=(32, 3), rimthr=(35, 1), fog0=(36, 1), fog1=(37, 1), fog=(38, 3), fogmax=(41, 1), fogh=(42, 1), reg=(43, 1), grain=(44, 1), vig=(45, 1), sat=(46, 1), con=(47, 1), lift=(48, 3), gain=(51, 3), ao=(54, 1), lworld=(55, 1), boil=(56, 1), hnoise=(57, 1), cast=(58, 1), foghc=(59, 1), glow=(62, 1), glowdot=(63, 1), amb=(64, 1), farline=(65, 1), time=(67, 1))
-BASE = dict(line=1.55, lmin=.55, ink='#140f16', t1=.12, soft=.018, hb=.42, hbk=.55, tb=-.34, fw=.34, hsp=8.5, hk=.9, paint=0, psc=3, dot=0, dotpx=6.5, dotdir=(.94, .34), expo=1, light=(1, 1, 1), mid=(.93, .92, .95), shade=(.55, .52, .70), rim=(1, 1, 1), rimdir=(-.5, .5, -.7), rimthr=2, fog0=30, fog1=300, fog=(.7, .75, .85), fogmax=0, fogh=0, foghc=0, reg=.55, grain=.045, vig=.16, sat=1.04, con=1.04, lift=(0, 0, 0), gain=(1, 1, 1), ao=.55, lworld=.0042, boil=0, hnoise=.7, cast=.10, glow=.9, amb=.12, farline=.6)
+STYLE = dict(line=(0, 1), lmin=(1, 1), ink=(2, 3), t1=(5, 1), soft=(6, 1), hb=(7, 1), hbk=(8, 1), tb=(9, 1), fw=(10, 1), hsp=(11, 1), hk=(12, 1), paint=(13, 1), psc=(14, 1), dot=(15, 1), dotpx=(16, 1), dotdir=(17, 2), expo=(19, 1), light=(20, 3), mid=(23, 3), shade=(26, 3), rim=(29, 3), rimdir=(32, 3), rimthr=(35, 1), fog0=(36, 1), fog1=(37, 1), fog=(38, 3), fogmax=(41, 1), fogh=(42, 1), reg=(43, 1), grain=(44, 1), vig=(45, 1), sat=(46, 1), con=(47, 1), lift=(48, 3), gain=(51, 3), ao=(54, 1), lworld=(55, 1), boil=(56, 1), hnoise=(57, 1), cast=(58, 1), foghc=(59, 1), glow=(62, 1), glowdot=(63, 1), amb=(64, 1), farline=(65, 1), time=(67, 1), fk=(68, 3), fks=(71, 1), ft=(72, 1), fsh=(73, 1), flt=(74, 3), fdk=(77, 3), fnt=(80, 1), bgink=(81, 1), bglw=(82, 1), dfz=(83, 1), dfr=(84, 1), dfn=(85, 1), bloom=(86, 1), fsil=(87, 1), mis=(88, 1))
+BASE = dict(line=1.55, lmin=.55, ink='#140f16', t1=.12, soft=.018, hb=.42, hbk=.55, tb=-.34, fw=.34, hsp=8.5, hk=.9, paint=0, psc=3, dot=0, dotpx=6.5, dotdir=(.94, .34), expo=1, light=(1, 1, 1), mid=(.93, .92, .95), shade=(.55, .52, .70), rim=(1, 1, 1), rimdir=(-.5, .5, -.7), rimthr=2, fog0=30, fog1=300, fog=(.7, .75, .85), fogmax=0, fogh=0, foghc=0, reg=.55, grain=.045, vig=.16, sat=1.04, con=1.04, lift=(0, 0, 0), gain=(1, 1, 1), ao=.55, lworld=.0042, boil=0, hnoise=.7, cast=.10, glow=.9, amb=.12, farline=.6, fk=(0, .6, .8), fks=0, ft=.10, fsh=-1, flt=(1.50, 1.42, 1.32), fdk=(.86, .86, .98), fnt=.42, bgink=.62, bglw=.74, dfz=1, dfr=0, dfn=1, bloom=.30, fsil=1.2, mis=1.6)
 def style(**k):
     s = np.zeros(96, 'f4'); d = {**BASE, **k}
     for q, v in d.items():
@@ -59,7 +60,8 @@ class Page:
     """One renderer. Collect what is on stage, then ink it."""
     def __init__(s, w=1920, h=1080, ss=1.34):
         s.w, s.h = w, h; s.W = int(round(w * ss / 16)) * 16; s.H = int(round(h * s.W / w)); s.c = L.ink_new(s.W, s.H); s.begin()
-    def begin(s): L.ink_begin(s.c); s.keep = []; s.mats = []; s.key = {}; s.lights = []; s.oid = 0; s.stk = []; s.tex = {}; s.shspec = []
+    fig = 0
+    def begin(s): L.ink_begin(s.c); s.fig = 0; s.keep = []; s.mats = []; s.key = {}; s.lights = []; s.oid = 0; s.stk = []; s.tex = {}; s.shspec = []
     def k(s, a): s.keep.append(a); return a
     def m(s, m):
         b = m.tobytes(); 
@@ -79,7 +81,7 @@ class Page:
         else: tm = None; mi = one(mt)
         x = None if xf is None else s.k(f4(xf).reshape(-1)[:12].copy()); t = None if tint is None else s.k(f4(tint))
         for a in (m.P, m.N, m.R, m.A, m.T): s.k(a)
-        L.ink_draw(s.c, len(m.P), P(m.P), P(m.N), P(m.R), P(m.A), len(m.T), P(m.T), P(tm), mi, oid, flags, P(x), P(t)); return oid
+        L.ink_draw(s.c, len(m.P), P(m.P), P(m.N), P(m.R), P(m.A), len(m.T), P(m.T), P(tm), mi, oid, flags | s.fig, P(x), P(t)); return oid
     def many(s, m, mt, X, tint=None, flags=0, step=1):
         """X: n x 3 x 4 transforms"""
         n = len(X)
@@ -90,7 +92,7 @@ class Page:
         else: tm = None; mi = s.m(mt)
         oid = s.oid + 1; s.oid += n * step if step else 1; s.k(a)
         for q in (m.P, m.N, m.R, m.A, m.T): s.k(q)
-        L.ink_draw_many(s.c, len(m.P), P(m.P), P(m.N), P(m.R), P(m.A), len(m.T), P(m.T), P(tm), mi, oid, flags, P(a), n, step)
+        L.ink_draw_many(s.c, len(m.P), P(m.P), P(m.N), P(m.R), P(m.A), len(m.T), P(m.T), P(tm), mi, oid, flags | s.fig, P(a), n, step)
     def stroke(s, pts, w, col=None, alpha=1, bias=.002, wmax=99, glow=0):
         """pts n x 3, w: half width in metres per point (negative: pixels)"""
         pts = np.asarray(pts, 'f4'); a = np.empty((len(pts), 5), 'f4'); a[:, :3] = pts; a[:, 3] = w; a[:, 4] = wmax; c = (0, 0, 0) if col is None else hexc(col); s.stk.append((a, (*c, alpha), bias, 0 if col is None else (1 if not glow else 1 + 2 * (glow == 2) if glow != 3 else 2)))
@@ -102,6 +104,7 @@ class Page:
         d = np.asarray(d, float); d = d / np.linalg.norm(d); h = 1.2 ** np.ceil(np.log(half / .875) / np.log(1.2)); size = int(min(4096, np.ceil(size * min(h / half, 1.34) / 256) * 256)); depth = 1.25 ** np.ceil(np.log((depth or half * 4) * 1.1) / np.log(1.25)); R = look((0, 0, 0), -d, (0, 1, 0) if abs(d[1]) < .95 else (0, 0, 1)); q = R @ np.asarray(center, float); q[:2] = np.round(q[:2] / (h * .25)) * h * .25; q[2] = np.round(q[2] / (depth * .08)) * depth * .08; c = R.T @ q
         s.shspec.append((size, R, c + d * depth * .5, size * .5 / h, 0., depth, 0, 0.0022 * (h / 3) ** .5 * 6 / depth))
         return len(s.shspec) - 1
+    def shadow_fig(s, d, c, half, size=1280): """the shadows people throw on themselves and on each other, under the light an animator gives them"""; i = s.shadow_sun(d, c, half, size, half * 4); q = s.shspec[i]; s.shspec[i] = (*q[:6], 2, .0018); return i
     def shadow_spot(s, p, at, fov=100, size=2048, near=.05): R = look(p, at, (0, 1, 0) if abs(np.asarray(at, float)[1] - np.asarray(p, float)[1]) < 4 * np.hypot(at[0] - p[0], at[2] - p[2]) + 1e-3 else (0, 0, 1)); s.shspec.append((size, R, p, size * .5 / np.tan(np.radians(fov) / 2), near, 1., 1, .012)); return len(s.shspec) - 1
     def light(s, l, sh=(-1, 0)): s.lights.append((l, sh))
     def render(s, sty, skyv, seed=0, glow=True):
@@ -139,4 +142,5 @@ def normals(P_, T): n = np.empty_like(P_); L.ink_normals(len(P_), P(P_), len(T),
 def ao(P_, N, T, n=96, size=512, bias=.004): o = np.empty(len(P_), 'f4'); a, b, c = f4(P_), f4(N), i4(T); L.ink_ao(len(a), P(a), P(b), len(c), P(c), n, size, bias, P(o)); return o
 def join(ms):
     ms = [m for m in ms if m is not None and len(m.T)]; o = np.cumsum([0] + [len(m.P) for m in ms]); r = Mesh.__new__(Mesh); r.P, r.N, r.R, r.A = (np.concatenate([getattr(m, k) for m in ms]) for k in 'PNRA'); r.T = np.concatenate([m.T + o[i] for i, m in enumerate(ms)]).astype('i4'); r.G = np.concatenate([m.G for m in ms]); return r
+def drape(P_, N, R, A, T, d): a = np.empty_like(A); L.ink_drape(len(P_), d['n0'], P(R), P(A), P(d['pat']), P(d['val']), P(d['own']), len(T), P(T), d['amp'], d['base'], d['gain'], P(P_), P(N), P(a)); return a
 def skin(P_, N, bi, bw, M): a, b = np.empty_like(P_), np.empty_like(N); L.ink_skin(len(P_), P(P_), P(N), P(bi), P(bw), bi.shape[1], P(M), P(a), P(b)); return a, b

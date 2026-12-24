@@ -6,15 +6,21 @@ CAST = {}
 KID = 'eye-scale .55 nose-scale-vert -.45 nose-volume -.5 nose-point-up .35 nose-scale-horiz -.3 chin-height -.35 chin-prominent -.2 mouth-scale-horiz -.25 cheek-volume .35 head-round .25 eyebrows-trans-up .2'
 def role(f): CAST[f.__name__] = f; return f
 _made = {}
+from .wear import sotto as _sotto
 def cast(name):
     """'tony' or 'tony.sacco': the part after the dot is the state of the costume"""
-    if name not in _made: n, _, v = name.partition('.'); a = CAST[n](v) if v else CAST[n](); a.finish(); a.sheets = getattr(a, 'sheets', []); a.role = name; _made[name] = a
+    if name not in _made: n, _, v = name.partition('.'); a = CAST[n](v) if v else CAST[n](); a.finish(); _sotto(a); a.sheets = getattr(a, 'sheets', []); a.role = name; _made[name] = a
     return _made[name]
+_ix, _lp = {}, []
 def mf(t):
     """'chin-width .4 nose-hump -.3' -> morph weights; one-sided names are applied to both sides"""
-    r = {}; w = t.split()
+    if not _ix:
+        for q in MN: _ix.setdefault(q.split('/')[-1], []).append(q)
+        _lp.extend(sorted(q for q in _ix if q.startswith('l-')))
+    from bisect import bisect_left as bl; r = {}; w = t.split()
     for n, k in zip(w[::2], map(float, w[1::2])):
-        for s in (('l-' + n, 'r-' + n) if any(q.split('/')[-1].startswith('l-' + n) for q in MN) else (n,)): f = [q for q in MN if q.split('/')[-1] in ((s,) if any(z.split('/')[-1] == s for z in MN) else (s + ('-incr' if k > 0 else '-decr'),))]; assert f, n; r.update({q: abs(k) for q in f})
+        i = bl(_lp, 'l-' + n)
+        for s in (('l-' + n, 'r-' + n) if i < len(_lp) and _lp[i].startswith('l-' + n) else (n,)): f = _ix.get(s) or _ix.get(s + ('-incr' if k > 0 else '-decr')); assert f, n; r.update({q: abs(k) for q in f})
     return r
 from . import volti as _v; _v.load(mf); _v.BUILD.update({k_: (b_[0], mf(b_[1])) for k_, b_ in _v.BUILD.items()}); from . import actor as _act; _act.DEFM.update(mf('eyebrows-trans-backward .28 eye-scale .18 cheek-inner .22 chin-triangle -.25'))
 IVORY, IVORY2 = '#ece6d8', '#c9c3bd'
@@ -164,13 +170,13 @@ def ben(v=''):
 @role
 def johnny(v=''):
     """the boy: seen for a few seconds, bare arms, freezing"""
-    a = Actor('johnny', dict(sex=1, age=.475, muscle=.72, weight=.40, height=.56, ideal=1., head=.96, morphs=mf('head-oval .3 chin-prominent .3 chin-cleft .5 nose-point-up .2 cheek-bones .3')), skin='#e3b08c', eyes='#4f8fc8', hair='#c99a52', browc='#6e4e26', brow=1.15, blush=.4 if v != 'fuoco' else 0, hairdo=S.short(S.part_at(-14, .9, .5), L=.066, n=230, w=.0088, height=.026, jitter=.45, curl=.008, freq=1.3, wander=.25, hi='#ffe2a0') if v not in ('fuoco', 'blu') else None, scalp=v not in ('fuoco', 'blu'))
+    a = Actor('johnny', dict(sex=1, age=.475, muscle=.66, weight=.40, height=.56, ideal=1., head=.98, shoulders=-.013, morphs=mf('head-oval .3 chin-prominent .3 chin-cleft .5 nose-point-up .2 cheek-bones .3')), skin='#e3b08c', eyes='#4f8fc8', hair='#c99a52', browc='#6e4e26', brow=1.15, blush=.4 if v != 'fuoco' else 0, hairdo=S.short(S.part_at(-14, .9, .5), L=.066, n=230, w=.0088, height=.026, jitter=.45, curl=.008, freq=1.3, wander=.25, hi='#ffe2a0') if v not in ('fuoco', 'blu') else None, scalp=v not in ('fuoco', 'blu'))
     if v == 'fuoco': return flameon(a)
-    if v == 'blu': flameon(a); a.skin = mat('fire', '#eaf6ff', '#7fc4ff', '#2f6fd8', '#142a6a', p=(1., .35, .5, .5), line=0, glow=.35); return a
+    if v == 'blu': flameon(a, True); a.skin = mat('fire', '#eaf6ff', '#7fc4ff', '#2f6fd8', '#142a6a', p=(1., .35, .5, .5), line=0, glow=.35); return a
     m = cloth('#4a5f86', '#2b3658', fold=.7); top(a, m, -.05, .42, .007, .004, neck=(1.03, .08)); pants(a, m, .3, 2.02, .008, .005); shoes(a, LEATHER('#2a2f42'), .006); belt(a, .27, LEATHER('#2a2f42'), .014, .004, .010, oid=9); anatomy(a, .7, front=False, back=False); giubba(a) if v == 'giacca' else None; return a
 def giubba(a): j = top(a, cloth('#8f4030', '#5a2320', fold=1.), .06, 1.86, .034, .012, oid=3, open=(.085, .070, .058), soft=9, cover=False, band=cloth('#6d2f26')); collar(a, cloth('#6d2f26'), .034, .052, 24, .030, off=.034, oid=20)
-def flameon(a):
-    a.skin = mat('fire', '#fff2c4', '#ffc23a', '#f0701a', '#8a1c0c', p=(1., .35, .5, .8), line=0, glow=.4); a.fire = True; a.eyec = hexc('#fffbe8'); a.browc = hexc('#7a1c0c'); a.lines = dict(crease=.8, wing=.8, nostril=.8, under=.6); return a
+def flameon(a, blu=False):
+    a.skin = mat('fire', '#ffe6a0', '#ffab2c', '#e6561a', '#7a160c', p=(1., .35, .5, .8), line=0, glow=.26); f2 = mat('fire', '#cfe8ff', '#5fa8f0', '#2458b8', '#0f1f58', p=(1., .35, .5, .5), line=1.1, glow=.2) if blu else mat('fire', '#ffd488', '#ff9524', '#d64614', '#5a1008', p=(1., .35, .5, .8), line=1.1, glow=.2); top(a, f2, -.05, .42, .007, .004, neck=(1.03, .08)); pants(a, f2, .3, 2.02, .008, .005); shoes(a, f2, .006); belt(a, .27, f2); a.fire = True; a.eyec = hexc('#fffbe8'); a.browc = hexc('#7a1c0c'); a.lines = dict(crease=.8, wing=.8, nostril=.8, under=.6); return a
 
 # ================================================================ the ones nobody watches
 @role
@@ -197,16 +203,25 @@ def cantastorie(v=''):
     a.extra.append(stitch); return a
 @role
 def zora(v=''):
-    a = Actor('zora', dict(sex=0, age=.77, muscle=.62, weight=.66, height=.44, ideal=.4, cup=.62, head=.98, morphs=mf('head-round .4 cheek-volume .3 nose-scale-horiz .2 nose-point-width .3 lowerarm-muscle .9 lowerarm-scale-horiz .35 chin-prominent .1')), skin='#d79f7e', lips='#a85a4c', eyes='#6a4a30', hair='#8d8580', browc='#6b625c', brow=.95, lines=dict(naso=.6, bag=.55, fore=.45, crow=.7, frown=.15), blush=.7, hairdo=S.several(S.short(S.back(.4, .05), L=.058, n=260, height=.010, hi='#d5cfca'), bun('#8d8580', (0, 66, -92), .034, 80, '#d5cfca')))
+    a = Actor('zora', dict(sex=0, age=.77, muscle=.62, weight=.66, height=.44, ideal=.4, cup=.62, head=.98, morphs=mf('head-round .4 cheek-volume .3 nose-scale-horiz .2 nose-point-width .3 lowerarm-muscle .9 lowerarm-scale-horiz .35 chin-prominent .1')), skin='#d79f7e', lips='#a85a4c', eyes='#6a4a30', hair='#8d8580', browc='#4c403c', brow=.95, lines=dict(naso=.6, bag=.55, fore=.45, crow=.7, frown=.15), blush=.7, hairdo=S.several(S.short(S.back(.4, .05), L=.058, n=260, height=.010, hi='#d5cfca'), bun('#8d8580', (0, 66, -92), .034, 80, '#d5cfca')))
     d = cloth('#6f7f95', '#454f6b', fold=1.); top(a, d, .0, 1.02, .011, .008); rolled(a, d, 1.02); collar(a, cloth('#ddd6ca'), .018, .034, 14, .018, off=.010); ap = cloth('#d9ccb4', '#a79a92', fold=0); sk = skirt(a, cloth('#6f7f95', '#454f6b', fold=0), None, v=.24, L=.92, nv=54, flare=1.6, off=.014, oid=10, pleats=11, depth=.018); a.sheets = [sk, apron(a, ap, None, v=.27, L=.66, w=62, off=.030, host=sk)]; shoes(a, LEATHER('#4a3830'), .006); kerchief(a, cloth('#a94f3a', '#6f3230', fold=.7)); return a
-def kerchief(a, m, oid=26):
-    """a cloth tied over the hair"""
-    k = (HAIRM > -2) & (MAP[:, 1] > 34 - .55 * (MAP[:, 2] + 20) * (MAP[:, 2] < -20)) & (ISHEAD > .4); T = FT_[k[FT_].all(1)]; vv, inv = np.unique(T, return_inverse=True); t = inv.reshape(-1, 3); P_ = laplace(a.X[vv], t, 14, .5) + nz(laplace(a.N[vv], t, 8, .5)) * .017; m0 = Mesh(P_, t); m0.A[:, 7] = .8
-    from scipy.spatial import cKDTree
-    kt = cKDTree(P_); nn = m0.N
+def kerchief(a, m, oid=26, low=0., vol=.010):
+    """a cloth tied over the hair: from the hairline over the ears to the nape, with pleats that run to the knot"""
+    from scipy.spatial import cKDTree; m = m.copy(); m[41] = 0
+    h, s = headframe(a); c = np.array([0, 26 - low, 0.]); n = nz(np.array([0, .82, -.57])); e2 = nz(np.array([0, .57, .82])); e1 = np.array([1., 0, 0]); k = (ISHEAD > .4) & (HAIRM > -9); V = (a.X[k] - h) / s * 1000 - c; rv = np.linalg.norm(V, axis=1); kd = cKDTree(V / rv[:, None]); nu, nv = 72, 24; th = np.linspace(0, 2 * np.pi, nu, endpoint=False); ph = np.radians(np.linspace(2, 86, nv)); D_ = np.cos(ph)[None, :, None] * n + np.sin(ph)[None, :, None] * (np.sin(th)[:, None, None] * e1 + np.cos(th)[:, None, None] * e2)
+    d, i = kd.query(D_.reshape(-1, 3), k=24); r = np.where((d < .14) | (np.arange(24) == 0), rv[i], 0).max(1).reshape(nu, nv)
+    for _ in range(9): r = np.maximum(r, r * .4 + (np.roll(r, 1, 0) + np.roll(r, -1, 0)) * .15 + (np.c_[r[:, :1], r[:, :-1]] + np.c_[r[:, 1:], r[:, -1:]]) * .15)
+    bk = np.clip(-np.cos(th), 0, 1)[:, None]; w = np.sin(ph)[None]; r = r + 1000 * vol * (.75 + .9 * bk * np.sin(np.pi * np.clip(ph / ph[-1], 0, 1))[None]) + 3.4 * bk ** .6 * w ** 1.5 * np.abs(np.sin(th * 8.5 + .8 * np.sin(ph * 5)[None].T.T if False else th[:, None] * 8.5 + .6 * np.sin(ph * 5)[None])) + 1.1 * np.sin(th[:, None] * 5 + ph[None] * 7) * w; r[:, -1] -= 4.; r[:, -2] += 1.2
+    X = h + (c + D_ * r[..., None]) / 1000 * s; m0 = grid(X, closed_u=True) if 'closed_u' in grid.__code__.co_varnames else grid(np.concatenate([X, X[:1]])); m0 = m0 if ((m0.P - (h + c / 1000 * s)) * m0.N).sum(1).mean() > 0 else Mesh(m0.P, m0.T[:, ::-1]); m0.A[:, 2] = 1; m0.A[:, 7] = .5; m0.R = m0.P.copy(); kt = cKDTree(m0.P)
     for pt, mt, o, _ in a.parts:
-        if not isinstance(mt, list) and mt[0] == 12: d, i = kt.query(pt.m.P); h_ = ((pt.m.P - P_[i]) * nn[i]).sum(1); ins = (d < .030); ok_ = ~ins[pt.m.T].any(1); pt.m.T = i4(pt.m.T[ok_]); pt.m.G = pt.m.G[ok_] if len(np.atleast_1d(pt.m.G)) == len(ok_) else pt.m.G
-    m0.A[:, 7] = .8; m0.A[:, 0] = MAP[vv, 1] / 1000 * 1.0; a.onhead(m0, m, oid); h, s = headframe(a); kn = h + np.array([0, 40, -104]) / 1000 * s; a.onhead(join([ball(kn, .015 * s, 6, (1.2, .9, .9)), tube([kn, kn + [.02, -.03, -.012], kn + [.032, -.075, -.004]], [.006, .012, .003], 8), tube([kn, kn + [-.018, -.034, -.012], kn + [-.026, -.082, -.002]], [.006, .012, .003], 8)]), m, oid)
+        if not isinstance(mt, list) and mt[0] == 12: q = (pt.m.P - h) / s * 1000 - c; l = np.linalg.norm(q, axis=1); cp = (q / np.maximum(l, 1e-6)[:, None]) @ n; ok_ = ~((cp > .03) | (q[:, 2] > -62))[pt.m.T].any(1); pt.m.T = i4(pt.m.T[ok_]); pt.m.G = pt.m.G[ok_] if len(np.atleast_1d(pt.m.G)) == len(ok_) else pt.m.G
+    a.onhead(m0, m, oid); kn = h + (c + (-e2 * float(r[nu // 2, -1]) + n * 3)) / 1000 * s; tl = lambda q, w_: ribbon_(kn, [kn + np.array(v) * s for v in q], w_ * s)
+    a.onhead(join([ball(kn, .014 * s, 6, (1.25, .9, .9)), tl([(.012, -.022, -.018), (.020, -.055, -.020), (.030, -.100, -.010)], .021), tl([(-.010, -.024, -.016), (-.020, -.060, -.022), (-.022, -.112, -.016)], .019)]), m, oid)
+def ribbon_(p0, pts, w, th=.0022):
+    """the loose end of a knot: a leaf of cloth, folded once"""
+    Q = np.array([p0, *pts], float); t = np.linspace(0, len(Q) - 1, 12); P_ = np.stack([np.interp(t, np.arange(len(Q)), Q[:, k]) for k in range(3)], 1)
+    for _ in range(2): P_[1:-1] = P_[1:-1] * .5 + (P_[:-2] + P_[2:]) * .25
+    u = np.linspace(0, 1, 12); W = w * np.interp(u, [0, .15, .75, .93, 1], [.30, .7, 1., .8, .12]); d = nz(np.gradient(P_, axis=0)); sd = nz(np.cross(d, np.array([0, 0, 1.]))); nn = nz(np.cross(sd, d)); a = np.linspace(0, 2 * np.pi, 14, endpoint=False); X = P_[:, None] + sd[:, None] * (np.cos(a)[None, :, None] * W[:, None, None] * .5) + nn[:, None] * ((np.sin(a)[None, :] * th + (np.cos(2 * a) * .5)[None] * (W * .22)[:, None])[..., None]); m = grid(X, closed_v=True); c = X.mean(1).repeat(14, 0); return m if ((m.P[:len(c)] - c) * m.N[:len(c)]).sum(1).mean() > 0 else Mesh(m.P, m.T[:, ::-1])
 @role
 def danil(v=''):
     a = Actor('danil', dict(sex=1, age=.46, muscle=.55, weight=.42, height=.56, ideal=.7, head=.97, morphs=mf('head-oval .2 ear-wing .4 nose-scale-vert .2')), skin='#dca688', eyes='#6a4a30', hair='#3d2a20', brow=1., blush=.45, hairdo=S.short(S.crown((-6, 140, -36), .35), L=.050, n=270, w=.0078, height=.018, jitter=.45, wander=.35))
@@ -379,7 +394,7 @@ _cast0 = cast
 def cast(name):
     d = name.split('-')[0]
     if d in PALS or d == 'arena':
-        if name not in _made: a = folk(name); a.finish(); a.sheets = getattr(a, 'sheets', []); a.role = name; _made[name] = a
+        if name not in _made: a = folk(name); a.finish(); _sotto(a); a.sheets = getattr(a, 'sheets', []); a.role = name; _made[name] = a
         return _made[name]
     return _cast0(name)
 from . import saga, xmen, forze  # everybody who arrives after the first episode

@@ -36,11 +36,13 @@ def mouth(l, tt):
 SIZE = dict(ecu=(.150, -.02), cu=(.300, .04), mcu=(.52, .17), ms=(.86, .27), mls=(1.28, .34), ls=(2.15, .37), xls=(4.2, .30))
 def clock(f0, f1, i, twos=True):
     """the time a drawing tells: two frames each from the cut on, never a hair before it nor what belongs to the next"""
-    i = np.asarray(i); o = f0 / FPS; t = o + (np.floor(i / 2) / 12 if twos else i / FPS); return np.where(i >= 0, np.clip(t, o + .035, max(o + .035, f1 / FPS - .105)), t)
+    i = np.asarray(i); o = f0 / FPS; t = o + (np.floor(i / 2) / 12 if twos else i / FPS)
+    if not twos: t = np.where(i >= 0, t + .035 * np.clip(1 - i / 14, 0, 1), t); return np.where(i >= 0, np.minimum(t, max(o + .035, f1 / FPS - .046)), t) # the shift melts away: no drawing is held at a cut
+    return np.where(i >= 0, np.clip(t, o + .035, max(o + .035, f1 / FPS - .105)), t)
 class Scene:
     def __init__(s, num, stage=None, seed=0):
         if stage is not None and not stage.made: stage.build(); stage.made = True
-        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = True; s.fades = None
+        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = False; s.fades = None
     def role(s, name, *a, **k): return Role(s, name, *a, **k)
     ritmo = 1. # how much of every pause survives in the cutting room
     def wait(s, d): s.t += d * (s.ritmo if d > .5 else 1); return s
@@ -76,7 +78,10 @@ class Scene:
         if not over: s.t = t0 + dur + gap
         return l
     # ------------------------------------------------------------ cutting
-    def cut(s, kind='mcu', who=None, to=None, t=None, dt=0., **k): s.shots.append(dict(t=(s.t if t is None else t) + dt, kind=kind, who=who, to=to, side=k.pop('side', s.side), **k)); return s
+    def cut(s, kind='mcu', who=None, to=None, t=None, dt=0., **k):
+        t = (s.t if t is None else t) + dt
+        while s.shots and 0 <= t - s.shots[-1]['t'] < .30: s.shots.pop() # nobody can read a shot of a few frames
+        s.shots.append(dict(t=t, kind=kind, who=who, to=to, side=k.pop('side', s.side), **k)); return s
     def cover(s, *sizes, **k):
         """let the camera follow the dialogue: sizes used in turn for every new speaker"""
         s.cover_ = dict(sizes=sizes, i=0, who=None, k=k) if sizes else None; return s
@@ -92,7 +97,25 @@ class Scene:
         S = sorted(s.shots, key=lambda x: x['t']); S = [x for i, x in enumerate(S) if i + 1 == len(S) or S[i + 1]['t'] - x['t'] > 1 / 48]; r = []
         for i, x in enumerate(S): a = round(max(0, x['t']) * FPS); e = round((S[i + 1]['t'] if i + 1 < len(S) else s.t) * FPS); r.append({**x, 'f0': a if i else 0, 'f1': e, 'n': i})
         return [x for x in r if x['f1'] > x['f0']]
+    def stacchi(s):
+        """nobody is moved by hand in front of the camera: a change of place or of pose without a movement waits for the nearest cut"""
+        s._ok = len(s.shots); S = s.times(); C = [(x['f0'] / FPS, x['f1'] / FPS) for x in S]; s.spostati = []
+        for r in s.roles.values():
+            B = sorted(r.base, key=lambda g: g['t'])
+            for i, g in enumerate(B):
+                if i == 0 or not (g.get('fade') == 0 or g['k'] == 'fly' and g.get('fade', 1) < .1) or not r.on(g['t'] - .06): continue
+                w = next((c for c in C if c[0] + .012 < g['t'] < c[1] - .012), None)
+                if w is None: continue
+                try: q0, p0 = r._seg(B[i - 1], np.array([g['t']])); q1, p1 = r._seg(g, np.array([g['t']]))
+                except Exception: continue
+                gap = np.linalg.norm(p0[0] - p1[0]) + .5 * (1 - abs(float((q0[0, 0] * q1[0, 0]).sum())))
+                if gap < .07: continue
+                if g['k'] == 'fly' and min(g['t'] - w[0], w[1] - g['t']) > .12: g['fade'] = .16; continue
+                go_ = w[1] - g['t'] < max(.45 * (w[1] - w[0]), min(1., .8 * (w[1] - w[0]))) and w[1] - g['t'] <= g['t'] - w[0] + .6; new = w[1] if go_ else w[0] + .001; d = new - g['t']; s.spostati.append((r.name, round(g['t'], 2), round(new, 2), round(float(gap), 2)))
+                if go_: [h.__setitem__('t', h['t'] + d) for h in B[i + 1:] if h['t'] < w[1]]
+                g['t'] = new; g['fade'] = 0
     def evaluate(s, f0, f1, pad=20, only=None):
+        if getattr(s, '_ok', None) != len(s.shots): s.stacchi()
         tt = np.arange(f0 - pad, f1 + pad) / FPS; ev = {}; cut = slice(pad, len(tt) - pad); tm = (f0 + f1) / 2 / FPS
         for n, r in s.roles.items():
             if not (r.on(f0 / FPS) or r.on(f1 / FPS) or any(f0 / FPS <= a <= f1 / FPS for a, _ in r.on_)): continue
@@ -208,7 +231,7 @@ def simulate(sc, x, ev, warm=26):
         Xs = layers(a.sheets, Xs); out[n] = Xs
     return out
 def frame(sc, x, ev, cl, cam, i, pg):
-    f = x['f0'] + i; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=max(f / 24, x['f0'] / 24 + .022), f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=float(clock(x['f0'], x['f1'], i)), u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ())
+    f = x['f0'] + i; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=max(f / 24, x['f0'] / 24 + .022), f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=float(clock(x['f0'], x['f1'], i)), u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ()); pg.fig = 128
     for n, e in ev.items():
         r = e['r']
         if n in hide or not r.on(C.t): continue
@@ -218,15 +241,32 @@ def frame(sc, x, ev, cl, cam, i, pg):
             if n in cl:
                 for s, X in zip(e['a'].sheets, cl[n]): s.draw(pg, X[i], o)
         for fn in r.fx: fn(C, n, e)
-    sty, sk = sc.stage.dress(C); 
+    pg.fig = 0; sty, sk = sc.stage.dress(C)
     for a, b, fn in sc.fx:
         if (a is None or C.t >= a - 1e-6) and (b is None or C.t < b): fn(C)
     fl_ = getattr(sc.stage, 'fill', 0) * x.get('fill', 1.); lu_ = x.get('luce', 0.)
     if fl_ or lu_: # against the sun the page keeps its colours: fewer blacks, some light from the ground
         from .core import STYLE, SKYS; a_ = SKYS['sundir'][0]; d_ = np.asarray(sk[a_:a_ + 3], float); d_ = d_ / (np.hypot(d_[0], d_[2]) + 1e-6); w_ = pg.Rc[2]; q_ = float(np.clip((w_[0] * d_[0] + w_[2] * d_[2]) / (np.hypot(w_[0], w_[2]) + 1e-6) * 1.15 + .25, 0, 1)) * fl_; q_ = max(q_, lu_); sty = sty.copy(); sty[STYLE['tb'][0]] -= .62 * q_; sty[STYLE['cast'][0]] *= 1 - .85 * q_; sty[STYLE['ao'][0]] *= 1 - .45 * q_; i_ = STYLE['shade'][0]; sty[i_:i_ + 3] = sty[i_:i_ + 3] * (1 + .16 * q_)
-    k = x.get('style')
+    sty = figura(sc, x, C, cam, pg, sty); k = x.get('style')
     if k: from .core import STYLE, hexc; sty = sty.copy(); [sty.__setitem__(slice(STYLE[q][0], STYLE[q][0] + STYLE[q][1]), hexc(v) if isinstance(v, str) else v) for q, v in k.items()]
     im = pg.render(sty, sk, seed=(x['f0'] // 2 + i // 2) % 997 if not x.get('live') else f, glow=True); x['_C'] = C; return finish(sc, x, C, im)
+FUOCO = dict(ecu=11, cu=9, mcu=6.5, ots=6.5, ins=6, ms=4, two=3.2, mls=1.6)
+AMPIO = dict(ecu=.34, cu=.46, mcu=.80, ms=1.15, ots=1.5, two=1.9, mls=1.7, ins=.7, ls=2.8)
+def figura(sc, x, C, cam, pg, sty):
+    """the light an animator gives to people: a bright side and a dark side cut clean, whatever the sun does; and the focus on who we are looking at"""
+    from .core import STYLE; N = len(cam[0]); put = lambda q, v: sty.__setitem__(slice(STYLE[q][0], STYLE[q][0] + STYLE[q][1]), v); sty = sty.copy(); w = x['who'].split(':')[0] if isinstance(x.get('who'), str) else None; e = C.ev.get(w)
+    if 'fk' not in x:
+        j = N // 2; R = look(cam[0][j], cam[1][j]); f = nz(R[2] * [1, .3, 1]); r = nz(R[0] * [1, 0, 1]); l = pg.lights[0][0] if pg.lights else None; at = cam[1][j]; d = np.zeros(3) if l is None else nz(np.asarray(l['v'], float)) if l['type'] == 0 else nz(np.asarray(l['v'], float) - at); a = float(d @ r); g = float(e['fw'][min(j, len(e['fw']) - 1)] @ r) if e else 0.
+        sg = np.sign(a) if abs(a) > .30 else (np.sign(g) if abs(g) > .12 else 1.); b = max(0., float(d @ -f)); x['fk'] = nz(-f * .52 + r * .74 * sg + np.array([0, .56, 0]) + d * .45 * b)
+    here = [q['X'][C.i, I['head']] for n, q in C.ev.items() if n not in x.get('hide', ()) and q['r'].on(C.t) and (q['X'][C.i, I['head']] - pg.eye) @ pg.Rc[2] > .1]
+    if here:
+        k = x['kind']; h = AMPIO.get(k); c = e['X'][C.i, I['head']] - [0, h * .38, 0] if e and h else None
+        if c is None: H = np.array(here); D = np.linalg.norm(H - pg.eye, axis=1); q = H[D < max(9., 1.6 * D.min())]; c = q.mean(0) - [0, .7, 0]; h = float(np.clip(np.abs(q - q.mean(0)).max() + 1.1, 1.2, 9))
+        put('fk', x['fk']); put('fks', x.get('figura', getattr(sc.stage, 'figura', 1.))); put('fsh', pg.shadow_fig(x['fk'], c, h * (1.25 if k in ('two', 'ots') else 1.)))
+        q = x.get('luce', 0.); q and put('flt', np.asarray(sty[STYLE['flt'][0]:STYLE['flt'][0] + 3]) * (1 + .22 * q))
+    F = x.get('fuoco', FUOCO.get(x['kind'], 0) * getattr(sc.stage, 'fuoco', 1.) * (1 if e or x['kind'] == 'ins' else 0))
+    if F: put('dfr', F); put('dfz', x.get('fuoco_z') or max(.12, float((C.at - pg.eye) @ pg.Rc[2])))
+    return sty
 def finish(sc, x, C, im):
     fd = getattr(sc, 'fades', None)
     if fd: im = fade_(im, fd, C.f / 24)
@@ -245,12 +285,45 @@ def seen(sc, x, ev, pg, im):
         if z < .05: r.append((n, 0., 0.)); continue
         tot = max(1, (y1 - y0) * (x1 - x0)); a = ids[max(0, y0):max(0, y1), max(0, x0):max(0, x1)] == e['oid']; k = im.shape[0] / pg.H; ly = np.clip((np.arange(max(0, y0), min(pg.H, max(0, y1))) * k).astype(int), 0, im.shape[0] - 1); lx = np.clip((np.arange(max(0, x0), min(pg.W, max(0, x1))) * k).astype(int), 0, im.shape[1] - 1); L_ = lum[np.ix_(ly, lx)] if len(ly) and len(lx) else np.zeros((0, 0)); r.append((n, float(a.sum() / tot), float((L_[a] < 26).mean()) if a.any() else 1.))
     return r
+KIN = ('ecu', 'cu', 'mcu', 'ms', 'ots', 'two', 'mls')
+def operatore(sc, x, ev, cl, cam, pg):
+    """the camera operator: if somebody or something stands before the face, first they are asked to step aside, then the camera moves"""
+    if x['kind'] not in KIN or x.get('fisso') or not isinstance(x.get('who'), str): return
+    w = x['who'].split(':')[0]; W_ = [w] + ([x['to']] if x['kind'] == 'two' else [])
+    if any(n not in ev for n in W_): return
+    N = x['f1'] - x['f0']; I_ = sorted({min(2, N - 1), max(0, N - 3)}); post, fades = getattr(sc, 'post', None), sc.fades; sc.post = None; sc.fades = None
+    def judge():
+        b, block = 9., []
+        for i in I_:
+            im = frame(sc, x, ev, cl, cam, i, pg); x['i_'] = i; ids = pg.ids()
+            for n, a, _ in seen(sc, x, ev, pg, im):
+                e = ev[n]
+                if not e['r'].on((x['f0'] + i) / 24): continue
+                f = float(e['fw'][i] @ nz(cam[0][i] - e['eye'][i])); b = min(b, a * (1. if f > -.25 else .55))
+                if a < .45:
+                    u, v, z = pg.project(e['X'][i, I['head']] + e['fw'][i] * .06 + np.array([0, .05, 0])); R = max(2, int(pg.f * .085 / max(z, .05))); q = ids[max(0, int(v) - R):int(v) + R + 1, max(0, int(u) - R):int(u) + R + 1]
+                    for m, g in ev.items():
+                        if m not in W_ and 'oid' in g and q.size and (q == g['oid']).mean() > .15: block.append(m)
+        return b, block
+    def put(y): c = aim(sc, y, ev); [np.copyto(o, n) for o, n in zip(cam, c)]
+    try:
+        s0, block = judge()
+        if s0 < .45 and block: x['hide'] = tuple(x.get('hide', ())) + tuple(set(block)); s0, block = judge()
+        if s0 >= .45: return
+        y0 = x.get('yaw', 30 if x['kind'] != 'two' else 0); best = (s0 + .08, {})
+        for c in (dict(yaw=y0 * .3), dict(pitch=x.get('pitch', 0) + 14), dict(yaw=y0 * 1.7 + 8), dict(side=-x['side']), dict(side=-x['side'], pitch=x.get('pitch', 0) + 12), dict(yaw=y0 * .3, zoom=.78 * x.get('zoom', 1.)), dict(kind='mcu', yaw=20) if x['kind'] == 'ots' else dict(yaw=-y0 * .3, pitch=8)):
+            put({**x, **c}); s, _ = judge()
+            if s > best[0]: best = (s, c)
+            if s > .55: break
+        x.update(best[1]); put(x); x['mosso'] = best[1]
+    finally: sc.post, sc.fades = post, fades
 def expose(sc, x, ev, cl, cam, pg=None):
     """the bounce board: how much light must come back on the face the shot is about before one can read it. 0 = the sun is enough"""
+    pg = pg or Page(480, 270, 1.8); operatore(sc, x, ev, cl, cam, pg)
     if 'luce' in x: return x['luce']
     x['luce'] = 0.; w = x.get('chi') or (x['who'].split(':')[0] if isinstance(x.get('who'), str) and x['kind'] in ('ecu', 'cu', 'mcu', 'ms', 'ots', 'two') else None); top = getattr(sc.stage, 'viso', .40)
     if not w or w not in ev or x.get('noluce'): return 0.
-    pg = pg or Page(480, 270, 1.8); N = x['f1'] - x['f0']; I_ = sorted({min(2, N - 1), N // 2, max(0, N - 3)}); post, fades = getattr(sc, 'post', None), sc.fades; sc.post = None; sc.fades = None; R = {}
+    N = x['f1'] - x['f0']; I_ = sorted({min(2, N - 1), N // 2, max(0, N - 3)}); post, fades = getattr(sc, 'post', None), sc.fades; sc.post = None; sc.fades = None; R = {}
     try:
         for q in (0., .5, 1.):
             x['luce'] = q; b = []
@@ -268,7 +341,7 @@ def fade_(im, K, t):
 def same(sc, x, ev, cam, i):
     """is this drawing the one before?"""
     if i % 2 == 0 or x.get('live') or getattr(sc.stage, 'live', False): return False
-    if any(not e['r'].twos for n, e in ev.items() if n not in x.get('hide', ())): return False
+    if not sc.twos or any(not e['r'].twos for n, e in ev.items() if n not in x.get('hide', ())): return False
     return all(np.abs(c[i] - c[i - 1]).max() < 2e-5 for c in cam)
 def between(sc, x, ev, cam, i, pg):
     """the odd drawing of a pair: people hold their pose, only the camera has moved. The page just drawn is carried along, each thing by its depth; None if it would tear"""

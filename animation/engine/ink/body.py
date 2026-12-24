@@ -1,6 +1,6 @@
 """The human body: one CC0 mesh, 698 morphs, 163 bones. Every character of the series is cast from here."""
 import numpy as np, os
-from .core import Mesh, normals, skin, f4, i4, hexc, L, P
+from .core import Mesh, normals, skin, f4, i4, hexc, L, P, drape
 from .rig import *
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'); _b = np.load(f'{DATA}/body.npz'); D = {k: _b[k] for k in _b.files}; _m = np.load(f'{DATA}/morphs.npz'); MN = {n: i for i, n in enumerate(_m['names'].tolist())}; MS = _m['start']; MI = np.cumsum(_m['idx']); MD = np.stack([_m['dx'], _m['dy'], _m['dz']], 1)
 GR = {n: i for i, n in enumerate(D['groups'].tolist())}; BN = {n: i for i, n in enumerate(D['bones'].tolist())}; BP = D['parent']; NB = len(BP); FU = {n: i for i, n in enumerate(D['fnames'].tolist())}; NV = len(D['V'])
@@ -116,9 +116,13 @@ class Body:
             a = BP[b]
             if a >= 0 and D1[b] == D1[a] and (a in ex or b in loc): Rf[..., b, :] = qm(qm(Rf[..., a, :], qc(Rb[..., a, :])), Rb[..., b, :]); ex[b] = 1
             if b in loc: Rf[..., b, :] = qm(Rf[..., b, :], loc[b]); ex[b] = 1
-            Xb[..., b, :] = p + qr(G[..., 0, :], dh[b]) if a < 0 else Xb[..., a, :] + qr(Rf[..., a, :], dh[b])
+            Xb[..., b, :] = X[..., _AN[b], :] if b in _AN else p + qr(G[..., 0, :], dh[b]) if a < 0 else Xb[..., a, :] + qr(Rf[..., a, :], dh[b]) # joints stay exactly where the skeleton has them: a hand touches what it touches
+        for S, x in (('L', 1.), ('R', -1.)): # an arm that hangs: the cap of the shoulder slides down over the joint, it does not turn with the arm
+            ax = np.array([x, 0, 0]); a_, c_ = I['arm' + S], I['clav' + S]; b = BN['upperarm01.' + S]; sw, tw = swing_twist(q[..., a_, :], ax); e = np.arcsin(np.clip(qr(sw, ax)[..., 1], -1, 1)) - np.arcsin(np.clip(qr(s.A[a_], ax)[1], -1, 1)); k = np.clip(-e / .62, 0, 1); k = k * k * (3 - 2 * k); r_ = qm(qm(sw, powq(tw, .45)), s.A[a_])
+            Rf[..., b, :] = qm(G[..., c_, :], slerp(r_, np.broadcast_to(ID, r_.shape), .50 * k)); Xb[..., b, :] += qr(G[..., c_, :], np.stack([-x * .004 * k, -.008 * k, 0 * k], -1) * (s.height / 1.75))
         R3 = qmat(Rf); M = np.empty((*q.shape[:-2], NB, 3, 4), 'f4'); M[..., :3] = R3; M[..., 3] = Xb - np.einsum('...bij,bj->...bi', R3, s.h); s.G, s.X, s.Rf, s.Xb = G, X, Rf, Xb; return np.ascontiguousarray(M)
 
+_AN = {BN[v]: I[k] for k, v in ANCH.items() if v in BN and k != 'hips'}
 _wi8 = i4(D['wi']); _ww = f4(D['ww'])
 def flow(b, vi):
     """a coordinate that runs along the limbs: contour lines and folds follow it"""
@@ -145,7 +149,9 @@ def cavity(P_, N, T, n=1):
 class Part:
     """a piece of a character: rest mesh + bones that move it"""
     def __init__(s, mesh, wi, ww, vi=None): s.m, s.wi, s.ww, s.vi = mesh, i4(wi), f4(ww), vi
-    def pose(s, M): p, n = skin(s.m.P, s.m.N, s.wi, s.ww, M); m = Mesh.__new__(Mesh); m.P, m.N, m.T, m.R, m.A, m.G = p, n, s.m.T, s.m.R, s.m.A, s.m.G; return m
+    folds = bordo = None
+    def pose(s, M):
+        p, n = skin(s.m.P, s.m.N, s.wi, s.ww, M); m = Mesh.__new__(Mesh); A = s.m.A if s.folds is None else drape(p, n, s.m.R, s.m.A, s.m.T, s.folds); m.P, m.N, m.T, m.R, m.A, m.G = p, n, s.m.T, s.m.R, A, s.m.G; return m
 def part(b, q, soft=0, normal_soft=0, face=None):
     """cut a part of the body out of its quads. soft: how much the shading forgets small anatomy"""
     vi = np.unique(q); mp = np.full(NV, -1); mp[vi] = np.arange(len(vi)); T = tri2(mp[q]); X = b.V[vi]

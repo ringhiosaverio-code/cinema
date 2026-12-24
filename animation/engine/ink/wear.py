@@ -56,11 +56,21 @@ def whole(q, least=10):
     """drop the crumbs: keep only pieces of cloth with enough patches"""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     n = q.max() + 1; m = len(q); g = coo_matrix((np.ones(m * 4), (np.repeat(np.arange(m), 4), q.ravel())), (m, n)).tocsr(); _, l = connected_components(g @ g.T, False); return np.bincount(l)[l] >= least
-def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cover=True, push=None, seed=0, joints=1., shoe=True, cut=None, pre=None):
+def tesa(X, T, vi, n=45, lim=.026):
+    """cloth does not sink into the hollows of a body: it is stretched from one high point to the next. h >= 0 along the normal, n steps"""
+    from scipy.sparse import coo_matrix, diags
+    m = len(X); e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); G = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (m, m)).tocsr(); G.data[:] = 1; G = diags(1 / np.maximum(1, np.asarray(G.sum(1))[:, 0])) @ G
+    N = normals(f4(laplace(X, T, 12, .5)), i4(T)).astype(float); h = np.zeros(m); L = np.full(m, lim); p = _X[vi]
+    L[(ARMW[vi] > .02) & (TARM[vi] < .42) & (N[:, 1] < .35)] = .004; L[(LEGW[vi] > .02) & (TLEG[vi] < .45) & (N[:, 0] * np.sign(p[:, 0]) < -.15)] = .002 # armpit and groin stay close
+    for _ in range(n): Y = X + N * h[:, None]; h = np.clip(((G @ Y - X) * N).sum(1), 0, L)
+    return X + N * laplace(h[:, None], T, 2, .5)
+def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cover=True, push=None, seed=0, joints=1., shoe=True, cut=None, pre=None, tese=None):
     """a garment cut on the body where sel is true. off: distance from the skin (number or function of cut data)"""
     b = a.b; qs = SKQ[sel[SKQ].all(1)]; qs = qs[whole(qs)]; vi = np.unique(qs); mp = np.full(len(SKV), -1); mp[vi] = np.arange(len(vi)); q = mp[qs]; X = b.V[SKV][vi]; T = tri2(q)
     if soft: X = laplace(X, T, soft, .5)
     if pre is not None: X = pre(X, T, vi)
+    if tese is None: tese = (45, .026) if not callable(off) and np.ndim(off) == 0 and off >= .0065 else None
+    if tese: X = tesa(X, T, vi, *tese)
     ft = np.clip((WZ['foot'][vi] - .35) * 3, 0, 1)
     if ft.max() > 0 and shoe: # toes disappear into a shoe
         lo = X[:, 1].min(); X2 = laplace(X, T, 36, .6, ft); N_ = normals(f4(X2), i4(T)); X = X2 + N_ * (.011 * ft)[:, None]; X[:, 1] = np.where(ft > .3, np.maximum(X[:, 1], lo - .001), X[:, 1])
@@ -125,7 +135,44 @@ def _vn(p):
 def ridged(X, fl, f=1., seed=0):
     """folds: long ridges across the limb, a little slanted"""
     c = X[:, 0] + X[:, 2] * .8; w = _vn(np.stack([fl * 9 * f, c * 7 * f, X[:, 1] * 3 + seed], 1)) - .5; n = _vn(np.stack([(fl + c * .35) * 21 * f + w * 1.6 + seed * 7.3, c * 5 * f, X[:, 2] * 6 * f], 1)); m = _vn(np.stack([(fl - c * .45) * 34 * f + w * 2 + seed * 3.1, c * 8 * f, X[:, 0] * 7 * f + 5], 1)); return (1 - np.abs(n * 2 - 1)) * .8 + (1 - np.abs(m * 2 - 1)) * .35 - .55
-def put(a, c, m, oid=1, **k): a.add(c.mesh, c.wi, c.ww, m, oid, **k); return c
+PIEGHE = dict(amp=.0045, base=.42, gain=6.5)
+def sotto(a):
+    """the lines of the body do not show through what is worn over it"""
+    F_ = [f for f in a.extra if hasattr(f, 'k')]
+    for p in a.parts if F_ else ():
+        g = p[0]
+        if getattr(g, 'bordo', None) is None: continue
+        kd, ke = cKDTree(g.m.R[:g.n0]), cKDTree(g.bordo)
+        for f in F_: d_, i_ = kd.query(f.P, distance_upper_bound=.045); f.k[np.isfinite(d_) & (ke.query(f.P)[0] > .008)] = 0
+def put(a, c, m, oid=1, folds=None, **k):
+    """wear it. A cloth (fold > 0) wrinkles where the joints bend"""
+    m1 = m[0] if isinstance(m, (list, tuple)) else m; f = float(m1[41]) if folds is None else folds
+    if f > .05 and m1[0] not in (1, 12, 18) and getattr(c, 'nv', 0): m = [q.copy() for q in m] if isinstance(m, (list, tuple)) else m.copy(); [q.__setitem__(41, min(1.2, .35 + .75 * float(q[41]))) for q in (m if isinstance(m, list) else [m]) if q[41] > .05]
+    if getattr(c, 'nv', 0): # what goes under lies flat
+        kd = None
+        for pt, *_ in a.parts:
+            if pt.folds is None: continue
+            kd = kd or cKDTree(c.mesh.R[:c.nv]); n0 = pt.folds['n0']; R0, N0 = pt.m.R[:n0], pt.m.N[:n0]; d_, i_ = kd.query(R0, distance_upper_bound=.045); q = np.isfinite(d_); up = np.zeros(n0); up[q] = ((c.mesh.R[i_[q]] - R0[q]) * N0[q]).sum(1); u_ = q & (up > .0005); pt.folds = dict(pt.folds, pat=f4(np.where(u_, 0, pt.folds['pat'])), val=f4(np.where(u_, 0, pt.folds['val'])))
+            in_ = i_[q & (up <= .0005)]; c.flat_ = np.union1d(getattr(c, 'flat_', np.zeros(0, int)), in_)
+    if getattr(c, 'nv', 0) and len(c.edges): # nobody sees the shirt where the jacket is: take it away there, so it can never come through
+        nb = c.mesh.R[np.concatenate(c.edges)]; nR, nN = c.mesh.R[:c.nv], c.mesh.N[:c.nv]
+        def under(pt, R1, N1, bd): # drop what of pt lies inside the garment (R1, N1), away from its hems
+            kd, ke = cKDTree(R1), cKDTree(bd); g = pt if isinstance(pt, Mesh) else pt.m; R0 = g.R; d_, i_ = kd.query(R0, distance_upper_bound=.040); q = np.isfinite(d_); v = (R0[q] - R1[i_[q]]).astype(float); n_ = N1[i_[q]].astype(float); s_ = (v * n_).sum(1); ins = np.zeros(len(R0), bool); ins[q] = s_ < .018; far = ke.query(R0)[0]
+            up = np.where((np.linalg.norm(v - n_ * s_[:, None], axis=1) < .013) & (s_ > -.0045), np.minimum(s_ + .0045, .022), 0); dP = np.zeros((len(R0), 3)); dP[q] = -n_ * up[:, None]; same = g.R is g.P; g.P = f4(g.P + dP); g.R = g.P if same else f4(g.R + dP) # tucked in: the inner layer goes under the outer one
+            ins &= far > .040; ok = ~ins[g.T].all(1)
+            if ok.sum() > 20 and not ok.all(): g.G = g.G[ok] if len(g.G) == len(ok) else g.G[:int(ok.sum())]; g.T = i4(g.T[ok])
+        for pt, mt, *_ in a.parts: # who is inside is measured, not guessed from the order of dressing
+            if getattr(pt, 'bordo', None) is None: continue
+            d_, i_ = cKDTree(nR).query(pt.m.R[:pt.n0], distance_upper_bound=.040); q = np.isfinite(d_)
+            if q.sum() < 30: continue
+            if np.median(((pt.m.R[:pt.n0][q] - nR[i_[q]]) * nN[i_[q]]).sum(1)) < 0: under(pt, nR, nN, nb)
+            else: under(c.mesh, pt.m.R[:pt.n0], pt.m.N[:pt.n0], pt.bordo)
+    a.add(c.mesh, c.wi, c.ww, m, oid, **k)
+    if getattr(c, 'nv', 0) and len(c.edges): a.parts[-1][0].bordo, a.parts[-1][0].n0 = nb, c.nv
+    if f > .05 and m1[0] not in (1, 12, 18) and getattr(c, 'nv', 0):
+        n = c.nv; own = np.concatenate([np.arange(n)] + [np.r_[l, l] for l in c.edges]).astype('i4') if len(c.mesh.P) > n else np.arange(n, dtype='i4')
+        if len(own) == len(c.mesh.P): T_ = c.mesh.T[(c.mesh.T < n).all(1)]; fl_ = np.ones(n); fl_[getattr(c, 'flat_', np.zeros(0, int)).astype(int)] = 0; fl_ = laplace(fl_[:, None], T_, 3, .5)[:, 0] * fl_; a.parts[-1][0].folds = dict(n0=n, pat=f4(fl_), val=f4(fl_), own=own, amp=PIEGHE['amp'] * min(1.25, f) * a.b.height / 1.75, base=PIEGHE['base'], gain=PIEGHE['gain'])
+    return c
 
 def near(a, P_, k=4, src=None):
     """weights of the closest skin"""

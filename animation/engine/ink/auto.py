@@ -7,11 +7,13 @@ MOODS = dict(calm='calmo', sad='triste', cold='serio', wry='mezzo', tense='dubbi
 HOT = dict(paura=2, ira=2, dolore=2, triste=1.6, duro=1.3, sforzo=2)
 class Parla:
     def __init__(s, sc, *cast, side=1, sizes=('ots', 'mcu', 'ots', 'cu', 'mcu', 'ots', 'cu', 'two'), gap=.10, tone=None, kk=None, far=3.6, near=None):
-        s.sc, s.cast, s.side, s.sizes, s.gap, s.tone, s.kk, s.far, s.near = sc, list(cast), side, sizes, gap, tone or {}, kk or {}, far, near; s.i = 0; s.on = s.kind = None; s.pair = {}; s.r = np.random.default_rng(int(float(sc.num) * 7) + 3); s.wide = 0
+        s.sc, s.cast, s.side, s.sizes, s.gap, s.tone, s.kk, s.far, s.near = sc, list(cast), side, sizes, gap, tone or {}, kk or {}, far, near; s.i = 0; s.n_ = {}; s.on = s.kind = None; s.pair = {}; s.r = np.random.default_rng(int(float(sc.num) * 7) + 3); s.wide = 0
         if len(cast) == 2: s.pair = {cast[0]: cast[1], cast[1]: cast[0]}
     def dist(s, a, b): return float(np.linalg.norm((s.sc.point(a) - s.sc.point(b)) * [1, 0, 1]))
     def cut(s, kind, who, to, t, **k):
-        d = dict(cu=dict(push=.05, yaw=22), mcu=dict(push=.05, yaw=30), ms=dict(push=.04, yaw=34), mls=dict(yaw=36), ls=dict(yaw=40), ecu=dict(push=.04, yaw=16), ots=dict(push=.05), two=dict(push=.05)).get(kind, {}); s.sc.cut(kind, who, to, t=t, side=k.pop('side', s.side), **{**d, **s.kk.get(who, {}), **k}); s.on, s.kind = who, kind; s.wide = 0 if kind in ('two', 'ls', 'mls') else s.wide + 1
+        d = dict(cu=dict(push=.05, yaw=22), mcu=dict(push=.05, yaw=30), ms=dict(push=.04, yaw=34), mls=dict(yaw=36), ls=dict(yaw=40), ecu=dict(push=.04, yaw=16), ots=dict(push=.05), two=dict(push=.05)).get(kind, {}); own = s.kk.get(who, {})
+        if kind in ('cu', 'mcu', 'ms', 'ecu') and 'yaw' not in k and 'yaw' not in own: q = s.n_[who] = s.n_.get(who, -1) + 1; d['yaw'] = d['yaw'] + (0, 12, -9, 19)[q % 4]; k.setdefault('pitch', own.get('pitch', 0) + (0, -5, 4, -8)[q % 4]) # never twice the same picture
+        s.sc.cut(kind, who, to, t=t, side=k.pop('side', s.side), **{**d, **s.kk.get(who, {}), **k}); s.on, s.kind = who, kind; s.wide = 0 if kind in ('two', 'ls', 'mls') else s.wide + 1
     def held(s, t): return t - s.sc.shots[-1]['t'] if s.sc.shots else 99
     def pick(s, w, o, dur, hot):
         z = s.sizes; k = z[s.i % len(z)]; s.i += 1; two = isinstance(o, str) and o in s.sc.roles; d = s.dist(w, o) if two else 99
@@ -31,9 +33,9 @@ class Parla:
         if has(o): s.pair.setdefault(o, w)
         mood = mood or s.tone.get(w, {}).get(d['mood']) or MOODS[d['mood']]; hot = HOT.get(mood, 1); held = s.held(t0); auto = False
         if off:
-            if has(o) and (s.on != o or held > 4): s.cut(kind or 'cu', o, w if has(w) else None, t0 - .1, **k)
+            if has(o) and (s.on != o or held > 4): s.cut(kind or 'cu', o, w if has(w) else None, t0, **k)
         elif not stay and (kind or not ((w == s.on and held < 5.5 and s.kind != 'ls') or (held < 1.0 and dur < 1.2 and s.kind in ('two', 'ots', 'ls')))):
-            auto = kind is None; s.cut(kind or s.pick(w, o, dur, hot), w, o if has(o) or o is not None else None, t0 - .08, **k)
+            auto = kind is None; s.cut(kind or s.pick(w, o, dur, hot), w, o if has(o) or o is not None else None, t0, **k)
         l = sc.say(i, to=o, gap=gap, mood=mood, gest=gest, over=over, off=off, who=who)
         for n in s.cast:
             if n != w and has(n) and has(w) and n != o: sc.roles[n].look(w, t=t0 + .15 + .3 * s.r.random())
@@ -47,6 +49,6 @@ class Parla:
         return l
     def re(s, who, to=None, kind='cu', dur=1., mood=None, **k):
         """a silent answer"""
-        t = s.sc.t; s.cut(kind, who, to if to is not None else s.pair.get(who), t - .02, **k)
+        t = s.sc.t; s.cut(kind, who, to if to is not None else s.pair.get(who), t, **k)
         if mood: s.sc.roles[who].mood(mood, t=t - .05)
         s.sc.t += dur; return s

@@ -42,7 +42,17 @@ class Actor:
         s.finish()
         # inside of the mouth: anything seen between the lips is dark
         s.fing = {}
-    def finish(s): keep = ~s.hide[FT_].all(1); s.body = Part(Mesh(s.X, FT_[keep], s.N, s.X, s.A), *_W); return s
+    def finish(s):
+        from scipy.spatial import cKDTree
+        for p in s.parts: # skin that lies under a garment, away from its hems, is never drawn: it cannot come through when the body bends
+            g = p[0]
+            if getattr(g, 'bordo', None) is None or not len(g.bordo): continue
+            R1, N1 = g.m.R[:g.n0], g.m.N[:g.n0]; d_, i_ = cKDTree(R1).query(s.X, distance_upper_bound=.030); q = np.isfinite(d_); ins = np.zeros(len(s.X), bool); ins[q] = ((s.X[q] - R1[i_[q]]) * N1[i_[q]]).sum(1) < -.001; s.hide |= ins & (cKDTree(g.bordo).query(s.X)[0] > .035)
+        keep = ~s.hide[FT_].all(1); T_ = FT_[keep]
+        if len(T_) < len(FT_): # crumbs of skin left alone under the clothes: nobody must ever see them come through
+            from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+            g = coo_matrix((np.ones(len(T_) * 2), (np.r_[T_[:, 0], T_[:, 1]], np.r_[T_[:, 1], T_[:, 2]])), shape=(len(s.X),) * 2); lab = connected_components(g, False)[1][T_[:, 0]]; keep[np.nonzero(keep)[0][np.bincount(lab)[lab] < 90]] = False
+        s.body = Part(Mesh(s.X, FT_[keep], s.N, s.X, s.A), *_W); return s
     def add(s, mesh, wi, ww, m, oid=0, **k): s.parts.append((Part(mesh, wi, ww), m, oid, k)); return s
     def onhead(s, mesh, m, oid=1, bone='head'): s.parts.append((Part(mesh, *HEADONLY(mesh.P, BN[bone])), m, oid, {})); return s
     # ---- a take: everything that can be known before drawing

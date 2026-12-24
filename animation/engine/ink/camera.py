@@ -80,4 +80,9 @@ def shot(sc, x, ev):
     fl = sc.floor; up = .06 if kd in ('free', 'ins') else .30
     lo = np.array([fl(a, b) for a, b in eye[:, [0, 2]]]) + up if fl else up
     if not x.get('under'): eye = eye.copy(); eye[:, 1] = np.maximum(eye[:, 1], lo)
+    if fl and getattr(sc.stage, 'rilievo', 0) and not x.get('under'): # a hill between us and them: we climb
+        need = 0.
+        for i in (0, n // 2, n - 1):
+            for a in np.linspace(0, .8, 17)[1:]: q = eye[i] + (at[i] - eye[i]) * a; need = max(need, (fl(q[0], q[2]) + .10 - q[1]) / (1 - a))
+        eye[:, 1] += min(need, x.get('climb', 3.5))
     return eye, at, fov, roll, sh

@@ -248,8 +248,8 @@ def hash_(x):
     h = 5381
     for c in str(x): h = (h * 33 + ord(c)) & 0x7fffffff
     return h
-DOWN = {'cade', 'scivolone', 'rialza', 'rialza2', 'a_terra', 'capriola', 'sdraiato', 'gomito', 'fianco', 'trascinato', 'strozzato', 'portato', 'aggrappato'}
-IDLE = {'aggrappato', 'dorme', 'portato', 'cavalcioni', 'strozzato', 'petto', 'ginocchio', 'seduto_largo', 'trascinato', 'fermo', 'forte', 'attesa', 'dama', 'curvo', 'fianchi', 'giunte', 'affanno', 'freddo', 'seduto', 'seduto2', 'accovacciato', 'in_ginocchio', 'a_terra', 'triste', 'piange', 'culla', 'parla1', 'parla2', 'parla3', 'parla4', 'parla5', 'guarda', 'impasta', 'scrive', 'scopa', 'scava', 'spavento', 'esulta', 'esulta2', 'boxe', 'pugno_tavolo', 'terra', 'terra2', 'terra3', 'sdraiato', 'gomito', 'fianco'}
+DOWN = {'cade', 'scivolone', 'rialza', 'rialza2', 'a_terra', 'capriola', 'sdraiato', 'gomito', 'fianco', 'trascinato', 'strozzato', 'portato', 'aspalle', 'aggrappato'}
+IDLE = {'aggrappato', 'aspalle', 'dorme', 'portato', 'cavalcioni', 'strozzato', 'petto', 'ginocchio', 'seduto_largo', 'trascinato', 'fermo', 'forte', 'attesa', 'dama', 'curvo', 'fianchi', 'giunte', 'affanno', 'freddo', 'seduto', 'seduto2', 'accovacciato', 'in_ginocchio', 'a_terra', 'triste', 'piange', 'culla', 'parla1', 'parla2', 'parla3', 'parla4', 'parla5', 'guarda', 'impasta', 'scrive', 'scopa', 'scava', 'spavento', 'esulta', 'esulta2', 'boxe', 'pugno_tavolo', 'terra', 'terra2', 'terra3', 'sdraiato', 'gomito', 'fianco'}
 def library_d(n):
     z = np.load(FILE); return float(z['d:' + n.rstrip('~')])
 from .face import _nb as _nb0, catmull

@@ -46,7 +46,8 @@ class Acquedotto(Luogo):
         if k < .5 and not s.wild: pg.draw(s.pan, [IRONP, mat('flat', '#14161c'), mat('metal', '#8a6a3a', '#e8c070', '#fff0c0', '#2a1a10', p=(.2, .8, .3, 0, 0))], xf=X4((-.30, 1.02, -.012)))
         s.wild or pg.draw(s.pu, mat('picture', '#ffffff', p=(0,), line=0, black=0), xf=X4((W - .32 + (W - .22) * k, .17, -.016)), flags=16 | 32); w = float(s.vento(t))
         for i, p in enumerate(s.tor): X = X4(p, 90 if p[0] < 0 else -90, s=1.); f = p + [.11 * (1 if p[0] < 0 else -1), .24, 0]; pg.draw(s.ferro, IRONP, xf=X); FX.cards(C, np.stack([f + [0, .05, .22 * w], f + [0, .13, .40 * w]]), [.26, .16], [.46, .34], FX.FLAME(t + i * 3.1), seed=np.array([i, i + 4.]), base=True); FX.cards(C, f[None] + [0, .16, 0], .95, .95, FX.GLOW('#ffd890', '#ff8a30', .26, .5))
-        if s.va is not None and t > s.va: # one after the other, through the door and along the ledge
+        if C.x.get('nocrowd'): pass
+        elif s.va is not None and t > s.va: # one after the other, through the door and along the ledge
             u = np.maximum(0, t - s.va - .14 * (s.PG[:, 2] - 3.7)); z = s.PG[:, 2] - 1.15 * u; h = np.clip((1.9 - z) / 1.9, 0, 1); h = h * h * (3 - 2 * h); X = np.stack([s.PG[:, 0] * (1 - h) + (.86 + (s.PG[:, 0] + W) / (2 * W) * (W - 1.24)) * h, SL * np.maximum(z, 0), z], 1); s.cw.draw(C, X=X, yaw=np.full(len(z), 180.), near=9., keep=((X - e) @ pg.Rc[2] > -.6) & (np.hypot(*(X - e)[:, [0, 2]].T) > .62) & (z > -66))
         elif s.gente(C.t):
             g = getattr(s, 'gira', None); yw = s.PYw if g is None else s.PYw + g(C.t); cl = np.ones(len(s.PG), bool) if s.passa is None else s.passa(C.t); vis = ((s.PG - e) @ pg.Rc[2] > -.6) & (np.hypot(*(s.PG - e)[:, [0, 2]].T) > .75) & cl; s.cr.draw(C, X=s.PG, yaw=yw, near=9., rate=.10, keep=vis); b = s.bi; X = s.PG[b] + [0, 1.36, 0] + np.stack([np.sin(np.radians(yw[b])) * -.06, 0 * b, np.cos(np.radians(yw[b])) * -.06], 1); s.cb.draw(C, X=X, yaw=yw[b], near=9., rate=.15, keep=vis[b])

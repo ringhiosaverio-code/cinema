@@ -53,7 +53,7 @@ def dati(n, sc=None):
     from ink.ascolto import listen, score_sheet
     t = time.time(); sc = sc or load(n); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); S = takes(sc); names = {q for r in sc.roles.values() for _, q in r.costume}
     for q in sorted(names): cast(q)
-    bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), lambda x: json.dump(listen(sc, x), open(f'{d}/asc_{x["n"]:03d}.json', 'w'))); P_ = [json.load(open(f'{d}/asc_{x["n"]:03d}.json')) for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]; o = score_sheet(sc, P_); json.dump(o, open(f'{d}/scena.json', 'w'), default=float); [os.remove(f'{d}/asc_{x["n"]:03d}.json') for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]
+    bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), lambda x: json.dump(listen(sc, x), open(f'{d}/asc_{x["n"]:03d}.json', 'w'))); P_ = [json.load(open(f'{d}/asc_{x["n"]:03d}.json')) for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]; o = score_sheet(sc, P_); json.dump(o, open(f'{d}/scena.json', 'w'), default=lambda o: o.tolist() if hasattr(o, 'tolist') else float(o)); [os.remove(f'{d}/asc_{x["n"]:03d}.json') for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]
     print(f'scena {n}: {o["dur"]:.1f} s, {len(o["lines"])} battute, {len(o["cues"])} rumori, {len(o["steps"])} passi, {len(o["cloth"])} fruscii, {len(o["beds"])} ambienti, in {time.time() - t:.0f} s, errori {bad}'); return bad
 def unisci(n, sc=None, d=None, chunk=60):
     """the pieces drawn here and elsewhere, in the order of the film. Says which are missing"""

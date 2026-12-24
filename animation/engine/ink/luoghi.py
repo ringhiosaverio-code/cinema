@@ -102,7 +102,7 @@ class Cratere(Luogo):
     def anim(s, C):
         pg, t, i = C.pg, C.tt, s.ist
         if C.at[2] > 150: # the cabin
-            if np.mod(t, 1.) < .62: pg.draw(s.bat, PIC, flags=32)
+            if np.mod(t, 1.) < .62 and C.eye[0] < .50: pg.draw(s.bat, PIC, flags=32)
             return
         if t < i['cut']: pg.draw(s.hull, s.hm, xf=s.cx); [pg.draw(m, PIC, xf=s.cx, flags=16 | 32) for m in s.namem]
         else:

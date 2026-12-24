@@ -385,7 +385,8 @@ def expose(sc, x, ev, cl, cam, pg=None):
     return x['luce']
 def fade_(im, K, t):
     """K: [(time, value, colour)] value 0 = all colour, 1 = the picture"""
-    ts = [k[0] for k in K]; v = float(np.interp(t, ts, [k[1] for k in K])); 
+    Q = sorted(((K[i], K[i + 1]) for i in range(0, len(K) - 1, 2)), key=lambda q: q[0][0]); q = next((q for q in reversed(Q) if q[0][0] <= t + 1e-6), None); v = Q[0][0][1] if q is None else float(np.interp(t, [q[0][0], q[1][0]], [q[0][1], q[1][1]])); # between two fades the last value holds
+    
     if v > .999: return im
     c = next((k[2] for k in reversed(K) if len(k) > 2 and k[0] <= t + 1e-6), (0, 0, 0)); c = np.array(hexc(c) if isinstance(c, str) else c) * 255; return np.clip(im * v + c * (1 - v), 0, 255).astype('u1')
 def same(sc, x, ev, cam, i):

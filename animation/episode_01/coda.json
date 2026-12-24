@@ -50,5 +50,10 @@
 {"id": "r2", "chi": "6", "fa": "gira 2"},
 {"id": "r15a", "chi": "3", "fa": "gira 15 --shots 0-66"},
 {"id": "r15b", "chi": "4", "fa": "gira 15 --shots 67-87"},
-{"id": "r15c", "chi": "2", "fa": "gira 15 --shots 88-110"}
+{"id": "r15c", "chi": "2", "fa": "gira 15 --shots 88-110"},
+{"id": "r8b", "chi": "6", "fa": "gira 8 --shots 41"},
+{"id": "f8", "chi": "6", "fa": "finale 8 --crf 22"},
+{"id": "f13", "chi": "6", "fa": "finale 13 --crf 22"},
+{"id": "f19", "chi": "3", "fa": "finale 19 --crf 22"},
+{"id": "f16", "chi": "5", "fa": "finale 16 --crf 22"}
 ]}

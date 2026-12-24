@@ -218,6 +218,119 @@ def mani(d=0, seed=0): g = rng(seed + 60); y = np.zeros(n(.2)); s = norm(bp(nois
 def boato(d=5., seed=0):
     d = d or 5.; e = lambda t: np.interp(t, [0, .35, 1.2, d], [0, .9, 1, .35]); return folla(d, e, seed)
 
+# ------------------------------------------------------------------ 4 · the capsule and the crater
+@sound(-15)
+def clic(d=0, seed=0): y = bus(.12); [put(y, tick(f, .012, seed + i), a, g) for i, (a, f, g) in enumerate(((.0, 3300, .8), (.034, 2100, 1)))]; return y
+@sound(-5)
+def colpo_ferro(d=0, seed=0): x = np.zeros(n(2.2)); c = noise(.006, seed) * np.exp(-tt(.006) * 400); x[:len(c)] = c; y = norm(modes(x, [(f * (.94 + .12 * rng(seed).random()), t, g) for f, t, g in ((117, 1.7, 1), (263, 1.2, .8), (431, .8, .6), (702, .5, .45), (1290, .3, .3), (2480, .14, .2))])) * .8; q = thump(92, 41, .42, .5, seed); y[:len(q)] += q; return np.tanh(1.3 * y)
+@sound(-15)
+def fiume(d=4., seed=0): d = d or 4.; return fade(np.stack([bp(noise(d, seed + c), 260, 2400) * (.6 + .4 * slow(d, seed + 3 + c, 5)) + .5 * norm(grains(d, 900, 500, 4200, seed + 5 + c)) * .6 for c in range(2)], 1), .3, .8)
+@sound(-6)
+def fiamma_arriva(d=2.4, seed=0): d = d or 2.4; e = curve(d, [(0, .02), (d * .62, 1), (d * .8, .55), (d, .12)]); a = np.stack([swept(d, curve(d, [(0, 180), (d * .62, 1500), (d, 420)], True), .9, seed + c) for c in range(2)], 1); return fade((a / np.abs(a).max() + fuoco_(d, seed, 3.) * .8) * e[:, None], .02, .25)
+@sound(-4)
+def lancia_fuoco(d=1.3, seed=0): d = d or 1.3; e = np.interp(tt(d), [0, .05, d * .55, d], [0, 1, .7, 0]); a = np.stack([bp(noise(d, seed + c), 90, 2600) * rough(d, 26, seed + 4 + c) for c in range(2)], 1); y = (a / np.abs(a).max() + .5 * fuoco_(d, seed, 4.)) * e[:, None]; q = thump(105, 38, .35, .1, seed); y[:len(q)] += q[:, None] * .7; return np.tanh(1.5 * y)
+@sound(-13)
+def metallo_taglio(d=1.6, seed=0): d = d or 1.6; e = np.interp(tt(d), [0, .08, d - .15, d], [0, 1, .9, 0]); y = norm(hp(noise(d, seed), 2600) * rough(d, 60, seed)) * .5 + tone(d, 2900 + 260 * slow(d, seed, 6)) * .12 + norm(grains(d, 120, 2500, 11000, seed + 1, dec=.0012, p=4)) * .7; return y * e
+@sound(-15)
+def gas(d=1.5, seed=0): d = d or 1.5; return norm(hp(noise(d, seed), 2500)) * np.interp(tt(d), [0, .03, .35 * d, d], [0, 1, .5, 0])
+@sound(-13)
+def fiato_dentro(d=.8, seed=0): d = d or .8; return norm(swept(d, curve(d, [(0, 500), (d, 2300)], True), .7, seed)) * bell(d, .72, 1.5)
+@sound(-8)
+def fiamma_muore(d=1.3, seed=0): d = d or 1.3; e = np.exp(-tt(d) * 3.2); y = swept(d, curve(d, [(0, 1900), (d, 130)], True), .8, seed); y = norm(y) * e + norm(grains(d, 40, 900, 6000, seed, dec=.002, p=4)) * .3 * e; q = thump(140, 44, .3, .1, seed); y[:len(q)] += q * .6; return y
+@sound(-6)
+def tuffo(d=0, seed=0): y = bus(1.7); put(y, B.whoosh(seed=seed), 0, .5); put(y, tonfo(seed=seed), .34, 1.); put(y, stereo(norm(grains(.9, 5200, 350, 5200, seed) * bell(.9, .12, 1.6)) * .55), .33); return y
+# ------------------------------------------------------------------ 5, 6 · the field and the Table
+@sound(-9)
+def ombra(d=2.8, seed=0): d = d or 2.8; e = bell(d, .45, 1.6); y = np.stack([lp(noise(d, seed + c), 130) for c in range(2)], 1); y = y / np.abs(y).max() + .5 * tone(d, curve(d, [(0, 34), (d * .45, 47), (d, 30)]))[:, None]; return y * e[:, None]
+@sound(-7)
+def passo_ferro(d=0, seed=0): y = np.zeros(n(1.1)); q = step('metallo', 1., seed); y[:len(q)] += q * .55; k = thump(78, 36, .38, .55, seed); y[:len(k)] += k; t = norm(metal(.5, 905, (1, 1.61, 2.44, 3.3), seed, 3)) * .16; y[:len(t)] += t; return np.tanh(1.2 * y)
+@sound(-14)
+def goccia(d=0, seed=0): g = rng(seed); f = 620 * g.uniform(.85, 1.25); y = np.zeros(n(.4)); b = tone(.09, curve(.09, [(0, f), (.03, f * .82), (.09, f * 2.1)]), .05); y[:len(b)] += b; t = tick(3000, .006, seed); y[:len(t)] += t * .25; return y
+@sound(-13)
+def mantello(d=1.1, seed=0): d = d or 1.1; e = bell(d, .32, 1.2); y = norm(bp(noise(d, seed), 180, 2600) * rough(d, 22, seed)) * e; f = norm(lp(noise(d, seed + 2), 150)) * bell(d, .25, 2) * .7; return y * .8 + f
+@sound(-17)
+def respiro(d=0, seed=0): T = takes('fiato'); return T[seed % len(T)] if T else norm(swept(.9, 900, .8, seed)) * bell(.9, .5)
+def catena_(L, x_=.07):
+    """takes one after the other, without a seam"""
+    y = L[0].copy(); k = n(x_)
+    for z in L[1:]: u = np.linspace(0, 1, k); y[-k:] = y[-k:] * (1 - u) + z[:k] * u; y = np.concatenate([y, z[k:]])
+    return y
+@sound(-13)
+def riso_pianto(d=0, seed=0):
+    """somebody who does not know whether he is laughing or crying"""
+    T = takes('risa', 'c6') or takes('risa'); x = catena_([resample(T[(seed + i) % len(T)], r_) for i, r_ in enumerate((.90, .86))]); k = len(x); return x * (.65 + .35 * np.sign(np.sin(2 * np.pi * 4.6 * np.arange(k) / SR)) * .5) * np.interp(np.arange(k), [0, k * .1, k * .7, k], [0, 1, .8, 0])
+@sound(-10)
+def mari(d=4., seed=0): d = d or 4.; e = curve(d, [(0, .25), (d * .3, 1), (d, .3)]); y = np.stack([bp(noise(d, seed + c), 60, 900) * (.4 + .6 * slow(d, seed + 5 + c, .9)) for c in range(2)], 1); return fade(y / np.abs(y).max() * e[:, None], .05, .8)
+@sound(-16)
+def silenzio(d=1.2, seed=0): d = d or 1.2; y = np.stack([swept(d, curve(d, [(0, 1700), (d, 90)], True), .6, seed + c) for c in range(2)], 1); return y / np.abs(y).max() * np.interp(tt(d), [0, .02, d], [0, 1, 0])[:, None] ** 2
+@sound(-13)
+def lama(d=0, seed=0): y = np.zeros(n(1.4)); m = norm(metal(1.3, 2150, (1, 1.41, 1.97, 2.63), seed, 2)); y[:len(m)] += m * .5; q = norm(swept(.28, curve(.28, [(0, 1800), (.28, 6800)], True), .4, seed)) * bell(.28, .7); y[:len(q)] += q * .7; return y
+@sound(-19)
+def campana_piccola(d=0, seed=0): return norm(bell_(1980 * rng(seed).uniform(.9, 1.2), 2.2, seed))
+@sound(-22)
+def cani_piccoli(d=1.6, seed=0):
+    """dogs heard from the height of a god"""
+    g = rng(seed); y = bus(1.9)
+    for a in (0, .23, .62, .84, 1.2): f = g.uniform(1150, 1500); b = tone(.085, curve(.085, [(0, f * .8), (.03, f * 1.25), (.085, f * .7)])) * bell(.085, .3); b = np.tanh(2 * b + .5 * norm(bp(noise(.085, seed), 1500, 5000)) * bell(.085, .3)); put(y, stereo(b, g.uniform(-.4, .4)), a + g.uniform(0, .05), g.uniform(.5, 1))
+    return y
+@sound(-12)
+def casette(d=1.9, seed=0): d = d or 1.9; e = bell(d, .4, .8); y = norm(grains(d, 700, 700, 7000, seed, dec=.003, p=3) * e) + .35 * norm(bp(noise(d, seed), 300, 1500) * rough(d, 40, seed) * e); return np.stack([y, np.roll(y, 300)], 1)
+@sound(-13)
+def ali_piccole(d=.7, seed=0): d = d or .7; e = np.clip(np.sin(2 * np.pi * 17 * tt(d)), 0, 1) ** .7 * np.interp(tt(d), [0, .04, d], [0, 1, 0]); return norm(bp(noise(d, seed), 420, 4200) * e)
+# ------------------------------------------------------------------ 7, 8 · the pits
+@sound(-8)
+def osso(d=0, seed=0): y = bus(.4); [put(y, knock_(f, seed + i, .2), a, g) for i, (a, f, g) in enumerate(((0, 2.4, .6), (.016, 1.7, 1), (.05, 2.9, .35)))]; q = thump(150, 70, .10, .3, seed); y[:len(q)] += q[:, None] * .5; return y
+@sound(-16)
+def benda(d=.9, seed=0): d = d or .9; e = np.interp(tt(d), [0, .1, d * .8, d], [0, .8, 1, 0]); return norm(bp(noise(d, seed), 1400, 7200) * rough(d, 48, seed)) * e
+@sound(-9)
+def verso(d=0, seed=0): T = takes('uh', 'c1') or takes('uh'); return resample(T[seed % len(T)], .97) if T else noise(.1) * 0
+@sound(-4)
+def risata_grande(d=0, seed=0): T = takes('risa', 'c1') or takes('risa'); x = catena_([resample(T[(seed + i) % len(T)], r_) * g_ for i, (r_, g_) in enumerate(((.80, 1), (.77, .9), (.82, .6)))]) if T else noise(.1) * 0; return np.tanh(1.6 * shelf(x, 220, 4., False))
+@sound(-9)
+def petto(d=0, seed=0): y = np.zeros(n(.3)); q = thump(128, 74, .15, .1, seed); y[:len(q)] += q; k = norm(bp(noise(.03, seed), 500, 2600) * np.exp(-tt(.03) * 130)); y[:len(k)] += k * .4; return y
+CLAY = [(1410, .11, 1), (2290, .09, .8), (3710, .06, .6), (5230, .04, .35)]
+@sound(-10)
+def coccio(d=0, seed=0): x = np.zeros(n(.45)); c = noise(.002, seed); x[:len(c)] = c; f = rng(seed).uniform(.92, 1.08); y = norm(modes(x, [(a * f, t, g) for a, t, g in CLAY])); q = thump(260, 160, .05, .3, seed); y[:len(q)] += q * .4; return y
+@sound(-15)
+def coccio_gira(d=1.5, seed=0): # a bowl that spins faster and faster, and stops
+    y = bus(2.2); t, g = 0., .16
+    while t < 1.55: put(y, coccio(seed=seed + int(t * 100)), t, .35 + .65 * (1 - t / 1.55)); g = max(.022, g * .90); t += g
+    return y
+@sound(-14)
+def versa(d=1.8, seed=0):
+    d = d or 1.8; g = rng(seed); y = stereo(norm(bp(noise(d, seed), 500, 5200) * rough(d, 30, seed)) * .35)
+    for i in range(int(26 * d)): f = g.uniform(420, 1250); b = tone(.05, curve(.05, [(0, f), (.05, f * g.uniform(1.3, 1.9))]), .03); put(y, b, g.uniform(0, d - .06), g.uniform(.1, .5))
+    return y * np.interp(np.arange(len(y)) / SR, [0, .08, d * .8, d], [0, 1, .8, 0])[:, None]
+@sound(-15)
+def chiavi(d=.7, seed=0): g = rng(seed); y = bus(1.1); [put(y, stereo(norm(metal(.22, g.uniform(2600, 5200), (1, 1.37, 2.11), seed + i, 2)) * np.exp(-tt(.22) * 14), g.uniform(-.2, .2)), a, g.uniform(.3, 1)) for i, a in enumerate(np.sort(g.uniform(0, .6, 9)))]; return y
+@sound(-11)
+def bastone(d=0, seed=0): y = np.zeros(n(.4)); k = knock_(1.9, seed, .2); y[:len(k)] += k * .8; t = tick(2500, .01, seed); y[:len(t)] += t * .5; q = thump(170, 100, .06, 0, seed); y[:len(q)] += q * .35; return y
+def bimbo_(notes, q, seed=0, vow='a'):
+    """a child who hums: (MIDI note, beats). One throat, soft edges, a little breath"""
+    d = sum(b for _, b in notes) * q + .25; t = tt(d); T = np.cumsum([0] + [b * q for _, b in notes]); f = np.zeros(len(t)); e = np.zeros(len(t))
+    for (m, b), a, z in zip(notes, T[:-1], T[1:]): i, j = n(a), n(z); f[i:] = 440 * 2 ** ((m - 69) / 12); u = np.linspace(0, 1, j - i); e[i:j] = np.interp(u, [0, .07, .3, .86, 1], [.25, 1, .85, .7, .22])
+    k = n(.055); K = np.hanning(k); f = np.convolve(np.pad(f, (k, k), 'edge'), K / K.sum(), 'same')[k:-k]; e = np.convolve(e, K / K.sum(), 'same'); f = f * 2 ** ((.22 * np.sin(2 * np.pi * 5.1 * t) * np.clip((t % 1.), 0, .5) + .14 * lp(noise(d, seed), 3) / .02 * .02) / 12)
+    ph = np.cumsum(f) / SR; g = sum(np.sin(2 * np.pi * h * ph) / h ** 1.25 for h in range(1, 12)); F = ((930, 1.), (1480, .55), (3150, .20), (4200, .08)) if vow == 'a' else ((300, 1.), (1050, .13), (2350, .05)); y = sum(a * bp(g, fc * .82, fc * 1.2, 1) for fc, a in F) + .25 * lp(g, 700); return norm(y * e) + .035 * norm(hp(noise(d, seed + 1), 2500)) * e
+GIRO = [(69, 1.5), (67, .5), (65, 1), (69, 1)]
+@sound(-13)
+def canto(d=0, seed=0): return bimbo_(GIRO + [(72, 1.5), (69, .5), (67, 2)] + GIRO + [(70, 1), (67, 1), (72, 2)], .455, seed) # an old slow song of ours; at the end of the second round it should go down
+@sound(-13)
+def canto2(d=0, seed=0): return bimbo_(GIRO[:2] + [(65, .5), (69, .5), (70, 1), (67, 1), (72, 2.6)], .42, seed)
+@sound(-13)
+def nota_giu(d=0, seed=0): return bimbo_([(67, .5), (65, 1.4)], .38, seed)
+@sound(-13)
+def nota_su(d=0, seed=0): return bimbo_([(67, .5), (72, 1.4)], .38, seed)
+# ------------------------------------------------------------------ beds
+@sound(-21)
+def ronzio(d=8., seed=0): y = sum(tone(d, f) * a for f, a in ((60, 1), (120.4, .7), (181, .35), (239, .2), (417, .08))) * (.8 + .2 * slow(d, seed, 1.5)); z = np.stack([lp(noise(d, seed + c), 420) for c in range(2)], 1); return fade(norm(y)[:, None] * .7 + z / np.abs(z).max() * .4, .2, .4)
+@sound(-13)
+def mare(d=8., seed=0): L = [bp(noise(d, seed + c), 900, 7000) * (.25 + .75 * slow(d, seed + 3 + c, .45) ** 2) for c in range(2)]; y = np.stack(L, 1); return fade(y / np.abs(y).max(), .4, .8)
+@sound(-18)
+def fosse(d=8., seed=0):
+    g = rng(seed); y = np.stack([lp(noise(d, seed + c), 170) * (.6 + .4 * slow(d, seed + 3 + c, .5)) for c in range(2)], 1); y = y / np.abs(y).max() * .8; q = bus(d + 1)
+    for i in range(int(d / 2.7) + 1): put(q, far(goccia(seed=seed + i), 3400, 1.8, -5, .05), g.uniform(0, max(.1, d - 1)), g.uniform(.10, .30))
+    return fade(y + q[:len(y)], .4, .8)
+
 _babble = {}
 def babble_(kind, dens, L_=14., seed=0, cut=(180, 2600)):
     """a loop of many people of one mood"""

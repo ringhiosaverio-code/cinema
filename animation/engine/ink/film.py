@@ -3,7 +3,10 @@ import numpy as np, json, os, subprocess, sys, time
 from .stage import *; from .core import *; from .rig import *; from .moves import *; from .cast import cast
 from .face import MOOD, VIS, blend, LR; from .cloth import layers; from .hair import nz
 EP = os.path.join(CORE, 'episode_01'); _j = lambda p, d: json.load(open(p)) if os.path.exists(p) else d
-COPY = _j(os.path.join(EP, 'copione.json'), {}); TIMES = _j(os.path.join(CORE, 'audio', 'tempi.json'), {})
+COPY = _j(os.path.join(EP, 'copione.json'), {}); CUTS = _j(os.path.join(EP, 'tagli.json'), {})
+for _i, _P in CUTS.get('accorciate', {}).items(): # the rhythm cuts: the script stays whole, the film uses the short line
+    for _p in _P: COPY[_i]['text'] = COPY[_i]['text'].replace(_p, '')
+TIMES = _j(os.path.join(CORE, 'audio', 'tempi.json'), {})
 VOW = 'aeiou'; ACC = str.maketrans('àèéìíòóùú', 'aeeiioouu')
 def visemes(text):
     """letters -> mouth shapes with a length each"""

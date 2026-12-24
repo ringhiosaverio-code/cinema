@@ -36,7 +36,7 @@ class Arena(Set):
         return 30.
     def seat(s, a, row, tier=0): r0, y0, n = s.T_[tier]; r = r0 + (row + .5) * RUN; a = np.radians(a); return np.array([np.cos(a) * r, y0 + row * RISE, np.sin(a) * r]), np.degrees(np.arctan2(-np.cos(a), -np.sin(a)))
     def plate(s, side, t): f = np.radians(s.tilt(t)); w = np.radians(s.swing(t)); e = np.array([side * s.B_ * np.cos(f), s.H_ + side * s.B_ * np.sin(f) - .5, 0]); q = np.asarray(s.push(side, t), float) if s.push else 0.; return e, e + s.C_ * np.array([np.sin(w) * .8, -np.cos(w), np.sin(w * 1.3) * .5]) + q
-    def ride(s, side): return lambda tt: np.stack([s.plate(side, t)[1] - np.array([side * s.B_, s.H_ - .5 - s.C_, 0]) for t in np.floor(np.asarray(tt) * 12 + 1e-6) / 12])
+    def ride(s, side): return lambda tt: np.stack([s.plate(side, t)[1] - np.array([side * s.B_, s.H_ - .5 - s.C_, 0]) for t in np.asarray(tt)])
     def folkdish(s, sc, side, L_):
         """ten people tied by the ankles on a plate. L_: [(cast name, alias, angle, clip)]; printed from afar, real when near(side) says so"""
         R = []

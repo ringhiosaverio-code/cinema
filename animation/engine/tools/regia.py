@@ -71,8 +71,9 @@ def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=60, k=4):
             kids.append(pid)
         if any(os.waitpid(p, 0)[1] for p in kids): raise RuntimeError(f'inquadratura {x["n"]}')
     bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), one, k + 2)
-    if shots is None and not bad:
-        l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{o}'\n" for x in S for _, _, o in cut(x))); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True)
+    A_ = [o for x in takes(sc) for _, _, o in cut(x)] # some shots can be redone alone: the others stay as they are
+    if not bad and all(os.path.exists(o) for o in A_):
+        l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{o}'\n" for o in A_)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True)
     print(f'scena {n}: {sum(x["f1"] - x["f0"] for x in S) / 24:.1f} s girati in {(time.time() - t) / 60:.1f} min, errori {bad}'); return bad
 if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda k, d: a[a.index(k) + 1] if k in a else d; sh = opt('--shots', None); sh = None if sh is None else {int(v) for s in sh.split(',') for v in (range(int(s.split('-')[0]), int(s.split('-')[-1]) + 1))}; os.makedirs(WORK, exist_ok=True)

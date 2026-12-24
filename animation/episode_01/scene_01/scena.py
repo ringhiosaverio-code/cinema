@@ -67,7 +67,7 @@ def street(sc, t0, st):
     """a morning like any other: the milkman, the broom, the gossips"""
     lat = sc.role('doomstadt-11m', alias='lat', at=(9.5, 3.1), yaw=-90, gait='lento'); st.open_ = lambda t: float(np.clip((t - t0 + .3) / 5., 0, 1))
     lat.go((-4.2, 3.1), t=t0 - 1, speed=.62, fade=.01); T_ = lat.base[-1]['t']; X_ = lambda t: 9.5 - np.clip((t - t0 + 1 - .25) * .62, 0, 13.7)
-    st.cartat = lambda t: (X_(t) + 1.98, 3.1, -90, -X_(t) / .5); arm_ = lambda s: (lambda tt: np.stack([np.array([X_(np.floor(v * 12) / 12) + 1.98 - 2.22 for v in tt]), np.array([st.floor(X_(v) - .2, 3.1) + .79 + .02 for v in tt]), 3.1 + s * .40 + 0 * tt], 1))
+    st.cartat = lambda t: (X_(t) + 1.98, 3.1, -90, -X_(t) / .5); arm_ = lambda s: (lambda tt: np.stack([np.array([X_(v) + 1.98 - 2.22 for v in tt]), np.array([st.floor(X_(v) - .2, 3.1) + .79 + .02 for v in tt]), 3.1 + s * .40 + 0 * tt], 1))
     lat.reach('R', arm_(-1), t=t0 - 5, fade=.01, point=(-1, -.35, 0), palm=(0, -.5, 1)); lat.reach('L', arm_(1), t=t0 - 5, fade=.01, point=(-1, -.35, 0), palm=(0, -.5, -1)); lat.hands('presa', 'presa', t=0); lat.lean(x=7, t=0)
     s = sc.role('doomstadt-2f', alias='scopa', at=(-7.2, 5.9), yaw=150, do='scopa'); s.hands('presa', 'presa', t=0); br = broom()
     def sweep(C):

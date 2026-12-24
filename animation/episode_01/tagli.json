@@ -1,0 +1,25 @@
+{
+ "nota": "Tagli di ritmo proposti nel rapporto 03_RAPPORTO_RITMO.md. ep01.md resta l'originale: per annullare un taglio basta togliere la sua riga da qui e rilanciare tools/taglia.py.",
+ "tolte": {
+  "4.6": "il primo sasso ha già detto tutto; 4.7 comincia comunque con «Okay»",
+  "6.29": "copre la sentenza di Doom",
+  "7.30": "spiega «Da sempre.», che da solo fa più effetto",
+  "9.4": "il pubblico conosce la formula dalla scena 1; Tony la impara dal coro in 9.23",
+  "9.5": "come 9.4",
+  "9.6": "come 9.4",
+  "13.2": "anticipa la battuta buona, 13.10",
+  "15.4": "il numero torna uguale in 15.6",
+  "15.5": "come 15.4",
+  "19.15": "«Ha salvato tutti.» passa direttamente a «Io ne ho salvato uno.»",
+  "19.16": "come 19.15"
+ },
+ "accorciate": {
+  "6.25": ["È l'aritmetica più vecchia che ci sia. "],
+  "9.22": ["Chi gli scopre il volto, muore. ", "È contagioso. "],
+  "13.9": [" Io con i perché dormo male."],
+  "14.3": ["La Bilancia è ferma da ieri, e per oggi resta ferma. "]
+ },
+ "didascalie_tolte": ["Un altro sasso. Stesso risultato."],
+ "voci": {"6.25": [[2.60, 5.70]], "13.9": [[15.75, 99]]},
+ "ordine": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 12, 14, 15, 16, 17, 18, 19]
+}

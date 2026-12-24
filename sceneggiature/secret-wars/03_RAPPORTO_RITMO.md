@@ -43,14 +43,14 @@ Momenti e battute, nessuna scena intera.
 | 4 · La caduta | 108 → 100 s | Oltre al taglio in A, avvicinamento più breve | Restano «Il tuo vicino sta bene?» e «Avevo freddo» |
 | 6 · La sentenza | 225 → 217 s | In 6.25 via «È l'aritmetica più vecchia che ci sia.»; 6.7 e 6.8 si accavallano | Restano tutte le parole di Doom che pesano dopo |
 | 9 · Il mercato | 95 → 82 s | L'editto 9.22 è già stato dettato per intero nella 6: qui bastano le tre frasi che toccano chi ascolta | «Chi gli sta accanto, muore» resta: spiega Ruta e Osk |
-| 11 · Le gabbie | 68 → 62 s | In 11.15 via la frase centrale; il ragionamento è più netto | Il fumo nel cielo resta |
+| 11 · Le gabbie | 68 → 66 s | Solo qualche respiro in meno fra le battute. *Corretto dopo l'applicazione: la frase centrale di 11.15 resta, perché senza di essa «quella col fumo» non si capisce* | Il fumo nel cielo resta |
 | 13 · Zemo e il sacco | 75 → 70 s | In 13.9 via «Io con i perché dormo male.», già detto da Zemo nella 8 | Nessuna |
 | 14 · Il nome | 110 → 104 s | In 14.3 via «La Bilancia è ferma da ieri, e per oggi resta ferma.»: lo si vede | Nessuna |
 | 15 · L'anello di fuoco | 225 → 200 s | Zemo contro le quattro Guardie in un'unica inquadratura; Steve contro Ben senza scambi ripetuti | Restano crepa, «Chi è Franklin?», Emerald davanti a Kristoff |
 | 18 · Reed conta | 25 → 18 s | Solo i gesti: penna, numero, cerchio | Gli spazi bianchi restano |
 | 19 · Il fuoco | 105 → 102 s | Solo i tagli in A e un respiro in meno | Nessuna |
 
-**Totale B: circa 80 secondi**, oltre a quelli di A.
+**Totale B: circa 75 secondi**, oltre a quelli di A.
 
 ## C. Da mantenere
 

@@ -4,6 +4,9 @@ Nobody's voice is imitated: every timbre is a blend of the neutral presets.
 import difflib, json, os, re, subprocess, sys, tempfile, unicodedata
 import numpy as np
 SR = 44100; H = os.path.dirname(os.path.abspath(__file__)); AN = os.path.normpath(os.path.join(H, '..', '..')); COP = json.load(open(os.path.join(AN, 'episode_01', 'copione.json'), encoding='utf8'))
+_T = os.path.join(AN, 'episode_01', 'tagli.json')
+for _i, _P in (json.load(open(_T, encoding='utf8')) if os.path.exists(_T) else {}).get('accorciate', {}).items(): # rhythm cuts
+    for _p in _P: COP[_i]['text'] = COP[_i]['text'].replace(_p, ''); COP[_i]['say'] = [q for q in ([t.replace(_p.strip(), '').replace('  ', ' ').strip(), k, z] for t, k, z in COP[_i]['say']) if q[0]]
 F1, F2, F3, F4, F5, M1, M2, M3, M4, M5 = range(10)
 MASK = 'equalizer=f=140:t=q:w=1:g=3,equalizer=f=2300:t=q:w=1.2:g=2.5,aecho=0.9:0.55:17|29:0.20|0.13'
 V = { # voice: blend, semitones, does the size of the head follow, speed, colour

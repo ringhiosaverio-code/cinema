@@ -12,10 +12,13 @@ def scene():
     zem = lambda a, b, who=(z, h, c): [(r.enter(a), r.leave(b)) for r in who]; T = lambda k: ev.get(k, 1e9); ev = {}
     P = [sc.role(f'pesatore{i}', at=(-3.0 + 1.2 * i, -8.0 + .25 * (i % 2)), yaw=0, do=('forte', 'fermo', 'fianchi', 'forte', 'attesa', 'fermo')[i]) for i in range(6)]; [r.leave(-1) for r in P]; pes = lambda a, b: [(r.enter(a), r.leave(b)) for r in P]
     # what the Balance does, told once for the whole scene
-    def drop(t, a, f0, f1, d=.55, bounce=1.): u = (t - a) / d; return f0 if u < 0 else f0 + (f1 - f0) * (st_(min(1, u) ** 1.6)) + (bounce * np.exp(-3.2 * (u - 1)) * np.sin((u - 1) * 9) * (u > 1))
+    def drop(t, a, f0, f1, w=2.15, z=.34): # thirty metres of beam: it goes down no faster than a stone, goes past the mark, comes back
+        u = t - a; wd = w * (1 - z * z) ** .5; return f0 if u < 0 else f1 + (f0 - f1) * np.exp(-z * w * u) * (np.cos(wd * u) + z * w / wd * np.sin(wd * u))
+    def held(t, a, f0, f1): # the third stone: it falls for six tenths, then the chain takes it
+        u = t - a; h = np.radians(f1 - f0) * 15; d1 = h / 1.36; t1 = (2 * d1 / 9.) ** .5; t2 = 9. * t1 / 25.; s_ = .5 * 9 * u * u if u < t1 else h - .5 * 25 * max(0, t1 + t2 - u) ** 2; return f0 if u < 0 else f0 + np.degrees(s_ / 15) + (.15 * np.exp(-2.2 * (u - t1 - t2)) * np.sin(16 * (u - t1 - t2)) if u > t1 + t2 else 0)
     F1, F2, F3 = 7.66, 16.05, 25.0
-    st.tilt = lambda t: .35 * np.sin(t * .7) * (t < T('uno')) + (drop(t, T('uno'), 0., F1, .5, .9) if t < T('due') else drop(t, T('due'), F1, F2, .6, .7) if t < T('tre') else (drop(t, T('tre'), F2, F3, .8, 0) + .35 * np.exp(-2.2 * max(0, t - T('tre') - .8)) * np.sin(max(0, t - T('tre') - .8) * 26)))
-    st.swing = lambda t: .9 * np.sin(t * 1.1) * (t < T('tre')) + sum(4 * np.exp(-.9 * max(0, t - T(k))) * np.sin(max(0, t - T(k)) * 2.6) * (t > T(k)) for k in ('uno', 'due')); st.blocks = lambda t: (sum(t >= T(k) for k in ('uno', 'due', 'tre')), 0); st.push = lambda side, t: (0, 0, 1.22 * e(t, T('tre') + .35, .7)) if side < 0 else (0, 0, 0)
+    st.tilt = lambda t: .35 * np.sin(t * .7) * (t < T('uno')) + (drop(t, T('uno'), 0., F1) if t < T('due') else drop(t, T('due'), F1, F2) if t < T('tre') else held(t, T('tre'), F2, F3))
+    st.swing = lambda t: .9 * np.sin(t * 1.1) * (t < T('tre')) + sum(4 * np.exp(-.35 * max(0, t - T(k))) * np.sin(max(0, t - T(k)) * 1.25) * (t > T(k)) for k in ('uno', 'due')); st.blocks = lambda t: (sum(t >= T(k) for k in ('uno', 'due', 'tre')), 0); st.push = lambda side, t: (0, 0, 1.22 * e(t, T('tre') + .35, 1.1)) if side < 0 else (0, 0, 0)
     def crane(t):
         for k in ('uno', 'due', 'tre'):
             a = T(k)

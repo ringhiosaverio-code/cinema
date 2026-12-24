@@ -15,6 +15,17 @@ Si aggiorna a ogni passo. **Una scena è «completa» solo quando esiste un vide
 | SHA-256 | `ef44f57ddc41bad6b9e18cfd330a6cd36145fbb03d1d1cbbf84235ebe0eca64a` |
 | Contenuto | 19 scene, 907 inquadrature, 356 battute, capitoli e sottotitoli italiani (spenti) |
 
+Consegnato in quattro file, perché l'invio accetta al massimo 400 MiB l'uno: stesse immagini del file intero, copiate senza ricodifica, tagliate fra una scena e l'altra (`episodio(…, inizi=(7, 15))` in `engine/tools/episodio.py`).
+
+| parte | scene | durata | SHA-256 |
+|---|---|---|---|
+| 1a | 1, 2, 3, 4, 5 | 6:02 | `67874f5d326fa4558bfbaa37549381f5038cffaeee457f80d69657b68d4638cf` |
+| 1b | 6 | 3:41 | `2b038aa439439ca0248efc905a43ca7632bb5fe4f1fdb4569c4c4883bb4995e5` |
+| 2 | 7, 8, 9, 11, 13, 10, 12, 14 | 9:33 | `7445cdf6a37b99e1ca0380b63707ce76489ffe1e206be40933a36d43f01dc1d5` |
+| 3 | 15, 16, 17, 18, 19, titoli | 9:43 | `f6d22e901baad1460553cc560b5f346c1665eae1114b9371c789a40a57738a8f` |
+
+Controlli sul file finito: 41.737 fotogrammi decodificati senza errori; scarto fra immagine e suono 0 ms in tutte le scene; −16,2 LUFS, picco −1,0 dBFS; 216 fermi guardati, uno ogni otto secondi.
+
 ## Stato
 
 | Fase | Stato |

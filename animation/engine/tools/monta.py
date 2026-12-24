@@ -56,7 +56,7 @@ def scena(n, invio=None, crf=17):
         k = round(t * FPS); I_ += ['-i', p]; f += f';[{i + 1}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p,setpts=PTS-STARTPTS+{k}/{FPS}/TB[c{i}];[{last}][c{i}]overlay=0:{HH - BAND}:eof_action=pass:repeatlast=0:format=yuv420[v{i + 1}]'; last = f'v{i + 1}'
     wav = f'{WORK}/suono/scena_{N}.wav'; has = os.path.exists(wav); a = len(Q) + 1; d = sc['shots'][-1][2] / FPS
     c = ['ffmpeg', '-y', '-v', 'error'] + I_ + (['-i', wav] if has else []) + ['-filter_complex', f + (f';[{last}]split=2[x][y]' if invio else f';[{last}]null[x]'), '-map', '[x]', '-r', str(FPS)] + X264(crf) + ['-an', f'{FIN}/{N}.mp4']
-    if invio: c += ['-map', '[y]'] + (['-map', f'{a}:a', '-af', f'afade=t=out:st={d - .12:.3f}:d=.12', '-c:a', 'aac', '-b:a', '192k'] if has else []) + ['-t', f'{d:.4f}', '-r', str(FPS)] + X264(22) + ['-movflags', '+faststart', invio]
+    if invio: c += ['-map', '[y]'] + (['-map', f'{a}:a', '-af', f'volume=4dB,alimiter=limit=0.89:level=false,afade=t=out:st={d - .12:.3f}:d=0.12', '-c:a', 'aac', '-b:a', '192k'] if has else []) + ['-t', f'{d:.4f}', '-r', str(FPS)] + X264(22) + ['-movflags', '+faststart', invio]
     run(c); [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); print(f'scena {n}: {d:.1f} s, {len(Q)} nomi' + ('' if has else ', senza suono'))
 def prova(n, out, w=960):
     """one still for every name, one second after it has come up; and what is on screen when it goes"""

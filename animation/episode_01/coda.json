@@ -1,21 +1,130 @@
-{"fine": false, "lavori": [
-{"id": "12a", "chi": "1", "fa": "gira 12 --shots 0-22"},
-{"id": "11a", "chi": "1", "fa": "gira 11"},
-{"id": "9t", "chi": "1", "fa": "tavole 9 --w 384 --k 2 --cols 5"},
-{"id": "13t", "chi": "1", "fa": "tavole 13 --w 384 --k 2 --cols 5"},
-{"id": "14t", "chi": "2", "fa": "tavole 14 --w 384 --k 2 --cols 5"},
-{"id": "16t", "chi": "2", "fa": "tavole 16 --w 384 --k 2 --cols 5"},
-{"id": "7b", "chi": "2", "fa": "gira 7"},
-{"id": "8b", "chi": "2", "fa": "gira 8"},
-{"id": "3t", "chi": "3", "fa": "tavole 3 --w 384 --k 2 --cols 5"},
-{"id": "10f", "chi": "3", "fa": "fisica 10 12 15"},
-{"id": "10a", "chi": "3", "fa": "gira 10"},
-{"id": "1b", "chi": "3", "fa": "gira 1"},
-{"id": "7c", "chi": "2", "fa": "gira 7 --shots 28,30,31"},
-{"id": "8c", "chi": "2", "fa": "gira 8"},
-{"id": "4c", "chi": "3", "fa": "gira 4 --shots 1,6"},
-{"id": "11b", "chi": "1", "fa": "gira 11"},
-{"id": "3f", "chi": "1", "fa": "fisica 3 14 16"},
-{"id": "6d", "chi": "3", "fa": "gira 6 --shots 0-55"},
-{"id": "6e", "chi": "2", "fa": "gira 6 --shots 56-111"}
-]}
+{
+ "fine": false,
+ "lavori": [
+  {
+   "id": "12a",
+   "chi": "1",
+   "fa": "gira 12 --shots 0-22"
+  },
+  {
+   "id": "11a",
+   "chi": "1",
+   "fa": "gira 11"
+  },
+  {
+   "id": "9t",
+   "chi": "1",
+   "fa": "tavole 9 --w 384 --k 2 --cols 5"
+  },
+  {
+   "id": "13t",
+   "chi": "1",
+   "fa": "tavole 13 --w 384 --k 2 --cols 5"
+  },
+  {
+   "id": "14t",
+   "chi": "2",
+   "fa": "tavole 14 --w 384 --k 2 --cols 5"
+  },
+  {
+   "id": "16t",
+   "chi": "2",
+   "fa": "tavole 16 --w 384 --k 2 --cols 5"
+  },
+  {
+   "id": "7b",
+   "chi": "2",
+   "fa": "gira 7"
+  },
+  {
+   "id": "8b",
+   "chi": "2",
+   "fa": "gira 8"
+  },
+  {
+   "id": "3t",
+   "chi": "3",
+   "fa": "tavole 3 --w 384 --k 2 --cols 5"
+  },
+  {
+   "id": "10f",
+   "chi": "3",
+   "fa": "fisica 10 12 15"
+  },
+  {
+   "id": "10a",
+   "chi": "3",
+   "fa": "gira 10"
+  },
+  {
+   "id": "1b",
+   "chi": "3",
+   "fa": "gira 1"
+  },
+  {
+   "id": "7c",
+   "chi": "2",
+   "fa": "gira 7 --shots 28,30,31"
+  },
+  {
+   "id": "8c",
+   "chi": "2",
+   "fa": "gira 8"
+  },
+  {
+   "id": "4c",
+   "chi": "3",
+   "fa": "gira 4 --shots 1,6"
+  },
+  {
+   "id": "11b",
+   "chi": "1",
+   "fa": "gira 11"
+  },
+  {
+   "id": "3f",
+   "chi": "1",
+   "fa": "fisica 3 14 16"
+  },
+  {
+   "id": "6d",
+   "chi": "3",
+   "fa": "gira 6 --shots 0-55"
+  },
+  {
+   "id": "6e",
+   "chi": "2",
+   "fa": "gira 6 --shots 56-111"
+  },
+  {
+   "id": "3g",
+   "chi": "1",
+   "fa": "gira 3"
+  },
+  {
+   "id": "16g",
+   "chi": "3",
+   "fa": "gira 16"
+  },
+  {
+   "id": "9g",
+   "chi": "2",
+   "fa": "gira 9"
+  },
+  {
+   "id": "13g",
+   "chi": "2",
+   "fa": "gira 13"
+  },
+  {
+   "id": "10b",
+   "chi": "3",
+   "fa": "gira 10 --shots 12"
+  },
+  {
+   "id": "14b",
+   "chi": "3",
+   "fa": "gira 14 --shots 27"
+  }
+ ]
+}

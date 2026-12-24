@@ -107,6 +107,7 @@ class Role:
         if end: s.base.append(dict(auto=1, t=t + T_ - .12, k='do', c=end, f0=s.rng.uniform(0, 30), sp=1., loop='pp', fade=.5, pos=s.pos.copy(), yaw=y1 if yaw is None else yaw)); s.yaw = y1 if yaw is None else yaw
         return T_
     def turn(s, yaw, t=None, fade=.7, do=None): l = s.base[-1]; s.yaw = s.ang(yaw, t) if not np.isscalar(yaw) else yaw; s.base.append({**l, 't': s._t(t), 'yaw': s.yaw, 'fade': fade, 'k': 'do', 'c': do or (l['c'] if l['k'] == 'do' else 'fermo'), 'pos': s.pos.copy(), 'f0': l.get('f0', 0) if not do else 0, 'cont': do is None, 'sp': l.get('sp', 1.), 'loop': l.get('loop', 'pp')}); return s
+    def attacca(s, w, joint='chest', off=(0, 0, 0), yaw=0., t=None): s.__dict__.setdefault('attacchi', []).append((s._t(t), w, joint, off, yaw)); return s # carried by w: the hips stay at off (their left, up, front) from that joint
     def su(s, fn, t=None): s.lift.append((s._t(t), fn if callable(fn) else (lambda tt, h=fn: 0 * tt + h))); return s
     def ang(s, who, t=None): p = s.sc.point(who); return np.degrees(np.arctan2(p[0] - s.pos[0], p[2] - s.pos[2]))
     def face(s, who, t=None, fade=.7): return s.turn(s.ang(who), t, fade)
@@ -248,8 +249,8 @@ def hash_(x):
     h = 5381
     for c in str(x): h = (h * 33 + ord(c)) & 0x7fffffff
     return h
-DOWN = {'cade', 'scivolone', 'rialza', 'rialza2', 'a_terra', 'capriola', 'sdraiato', 'gomito', 'fianco', 'trascinato', 'strozzato', 'portato', 'aspalle', 'aggrappato'}
-IDLE = {'aggrappato', 'aspalle', 'dorme', 'portato', 'cavalcioni', 'strozzato', 'petto', 'ginocchio', 'seduto_largo', 'trascinato', 'fermo', 'forte', 'attesa', 'dama', 'curvo', 'fianchi', 'giunte', 'affanno', 'freddo', 'seduto', 'seduto2', 'accovacciato', 'in_ginocchio', 'a_terra', 'triste', 'piange', 'culla', 'parla1', 'parla2', 'parla3', 'parla4', 'parla5', 'guarda', 'impasta', 'scrive', 'scopa', 'scava', 'spavento', 'esulta', 'esulta2', 'boxe', 'pugno_tavolo', 'terra', 'terra2', 'terra3', 'sdraiato', 'gomito', 'fianco'}
+DOWN = {'inbraccio', 'cade', 'scivolone', 'rialza', 'rialza2', 'a_terra', 'capriola', 'sdraiato', 'gomito', 'fianco', 'trascinato', 'strozzato', 'portato', 'aspalle', 'aggrappato'}
+IDLE = {'inbraccio', 'aggrappato', 'aspalle', 'dorme', 'portato', 'cavalcioni', 'strozzato', 'petto', 'ginocchio', 'seduto_largo', 'trascinato', 'fermo', 'forte', 'attesa', 'dama', 'curvo', 'fianchi', 'giunte', 'affanno', 'freddo', 'seduto', 'seduto2', 'accovacciato', 'in_ginocchio', 'a_terra', 'triste', 'piange', 'culla', 'parla1', 'parla2', 'parla3', 'parla4', 'parla5', 'guarda', 'impasta', 'scrive', 'scopa', 'scava', 'spavento', 'esulta', 'esulta2', 'boxe', 'pugno_tavolo', 'terra', 'terra2', 'terra3', 'sdraiato', 'gomito', 'fianco'}
 def library_d(n):
     z = np.load(FILE); return float(z['d:' + n.rstrip('~')])
 from .face import _nb as _nb0, catmull

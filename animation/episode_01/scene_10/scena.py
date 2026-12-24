@@ -1,6 +1,6 @@
 """Scena 10 — un mantello abbottonato storto. Due statue a tre metri, e poi a due e mezzo"""
 from ink.film import *; from ink.props import *; from ink.auto import Parla; from ink import luoghi as Lu, fx as FX
-def margine():
+def margine(dopo=None):
     """the open register: petitions, and along the margin a row of signs that escaped from his hand"""
     from PIL import Image, ImageDraw, ImageFont
     W, H = 1240, 840; im = Image.new('RGBA', (W, H), (244, 239, 226, 255)); d = ImageDraw.Draw(im); F = ImageFont.truetype(Lu.carattere('/usr/share/fonts/opentype/inter/Inter-MediumItalic.otf'), 27); q = np.random.default_rng(3)
@@ -13,7 +13,7 @@ def margine():
             w = d.textlength(c, font=f); g = Image.new('RGBA', (90, 90), (0, 0, 0, 0)); ImageDraw.Draw(g).text((45, 45), c, fill=(24, 26, 74, 255), font=f, anchor='mm'); g = g.rotate(90 + q.uniform(-7, 7), resample=3); im.paste(g, (int(x0 - 45 + q.uniform(-2.5, 2.5)), int(H - x - w / 2 - 45)), g); x += w * .92 + (0 if c != ' ' else 4)
         return x
     x = riga(600, '∂Ψ/∂t = −∇·(Ψ⊗Φ) + ∑ κᵢ Φᵢ +'); d.rectangle([578, H - x - 66, 622, H - x - 14], outline=(24, 26, 74, 255), width=4); riga(1196, '∮ Ψ dΣ = 0  ⇒  ∑ κᵢ Φᵢ ≠ 0 …')
-    d.line([(650, 0), (650, H)], fill=(170, 160, 150, 255), width=4); return Lu.picture(Lu.tx(im.transpose(Image.FLIP_LEFT_RIGHT)), .62, .42, (0, -.21, 0), 180)
+    d.line([(650, 0), (650, H)], fill=(170, 160, 150, 255), width=4); dopo and dopo(im, d); return Lu.picture(Lu.tx(im.transpose(Image.FLIP_LEFT_RIGHT)), .62, .42, (0, -.21, 0), 180)
 def scene():
     st = Lu.Torre(); sc = Scene('10', st); M = sc.marks; V = V3; sc.fade(0, 1, .8, t=0); sc.room('aperto', 0); sc.bed('vento', 0, None, .25); sc.score('veglia', 0, marks=M)
     r = sc.role('reed.storto', at=(-1.5, .86), yaw=0, do='fermo', gait='lento', talk=(('parla3',), .15)); s = sc.role('sue', at=(1.5, .86), yaw=0, do='fermo', gait='fiero', talk=(('parla2',), .18)); giu = lambda x: (x * .7, -16, 42); COP = mat('flat', '#5a3a34', '#33202a', gloss=.15, gpow=24); PAG = mat('flat', '#f2ece0', '#b9b2b8', rim=0)

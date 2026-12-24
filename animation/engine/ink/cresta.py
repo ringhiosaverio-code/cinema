@@ -39,8 +39,8 @@ CT = dict(zenith='#3d3a74', horizon='#ffa45c', ground='#a5583e', clouds=.42, csc
 CS = dict(CT, zenith='#18245a', horizon='#7c6296', ground='#2f2c4c', clouds=.26, clight='#a07c9c', cshade='#383666', haze=.60, hazew=.55, hazecol='#d8764e', sunsize=0.)
 class Cresta(Luogo):
     """Helios lies towards -z, eight kilometres of air away; the camp goes down the other slope, +z. The aqueduct comes out of the rock on the left (-x)"""
-    suolo, sala, hmax, viso = 'sabbia', 'aperto', 34, .60; FU = np.array([(-5.6, 11.8), (3.6, 13.4), (9.8, 18.2), (-8.8, 19.4), (.8, 21.8), (-2.4, 30.5), (12.5, 27.)]); CA = (6.9, 8.6, 205)
-    def __init__(s, notte=False): super().__init__(); s.notte = notte; s.fill = .62; s.helios = lambda t: not notte; s.campo = lambda t: notte; s.gente = lambda t: 1; s.va = None; s.stelle = stelle(); s.sty = NO if notte else TR; s.cielo = NIGHT if notte else CT; s.casa = 1.; s.lumi = []; s.piccolo = None; s.x_ = s.stato
+    suolo, sala, hmax, viso = 'sabbia', 'aperto', 34, .42; FU = np.array([(-5.6, 11.8), (3.6, 13.4), (9.8, 18.2), (-8.8, 19.4), (.8, 21.8), (-2.4, 30.5), (12.5, 27.)]); CA = (6.9, 8.6, 205)
+    def __init__(s, notte=False): super().__init__(); s.notte = notte; s.fill = .62; s.helios = lambda t: not notte; s.campo = lambda t: notte; s.sera = None; s.velo = None; s.gente = lambda t: 1; s.va = None; s.stelle = stelle(); s.sty = NO if notte else TR; s.cielo = NIGHT if notte else CT; s.casa = 1.; s.lumi = []; s.piccolo = None; s.x_ = s.stato
     def floor(s, x, z):
         X, Z = np.asarray(x, float), np.asarray(z, float); d = np.maximum(0, -3.7 - Z); y = .035 * np.sin(.9 * X + .4) * np.cos(.7 * Z) + .02 * np.sin(2.1 * X + 1.3 * Z) - 245. * (1 - np.exp(-d * .66 / 245.)) + np.minimum(1, d / 40) * (4. * np.sin(.05 * X + .03 * Z) + 2. * np.sin(.13 * X - .07 * Z)); w = st_((d - 260) / 60); y = y * (1 - w) - 245. * w; y = y - .075 * np.maximum(0, Z - 8) + 3.6 * st_((np.abs(X + .5) - 13.5) / 9.) * (1 + .35 * np.sin(.5 * Z + .3 * X)) * st_((Z + 14) / 8); return y if np.ndim(x) or np.ndim(z) else float(y)
     def build(s):
@@ -79,17 +79,18 @@ class Cresta(Luogo):
         if not s.notte: s.cr = Crowd(nm, do=['guarda', 'fermo', 'attesa', 'giunte', 'freddo'], **k).place(s.PG, s.PY, seed=3); s.cw = Crowd(nm, gait='cammina', **k).place(s.PG, 0, seed=3)
         i = s.QK == 0; s.cs = Crowd(nm, do=['seduto_largo'], **k).place(s.QG[i], s.QY[i], seed=4); s.ct = Crowd(nm, do=['attesa', 'parla1', 'giunte', 'freddo', 'parla4', 'guarda'], **k).place(s.QG[~i], s.QY[~i], seed=6)
     def anim(s, C):
-        pg, t, T, e = C.pg, C.tt, C.t, np.asarray(C.pg.eye, float); ca = s.campo(T)
+        pg, t, T, e = C.pg, C.tt, C.t, np.asarray(C.pg.eye, float); ca = s.campo(T); se = s.sera_(T)
         if not hasattr(s, 'cs'): s.prepare()
-        s.sole, s.colsole = ((-.30, .80, .52), (.42, .55, .92)) if s.notte else ((-.60, .42, -.68), (.40, .36, .62)) if ca else ((-.84, .17, -.44), (1.34, .74, .44))
-        if ca: s.stelle(C, 1. if s.notte else .45)
+        s.sole, s.colsole = ((-.30, .80, .52), (.42, .55, .92)) if s.notte else (tuple(np.array([-.84, .17, -.44]) * (1 - se) + np.array([-.60, .42, -.68]) * se), tuple(np.array([1.34, .74, .44]) * (1 - se) + np.array([.40, .36, .62]) * se))
+        if C.x.get('sole') is not None: s.sole = C.x['sole']
+        if s.notte or se > .5: s.stelle(C, 1. if s.notte else .9 * (se - .5))
         if s.helios(T):
             X = X4(HC); [pg.draw(m, mt, xf=X, flags=2) for m, mt in s.cit]; M = np.zeros((len(s.fin), 3, 4), 'f4'); M[:, 0, 0] = M[:, 1, 1] = M[:, 2, 2] = 1.; M[:, :, 3] = s.fin + HC; pg.many(s.quad, mat('light', '#ffd590', glow=.8, line=0), M, step=0); P_ = np.array([[x + 9 * i + 5 * np.sin(i + ph), 26 + 17 * i, z] for x, _, z, ph in s.fumi for i in range(5)]) + HC; I_ = np.tile(np.arange(5), len(s.fumi)); FX.cards(C, P_, 13. + 7 * I_, 24., FX.SMOKE(t * .10, '#ffc8a0', '#c98a80', '#7c4c5c', a=.55, ink=.25, soft=.8), seed=np.repeat([f[3] for f in s.fumi], 5) + I_, alpha=.85 - .15 * I_)
         if not C.x.get('nocrowd'):
-            vis = lambda X, k=.75: ((X - e) @ pg.Rc[2] > -.6) & (np.hypot(*(X - e)[:, [0, 2]].T) > k)
-            if ca: i = s.QK == 0; s.cs.draw(C, X=s.QG[i], yaw=s.QY[i], near=9., rate=.10, keep=vis(s.QG[i])); s.ct.draw(C, X=s.QG[~i], yaw=s.QY[~i], near=9., rate=.12, keep=vis(s.QG[~i]))
-            elif s.va is not None and T > s.va: u = np.maximum(0, T - s.va - .10 * np.maximum(0, 9 - s.PG[:, 2]) - .35 * (np.arange(len(s.PG)) % 5)) * 1.05; Z = s.PG[:, 2] + u; X = np.stack([s.PG[:, 0] * np.clip(1 - u / 40, .35, 1) + 2.2 * np.clip(u / 14, 0, 1), 0 * Z, Z], 1); X[:, 1] = s.floor(X[:, 0], X[:, 2]); w = u > .05; s.cw.draw(C, X=X, yaw=0 * u, near=9., keep=vis(X) & w); s.cr.draw(C, X=s.PG, yaw=s.PY, near=9., rate=.10, keep=vis(s.PG) & ~w); L_ = X[::7] + [.24, .92, .16]; ok = (np.arange(len(X))[::7] >= 0); FX.cards(C, L_[ok], .55, .55, FX.GLOW('#ffd890', '#ff8a30', .8, .8)); [pg.draw(lanterna(), [IRONP, mat('light', '#ffdf9a', glow=1.1, line=0)], xf=X4(p + [0, .13, 0])) for p in L_ if np.linalg.norm(p - e) < 14]
-            elif s.gente(T): s.cr.draw(C, X=s.PG, yaw=s.PY, near=9., rate=.10, keep=vis(s.PG))
+            i_ = s.QK == 0; va = s.va is not None and T > s.va and not ca; q_ = s.fuori(C, ca, va)
+            if ca: s.cs.draw(C, X=s.QG[i_], yaw=s.QY[i_], near=9., rate=.10, keep=~q_[i_]); s.ct.draw(C, X=s.QG[~i_], yaw=s.QY[~i_], near=9., rate=.12, keep=~q_[~i_])
+            elif va: X, w = s.passo(T); s.cw.draw(C, X=X, yaw=0 * X[:, 0], near=9., keep=~q_ & w); s.cr.draw(C, X=s.PG, yaw=s.PY, near=9., rate=.10, keep=~q_ & ~w); L_ = X[::7] + [.24, .92, .16]; ok = (w & ~q_)[::7]; ok.any() and FX.cards(C, L_[ok], .55, .55, FX.GLOW('#ffd890', '#ff8a30', .8, .8)); [pg.draw(lanterna(), [IRONP, mat('light', '#ffdf9a', glow=1.1, line=0)], xf=X4(p + [0, .13, 0])) for p in L_[ok] if np.linalg.norm(p - e) < 14]
+            elif s.gente(T): s.cr.draw(C, X=s.PG, yaw=s.PY, near=9., rate=.10, keep=~q_)
         if ca:
             [pg.draw(m, mt) for m, mt in s.camp]
             for (B, H, p), (x, z, y, k), mt, i in s.bes: X = X4((x, s.floor(x, z), z), y, s=k); pg.draw(B, [mt, mat('flat', '#2a2022')], xf=X); g = .5 + .5 * np.sin(t * .5 + i * 1.7); pg.draw(H, [mt, mat('flat', '#2a2022')], xf=X @ X4(p, 16 * np.sin(t * .37 + i), RX(12 + 44 * g * g * (i < 8))))
@@ -97,16 +98,33 @@ class Cresta(Luogo):
         if s.piccolo is not None: # the small fire of the two who do not sleep
             x, z = s.piccolo; P_ = np.array([x, s.floor(x, z) + .06, z]) + np.array([[0, 0, 0], [.08, 0, .03], [-.07, 0, -.03]]); FX.cards(C, P_, [.34, .24, .25], [.56, .38, .42], FX.FLAME(t + 1.3), seed=np.arange(3) + 5., base=True); FX.cards(C, P_[:1] + [0, .2, 0], 2.2, 2.2, FX.GLOW('#ffc070', '#ff7a20', .26, .5)); u = np.mod(t * .5 + np.random.default_rng(3).random(9), 1); q = np.random.default_rng(4); FX.cards(C, P_[:1] + np.c_[q.normal(0, .16, 9) * u, .3 + 1.5 * u, q.normal(0, .16, 9) * u], .022, .022, FX.GLOW('#fff2c0', '#ff8a30', 1., .9), alpha=1 - u); pg.draw(once('legna_', lambda: join([cyl(.032, .44, (.17 * np.cos(a), .02, .17 * np.sin(a)), 7, rot=RY(-np.degrees(a)) @ RX(78)) for a in np.arange(5) * 1.2566] + [rock(.075, 90 + i, (.34 * np.cos(a), -.01, .34 * np.sin(a)), .7, g=1) for i, a in enumerate(np.arange(9) * .698)])), [mat('flat', '#3a2620', '#1a1214', rim=0), mat('rock', '#8a5a4c', '#6d463e', '#a87664', '#2a181c', scale=.7, rim=0)], xf=X4((x, s.floor(x, z), z)))
         if np.linalg.norm(e - HC) < 90 and not s.helios(T): pg.draw(s.duna, s.SP, xf=X4(HC)); pg.draw(s.ham, [mat('bands', '#6a3f28', '#4a2a1c', p=(38, .22)), mat('metal', '#8a8d9a', '#c9d0dc', '#ffffff', '#2a2a36', p=(.05, .7, .1, 0, 0)), mat('flat', '#54301f')], xf=X4(HC + [0, .10, 0], 30, RX(5))); q = np.random.default_rng(8); u = np.mod(q.random(16) + t * .30, 1); FX.cards(C, HC + np.c_[-5 + 11 * u, .10 + .10 * q.random(16), q.uniform(-3, 3, 16)], 2.4, .24, FX.SMOKE(t * .8, '#ffd0a0', '#d99a70', '#a86848', a=.34, ink=0, soft=.9), seed=q.uniform(0, 9, 16), alpha=np.sin(np.pi * u))
+        v = s.velo(t) if s.velo is not None else 0.
+        if v > .01: # the Veil, seen from the desert: late, in jerks, paler than yesterday
+            n = 90; u = np.linspace(-1, 1, n)
+            for j, (z0, y0, h, a, sd) in enumerate(((640, 150, 330, .50, 0.), (780, 230, 420, .38, 40.), (520, 96, 230, .30, 90.))): x = u * 900 * (1 - .10 * j); FX.curtain(C, np.stack([x, y0 + 46 * np.sin(x * .0045 + sd + t * .10) - .05 * np.abs(x), z0 + 60 * np.sin(x * .009 + sd + t * .16) + 26 * np.sin(x * .023 - t * .24 + sd)], 1), h * min(1, v * 1.35) * (1 - .55 * np.abs(u) ** 3), FX.CURTAIN(t + sd, '#1c7a4c', '#6fe6a0', '#f2fff6', a * min(1, v * 1.2), .35), sd)
         for f in s.lumi: f(C)
-    def stato(s, t): return {} if s.notte else SE if s.campo(t) else {}
-    def cielo_(s, t): return {} if s.notte else CS if s.campo(t) else {}
+    def passo(s, T):
+        """the row on the move at the moment T: where each one is, and who has already set off"""
+        u = np.maximum(0, T - s.va - .10 * np.maximum(0, 9 - s.PG[:, 2]) - .35 * (np.arange(len(s.PG)) % 5)) * 1.05; Z = s.PG[:, 2] + u; X = np.stack([s.PG[:, 0] * np.clip(1 - u / 40, .35, 1) + 2.2 * np.clip(u / 14, 0, 1), 0 * Z, Z], 1); X[:, 1] = s.floor(X[:, 0], X[:, 2]); return X, u > .05
+    def fuori(s, C, ca, va):
+        """who has to stand aside for the whole of this shot: too near the lens, or between the lens and what it looks at. Decided once, so that nobody appears or vanishes halfway"""
+        x = C.x; k = (x['n'], x['f0'], ca, va)
+        if s.__dict__.get('_fk') == k: return s._fq
+        E, A = (np.asarray(v, float) for v in x['cam_'][:2]); N = len(E); q = None
+        for i in sorted({0, N // 4, N // 2, 3 * N // 4, N - 1}):
+            P = s.QG if ca else s.passo((x['f0'] + i) / 24)[0] if va else s.PG; e, a = E[i], A[i]; d = (P - e)[:, [0, 2]]; f = (a - e)[[0, 2]]; L = max(.01, float(np.hypot(*f))); f = f / L; u = d @ f; l = np.abs(d[:, 0] * f[1] - d[:, 1] * f[0]); R = np.hypot(*d.T)
+            h = (R < .95) | ((u > 0) & (u < min(L, 40) - .3) & (l < .45)) | ((u > 0) & (R < x.get('vicino', 2.0)) & (e[1] < 2.6)) | (np.hypot(*(P - a)[:, [0, 2]].T) < x.get('largo', 0.)); q = h if q is None else q | h
+        s._fk, s._fq = k, q; return q
+    def sera_(s, t): return 1. if s.notte else float(s.sera(t)) if s.sera else float(bool(s.campo(t)))
+    def stato(s, t): return {} if s.notte else mix(TR, SE, s.sera_(t))
+    def cielo_(s, t): return {} if s.notte else mix(CT, CS, s.sera_(t))
     def luci(s, C):
         L = []
         if s.piccolo is not None: x, z = s.piccolo; L.append(((x, s.floor(x, z) + .55, z), (1.15, .60, .25), 4.6, dict(tremola=.07)))
         if s.campo(C.t): a = np.asarray(C.at, float)[[0, 2]] if len(np.shape(C.at)) else np.zeros(2); o = np.argsort(np.hypot(*(s.FU - a).T))[:3 if s.piccolo is None else 2]; L += [((x, s.floor(x, z) + .75, z), (1.05, .56, .24), 6.5, dict(tremola=.06)) for x, z in s.FU[o]]
-        return L + [l(C) for l in getattr(s, 'lampade', []) if l(C) is not None]
+        return L + [l(C) for l in getattr(s, 'lampade', []) if l(C) is not None] + list(C.x.get('luci', ()))
 # ================================================================ the Table, in the evening
-G0 = dict(shade=(.36, .28, .52), mid=(.86, .64, .66), light=(1.16, .86, .64), rim='#ffb27a', fog='#d8a08c', fogmax=.34, vig=.28); G1 = dict(shade=(.17, .21, .44), mid=(.44, .52, .84), light=(.90, .80, .70), rim='#8fb0ff', fog='#161f40', fogmax=.60, vig=.42)
+G0 = dict(shade=(.36, .28, .52), mid=(.86, .64, .66), light=(1.16, .86, .64), rim='#ffb27a', fog='#d8a08c', fogmax=.34, vig=.28); G1 = dict(shade=(.15, .19, .42), mid=(.30, .37, .68), light=(.46, .54, .86), rim='#8fb0ff', fog='#161f40', fogmax=.60, vig=.42)
 E0 = dict(zenith='#6a5a92', horizon='#ffa860', ground='#8a5a58', clight='#ffc090', cshade='#8f5a7c'); E1 = dict(zenith='#141f4c', horizon='#3a4c84', ground='#1a2348', clight='#4a5a90', cshade='#1f2a54')
 class SalaSera(Lu.Sala):
     """Helios is as big as a coin. giu(t): how far the sun has gone; coin(t): whether the city is there; fila(t): how far up the mountain the first lamp is (nan: none)"""
@@ -132,8 +150,10 @@ class SalaSera(Lu.Sala):
         for f in s.fogli: f(C)
     def stato(s, t): return mix(G0, G1, float(s.giu(t)))
     def cielo_(s, t): return mix(E0, E1, float(s.giu(t)))
-    def look(s, C): k = float(s.giu(C.t)); s.sole = (.95, .27 - .10 * k, -.068) if k < .55 else (.70, .66, -.10); s.colsole = tuple(np.array([1.30, .66, .36]) * (1 - k) ** 1.5); s.fill = .62 - .40 * k; return super().look(C)
+    def look(s, C): k = float(s.giu(C.t)); s.sole = (.95, .27 - .10 * k, -.068) if k < .55 else (.70, .66, -.10); s.sun_ = lambda t, k=k: 1. if k < .55 else 0.; s.colsole = tuple(np.array([1.30, .66, .36]) * (1 - k) ** 1.5); s.fill = .62 - .40 * k; k >= .55 and C.x.__setitem__('noshaft', True); return super().look(C)
     def luci(s, C):
         L = []
-        if s.candela is not None: p, on = s.candela; f = on(C.t); f > .02 and L.append(((p[0], p[1] + .20, p[2]), tuple(np.array([.80, .46, .20]) * f), 3.4, dict(tremola=.05)))
+        if s.candela is not None: p, on = s.candela; f = on(C.t); f > .02 and L.append(((p[0], p[1] + .20, p[2]), tuple(np.array([1.10, .68, .31]) * f * C.x.get('lume', 1.)), 4.6, dict(tremola=.05)))
+        if s.coin(C.t): k = float(s.giu(C.t)); L.append(((s.H[0], .20, s.H[2]), tuple(np.array([1.0, .66, .30]) * (.20 + .34 * k)), 1.25, dict(tremola=.03))) # the lights of a city, on iron
+        L += list(C.x.get('luci', ()))
         return L

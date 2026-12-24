@@ -144,6 +144,7 @@ class Scene:
         for n, r in s.roles.items():
             if not (r.on(f0 / FPS) or r.on(f1 / FPS) or any(f0 / FPS <= a <= f1 / FPS for a, _ in r.on_)): continue
             T = clock(f0, f1, np.arange(-pad, f1 - f0 + pad), r.twos and s.twos); lb = max([b['t'] + b['fade'] for b in r.base if tt[0] < b['t'] <= f0 / FPS + .035 and b['fade'] < .06], default=-1e9); T = np.maximum(T, min(lb, f0 / FPS + .035)); q, p, G, X = r.play(T); ev[n] = dict(r=r, q=q, p=p, G=G, X=X, a=cast(r.costume_at(f0 / FPS + .02)), tt=tt, tq=T)
+        for n, e in ev.items(): s._porta(e, ev)
         for n, e in ev.items(): b = e['r'].b; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * b.height / 1.75); e['fw'] = qr(e['G'][:, I['head']], V3(0, 0, 1))
         for n, e in ev.items(): s._gaze(e, ev, e['tq'])
         for n, e in ev.items(): s._reach(e, ev, e['tq'])
@@ -152,6 +153,13 @@ class Scene:
             for k in ('q', 'p', 'G', 'X', 'eye', 'fw', 'gz'): e[k] = e[k][cut]
             e['G'], e['X'] = e['pl']['G'], e['pl']['X']; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * r.b.height / 1.75); e['tt'] = e['tq'][cut]
         return ev
+    def _porta(s, e, ev):
+        """who is carried goes where the one who carries goes, step by step, and turns with them"""
+        for t0, w, j, o, dy in getattr(e['r'], 'attacchi', ()):
+            tq = e['tq']; nx = min([a[0] for a in e['r'].attacchi if a[0] > t0 + 1e-6] or [1e9]); m = (tq >= t0 - 1e-6) & (tq < nx - 1e-6)
+            if w not in ev or not m.any(): continue
+            L = ev[w]; yw = lambda G: (lambda f: np.unwrap(np.arctan2(f[:, 0], f[:, 2])))(qr(G[:, I['hips']], V3(0, 0, 1))); yl = yw(L['G']); k = np.hanning(15); k /= k.sum(); yl = np.convolve(np.pad(yl, 7, 'edge'), k, 'valid'); ym = yw(e['G'])[m]; a = yl + np.radians(dy) - np.arctan2(np.sin(ym).mean(), np.cos(ym).mean()); Q = np.stack([np.cos(a / 2), 0 * a, np.sin(a / 2), 0 * a], 1); Y = np.stack([np.cos(yl / 2), 0 * yl, np.sin(yl / 2), 0 * yl], 1)
+            P = L['X'][:, I[j]] + qr(Y, np.asarray(o(tq), float) if callable(o) else V3(*o)); h0 = e['X'][:, I['hips']].copy(); X = P[:, None] + qr(Q[:, None], e['X'] - h0[:, None]); G = qm(np.repeat(Q[:, None], e['G'].shape[1], 1), e['G']); q0 = qm(Q, e['q'][:, 0]); d = P + qr(Q, e['p'] - h0); e['X'] = np.where(m[:, None, None], X, e['X']); e['G'] = np.where(m[:, None, None], G, e['G']); e['q'] = e['q'].copy(); e['q'][:, 0] = np.where(m[:, None], q0, e['q'][:, 0]); e['p'] = np.where(m[:, None], d, e['p'])
     def _target(s, w, e, ev, tt):
         if w is None: return None
         if callable(w): return np.asarray(w(tt), float)
@@ -281,7 +289,7 @@ def simulate(sc, x, ev, warm=26):
         Xs = layers(a.sheets, Xs); out[n] = Xs
     return out
 def frame(sc, x, ev, cl, cam, i, pg):
-    f = x['f0'] + i; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=max(f / 24, x['f0'] / 24 + .022), f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=float(clock(x['f0'], x['f1'], i)), u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ()); pg.fig = 128
+    f = x['f0'] + i; x['cam_'] = cam; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=max(f / 24, x['f0'] / 24 + .022), f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=float(clock(x['f0'], x['f1'], i)), u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ()); pg.fig = 128
     for n, e in ev.items():
         r = e['r']
         if n in hide or not r.on(C.t): continue

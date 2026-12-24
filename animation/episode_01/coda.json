@@ -14,7 +14,8 @@
 {"id": "7c", "chi": "2", "fa": "gira 7 --shots 28,30,31"},
 {"id": "8c", "chi": "2", "fa": "gira 8"},
 {"id": "4c", "chi": "3", "fa": "gira 4 --shots 1,6"},
-{"id": "6c", "chi": "3", "fa": "gira 6 --shots 4,13,14,62,63,65,67,72,80,84"},
 {"id": "11b", "chi": "1", "fa": "gira 11"},
-{"id": "3f", "chi": "1", "fa": "fisica 3 14 16"}
+{"id": "3f", "chi": "1", "fa": "fisica 3 14 16"},
+{"id": "6d", "chi": "3", "fa": "gira 6 --shots 0-55"},
+{"id": "6e", "chi": "2", "fa": "gira 6 --shots 56-111"}
 ]}

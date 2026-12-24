@@ -68,7 +68,7 @@ class Studio(Luogo):
     def anim(s, C):
         pg, t = C.pg, C.tt
         if C.eye[0] < 9:
-            [pg.many(s.vol, s.BC[k], s.lib[s.lk == k], step=0, flags=_c.STATIC) for k in range(4)]; FX.cards(C, s.LAM[None] - [0, .04, 0], .060, .125, FX.FLAME(t), base=True); FX.cards(C, s.LAM[None], .9, None, FX.GLOW('#ffdc9a', '#ff9a3c', .42, .7))
+            [pg.many(s.vol, s.BC[k], s.lib[s.lk == k], step=0, flags=_c.STATIC) for k in range(4)]; FX.cards(C, s.LAM[None] - [0, .04, 0], .060, .125, FX.FLAME(t), base=True); (lambda q: q > .02 and FX.cards(C, s.LAM[None], .9, None, FX.GLOW('#ffdc9a', '#ff9a3c', .42 * q, .7)))(float(np.clip((np.linalg.norm(np.asarray(C.eye) - s.LAM) - .75) / 1.1, 0, 1)))
         else: s.mano(C)
     def luci(s, C):
         if C.eye[0] < 9: return [(s.LAM + [0, .05, 0], (1.30, .86, .44), 5.2, dict(verso=(0., .5, 0.), cono=165, tremola=.035))]

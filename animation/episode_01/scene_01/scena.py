@@ -52,7 +52,8 @@ def scene():
     for n in ('scopa', 'comare', 'comare2', 'cesta', 'lat', 'nonno'): r = sc.roles[n]; r.look((-60, 60, 90), t=t9 + 1.2 + .2 * len(n) / 3); r.look('avanti', t=t10 + 1.4 + .1 * len(n)); sc.mute(n, t10 - .1 + .12 * len(n), 1.5, 'niente in cielo non c è niente')
     sc.wait(2.7); sc.cut('ms', 'lat', abs=-90, yaw=40, side=1); sc.wait(1.9)
     # off the ground, after the line of fire
-    t11 = sc.t; sc.cut('free', t=t11, eye=[(0, (2.5, 1.0, 4.4)), (.35, (-1.5, 6.5, 4.0)), (1, (-20, 27, 5))], at=[(0, (-14, 9, 3.6)), (.35, (-24, 15, 3.6)), (1, (-130, 66, 4))], fov=62, fov2=66); sc.sfx('decollo', t=t11 + .3); sc.wait(4.4); sc.music.append(dict(name='alba', t=0)); return sc
+    t11 = sc.t; sc.cut('free', t=t11, eye=[(0, (2.5, 1.0, 4.4)), (.35, (-1.5, 6.5, 4.0)), (1, (-20, 27, 5))], at=[(0, (-14, 9, 3.6)), (.35, (-24, 15, 3.6)), (1, (-130, 66, 4))], fov=62, fov2=66); sc.sfx('decollo', t=t11 + .3); sc.wait(4.4); sc.music.append(dict(name='alba', t=0))
+    sc.room('bottega', 0).room('strada', t5); sc.bed('forno', 0, t5 + .3, [(0, 0), (1.2, .15), (2.2, 1), (t3, 1), (t3 + 1.6, .30), (t5 + .3, .12)]); sc.bed('strada', t5 - .5, t11 + 2.6, [(t5 - .5, .25), (t5 + .2, 1), (t11, 1), (t11 + 2.6, .1)]); sc.bed('carretto', t5 + .4, t6 - 1.4, .55, pan=-.3); sc.bed('scopa', t5 + 1.2, t9 + .4, .55, pan=.3); sc.bed('vento_alto', t11 + .2, None, .9); return sc
 def st_01(t, a, b): return float(S.st_((t - a) / (b - a)))
 def streak(sc, t0, dur):
     """the line of fire: from one rim of the sky to the other, and what it leaves behind"""

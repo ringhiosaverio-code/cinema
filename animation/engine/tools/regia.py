@@ -46,16 +46,37 @@ def tavole(n, w=480, shots=None, k=3, cols=2, dur=None, only=False):
         while len(C) % cols: C.append(np.full_like(C[0], 255))
         out = f'{WORK}/tav{n}_{a // per}.png'; Image.fromarray(np.vstack([np.hstack(C[i:i + cols]) for i in range(0, len(C), cols)])).save(out); pages.append(out)
     print(f'{len(T)} inquadrature, {sc.t:.1f} s di scena, tavole in {time.time() - t:.0f} s, errori {bad}', *pages); v = f'{d}/visi.txt'; print(''.join(sorted(open(v))) if os.path.exists(v) else 'visi: tutti in campo'); return bad
-def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=96, out=None, k=4):
-    sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); jobs = []
-    for x in S: N = x['f1'] - x['f0']; c = max(1, round(N / chunk)); e = np.linspace(0, N, c + 1).astype(int); jobs += [(x, int(a), int(b), f'{d}/{x["n"]:03d}_{i:02d}.mp4') for i, (a, b) in enumerate(zip(e[:-1], e[1:]))]
-    def one(j): x, a, b, o = j; t = time.time(); k_ = render_shot(sc, x, o + '.tmp.mp4', w, h, ss, a, b, crf); os.replace(o + '.tmp.mp4', o); print(f'{x["n"]:03d} {x["kind"]:4s} {b - a} fot, {k_} disegni, {(time.time() - t) / max(1, k_):.2f} s l\'uno', flush=True)
-    t = time.time(); bad = par(sorted(jobs, key=lambda j: j[1] - j[2]), one, k); json.dump(dict(dur=sc.t, shots=[(x['n'], x['f0'], x['f1']) for x in S], lines=[{k: l[k] for k in ('id', 'who', 't0', 't1', 'off', 'gain')} for l in sc.lines], cues=sc.cues, beds=sc.beds, music=sc.music, marks=sc.marks), open(f'{d}/scena.json', 'w'), default=float)
+def dati(n, sc=None):
+    """the sheet for the sound department: words, noises, steps, cloth, places. Needs no drawing"""
+    from ink.ascolto import listen, score_sheet
+    t = time.time(); sc = sc or load(n); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); S = takes(sc); names = {q for r in sc.roles.values() for _, q in r.costume}
+    for q in sorted(names): cast(q)
+    bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), lambda x: json.dump(listen(sc, x), open(f'{d}/asc_{x["n"]:03d}.json', 'w'))); P_ = [json.load(open(f'{d}/asc_{x["n"]:03d}.json')) for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]; o = score_sheet(sc, P_); json.dump(o, open(f'{d}/scena.json', 'w'), default=float); [os.remove(f'{d}/asc_{x["n"]:03d}.json') for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]
+    print(f'scena {n}: {o["dur"]:.1f} s, {len(o["lines"])} battute, {len(o["cues"])} rumori, {len(o["steps"])} passi, {len(o["cloth"])} fruscii, {len(o["beds"])} ambienti, in {time.time() - t:.0f} s, errori {bad}'); return bad
+def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=60, k=4):
+    """a shot is thought once, then drawn in pieces by whoever is free: k at work at any time"""
+    import multiprocessing as mp; sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); sem = mp.Semaphore(k); t = time.time(); names = []
+    def cut(x): N = x['f1'] - x['f0']; c = max(1, round(N / chunk)); e = np.linspace(0, N // 2, c + 1).astype(int) * 2; e[-1] = N; return [(int(a), int(b), f'{d}/{x["n"]:03d}_{i:02d}.mp4') for i, (a, b) in enumerate(zip(e[:-1], e[1:]))]
+    def one(x):
+        t0 = time.time()
+        with sem: ready = prepare(sc, x)
+        t1 = time.time(); kids = []
+        for a, b, o in cut(x):
+            sem.acquire(); pid = os.fork()
+            if pid == 0:
+                r = 1
+                try: t2 = time.time(); k_ = render_shot(sc, x, o + '.tmp.mp4', w, h, ss, a, b, crf, ready=ready); os.replace(o + '.tmp.mp4', o); r = 0; print(f'{x["n"]:03d} {x["kind"]:4s} {b - a} fot, {k_} disegni, {(time.time() - t2) / (b - a):.2f} s a fotogramma (preparata in {t1 - t0:.1f})', flush=True)
+                except BaseException: import traceback; traceback.print_exc(); sys.stderr.flush()
+                finally: sem.release(); os._exit(r)
+            kids.append(pid)
+        if any(os.waitpid(p, 0)[1] for p in kids): raise RuntimeError(f'inquadratura {x["n"]}')
+    bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), one, k + 2)
     if shots is None and not bad:
-        l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{j[3]}'\n" for j in jobs)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True)
-    print(f'scena {n}: {sc.t:.1f} s girati in {(time.time() - t) / 60:.1f} min, errori {bad}'); return bad
+        l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{o}'\n" for x in S for _, _, o in cut(x))); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True)
+    print(f'scena {n}: {sum(x["f1"] - x["f0"] for x in S) / 24:.1f} s girati in {(time.time() - t) / 60:.1f} min, errori {bad}'); return bad
 if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda k, d: a[a.index(k) + 1] if k in a else d; sh = opt('--shots', None); sh = None if sh is None else {int(v) for s in sh.split(',') for v in (range(int(s.split('-')[0]), int(s.split('-')[-1]) + 1))}; os.makedirs(WORK, exist_ok=True)
     if a[0] == 'tavole': sys.exit(tavole(a[1], int(opt('--w', 480)), sh, int(opt('--k', 3)), int(opt('--cols', 2)), only='--impagina' in a))
     if a[0] == 'gira': sys.exit(gira(a[1], int(opt('--w', 1920)), int(opt('--w', 1920)) * 9 // 16, float(opt('--ss', 1.34)), sh, k=int(opt('--k', 4))))
+    if a[0] == 'dati': sys.exit(dati(a[1]))
     if a[0] == 'quadro': sc = load(a[1]); x = takes(sc, {int(a[2])})[0]; ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev, 16); expose(sc, x, ev, cl, cam); Image.fromarray(frame(sc, x, ev, cl, cam, int((x['f1'] - x['f0'] - 1) * float(a[3])), Page(1920, 1080, 1.34))).save(opt('-o', f'{WORK}/quadro.png'))

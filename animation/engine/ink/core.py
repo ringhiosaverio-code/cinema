@@ -7,12 +7,13 @@ L.ink_camera.argtypes = [vp, vp, vp, cf, cf, cf, cf, cf]; L.ink_materials.argtyp
 L.ink_draw.argtypes = [vp, ci, vp, vp, vp, vp, ci, vp, vp, ci, ci, ci, vp, vp]; L.ink_draw_many.argtypes = [vp, ci, vp, vp, vp, vp, ci, vp, vp, ci, ci, ci, vp, ci, ci]
 L.ink_strokes.argtypes = [vp, ci, vp, vp, vp, vp, vp]; L.ink_style.argtypes = [vp, vp, vp]; L.ink_lights.argtypes = [vp, vp, ci]; L.ink_shadow.argtypes = [vp, ci, vp, vp, cf, cf, cf, ci, cf]
 L.ink_render.argtypes = [vp, vp, ci, ci, ci, ci]; L.ink_times.argtypes = [vp, vp]; L.ink_depth.argtypes = [vp, vp]; L.ink_ids.argtypes = [vp, vp]
+L.ink_warp.argtypes = [vp, vp, vp, cf, cf, cf, cf, vp, ci, ci, vp]
 L.ink_skin.argtypes = [ci, vp, vp, vp, vp, ci, vp, vp, vp]; L.ink_normals.argtypes = [ci, vp, ci, vp, vp]
 L.ink_ao.argtypes = [ci, vp, vp, ci, vp, ci, ci, cf, vp]
 def P(a): return None if a is None else a.ctypes.data_as(vp)
 def f4(a): return np.ascontiguousarray(a, 'f4')
 def i4(a): return np.ascontiguousarray(a, 'i4')
-CULL, NOCAST, SHADOWONLY, FX, ATEST, NOLINE = 1, 2, 4, 8, 16, 32
+CULL, NOCAST, SHADOWONLY, FX, ATEST, NOLINE, STATIC = 1, 2, 4, 8, 16, 32, 64
 
 def hexc(h):
     if not isinstance(h, str): return tuple(h)
@@ -97,8 +98,9 @@ class Page:
         R = look(eye, at, up, roll); s.eye = np.asarray(eye, float); s.Rc = R; f = s.W * .5 / np.tan(np.radians(fov) * .5); s.f = f; s.fov = fov; s.shift = shift
         L.ink_camera(s.c, P(s.k(f4(R))), P(s.k(f4(eye))), f, f, s.W * (.5 + shift[0]), s.H * (.5 + shift[1]), near)
     def shadow_sun(s, d, center, half, size=2048, depth=None):
-        d = np.asarray(d, float); d = d / np.linalg.norm(d); depth = depth or half * 4; R = look((0, 0, 0), -d, (0, 1, 0) if abs(d[1]) < .95 else (0, 0, 1)); c = np.asarray(center, float); f = size * .5 / half; q = R @ c; q[:2] = np.round(q[:2] * f) / f; c = R.T @ q
-        s.shspec.append((size, R, c + d * depth * .5, f, 0., depth, 0, 0.0022 * (half / 3) ** .5 * 6 / depth))
+        """the frame of the shadows goes by steps, so that a slow camera finds the shadows of the set already cast"""
+        d = np.asarray(d, float); d = d / np.linalg.norm(d); h = 1.2 ** np.ceil(np.log(half / .875) / np.log(1.2)); size = int(min(4096, np.ceil(size * min(h / half, 1.34) / 256) * 256)); depth = 1.25 ** np.ceil(np.log((depth or half * 4) * 1.1) / np.log(1.25)); R = look((0, 0, 0), -d, (0, 1, 0) if abs(d[1]) < .95 else (0, 0, 1)); q = R @ np.asarray(center, float); q[:2] = np.round(q[:2] / (h * .25)) * h * .25; q[2] = np.round(q[2] / (depth * .08)) * depth * .08; c = R.T @ q
+        s.shspec.append((size, R, c + d * depth * .5, size * .5 / h, 0., depth, 0, 0.0022 * (h / 3) ** .5 * 6 / depth))
         return len(s.shspec) - 1
     def shadow_spot(s, p, at, fov=100, size=2048, near=.05): R = look(p, at, (0, 1, 0) if abs(np.asarray(at, float)[1] - np.asarray(p, float)[1]) < 4 * np.hypot(at[0] - p[0], at[2] - p[2]) + 1e-3 else (0, 0, 1)); s.shspec.append((size, R, p, size * .5 / np.tan(np.radians(fov) / 2), near, 1., 1, .012)); return len(s.shspec) - 1
     def light(s, l, sh=(-1, 0)): s.lights.append((l, sh))
@@ -109,6 +111,9 @@ class Page:
         for z, R, o, f, zn, zr, p, b in s.shspec: L.ink_shadow(s.c, z, P(s.k(f4(R))), P(s.k(f4(o))), f, zn, zr, p, b)
         if s.stk: n = i4([len(a) for a, *_ in s.stk]); L.ink_strokes(s.c, len(s.stk), P(n), P(s.k(np.concatenate([a for a, *_ in s.stk]))), P(f4([c for _, c, *_ in s.stk])), P(f4([b for _, _, b, _ in s.stk])), P(i4([g for *_, g in s.stk])))
         out = np.empty((s.h, s.w, 3), 'u1'); L.ink_render(s.c, P(out), s.w, s.h, seed, int(glow)); return out
+    def warp(s, eye, at, fov, roll=0, shift=(0, 0)):
+        """the last drawing, from a camera that moved a little: -> (picture, largest move, largest tear) in pixels"""
+        R = look(eye, at, (0, 1, 0), roll); f = s.W * .5 / np.tan(np.radians(fov) * .5); out = np.empty((s.h, s.w, 3), 'u1'); st = np.zeros(2, 'f4'); a, b = f4(R), f4(eye); L.ink_warp(s.c, P(a), P(b), f, f, s.W * (.5 + shift[0]), s.H * (.5 + shift[1]), P(out), s.w, s.h, P(st)); return out, float(st[0]), float(st[1])
     def ids(s):
         """who is in every pixel (the object id), after render()"""
         o = np.zeros((s.H, s.W), 'i4'); L.ink_ids(s.c, P(o)); return o >> 8

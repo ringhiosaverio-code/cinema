@@ -11,7 +11,7 @@ class Set:
     def look(s, C): return style(), sky()
     def dress(s, C):
         if not s.made: s.build(); s.made = True
-        for m, mt, fl, xf, ti in s.items: C.pg.draw(m, mt, flags=fl, xf=xf, tint=ti)
+        for m, mt, fl, xf, ti in s.items: C.pg.draw(m, mt, flags=fl | _c.STATIC, xf=xf, tint=ti)
         return s.look(C)
 class Plain(Set):
     def build(s): g = grid(40, 40, 24, 24) if False else Mesh(np.array([[-60, 0, -60], [60, 0, -60], [60, 0, 60], [-60, 0, 60]], 'f4'), [[0, 2, 1], [0, 3, 2]]); s.put(g, mat('flat', '#b8b0a6', line=0, rim=0))
@@ -90,9 +90,9 @@ class LowerTown(Set):
         s.glowm = ball_((0, 0, 0), 1)
     def look(s, C):
         pg, t = C.pg, C.t; ins = C.eye[2] < .05 and abs(C.eye[0]) < 3.4
-        if not ins: [pg.many(m, s.hm, x[:, :3], ti, step=0) for m, x, ti in s.hill]
+        if not ins: [pg.many(m, s.hm, x[:, :3], ti, step=0, flags=_c.STATIC) for m, x, ti in s.hill]
         o = s.open_(t) if callable(s.open_) else s.open_
-        for k, (sh, at, yw, sd) in enumerate(s.sh): op = (o if not callable(o) else 0); a = lambda i: 172 * float(st_(op * 1.8 - ((sd * 37 + i * 53) % 97) / 97. * .8)) if op < 1.5 else 172; pg.many(s.leaf, s.blue, leaves(sh, at, yw, a), step=0)
+        for k, (sh, at, yw, sd) in enumerate(s.sh): op = (o if not callable(o) else 0); a = lambda i: 172 * float(st_(op * 1.8 - ((sd * 37 + i * 53) % 97) / 97. * .8)) if op < 1.5 else 172; pg.many(s.leaf, s.blue, leaves(sh, at, yw, a), step=0, flags=_c.STATIC)
         d_ = s.door(t); pg.draw(s.box_, s.blue, xf=X4((2.03, 0, .06), -96 * d_)); 
         if d_ < .3: pg.draw(s.bolt, s.wood, xf=X4((1.45, 1.05, -.12), 0, RZ(80 * min(1, d_ * 6))))
         if s.cartat is not None: x, z, yw, ro = s.cartat(t); X = X4((x, s.floor(x, z), z), yw) @ X4(r=RX(np.degrees(np.arctan(s.SL)) * (np.sin(np.radians(yw)) * 1))); pg.draw(s.cart, s.cm, xf=X); [pg.draw(s.wh, s.cm[0], xf=X @ X4((xx, .5, -.1), 0, RX(np.degrees(ro)) @ RY(90))) for xx in (-.58, .58)]

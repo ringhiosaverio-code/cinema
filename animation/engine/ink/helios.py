@@ -10,14 +10,20 @@ def tiers():
     for k in range(3): o.append((r, y, 20)); r += 20 * RUN + 1.7; y += 20 * RISE + 1.7
     return o
 def body(h, sk, cl, hr, up=False, wide=1.):
-    """someone in the crowd, twenty triangles: dress, skin, hair"""
-    w = .19 * wide; M = [flat([(-w, 0, -.13), (w, 0, -.13), (w, 0, .20), (-w, 0, .20), (-w, .48, -.08), (w, .48, -.08), (w * .85, .48, .08), (-w * .85, .48, .08)], [(3, 2, 6, 7), (1, 0, 4, 5), (2, 1, 5, 6), (0, 3, 7, 4), (4, 7, 6, 5)]).paint(cl)]; y = .52
-    H = [(0, y, .10), (.08, y + .11, .01), (0, y + .11, .10), (-.08, y + .11, .01), (0, y + .11, -.10), (0, y + .25, -.01)]; M += [flat(H, [(0, 1, 2), (0, 2, 3), (2, 1, 5), (3, 2, 5)]).paint(sk), flat(H, [(0, 3, 4), (0, 4, 1), (4, 3, 5), (1, 4, 5)]).paint(hr)]
-    if up:
-        for s in (-1, 1): M.append(flat([(s * w, .46, 0), (s * (w + .06), .46, 0), (s * (w + .10), .95, .06), (s * (w + .05), .95, .06)], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0), (3, 2, 1, 0) if s > 0 else (0, 1, 2, 3)]).paint(sk))
+    """someone in the crowd, sixty triangles: shoulders, neck, a round head with hair on it, arms"""
+    w = .165 * wide; M = [flat([(-w, 0, -.12), (w, 0, -.12), (w, 0, .20), (-w, 0, .20), (-w * 1.12, .37, -.08), (w * 1.12, .37, -.08), (w * 1.12, .37, .08), (-w * 1.12, .37, .08), (-.06, .49, -.05), (.06, .49, -.05), (.06, .49, .05), (-.06, .49, .05)], [(3, 2, 6, 7), (1, 0, 4, 5), (2, 1, 5, 6), (0, 3, 7, 4), (7, 6, 10, 11), (5, 4, 8, 9), (6, 5, 9, 10), (4, 7, 11, 8), (8, 11, 10, 9)]).paint(cl)]
+    a = np.radians([90, 150, 210, 270, 330, 30]); ring = lambda y, r, z=0.: [(np.cos(t) * r, y, np.sin(t) * r * 1.12 + z) for t in a]; V = ring(.47, .040) + ring(.545, .070, .012) + ring(.625, .092) + ring(.70, .080, -.008) + [(0, .742, -.01)]; F, K = [], []
+    for k in range(3):
+        for i in range(6): j = (i + 1) % 6; F.append((k * 6 + i, k * 6 + 6 + i, k * 6 + 6 + j, k * 6 + j)); K.append(k < 2 and i in (0, 5, 1, 4) or k == 0)
+    for i in range(6): F.append((18 + i, 24, 18 + (i + 1) % 6)); K.append(False)
+    for q, c in ((True, sk), (False, hr)): M.append(flat(V, [f for f, k_ in zip(F, K) if k_ == q]).paint(c))
+    for s in (-1, 1):
+        P = [(s * w, .44, -.04), (s * (w + .075), .40, -.04), (s * (w + .13), .86, .05), (s * (w + .085), .87, .05)] if up else [(s * w * 1.05, .40, -.05), (s * (w + .075), .36, -.05), (s * (w + .06), .04, .10), (s * (w + .005), .04, .12)]
+        M.append(flat(P, [(0, 1, 2, 3), (3, 2, 1, 0)]).paint(cl)); hx, hy, hz_ = (P[2][0] + P[3][0]) / 2, P[2][1], P[2][2]; d = .075 if up else -.06; M.append(flat([(hx - .032, hy, hz_), (hx + .032, hy, hz_), (hx + .028, hy + d, hz_ + .01), (hx - .028, hy + d, hz_ + .01)], [(0, 1, 2, 3), (3, 2, 1, 0)]).paint(sk))
     m = join(M); m.R = m.P.copy(); return m
 class Arena(Set):
     """x: Steve's plate towards -x (the Gate of the Sun), M'Baku's towards +x; the box of honour looks out from -z; the hammer is the origin"""
+    suolo, sala = 'sabbia', 'arena'
     H_, B_, C_ = 11.2, 15., 6.3          # pivot, half beam, chains of the plates
     def __init__(s):
         super().__init__(); s.tilt = lambda t: 0.; s.swing = lambda t: 0.; s.cheer = lambda t: .25; s.blocks = lambda t: (0, 0); s.crane = None; s.rig = None; s.folk = lambda t: (True, True); s.gate = lambda t: 0.; s.look_ = {}; s.lines = None; s.wind = 1.; s.night = 0.; s.fill = .9; s.room = lambda p: np.hypot(p[0], p[2]) < RS - 1.4; s.push = None; s.gente = False; s.folk = None; s.near_ = {}; s.crew = {}; s.baked = {}
@@ -44,7 +50,7 @@ class Arena(Set):
         """the people of the plates, printed small: once, before the shooting"""
         from .crowd import prebake
         do = ['spavento', 'attesa', 'freddo', 'giunte']; k = dict(n=6, cells=(.034, .06)); jobs = [(n, dict(do=do[i % 4], **k)) for sd, (R, nm) in s.crew.items() if sd not in s.baked for i, n in enumerate(nm)]
-        k2 = dict(n=8, cells=(.026, .055)); s.gente and jobs.extend((n, dict(do=q, **k2)) for q in ('guarda', 'esulta2') for n in s.FOLK)
+        k2 = dict(n=8, cells=(.026, .055, .088)); s.gente and jobs.extend((n, dict(do=q, **k2)) for q in ('guarda', 'esulta2') for n in s.FOLK)
         if jobs: prebake(jobs)
         if s.gente and s.folk is None: s.folk = [Crowd(list(s.FOLK), do=q, **k2) for q in ('guarda', 'esulta2')]
         for sd, (R, nm) in s.crew.items():
@@ -80,7 +86,7 @@ class Arena(Set):
         # the galleries of the fighters: bars and darkness
         for a in (0, 118, 62, 242, 298):
             t = np.radians(a); c = np.array([np.cos(t) * (RS - .08), 0, np.sin(t) * (RS - .08)]); yw = np.degrees(np.arctan2(-np.cos(t), -np.sin(t))); w = 2.4 if a == 0 else 1.5; g = [move(extrude([(-w, 0), (w, 0), (w, 1.9), (w * .7, 2.9), (0, 3.3), (-w * .7, 2.9), (-w, 1.9)], .06), c, yw)]; s.put(join(g), BLACK); s.put(join([move(box(.5, .62, .5, (np.cos(b) * (w + .15), 1.75 + np.sin(b) * 1.5 * (.9 if a else 1), .12), r=RZ(np.degrees(b) - 90)), c, yw) for b in np.linspace(0, np.pi, 9)] + [move(box(.5, 1.8, .5, (sx * (w + .2), 0, .12)), c, yw) for sx in (-1, 1)]), TRIM)
-            if a not in (0, 298): s.put(join([move(cyl(.035, 3.1, (x, 0, .1), 6), c, yw) for x in np.arange(-w + .2, w, .32)] + [move(box(2 * w, .07, .05, (0, y_, .1)), c, yw) for y_ in (.8, 1.7)]), IRON)
+            if a not in (0, 242): s.put(join([move(cyl(.035, 3.1, (x, 0, .1), 6), c, yw) for x in np.arange(-w + .2, w, .32)] + [move(box(2 * w, .07, .05, (0, y_, .1)), c, yw) for y_ in (.8, 1.7)]), IRON)
         # the Gate of the Sun and its two towers
         X0 = -RS - .5; gt = [wall((X0, 8.2), (X0, -8.2), 15.5, 5, [(8.2 - 5, 8.2 + 5, 0, 12.6, 4.6)], g=0), box(5.6, 1.2, 17.6, (X0 - 2.4, 15.5, 0), g=1)] + [box(.5, 1.0, .9, (X0 + .15, 7.9 + np.sin(b) * 4.9 - .2, np.cos(b) * 5.45), r=RX(-np.degrees(b) + 90), g=1) for b in np.linspace(.05, np.pi - .05, 15)]
         for sz in (-1, 1): gt += [facet(turned([(0, 43), (6.4, 43), (6.4, 41), (5.7, 40.4), (5.7, 27), (6.3, 26.6), (6.3, 25.6), (6.0, 25), (6.4, 0)][::-1], (X0 - 4, 0, sz * 13.6), n=10))]
@@ -94,7 +100,7 @@ class Arena(Set):
         for at, yw in s.mouths: s.put(bocca(), bm, xf=X4(at, yw, s=1.25))
         # sand, with two holes
         xs = np.linspace(-RS - 1, RS + 1, 117); n = len(xs); X, Z = np.meshgrid(xs, xs, indexing='ij'); r = np.hypot(X, Z); Y = .05 * np.sin(X * .7) * np.sin(Z * .9) * np.clip(r / 6, 0, 1); m = ground(xs[0], xs[-1], xs[0], xs[-1], lambda x, z: .05 * np.sin(x * .7) * np.sin(z * .9), (116, 116)); c = m.P[m.T]; hole = (np.minimum(np.hypot(c[..., 0] - 14.2, c[..., 2]), np.hypot(c[..., 0] + 14.2, c[..., 2])) < 4.9).any(1) & (np.minimum(np.hypot(c[..., 0] - 14.2, c[..., 2]), np.hypot(c[..., 0] + 14.2, c[..., 2])) < 5.4).all(1); m.T = m.T[~hole]; m.G = m.G[~hole]; m.N = normals(m.P, m.T); s.put(m, SAND)
-        for sx in (-1, 1): s.put(facet(turned([(5.9, -.3), (5.9, .16), (5.6, .22), (4.05, .22), (4.0, .1)], (sx * 14.2, 0, 0), n=30)), RED2); sh_ = facet(turned([(4.0, .1), (4.0, -1.2), (4.0, -2.6), (4.0, -4.4), (4.0, -6.6), (4.0, -9.5), (4.0, -26)], (sx * 14.2, 0, 0), n=30)); sh_.A[:, 4:7] *= np.clip(np.exp((sh_.P[:, 1:2] + .6) / 2.9), .02, 1); s.put(sh_, RED2); s.put(flat([(sx * 14.2 + 4 * np.cos(a), -25.9, -4 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)], [tuple(range(24))]), mat('light', '#4a120c', glow=.25, line=0))
+        for sx in (-1, 1): s.put(facet(turned([(5.9, -.3), (5.9, .16), (5.6, .22), (4.05, .22), (4.0, .1)], (sx * 14.2, 0, 0), n=30)), RED2); sh_ = facet(turned([(4.0, .1), (4.0, -1.2), (4.0, -2.6), (4.0, -4.4), (4.0, -6.6), (4.0, -9.5), (4.0, -26)], (sx * 14.2, 0, 0), n=30)); sh_.A[:, 4:7] *= np.clip(np.exp((sh_.P[:, 1:2] + .6) / 2.9), .02, 1); s.put(sh_, RED2); s.put(flat([(sx * 14.2 + 4 * np.cos(a), -25.9, -4 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)], [tuple(range(24))]), mat('light', '#16060a', glow=.10, line=0))
         # the trestle and what it straddles
         H = s.H_; tr = []
         for sx in (-1, 1):
@@ -123,10 +129,10 @@ class Arena(Set):
         import copy
         for st_k, m in ((1, np.mod(s.PF[i] * 9.1, 1) < ch * 1.15), (0, np.mod(s.PF[i] * 9.1, 1) >= ch * 1.15)):
             j = i[m]
-            if len(j): c = copy.copy(s.folk[st_k]); c.X, c.yaw, c.kind, c.phase, c.speed, c.scale, c.tint = s.PX[j], s.PY[j], (s.PF[j] * 997).astype(int) % len(s.FOLK), s.PF[j], np.ones(len(j)), s.PS[j] * .98, s.PT[j]; c.draw(C, near=8.5, rate=.62 if st_k else .16, t=t)
+            if len(j): c = copy.copy(s.folk[st_k]); c.X, c.yaw, c.kind, c.phase, c.speed, c.scale, c.tint = s.PX[j], s.PY[j], (s.PF[j] * 997).astype(int) % len(s.FOLK), s.PF[j], np.ones(len(j)), s.PS[j] * .98, s.PT[j]; f_ = C.pg.f / C.pg.W * 1920; c.draw(C, near=(f_ * .5 / 120, f_ * .5 / 52), rate=.62 if st_k else .16, t=t)
     def crowd(s, C, near=26.):
-        t = C.tt; ch = float(s.cheer(t)); pg = C.pg; v = s.PX + [0, .4, 0] - pg.eye; d = np.linalg.norm(v, axis=1); f = pg.Rc[2]; z = v @ f; hx = pg.W * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); hy = pg.H * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); sx, sy = pg.shift; ok = (z > .4) & (d > (15. if s.folk else 0)) & (np.abs(v @ pg.Rc[0] / np.maximum(z, .1) + sx * pg.W / pg.f) < hx) & (np.abs(v @ pg.Rc[1] / np.maximum(z, .1) + sy * pg.H / pg.f) < hy); i = np.nonzero(ok)[0]
-        if s.folk: m_ = np.nonzero((d <= 15.) & (z > .2) & (np.abs(v @ pg.Rc[0]) < z * (pg.W * .5 / pg.f) * 1.3 + 1.6))[0]; s.real(C, m_, t, ch) if len(m_) else None
+        t = C.tt; ch = float(s.cheer(t)); pg = C.pg; v = s.PX + [0, .4, 0] - pg.eye; d = np.linalg.norm(v, axis=1); f = pg.Rc[2]; z = v @ f; hx = pg.W * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); hy = pg.H * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); sx, sy = pg.shift; big = (d <= 15.) | (d < pg.f / pg.W * 1920 * .5 / 27.); ok = (z > .4) & (~big if s.folk else True) & (np.abs(v @ pg.Rc[0] / np.maximum(z, .1) + sx * pg.W / pg.f) < hx) & (np.abs(v @ pg.Rc[1] / np.maximum(z, .1) + sy * pg.H / pg.f) < hy); i = np.nonzero(ok)[0]
+        if s.folk: m_ = np.nonzero(big & (z > .2) & (np.abs(v @ pg.Rc[0]) < z * (pg.W * .5 / pg.f) * 1.08 + 1.2) & (np.abs(v @ pg.Rc[1]) < z * (pg.H * .5 / pg.f) * 1.08 + 1.4))[0]; s.real(C, m_, t, ch) if len(m_) else None
         ph = s.PF[i] * 6.28; up = (np.sin(t * (6.5 + 2 * s.PF[i]) + ph * 3) * .5 + .5) * ch; arms = (up > .42) & (np.mod(s.PF[i] * 7.3, 1) < ch * 1.1); a = np.radians(s.PY[i] + np.sin(t * .7 + ph) * 8); c, s_ = np.cos(a) * s.PS[i], np.sin(a) * s.PS[i]; M = np.zeros((len(i), 3, 4), 'f4'); M[:, 0, 0] = c; M[:, 0, 2] = s_; M[:, 1, 1] = s.PS[i] * (1 + .35 * (ch > .6) * (np.mod(s.PF[i] * 3.7, 1) < ch - .3)); M[:, 2, 0] = -s_; M[:, 2, 2] = c; M[:, :, 3] = s.PX[i]; M[:, 1, 3] += up * .12
         for k in range(10):
             for u in (0, 1): m = (s.PK[i] == k) & (arms == bool(u)); pg.many(s.PM[k][u], s.pm, M[m], s.PT[i][m], step=1, flags=2) if m.any() else None

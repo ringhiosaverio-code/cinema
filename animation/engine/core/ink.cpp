@@ -11,7 +11,7 @@
 #include <cstdio>
 using std::vector;
 
-enum { CULL = 1, NOCAST = 2, SHADOWONLY = 4, FXPASS = 8, ATEST = 16, NOLINE = 32 };
+enum { CULL = 1, NOCAST = 2, SHADOWONLY = 4, FXPASS = 8, ATEST = 16, NOLINE = 32, STATIC = 64 };
 enum { MAT = 64, STY = 96, LGT = 16, SKY = 64 };
 // material slots
 enum { M_KIND, M_LINE, M_CREASE, M_PART, M_C0, M_C1 = 7, M_C2 = 10, M_C3 = 13, M_BLACK = 16, M_HATCH, M_RIM, M_GLOSS, M_GPOW, M_PAINT, M_GLOW, M_TEX, M_SCALE, M_P0, M_FOLD = 41, M_FOLDF, M_TWO, M_NOSH, M_DOT, M_FLAT, M_HDIR, M_ALPHA, M_TIME, M_WET, M_SUB };
@@ -21,12 +21,13 @@ enum { S_LINE, S_LMIN, S_INK, S_T1 = 5, S_SOFT, S_HB, S_HBK, S_TB, S_FW, S_HSP, 
 struct Draw { const float *P, *N, *R, *A; const int *T, *TM; int nv, nt, mat, oid, flags; float xf[12], ix[12], nx[9]; bool ident; float tint[4]; };
 struct Cam { float R[9], o[3], fx, fy, cx, cy, zn; };
 struct Shadow { int S; float R[9], o[3], f, zn, zr; bool persp; float texel, bias; vector<float> z; };
+struct Still { vector<float> key; vector<size_t> who; vector<float> z; };   // the shadows of what never moves, kept from one drawing to the next
 struct Tex { const float* d; int w, h, c; };
 struct Stroke { int a, n; float col[3], alpha, bias; int glow; };
 
 struct Ctx {
   int W, H; vector<float> z, c[3], n[3], ink, lw, er, gl[3], tmp; vector<int> t, d, oid;
-  vector<Draw> dr; vector<Shadow> sh; int nsh = 0; vector<Tex> tex; vector<Stroke> st; vector<float> sp; const float* mats = 0; int nmat = 0;
+  vector<Draw> dr; vector<Shadow> sh; vector<Still> still; int nsh = 0; vector<Tex> tex; vector<Stroke> st; vector<float> sp; const float* mats = 0; int nmat = 0;
   vector<float> vx, vy, vz, sx, sy, iz; float sty[STY], lights[16 * LGT], sky[SKY]; int nl = 0; Cam cam; float ms[8];
   Ctx(int w, int h) : W(w), H(h) { size_t N = (size_t)w * h + 64; z.resize(N); t.resize(N); d.resize(N); oid.resize(N); ink.resize(N); lw.resize(N); er.resize(N); tmp.resize(N); for (int i = 0; i < 3; i++) { c[i].resize(N); n[i].resize(N); } }
 };
@@ -276,8 +277,14 @@ static void contours(Ctx& C) {
   }
   // grow each edge pixel into a round nib
   int Rm = (int)std::ceil(S[S_LINE] * up * 2.2f) + 1; if (Rm > 7) Rm = 7; std::fill(C.tmp.begin(), C.tmp.end(), 0.f);
-  vector<unsigned char> rowUse(H, 0); for (int y = 0; y < H; y++) { const float* e = &C.er[(size_t)y * W]; F mx(0.f); for (int x = 0; x < W; x += 16) mx = vmax(mx, loadu(e + x)); rowUse[y] = _mm512_reduce_max_ps(mx.v) > 0; }
-  for (int j = -Rm; j <= Rm; j++) for (int i = -Rm; i <= Rm; i++) { float d = std::sqrt((float)(i * i + j * j)); if (d > Rm) continue; F dd(d - .5f); for (int y = std::max(0, -j); y < std::min(H, H - j); y++) { if (!rowUse[y + j]) continue; float* t = &C.tmp[(size_t)y * W]; const float* e = &C.er[(size_t)(y + j) * W + i]; for (int x = 0; x < W; x += 16) { if ((x == 0 && i < 0 && y + j == 0)) continue; F r = loadu(e + x); storeu(t + x, vmax(loadu(t + x), sat(r - dd) * sat(r * F(8.f)))); } } }
+  const int Nb = 2 * Rm + 1; vector<float> nib((size_t)Nb * 16); vector<M> nm(Nb); for (int j = 0; j < Nb; j++) { nm[j] = 0; for (int i = 0; i < 16; i++) { float d = std::sqrt((float)((i - Rm) * (i - Rm) + (j - Rm) * (j - Rm))); nib[j * 16 + i] = d - .5f; if (i < Nb && d <= Rm) nm[j] |= (M)(1u << i); } }
+  for (int y = 0; y < H; y++) {
+    const float* e = &C.er[(size_t)y * W]; const int j0 = std::max(0, Rm - y), j1 = std::min(Nb - 1, H - 1 - y + Rm);
+    for (int x0 = 0; x0 < W; x0 += 16) { unsigned on = (M)(loadu(e + x0) > F(0.f)); while (on) {
+      const int x = x0 + __builtin_ctz(on); on &= on - 1; const F r(e[x]), k(std::min(1.f, e[x] * 8.f)); M side = 0xFFFF; int xl = x - Rm; if (xl < 0) side = (M)(0xFFFFu << -xl); if (xl + 16 > W) side &= (M)(0xFFFFu >> std::min(15, xl + 16 - W));
+      for (int j = j0; j <= j1; j++) { M m = nm[j] & side; float* t = &C.tmp[0] + ((ptrdiff_t)(y - Rm + j) * W + xl); F v = sat(r - loadu(&nib[j * 16])) * k; _mm512_mask_storeu_ps(t, m, vmax(_mm512_maskz_loadu_ps(m, t), v).v); }
+    } }
+  }
   // smooth the stair-steps and pull the edge tight again
   for (int y = 1; y < H - 1; y++) { const float *a = &C.tmp[(size_t)(y - 1) * W], *b = &C.tmp[(size_t)y * W], *c = &C.tmp[(size_t)(y + 1) * W]; float* k = &C.ink[(size_t)y * W]; for (int x = 0; x < W; x += 16) { int l = x ? -1 : 0; F s = (loadu(a + x + l) + loadu(a + x + 1) + loadu(c + x + l) + loadu(c + x + 1)) + F(2.f) * (loadu(a + x) + loadu(c + x) + loadu(b + x + l) + loadu(b + x + 1)) + F(4.f) * loadu(b + x); s = smooth(F(.22f), F(.78f), s * F(1.f / 16.f)); F i0 = loadu(k + x); storeu(k + x, F(1.f) - (F(1.f) - i0) * (F(1.f) - s)); } }
 }
@@ -389,14 +396,44 @@ void ink_strokes(Ctx* C, int ns, const int* len, const float* pts, const float* 
 void ink_style(Ctx* C, const float* s, const float* sky) { memcpy(C->sty, s, sizeof(C->sty)); memcpy(C->sky, sky, sizeof(C->sky)); }
 void ink_lights(Ctx* C, const float* l, int n) { C->nl = n; memcpy(C->lights, l, n * LGT * 4); }
 /** f: pixels per unit (parallel) or focal length in texels (perspective) */
-void ink_shadow(Ctx* C, int S, const float* R, const float* o, float f, float zn, float zr, int persp, float bias) { if (C->nsh >= (int)C->sh.size()) C->sh.emplace_back(); Shadow& s = C->sh[C->nsh++]; s.S = S; memcpy(s.R, R, 36); memcpy(s.o, o, 12); s.f = f; s.zn = zn; s.zr = zr; s.persp = persp; s.texel = persp ? 0.012f : 1.f / f; s.bias = bias; s.z.assign((size_t)S * S + 64, 0.f); }
+void ink_shadow(Ctx* C, int S, const float* R, const float* o, float f, float zn, float zr, int persp, float bias) { if (C->nsh >= (int)C->sh.size()) C->sh.emplace_back(); Shadow& s = C->sh[C->nsh++]; s.S = S; memcpy(s.R, R, 36); memcpy(s.o, o, 12); s.f = f; s.zn = zn; s.zr = zr; s.persp = persp; s.texel = persp ? 0.012f : 1.f / f; s.bias = bias; }
 void ink_render(Ctx* C, unsigned char* out, int w, int h, int seed, int wantGlow) {
   double t0 = now(); size_t N = (size_t)C->W * C->H; std::fill(C->z.begin(), C->z.end(), 0.f); std::fill(C->d.begin(), C->d.end(), -1);
   for (int k = 0; k < 3; k++) { if (wantGlow) C->gl[k].assign(N + 64, 0.f); else C->gl[k].clear(); }
   Proj P; memcpy(P.R, C->cam.R, 36); memcpy(P.o, C->cam.o, 12); P.fx = C->cam.fx; P.fy = C->cam.fy; P.cx = C->cam.cx; P.cy = C->cam.cy; P.zn = C->cam.zn; P.izr = 0; P.persp = true; P.W = C->W; P.H = C->H;
   for (size_t i = 0; i < C->dr.size(); i++) if (!(C->dr[i].flags & (SHADOWONLY | FXPASS))) rasterDraw<true>(*C, C->dr[i], (int)i, P, C->z.data(), C->t.data(), C->d.data());
-  double t1 = now(); for (int s = 0; s < C->nsh; s++) { Shadow& S = C->sh[s]; Proj Q; memcpy(Q.R, S.R, 36); memcpy(Q.o, S.o, 12); Q.fx = Q.fy = S.f; Q.cx = Q.cy = S.S * .5f; Q.zn = S.zn; Q.izr = 1.f / S.zr; Q.persp = S.persp; Q.W = Q.H = S.S; for (auto& D : C->dr) if (!(D.flags & (NOCAST | FXPASS))) { Draw E = D; E.flags &= ~CULL; rasterDraw<false>(*C, E, 0, Q, S.z.data(), 0, 0); } }
+  double t1 = now(); if ((int)C->still.size() < C->nsh) C->still.resize(C->nsh); vector<size_t> who; for (auto& D : C->dr) if ((D.flags & STATIC) && !(D.flags & (NOCAST | FXPASS))) { size_t q = 1469598103934665603ull; auto mixin = [&](size_t v) { q = (q ^ v) * 1099511628211ull; q ^= q >> 29; }; mixin((size_t)D.P); mixin((size_t)D.nt); if (!D.ident) for (int i = 0; i < 12; i++) { unsigned v; memcpy(&v, D.xf + i, 4); mixin(v); } who.push_back(q); }
+  for (int s = 0; s < C->nsh; s++) {
+    Shadow& S = C->sh[s]; Still& K = C->still[s]; size_t NS = (size_t)S.S * S.S + 64; Proj Q; memcpy(Q.R, S.R, 36); memcpy(Q.o, S.o, 12); Q.fx = Q.fy = S.f; Q.cx = Q.cy = S.S * .5f; Q.zn = S.zn; Q.izr = 1.f / S.zr; Q.persp = S.persp; Q.W = Q.H = S.S;
+    auto cast = [&](bool st) { for (auto& D : C->dr) if (!(D.flags & (NOCAST | FXPASS)) && ((D.flags & STATIC) != 0) == st) { Draw E = D; E.flags &= ~CULL; rasterDraw<false>(*C, E, 0, Q, S.z.data(), 0, 0); } };
+    vector<float> key = {(float)S.S, S.f, S.zn, S.zr, (float)S.persp}; key.insert(key.end(), S.R, S.R + 9); key.insert(key.end(), S.o, S.o + 3); S.z.resize(NS);
+    if (who.size() && K.key == key && K.who == who) memcpy(S.z.data(), K.z.data(), NS * 4); else { std::fill(S.z.begin(), S.z.end(), 0.f); cast(true); if (who.size()) { K.key = key; K.who = who; K.z = S.z; } }
+    cast(false);
+  }
   double t2 = now(); paint(*C); double t3 = now(); contours(*C); strokes(*C, false); double t4 = now(); compose(*C); effects(*C); strokes(*C, true); if (wantGlow) glow(*C); double t5 = now(); grade(*C, seed); reduce(*C, out, w, h); double t6 = now(); C->ms[0] = t1 - t0; C->ms[1] = t2 - t1; C->ms[2] = t3 - t2; C->ms[3] = t4 - t3; C->ms[4] = t5 - t4; C->ms[5] = t6 - t5;
+}
+/** the same drawing seen from a camera that moved a hair: every pixel follows its own depth. -> stat: largest move (px), largest tear between neighbours (px of the final page) */
+void ink_warp(Ctx* C, const float* Rn, const float* on, float fx, float fy, float cx, float cy, unsigned char* out, int w, int h, float* stat) {
+  const Cam& K = C->cam; const int W = C->W, H = C->H; const float kx = W / (float)w, ky = H / (float)h; float A[9], b[3]; // old view -> new view
+  for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) A[r * 3 + c] = Rn[r * 3] * K.R[c * 3] + Rn[r * 3 + 1] * K.R[c * 3 + 1] + Rn[r * 3 + 2] * K.R[c * 3 + 2]; b[r] = Rn[r * 3] * (K.o[0] - on[0]) + Rn[r * 3 + 1] * (K.o[1] - on[1]) + Rn[r * 3 + 2] * (K.o[2] - on[2]); }
+  F big(0.f), tear(0.f); const F R = ramp(); vector<float> px((size_t)w + 32), py((size_t)w + 32), lx((size_t)w + 32, 0.f), ly((size_t)w + 32, 0.f); vector<float> row[3]; for (auto& q : row) q.resize((size_t)w + 32); const F hx(kx * .5f), hy(ky * .5f), X1(W - 1.001f), Y1(H - 1.001f);
+  for (int y = 0; y < h; y++) {
+    F ty((y + .5f) * ky);
+    for (int x = 0; x < w; x += 16) {
+      F tx = (R + F(x + .5f)) * F(kx), ux = tx, uy = ty;
+      for (int it = 0; it < 3; it++) { // where was, in the old drawing, what now stands here
+        I o = toi(clamp(uy, F(0.f), Y1)) * I(W) + toi(clamp(ux, F(0.f), X1)); F iz = gather(C->z.data(), o); F vx = (ux - F(K.cx)) * F(1.f / K.fx), vy = (F(K.cy) - uy) * F(1.f / K.fy); F X = vx * F(A[0]) + vy * F(A[1]) + F(A[2]) + iz * F(b[0]), Y = vx * F(A[3]) + vy * F(A[4]) + F(A[5]) + iz * F(b[1]), Z = vmax(vx * F(A[6]) + vy * F(A[7]) + F(A[8]) + iz * F(b[2]), F(1e-4f)); F iZ = F(1.f) / Z; ux = ux + (tx - (F(cx) + F(fx) * X * iZ)); uy = uy + (ty - (F(cy) - F(fy) * Y * iZ)); }
+      storeu(&px[x], ux); storeu(&py[x], uy);
+    }
+    for (int x = 0; x < w; x += 16) {
+      M in = w - x >= 16 ? (M)0xFFFF : (M)((1u << (w - x)) - 1); F tx = (R + F(x + .5f)) * F(kx), ux = loadu(&px[x]), uy = loadu(&py[x]), mx = ux - tx, my = uy - ty; big = _mm512_mask_max_ps(big.v, in, big.v, vmax(vabs(mx), vabs(my)).v); if (y) tear = _mm512_mask_max_ps(tear.v, in, tear.v, vmax(vabs(mx - loadu(&lx[x])), vabs(my - loadu(&ly[x]))).v); storeu(&lx[x], mx); storeu(&ly[x], my);
+      F ax = clamp(ux - hx, F(0.f), F(W - kx - .001f)), ay = clamp(uy - hy, F(0.f), F(H - ky - .001f)); F fxl = vfloor(ax), fyl = vfloor(ay); F bx = ax + F(kx), by = ay + F(ky); const F wx[3] = {fxl + F(1.f) - ax, vmin(F(1.f), vmax(F(0.f), bx - fxl - F(1.f))), vmax(F(0.f), bx - fxl - F(2.f))}, wy[3] = {fyl + F(1.f) - ay, vmin(F(1.f), vmax(F(0.f), by - fyl - F(1.f))), vmax(F(0.f), by - fyl - F(2.f))}; I o0 = toi(fyl) * I(W) + toi(fxl); F s[3] = {F(0.f), F(0.f), F(0.f)};
+      for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) { F q = wx[i] * wy[j]; M m = q > F(0.f); m &= in; if (!m) continue; I o = o0 + I(j * W + i); for (int k = 0; k < 3; k++) s[k] = s[k] + q * F(_mm512_mask_i32gather_ps(_mm512_setzero_ps(), m, o.v, C->c[k].data(), 4)); }
+      for (int k = 0; k < 3; k++) storeu(&row[k][x], clamp(s[k] * F(255.f / (kx * ky)) + F(.5f), F(0.f), F(255.f)));
+    }
+    unsigned char* d = out + (size_t)y * w * 3; for (int x = 0; x < w; x++) { d[x * 3] = (unsigned char)row[0][x]; d[x * 3 + 1] = (unsigned char)row[1][x]; d[x * 3 + 2] = (unsigned char)row[2][x]; }
+  }
+  stat[0] = _mm512_reduce_max_ps(big.v) / kx; stat[1] = _mm512_reduce_max_ps(tear.v) / kx;
 }
 void ink_times(Ctx* C, float* o) { memcpy(o, C->ms, 24); }
 void ink_ids(Ctx* C, int* o) { memcpy(o, C->oid.data(), (size_t)C->W * C->H * 4); }

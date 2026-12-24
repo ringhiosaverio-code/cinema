@@ -19,7 +19,7 @@ def bake(name, poses, arms=None, cells=(.034, .075), cloth=True):
     """poses: [(q, p)]. -> [[mesh per pose] per size]"""
     from .cast import cast
     from .stage import armpose
-    h = hashlib.md5(repr((name, [np.round(np.r_[q.ravel(), p], 3).tolist() for q, p in poses], arms, cells, 7)).encode()).hexdigest()[:16]; f = os.path.join(CACHE, f'{name.replace("/", "_")}_{h}.npz')
+    h = hashlib.md5(repr((name, [np.round(np.r_[q.ravel(), p], 3).tolist() for q, p in poses], arms, cells, 8 if name.startswith('helios') else 7)).encode()).hexdigest()[:16]; f = os.path.join(CACHE, f'{name.replace("/", "_")}_{h}.npz')
     if os.path.exists(f): z = np.load(f); return [[mesh(z[f'P{c}_{i}'], z[f'T{c}_{i}'], z[f'C{c}_{i}']) for i in range(len(poses))] for c in range(len(cells))]
     a = cast(name); b = a.b; Q = np.stack([q for q, _ in poses]); Pp = np.stack([p for _, p in poses])
     if arms:
@@ -51,12 +51,12 @@ class Crowd:
     def place(s, X, yaw, kind=None, phase=None, speed=1., scale=None, seed=0): q = np.random.default_rng(seed); n = len(X); s.X = np.asarray(X, float); s.yaw = np.broadcast_to(np.asarray(yaw, float), n).copy(); s.kind = q.integers(0, len(s.names), n) if kind is None else np.asarray(kind); s.phase = q.uniform(0, 1, n) if phase is None else np.broadcast_to(phase, n); s.speed = np.broadcast_to(speed, n) * q.uniform(.93, 1.07, n); s.scale = q.uniform(.95, 1.05, n) if scale is None else np.broadcast_to(scale, n); c = q.uniform(.86, 1.08, (n, 1)) * q.uniform(.94, 1.04, (n, 3)); s.tint = np.c_[c, np.zeros(n)]; return s
     def draw(s, C, X=None, yaw=None, near=16., far=1e9, rate=None, t=None, keep=None, mt=None):
         """walkers go on along their heading; rate: cycles per second for the ones who stay"""
-        t = C.tt if t is None else t; X = s.X if X is None else X; yaw = s.yaw if yaw is None else yaw; n = len(X); d = np.linalg.norm(X - C.eye, axis=1); ph = np.mod(s.phase + (t * s.speed / s.fps if s.walk and rate is None else t * (rate or 0) * s.speed), 1.); ph = ph if s.walk else 1 - np.abs(2 * ph - 1); k = np.minimum(s.n - 1, (ph * (s.n if s.walk else s.n - .01)).astype(int)); ok = d < far; ok &= ((X - C.eye) @ C.pg.Rc[2] > -3) if keep is None else keep; a = np.radians(yaw); c_, s_ = np.cos(a) * s.scale, np.sin(a) * s.scale; M = np.zeros((n, 3, 4), 'f4'); M[:, 0, 0] = c_; M[:, 0, 2] = s_; M[:, 1, 1] = s.scale; M[:, 2, 0] = -s_; M[:, 2, 2] = c_; M[:, :, 3] = X; lod = (d > near).astype(int)
-        for l in (0, 1):
+        t = C.tt if t is None else t; X = s.X if X is None else X; yaw = s.yaw if yaw is None else yaw; n = len(X); d = np.linalg.norm(X - C.eye, axis=1); ph = np.mod(s.phase + (t * s.speed / s.fps if s.walk and rate is None else t * (rate or 0) * s.speed), 1.); ph = ph if s.walk else 1 - np.abs(2 * ph - 1); k = np.minimum(s.n - 1, (ph * (s.n if s.walk else s.n - .01)).astype(int)); ok = d < far; ok &= ((X - C.eye) @ C.pg.Rc[2] > -3) if keep is None else keep; a = np.radians(yaw); c_, s_ = np.cos(a) * s.scale, np.sin(a) * s.scale; M = np.zeros((n, 3, 4), 'f4'); M[:, 0, 0] = c_; M[:, 0, 2] = s_; M[:, 1, 1] = s.scale; M[:, 2, 0] = -s_; M[:, 2, 2] = c_; M[:, :, 3] = X; lod = sum((d > q_).astype(int) for q_ in (near if isinstance(near, tuple) else (near,)))
+        for l in range(len(s.M[0])):
             for j in range(len(s.names)):
                 m0 = ok & (lod == l) & (s.kind == j)
                 if not m0.any(): continue
-                for f in np.unique(k[m0]): m = m0 & (k == f); C.pg.many(s.M[j][l][f], (mt or s.mt)[l], M[m], s.tint[m])
+                for f in np.unique(k[m0]): m = m0 & (k == f); C.pg.many(s.M[j][l][f], (mt or s.mt)[min(l, 1)], M[m], s.tint[m])
 def blob():
     """someone far away: a head and shoulders"""
     m = [flat([(-.20, 0, -.13), (.20, 0, -.13), (.20, 0, .15), (-.20, 0, .15), (-.19, .46, -.08), (.19, .46, -.08), (.17, .46, .08), (-.17, .46, .08)], [(3, 2, 6, 7), (1, 0, 4, 5), (2, 1, 5, 6), (0, 3, 7, 4), (4, 7, 6, 5)])]; h = [(0, .50, .10), (.085, .60, 0), (0, .60, .10), (-.085, .60, 0), (0, .60, -.10), (0, .74, 0), (0, .47, 0)]; m.append(flat(h, [(6, 1, 2), (6, 2, 3), (6, 3, 4), (6, 4, 1), (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 1, 4)], g=1)); from .core import join; return join(m)

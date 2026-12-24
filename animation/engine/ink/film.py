@@ -49,6 +49,9 @@ class Scene:
     def bed(s, name, a=None, b=None, gain=1., **k):
         """a sound that lasts: from a to b (None: to the end of the scene); gain may be a list of (time, gain)"""
         s.beds.append(dict(name=name, a=s.t if a is None else a, b=b, gain=gain, **k)); return s
+    def room(s, name, t=None):
+        """from now on we are in this place, for the ear (the names are in tools/suono.py)"""
+        s.rooms = getattr(s, 'rooms', []) + [(s.t if t is None else t, name)]; return s
     def score(s, name, t=None, **k): s.music.append(dict(name=name, t=s.t if t is None else t, **k)); return s
     def draw(s, fn, a=None, b=None): s.fx.append((a, b, fn)); return s
     def mute(s, who, t, dur, text, k=.8):
@@ -166,6 +169,7 @@ class Scene:
         B += [(a, .15) for a, *_ in r.gaze if rg.random() < .45]
         for a, d in B: x = (tt - a) / d; bl = np.maximum(bl, np.where((x > 0) & (x < 1), np.minimum(1, np.minimum(x * 4, (1 - x) * 2.2)), 0))
         for x in r.blinks: a, d = x[0], x[1]; bl = np.maximum(bl, st((tt - a) / .12) * st((a + d - tt) / .16))
+        if getattr(r, 'wink', None): a, b_, S = (*r.wink, 'Right')[:3]; k_ = f'{S}UpperLidClosed'; u[k_] = np.maximum(u.get(k_, 0 * one), 1.12 * st((tt - a) / .1 + 1) * st((b_ - tt) / .2)) # one eye stays shut
         H = sorted(r.hand, key=lambda x: x[0]); cur = ['molle', 'molle']; ts = [(-1e9, .1), (-1e9, .1)]; prev = ['molle', 'molle']
         for t, L, R, f in H:
             for i, v in enumerate((L, R)):
@@ -221,8 +225,10 @@ def frame(sc, x, ev, cl, cam, i, pg):
         from .core import STYLE, SKYS; a_ = SKYS['sundir'][0]; d_ = np.asarray(sk[a_:a_ + 3], float); d_ = d_ / (np.hypot(d_[0], d_[2]) + 1e-6); w_ = pg.Rc[2]; q_ = float(np.clip((w_[0] * d_[0] + w_[2] * d_[2]) / (np.hypot(w_[0], w_[2]) + 1e-6) * 1.15 + .25, 0, 1)) * fl_; q_ = max(q_, lu_); sty = sty.copy(); sty[STYLE['tb'][0]] -= .62 * q_; sty[STYLE['cast'][0]] *= 1 - .85 * q_; sty[STYLE['ao'][0]] *= 1 - .45 * q_; i_ = STYLE['shade'][0]; sty[i_:i_ + 3] = sty[i_:i_ + 3] * (1 + .16 * q_)
     k = x.get('style')
     if k: from .core import STYLE, hexc; sty = sty.copy(); [sty.__setitem__(slice(STYLE[q][0], STYLE[q][0] + STYLE[q][1]), hexc(v) if isinstance(v, str) else v) for q, v in k.items()]
-    im = pg.render(sty, sk, seed=(x['f0'] // 2 + i // 2) % 997 if not x.get('live') else f, glow=True); fd = getattr(sc, 'fades', None)
-    if fd: im = fade_(im, fd, f / 24)
+    im = pg.render(sty, sk, seed=(x['f0'] // 2 + i // 2) % 997 if not x.get('live') else f, glow=True); x['_C'] = C; return finish(sc, x, C, im)
+def finish(sc, x, C, im):
+    fd = getattr(sc, 'fades', None)
+    if fd: im = fade_(im, fd, C.f / 24)
     post = getattr(sc, 'post', None)
     if post: im = post(C, im)
     if x.get('post'): im = x['post'](C, im)
@@ -263,13 +269,23 @@ def same(sc, x, ev, cam, i):
     if i % 2 == 0 or x.get('live') or getattr(sc.stage, 'live', False): return False
     if any(not e['r'].twos for n, e in ev.items() if n not in x.get('hide', ())): return False
     return all(np.abs(c[i] - c[i - 1]).max() < 2e-5 for c in cam)
+def between(sc, x, ev, cam, i, pg):
+    """the odd drawing of a pair: people hold their pose, only the camera has moved. The page just drawn is carried along, each thing by its depth; None if it would tear"""
+    if i % 2 == 0 or x.get('live') or getattr(sc.stage, 'live', False) or '_C' not in x or not sc.twos or any(not e['r'].twos for n, e in ev.items() if n not in x.get('hide', ())): return None
+    im, big, tear = pg.warp(cam[0][i], cam[1][i], float(cam[2][i]), float(cam[3][i]), cam[4][i]); k = pg.w / 1920
+    if tear > 3.4 * k or big > 16 * k: return None
+    C = x['_C']; C.f = x['f0'] + i; C.i = i; C.t = max(C.f / 24, x['f0'] / 24 + .022); C.u = i / max(1, x['f1'] - x['f0'] - 1); return finish(sc, x, C, im)
 def takes(sc, only=None):
     S = sc.times(); return S if only is None else [x for x in S if x['n'] in only]
-def render_shot(sc, x, out, w=1920, h=1080, ss=1.34, a=0, b=None, crf=15, every=1, pg=None):
-    ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev); expose(sc, x, ev, cl, cam); n = x['f1'] - x['f0']; b = n if b is None else min(b, n); pg = pg or Page(w, h, ss); im = None
+def prepare(sc, x):
+    """everything about a shot that is decided once: poses, camera, cloth, light on the faces"""
+    ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev); expose(sc, x, ev, cl, cam); return ev, cam, cl
+def render_shot(sc, x, out, w=1920, h=1080, ss=1.34, a=0, b=None, crf=15, every=1, pg=None, ready=None):
+    ev, cam, cl = ready or prepare(sc, x); n = x['f1'] - x['f0']; b = n if b is None else min(b, n); pg = pg or Page(w, h, ss); im = None
     if out is None: return [frame(sc, x, ev, cl, cam, i, pg) for i in range(a, b, every)]
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', '24', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-threads', '1', '-x264-params', 'keyint=48:scenecut=0', out], stdin=subprocess.PIPE); k = 0
     for i in range(a, b):
-        if im is None or not same(sc, x, ev, cam, i): im = frame(sc, x, ev, cl, cam, i, pg); k += 1
+        if im is None or not same(sc, x, ev, cam, i):
+            q = between(sc, x, ev, cam, i, pg) if im is not None else None; k += q is None; im = frame(sc, x, ev, cl, cam, i, pg) if q is None else q
         p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait(); return k

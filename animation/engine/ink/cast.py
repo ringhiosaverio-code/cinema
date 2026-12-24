@@ -343,7 +343,7 @@ def vecchio(v=''):
 
 # ================================================================ people without a name: always different, always the same for the same number
 SK = ['#e6b898', '#dba684', '#cf9468', '#b57a52', '#8f5d42', '#6f4632', '#e9c4a8', '#c98f68']; HR = ['#2a1f1c', '#4a3324', '#6a4a30', '#8d6a42', '#1c1719', '#8f8a86', '#a8683a', '#c9a868', '#5a4038', '#d0ccc6']
-PALS = dict(doomstadt=['#6f7f95', '#8a7a68', '#a08a6c', '#7a5a52', '#5f6f62', '#8f8a96', '#b9a07a', '#59566a'], helios=['#9a5a3a', '#b98a4a', '#7a4a3a', '#6a6a52', '#a07a5a', '#5a4a4a', '#c0a070', '#84503c'], vrasna=['#a89a72', '#8f8260', '#7d6f5a', '#9a8a7a', '#6f7a62', '#b0a080'], jabari=['#8a5a3a', '#5f4030', '#b98a4a', '#6f4e3c', '#4f5a4a', '#a5623a'], sutura=['#5f6a7a', '#7a6a58', '#8a5a48', '#556a62', '#6a5a72', '#8a8468', '#4f5a68'])
+PALS = dict(doomstadt=['#6f7f95', '#8a7a68', '#a08a6c', '#7a5a52', '#5f6f62', '#8f8a96', '#b9a07a', '#59566a'], helios=['#a8482c', '#d9a24a', '#2f6f74', '#6a6a42', '#e6d3ae', '#5a3a44', '#c47a34', '#84402c', '#3f5a7a'], vrasna=['#a89a72', '#8f8260', '#7d6f5a', '#9a8a7a', '#6f7a62', '#b0a080'], jabari=['#8a5a3a', '#5f4030', '#b98a4a', '#6f4e3c', '#4f5a4a', '#a5623a'], sutura=['#5f6a7a', '#7a6a58', '#8a5a48', '#556a62', '#6a5a72', '#8a8468', '#4f5a68'])
 def folk(v):
     """folk 'helios-12', 'doomstadt-3f', 'vrasna-5k' (k: a child), 'arena-4' (a gladiator)"""
     dom, _, n = v.partition('-'); sx = None; kid = n.endswith('k'); n = n.rstrip('k')

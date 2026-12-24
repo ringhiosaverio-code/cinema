@@ -1,6 +1,10 @@
 // INCHIOSTRO · sixteen pixels at a time (AVX-512)
 #pragma once
+#if defined(__AVX512F__) && !defined(OTTO)
 #include <immintrin.h>
+#else
+#include "simd8.h"
+#endif
 #include <cmath>
 #include <cstdint>
 #include <algorithm>

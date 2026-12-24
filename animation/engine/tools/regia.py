@@ -37,7 +37,7 @@ def tavole(n, w=480, shots=None, k=3, cols=2, dur=None, only=False):
         for i in ii: ims.append(frame(sc, x, ev, cl, cam, i, pg)); x['i_'] = i; q = seen(sc, x, ev, pg, ims[-1]); [open(f'{d}/visi.txt', 'a').write(f'{x["n"]:03d} {x["kind"]} {n_} fot {i}: viso in campo {a_:.2f}, nero {b_:.2f}\n') for n_, a_, b_ in q if a_ < .42 or b_ > .55]; k_ = float((np.asarray(ims[-1], float).mean(2) < 26).mean()); k_ > .66 and open(f'{d}/visi.txt', 'a').write(f'{x["n"]:03d} {x["kind"]} fot {i}: pagina nera {k_:.2f}\n')
         Image.fromarray(np.hstack(ims)).save(f'{d}/{x["n"]:03d}.png')
     os.path.exists(f'{d}/visi.txt') and not only and os.remove(f'{d}/visi.txt')
-    t = time.time(); bad = 0 if only else par(sorted(S, key=lambda x: x['f0'] - x['f1']), one); F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', max(11, w // 34)); lab = max(16, w // 24); T = []
+    t = time.time(); bad = 0 if only else par(sorted(S, key=lambda x: x['f0'] - x['f1']), one); F = ImageFont.truetype(__import__('ink.core', fromlist=['x']).carattere('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'), max(11, w // 34)); lab = max(16, w // 24); T = []
     for x in S:
         p = f'{d}/{x["n"]:03d}.png'
         if not os.path.exists(p): continue

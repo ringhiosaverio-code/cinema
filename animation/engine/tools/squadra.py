@@ -3,7 +3,7 @@
   squadra.py ritira                 sulla macchina della regia: scarica, controlla, decifra e mette al loro posto le consegne nuove
   squadra.py assegna NOME ID "gira 12 --shots 0-5" …   aggiunge lavori alla coda (poi commit e push)
 The key is in ~/.squadra, never in the repository."""
-import sys, os, json, subprocess, time, hashlib, glob, shutil
+import sys, os, io, json, subprocess, time, hashlib, glob, shutil, tarfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f'{HERE}/../../..'); DEV = 'claude/lucid-lovelace-c14qee'; OUT = 'claude/ep01-disegno-'; HOME = os.path.expanduser('~/squadra'); KEY = os.path.expanduser('~/.squadra'); PART = 90 * 1000 * 1000; CODA = 'animation/episode_01/coda.json'
 def sh(*a, **k): return subprocess.run(a, capture_output=True, text=k.pop('text', True), **k)
 def git(d, *a, **k): return sh('git', '-C', d, *a, **k)
@@ -14,7 +14,7 @@ def insist(f, n=5):
         time.sleep(3 * 2 ** i)
     return r
 def lavora(nome, minuti=112):
-    t0 = time.time(); py = sys.executable; W, C, K, D = (f'{HOME}/{q}' for q in ('film', 'cache', 'codice', 'consegne')); [os.makedirs(q, exist_ok=True) for q in (W, C)]; env = {**os.environ, 'INK_WORK': W, 'INK_CACHE': C}; who = git(ROOT, 'log', '-1', '--format=%an%n%ae').stdout.split('\n'); core = None; ramo = OUT + nome; say = lambda *a: print(time.strftime('%H:%M:%S'), *a, flush=True)
+    t0 = time.time(); py = sys.executable; W, C, K, D = (f'{HOME}/{q}' for q in ('film', 'cache', 'codice', 'consegne')); [os.makedirs(q, exist_ok=True) for q in (W, C)]; env = {**os.environ, 'INK_WORK': W, 'INK_CACHE': C, 'PATH': f'{HOME}/bin:' + os.environ['PATH'], 'OPENBLAS_NUM_THREADS': '1', 'OBJC_DISABLE_INITIALIZE_FORK_SAFETY': 'YES'}; who = git(ROOT, 'log', '-1', '--format=%an%n%ae').stdout.split('\n'); core = None; ramo = OUT + nome; say = lambda *a: print(time.strftime('%H:%M:%S'), *a, flush=True)
     if not os.path.exists(D): # the branch of the deliveries: an empty root, nothing of the project in it
         r = git(ROOT, 'fetch', '-q', 'origin', ramo); git(ROOT, 'worktree', 'add', '-f', '--detach', D, 'FETCH_HEAD' if r.returncode == 0 else 'HEAD')
         if r.returncode: git(D, 'checkout', '-q', '--orphan', ramo); git(D, 'rm', '-rfq', '.')
@@ -28,14 +28,14 @@ def lavora(nome, minuti=112):
         if not todo: time.sleep(40); continue
         l = todo[0]; v = l.get('v') or v; say('lavoro', l['id'], l['fa'], v[:7]); t = time.time()
         if not os.path.exists(K): git(ROOT, 'worktree', 'add', '-f', '--detach', K, v)
-        git(K, 'checkout', '-q', '--detach', '-f', v); cc = f'{K}/animation/engine/core'; h = hashlib.md5(b''.join(open(f'{cc}/{f}', 'rb').read() for f in ('ink.cpp', 'cloth.cpp'))).hexdigest()
+        git(K, 'checkout', '-q', '--detach', '-f', v); cc = f'{K}/animation/engine/core'; h = hashlib.md5(b''.join(open(f'{cc}/{f}', 'rb').read() for f in ('ink.cpp', 'cloth.cpp', 'simd.h', 'simd8.h') if os.path.exists(f'{cc}/{f}'))).hexdigest()
         if h != core or not os.path.exists(f'{cc}/ink.so'): b = subprocess.run('g++ -O3 -march=native -ffast-math -fno-finite-math-only -fPIC -shared -std=c++17 -w ink.cpp cloth.cpp -o ink.so', shell=True, cwd=cc, capture_output=True, text=True); core = h; b.returncode and say(b.stderr[-900:])
-        a = l['fa'].split(); tool = 'fisica.py' if a[0] == 'fisica' else 'regia.py'; a = a[1:] if tool == 'fisica.py' else a; m0 = time.time() - 1; p = subprocess.run([py, f'{K}/animation/engine/tools/{tool}', *a], env={**env, **({'INK_K': '4'} if a[0] != 'gira' else {})}, capture_output=True, text=True); log = '\n'.join(x for x in (p.stdout + '\n' + p.stderr).splitlines() if 'Warning' not in x and 'os.fork' not in x); F = []
+        a = l['fa'].split(); tool = 'fisica.py' if a[0] == 'fisica' else 'regia.py'; a = a[1:] if tool == 'fisica.py' else a; m0 = time.time() - 1; p = subprocess.run([py, f'{K}/animation/engine/tools/{tool}', *a], env=env, capture_output=True, text=True); log = '\n'.join(x for x in (p.stdout + '\n' + p.stderr).splitlines() if 'Warning' not in x and 'os.fork' not in x); F = []
         for f in sorted(glob.glob(f'{W}/**/*', recursive=True)):
             if os.path.isfile(f) and os.path.getmtime(f) > m0 and not f.endswith(('.tmp.mp4', 'lista.txt')) and not (os.path.basename(f)[:6] == 'scena_') and not (os.path.basename(os.path.dirname(f))[:3] == 'tav'):
                 if f.endswith('.png'): from PIL import Image; g = f[:-4] + '.jpg'; Image.open(f).convert('RGB').save(g, quality=88); f = g
                 F.append(os.path.relpath(f, W))
-        open(f'{W}/log_{l["id"]}.txt', 'w').write(log[-60000:]); F = sorted(set(F + [f'log_{l["id"]}.txt'])); tar = f'{HOME}/{l["id"]}.bin'; subprocess.run(f'tar cf - -T - | openssl enc -aes-256-cbc -pbkdf2 -pass file:{KEY} -out {tar}', shell=True, cwd=W, input='\n'.join(F), text=True, check=True); B = open(tar, 'rb').read(); os.remove(tar); N = []
+        open(f'{W}/log_{l["id"]}.txt', 'w').write(log[-60000:]); F = sorted(set(F + [f'log_{l["id"]}.txt'])); buf = io.BytesIO(); T = tarfile.open(fileobj=buf, mode='w'); [T.add(f'{W}/{f}', f) for f in F]; T.close(); B = subprocess.run(['openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-pass', f'file:{KEY}'], input=buf.getvalue(), capture_output=True, check=True).stdout; N = []
         for i in range(0, max(1, len(B)), PART): n = f'{l["id"]}.{i // PART:02d}'; open(f'{D}/{n}', 'wb').write(B[i:i + PART]); N.append(n)
         json.dump(dict(id=l['id'], fa=l['fa'], versione=v, minuti=round((time.time() - t) / 60, 1), esito=p.returncode, file=len(F), parti=N, sha=hashlib.sha256(B).hexdigest(), macchina=nome), open(f'{D}/{l["id"]}.json', 'w')); git(D, 'add', '-A'); c = git(D, '-c', f'user.name={who[0]}', '-c', f'user.email={who[1]}', 'commit', '-q', '-m', f'consegna {l["id"]}'); r = insist(lambda: git(D, 'push', '-q', 'origin', f'HEAD:refs/heads/{ramo}'))
         say('consegnato' if r.returncode == 0 else 'NON consegnato: ' + r.stderr[-300:], l['id'], f'{len(B) / 1e6:.0f} MB, esito {p.returncode}, {(time.time() - t) / 60:.1f} min', ' | '.join(log.strip().splitlines()[-1:])[:200])
@@ -48,7 +48,7 @@ def ritira():
             if not n.endswith('.json') or n[:-5] in done: continue
             j = json.loads(git(ROOT, 'show', f'refs/squadra/{w}:{n}').stdout); B = b''.join(git(ROOT, 'show', f'refs/squadra/{w}:{p}', text=False).stdout for p in j['parti'])
             if hashlib.sha256(B).hexdigest() != j['sha']: print(j['id'], 'ROVINATO'); continue
-            shutil.rmtree(st, ignore_errors=True); os.makedirs(st); subprocess.run(f'openssl enc -d -aes-256-cbc -pbkdf2 -pass file:{KEY} | tar xf - -C {st}', shell=True, input=B, check=True); F = [os.path.relpath(f, st) for f in glob.glob(f'{st}/**/*', recursive=True) if os.path.isfile(f)]
+            shutil.rmtree(st, ignore_errors=True); os.makedirs(st); tarfile.open(fileobj=io.BytesIO(subprocess.run(['openssl', 'enc', '-d', '-aes-256-cbc', '-pbkdf2', '-pass', f'file:{KEY}'], input=B, capture_output=True, check=True).stdout)).extractall(st, filter='data'); F = [os.path.relpath(f, st) for f in glob.glob(f'{st}/**/*', recursive=True) if os.path.isfile(f)]
             if j['fa'].startswith('gira'): # the pieces of a shot are replaced all together
                 for d, s in {(os.path.dirname(f), os.path.basename(f)[:3]) for f in F if f.endswith('.mp4')}: [os.remove(o) for o in glob.glob(f'{W}/{d}/{s}_*.mp4')]
             for f in F: os.makedirs(os.path.dirname(f'{W}/{f}') or W, exist_ok=True); shutil.move(f'{st}/{f}', f'{W}/{f}')

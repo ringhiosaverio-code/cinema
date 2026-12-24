@@ -1,6 +1,6 @@
 """The bridge to the C++ core: scenes, materials, styles, cameras, frames."""
 import ctypes as ct, os, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); L = ct.CDLL(os.path.join(HERE, '..', 'core', 'ink.so'))
+HERE = os.path.dirname(os.path.abspath(__file__)); L = ct.CDLL(os.environ.get('INK_CORE') or os.path.join(HERE, '..', 'core', 'ink.so'))
 vp, ci, cf = ct.c_void_p, ct.c_int, ct.c_float
 L.ink_new.restype = vp; L.ink_new.argtypes = [ci, ci]; L.ink_free.argtypes = [vp]; L.ink_begin.argtypes = [vp]
 L.ink_camera.argtypes = [vp, vp, vp, cf, cf, cf, cf, cf]; L.ink_materials.argtypes = [vp, vp, ci]; L.ink_texture.argtypes = [vp, vp, ci, ci]; L.ink_texture.restype = ci
@@ -21,6 +21,9 @@ def hexc(h):
     h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 # ---------------------------------------------------------------- materials
+def carattere(p):
+    """a font of the system, or the copy that travels with the engine"""
+    return p if os.path.exists(p) else os.path.join(HERE, '..', 'data', 'caratteri', os.path.basename(p))
 KIND = dict(flat=0, skin=1, metal=2, stone=3, rock=4, eye=5, fire=6, sand=7, water=8, wood=9, marble=10, cobble=11, hair=12, light=13, picture=14, bands=15, mirror=16, blades=17, suit=18,
             curtain=100, flame=101, smoke=102, shaft=103, glow=104, energy=105, image=106, ribbon=107, glass=108, veil=109)
 SLOT = dict(line=1, crease=2, part=3, black=16, hatch=17, rim=18, gloss=19, gpow=20, paint=21, glow=22, tex=23, scale=24, fold=41, foldf=42, two=43, nosh=44, dot=45, flat=46, alpha=48, time=49, soft=50, sub=51)

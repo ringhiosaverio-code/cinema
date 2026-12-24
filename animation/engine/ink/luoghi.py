@@ -7,12 +7,13 @@ from .rig import I
 from .props import *
 from PIL import Image, ImageDraw, ImageFont
 from . import fx as FX
+from .core import carattere
 _F = '/usr/share/fonts/opentype/inter/'
 def tx(a): a = np.asarray(a, 'f4')[::-1] / 255; return np.ascontiguousarray(a) # what the engine reads: height, width, four floats
 def scritta(rows, w=1024, h=256, fg=(230, 226, 214), bg=(0, 0, 0, 0), size=90, font='InterDisplay-Black.otf', gap=1.1, wear_=0, seed=1):
     """letters painted on something: an RGBA picture"""
     im = Image.new('RGBA', (w, h), bg); d = ImageDraw.Draw(im); rows = [rows] if isinstance(rows, str) else rows; y = h / 2 - size * gap * (len(rows) - 1) / 2
-    for r in rows: d.text((w / 2, y), r, fill=(*fg, 255), font=ImageFont.truetype(_F + font, size), anchor='mm'); y += size * gap
+    for r in rows: d.text((w / 2, y), r, fill=(*fg, 255), font=ImageFont.truetype(carattere(_F + font), size), anchor='mm'); y += size * gap
     a = np.array(im); 
     if wear_: q = np.random.default_rng(seed).random((h // 6 + 1, w // 6 + 1)); q = np.asarray(Image.fromarray((q * 255).astype('u1')).resize((w, h), Image.BICUBIC)); a[..., 3] = np.where(q < wear_ * 255, 0, a[..., 3])
     return tx(a)
@@ -246,7 +247,7 @@ def pelliccia(): # a white mantle on a nail: thick, three fingers deep
 _DV, _FS, _WQ, _IP = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', '/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'
 CARTELLI = [('SALE', _DV, '#e9dfc6', '#7a2f28'), ('ХЛЕБ', _DV, '#27465e', '#f0e6cf'), ('ΝΕΡΟ', _DV, '#f3efe2', '#23598a'), ('לחם', _DV, '#c98d3c', '#2a1c14'), ('ماء', _DV, '#1f5a4c', '#f2e7c6'), ('ՀԱՑ', _DV, '#8c3b2c', '#f4ead2'), ('ღვინო', _DV, '#4b2a3e', '#efd9b0'), ('चाय', _FS, '#e0a93a', '#5a1f1a'), ('米', _WQ, '#a62a22', '#f6e3b8'), ('うどん', _IP, '#2c3440', '#f3ead8'), ('빵', _WQ, '#e8e2d2', '#334a6a')]
 def cartello(t, font, bg, fg, w=.9, h=.42): # a painted board
-    im = Image.new('RGBA', (450, 210), tuple(int(v * 255) for v in hexc(bg)) + (255,)); d = ImageDraw.Draw(im); f = ImageFont.truetype(font, 118 if len(t) < 5 else 96); c = tuple(int(v * 255) for v in hexc(fg)) + (255,); d.text((225, 104), t, font=f, fill=c, anchor='mm'); d.rectangle([10, 10, 440, 200], outline=c, width=5); return tx(im)
+    im = Image.new('RGBA', (450, 210), tuple(int(v * 255) for v in hexc(bg)) + (255,)); d = ImageDraw.Draw(im); f = ImageFont.truetype(carattere(font), 118 if len(t) < 5 else 96); c = tuple(int(v * 255) for v in hexc(fg)) + (255,); d.text((225, 104), t, font=f, fill=c, anchor='mm'); d.rectangle([10, 10, 440, 200], outline=c, width=5); return tx(im)
 def saccoditela(w=1280, h=720): # a potato sack seen from the wrong side
     q = np.random.default_rng(9); y, x = np.mgrid[:h, :w]; u, v = x / 13.3 + .22 * np.sin(y / 41), y / 13.3 + .22 * np.sin(x / 53); fu, fv = u % 1, v % 1; i, j = u.astype(int), v.astype(int); r = q.random((200, 200)); hole = (np.abs(fu - .5) < .17) & (np.abs(fv - .5) < .17); th = .55 + .45 * np.where((i + j) % 2, np.sin(np.pi * fu), np.sin(np.pi * fv)); b = r[j % 200, i % 200]; a = np.zeros((h, w, 4), 'f4'); base = np.array([.17, .105, .07]); a[..., :3] = base * th[..., None] * (.8 + .4 * b[..., None]); k = hole * (b > .35) * (.45 + .55 * b); a[..., :3] = a[..., :3] * (1 - k[..., None]) + np.array([1., .74, .42]) * k[..., None]; a[..., 3] = 1 - .86 * k; return np.ascontiguousarray(a[::-1].astype('f4'))
 def statua(): # a man of marble with a mask
@@ -293,7 +294,7 @@ class Mercato(Luogo):
         q = np.random.default_rng(1); n = 46; p = q.uniform([-9, 0, -9], [-2.4, 5, 12], (n, 3)); p[:, 1] = np.mod(p[:, 1] - t * .55, 5.); p[:, 0] += .25 * np.sin(t * .9 + p[:, 2]); pg.many(once('fiocco', lambda: ball_((0, 0, 0), .014)), mat('flat', '#ffffff', line=.4, black=-3), np.stack([X4(v)[:3] for v in p]), step=0)
     def luci(s, C): return [((5.4, 3.2, -5.4), (.75, .50, .22), 5.5), ((7.0, 3.6, -1.0), (.70, .22, .42), 4.2)]
 def vernice(): # who paints in a hurry does not put the full stop
-    im = Image.new('RGBA', (1360, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(im); q = np.random.default_rng(12); F_ = ImageFont.truetype(_F + 'InterDisplay-Black.otf', 212); c = (206, 24, 26, 255)
+    im = Image.new('RGBA', (1360, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(im); q = np.random.default_rng(12); F_ = ImageFont.truetype(carattere(_F + 'InterDisplay-Black.otf'), 212); c = (206, 24, 26, 255)
     for r, y in (('SIAMO PIÙ', 150), ('DI UNO', 390)):
         x = 60 if r[0] == 'S' else 230
         for ch in r:

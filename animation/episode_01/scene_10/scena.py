@@ -3,7 +3,7 @@ from ink.film import *; from ink.props import *; from ink.auto import Parla; fro
 def margine():
     """the open register: petitions, and along the margin a row of signs that escaped from his hand"""
     from PIL import Image, ImageDraw, ImageFont
-    W, H = 1240, 840; im = Image.new('RGBA', (W, H), (244, 239, 226, 255)); d = ImageDraw.Draw(im); F = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-MediumItalic.otf', 27); q = np.random.default_rng(3)
+    W, H = 1240, 840; im = Image.new('RGBA', (W, H), (244, 239, 226, 255)); d = ImageDraw.Draw(im); F = ImageFont.truetype(Lu.carattere('/usr/share/fonts/opentype/inter/Inter-MediumItalic.otf'), 27); q = np.random.default_rng(3)
     T = ['Vrasna chiede un ponte.', 'Il ponte è concesso.', 'Una vedova di Doomstadt chiede', 'di sognare suo marito una volta', 'alla settimana. Rimandata.', 'Un bambino chiede una coperta', 'più lunga. Concessa.', 'Le Due Acque chiedono il sale.', 'Saint-Amant chiede di nuovo', 'il pozzo.', 'Un uomo chiede come si chiama.', 'Rimandato.']
     for i, l in enumerate(T): d.text((60, 60 + i * 60), l, fill=(52, 48, 66, 255), font=F); d.text((700, 60 + i * 60), T[(i * 5 + 3) % 12], fill=(52, 48, 66, 255), font=F)
     M = ImageFont.truetype('/usr/share/fonts/truetype/freefont/FreeSerifItalic.ttf', 46)

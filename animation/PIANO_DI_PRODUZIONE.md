@@ -38,9 +38,17 @@ Il motore serve anche per gli episodi 2-10: personaggi, luoghi e movimenti sono 
 | 9 | Scene 2–19 | `episode_01/` | Ognuna controllata prima di passare alla successiva |
 | 10 | Montaggio, missaggio, controllo finale | `renders/` | L'episodio si riproduce dall'inizio alla fine |
 
+### Durata della serie
+
+Dieci episodi, circa 240 minuti in tutto (±10). Il primo dura 29 minuti con i titoli; gli altri nove si dividono i restanti 211: dal 2 al 9 circa 23 minuti ciascuno, il 10 circa 27. Nessun episodio si allunga per arrivare al numero.
+
+### Come si produce in fretta senza togliere qualità
+
+Le scene si scrivono e si controllano su una macchina sola (fermi, tavole, misure); il disegno definitivo si divide a pezzi fra più macchine con `engine/tools/squadra.py` e la coda `episode_01/coda.json`: ogni pezzo ha un solo proprietario e torna cifrato su un ramo temporaneo. Ogni scena si codifica una volta; il montaggio copia i pezzi senza ricodificarli, quindi correggere un'inquadratura costa solo quella scena.
+
 ## 4. Le scene
 
-Durate indicative, per un totale vicino ai settanta minuti scritti nel copione.
+Il copione intero ne chiederebbe circa settanta; la versione montata ne dura 29, con i tagli di `episode_01/tagli.json` applicati a una copia (l'originale non è toccato).
 
 | Scena | Sequenze brevi in cui si divide | Difficoltà |
 |---|---|---|

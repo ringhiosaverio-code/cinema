@@ -3,7 +3,7 @@
 from monta import *
 import soundfile as sf
 sys.path.insert(0, os.path.join(H, '..', 'suono')); sys.path.insert(0, os.path.join(H, '..')); sys.path.insert(0, os.path.normpath(os.path.join(AN, '..', 'tools', 'audio')))
-SR = 48000; SPF = SR // FPS; NOTE = 'Opera amatoriale non ufficiale, senza scopo di lucro. I personaggi appartengono a Marvel.'
+SR = 44100; SPF = SR / FPS; NOTE = 'Opera amatoriale non ufficiale, senza scopo di lucro. I personaggi appartengono a Marvel.'
 LUOGHI = {1: 'Doomstadt, alba', 2: 'In volo', 3: 'La Bilancia', 4: 'Il cratere', 5: 'Il grano', 6: 'La Tavola', 7: 'Le Fosse, sera', 8: 'Le Fosse, notte', 9: 'Il mercato', 10: 'La Torre', 11: 'Il ponte dei ragazzi', 12: 'La stessa notte', 13: 'La lampada', 14: 'Mezzogiorno', 15: 'La Porta del Sole', 16: 'Sotto', 17: 'La cresta', 19: 'Una direzione'}
 def ordine():
     T = json.load(open(f'{EP}/tagli.json')); o = [n for n in T['ordine'] if n != 18]; return o # 18 lives at the end of 17
@@ -57,7 +57,7 @@ def carta(nome, gen, crf):
     p = f'{FIN}/{nome}.mp4'; n = scrivi(p, gen, crf); print(nome, n, 'fotogrammi', flush=True); return n
 def lungo(p): return int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', p], stdout=subprocess.PIPE, text=True).stdout.strip().strip(','))
 def suono(n):
-    """the sound of a scene with its tail, 48 kHz stereo"""
+    """the sound of a scene with its tail, 44.1 kHz stereo, as it was made; it becomes 48 kHz only once, at the end"""
     x, r = sf.read(f'{WORK}/suono/scena_{n:02d}.wav', dtype='float32', always_2d=True); assert r == SR, r; return x if x.shape[1] == 2 else np.repeat(x, 2, 1)
 def musiche():
     """title and credits are scenes too, for whoever plays the music"""
@@ -90,11 +90,11 @@ def episodio(out, crf=21, carte=True):
     from dsp import lufs, limit, db
     L = lista(); manca = [p for _, p, *_ in L if not os.path.exists(p) and os.path.basename(p)[:2].isdigit()]; assert not manca, ('mancano', manca)
     if carte or not os.path.exists(f'{FIN}/titoli.mp4'): carta('avviso', avviso(), crf); carta('cartello', cartello(), crf); carta('titoli', titoli(), crf)
-    F = [lungo(p) for _, p, *_ in L]; tot = sum(F); X = np.zeros((tot * SPF + SR, 2), 'f4'); a = 0; cap = [';FFMETADATA1', 'title=Secret Wars — Il giorno dopo la fine', f'comment={NOTE}']
+    F = [lungo(p) for _, p, *_ in L]; tot = sum(F); X = np.zeros((round(tot * SPF) + SR, 2), 'f4'); a = 0; cap = [';FFMETADATA1', 'title=Secret Wars — Il giorno dopo la fine', f'comment={NOTE}']
     for (nome, p, n, tit), k in zip(L, F):
-        if n: x = suono(n); i = a * SPF; m = min(len(x), len(X) - i); X[i:i + m] += x[:m]
+        if n: x = suono(n) * (1.8 if n == 91 else 1.); i = round(a * SPF); m = min(len(x), len(X) - i); X[i:i + m] += x[:m]
         if tit: cap += ['[CHAPTER]', 'TIMEBASE=1/24', f'START={a}', f'END={a + k}', f'title={tit}']
         a += k
-    X = X[:tot * SPF]; g = -16. - lufs(X); X = limit(X * db(g)); X[-SR // 4:] *= np.linspace(1, 0, SR // 4)[:, None]; T = tempfile.mkdtemp(dir=WORK); sf.write(f'{T}/a.wav', X, SR, subtype='PCM_24'); open(f'{T}/l.txt', 'w').write(''.join(f"file '{p}'\n" for _, p, *_ in L)); open(f'{T}/c.txt', 'w').write('\n'.join(cap)); srt, ns = sottotitoli(L, F); open(f'{T}/s.srt', 'w').write(srt)
-    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{T}/l.txt', '-i', f'{T}/a.wav', '-i', f'{T}/s.srt', '-f', 'ffmetadata', '-i', f'{T}/c.txt', '-map', '0:v', '-map', '1:a', '-map', '2:s', '-map_metadata', '3', '-map_chapters', '3', '-c:v', 'copy', *(['-tag:v', 'hvc1'] if HEVC else []), '-c:a', 'aac', '-b:a', '256k', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=ita', '-metadata:s:a:0', 'language=ita', '-disposition:s:0', '0', '-movflags', '+faststart', out])
+    X = X[:round(tot * SPF)]; g = -16. - lufs(X); X = limit(X * db(g)); X[-SR // 4:] *= np.linspace(1, 0, SR // 4)[:, None]; T = tempfile.mkdtemp(dir=WORK); sf.write(f'{T}/a.wav', X, SR, subtype='PCM_24'); open(f'{T}/l.txt', 'w').write(''.join(f"file '{p}'\n" for _, p, *_ in L)); open(f'{T}/c.txt', 'w').write('\n'.join(cap)); srt, ns = sottotitoli(L, F); open(f'{T}/s.srt', 'w').write(srt)
+    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{T}/l.txt', '-i', f'{T}/a.wav', '-i', f'{T}/s.srt', '-f', 'ffmetadata', '-i', f'{T}/c.txt', '-map', '0:v', '-map', '1:a', '-map', '2:s', '-map_metadata', '3', '-map_chapters', '3', '-c:v', 'copy', *(['-tag:v', 'hvc1'] if HEVC else []), '-af', 'aresample=48000:filter_size=64:cutoff=0.97', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=ita', '-metadata:s:a:0', 'language=ita', '-disposition:s:0', '0', '-movflags', '+faststart', out])
     [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); print(f'{out}: {tot / FPS / 60:.2f} min, {len(L)} pezzi, {ns} sottotitoli, guadagno {g:+.1f} dB, picco {20 * np.log10(np.abs(X).max()):.1f} dB, {os.path.getsize(out) / 1e6:.0f} MB')

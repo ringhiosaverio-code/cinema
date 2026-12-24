@@ -2,7 +2,7 @@
 from ink.film import *; from ink.props import *; from ink.auto import Parla; from ink import notte as No, luoghi as Lu, fx as FX
 def lampada(): return once('lamp13', lambda: join([turned([(0, 0), (.055, 0), (.058, .012), (.040, .030), (.030, .034), (0, .034)], n=22), rope([(.055, .012, 0), (.095, .020, 0), (.095, .045, 0), (.052, .030, 0)], .006, 8)]))
 def scene():
-    st = No.Studio(); sc = Scene('13', st); M = sc.marks; V = V3; sc.fade(0, 1, .25, t=0); sc.room('studio', 0)
+    st = No.Studio(); sc = Scene('13', st); M = sc.marks; V = V3; sc.fade(0, 1, .25, t=0); sc.room('studio', 0); sc.bed('notte', 0, None, .3)
     z = sc.role('zemo', at=(.52, .72), yaw=236, do='fermo', gait='fiero', talk=(('parla3', 'parla4'), .24)); tn = sc.role('tony.sacco', at=(-.04, 1.0), yaw=180, do='seduto', talk=(('parla2', 'parla5'), .16)); tn.su(.0, -1); G = V(-.22, .78, .30)
     def cose(C):
         if C.eye[0] > 9: return

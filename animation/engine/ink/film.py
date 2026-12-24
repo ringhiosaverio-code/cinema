@@ -254,7 +254,7 @@ from .camera import shot as aim
 class Ctx:
     """what a set or a prop sees while a frame is drawn"""
     def __init__(s, **k): s.__dict__.update(k)
-    def on(s, n): return n in s.ev
+    def on(s, n): return n in s.ev and s.ev[n]['r'].on(s.t) # really there now, not only somewhere in this shot
     def hand(s, n, S='R'): # the 3x4 matrix of a fist: z along the handle, y away from the palm
         e = s.ev[n]; return grip(e['a'].b, e['pl']['M'][s.i], S)
 _gr = {}

@@ -42,24 +42,45 @@ class Co:
         X = np.stack([s.ax, s.y, s.z], 1); n = len(J) - 1; i = np.clip(np.floor(t).astype(int), 0, n - 1); D_ = np.diff(J, axis=0); L_ = np.linalg.norm(D_, axis=1); d = nz(D_)[i]; r = X - J[i]; r = r - d * (r * d).sum(1)[:, None]; e1 = nz(np.array([0, 0, 1.]) - d * d[:, 2:]); out = np.cross(e1, d); c = np.concatenate([[0], np.cumsum(L_)]); return (r * out).sum(1), (r * e1).sum(1), c[i] + (t - i) * L_[i]
     def pick(s, torso, arm, leg): return np.where(s.arm, arm, np.where(s.leg, leg, torso))
 H_ = .571
+def na_(n, o, side):
+    """cells round an arm (1) or a leg (2)"""
+    import copy
+    q = copy.copy(o); q.arm = np.full(o.arm.shape, side == 1); q.leg = np.full(o.leg.shape, side == 2); return float(np.asarray(n(q)).max())
 def paint(c, field, n=None):
-    """field(Co) -> three numbers for every point. n: cells round a limb, to close the web behind it"""
-    o = Co(c.Xn, c.src); F_ = np.stack(np.broadcast_arrays(*[np.asarray(q, float) for q in field(o)]), 1); A = c.mesh.A; A[:c.nv, 4:7] = F_; k = c.nv
-    for l in c.loops:
-        if k + len(l) <= len(A): A[k:k + len(l), 4:7] = F_[l]; k += len(l)
-    if n is not None: # the last cell meets the first one; no web on the ring where a sleeve joins the trunk
-        kd = np.zeros(len(A)); kd[:c.nv] = o.arm * 1. + (o.leg & ~o.arm) * 2.; k = c.nv
-        for l in c.loops: kd[k:k + len(l)] = kd[:c.nv][l]; k += len(l)
-        T = np.asarray(c.mesh.T); mixed = np.nonzero(kd[T].max(1) != kd[T].min(1))[0]; m = c.mesh; vs = T[mixed].ravel(); T2 = T.copy(); T2[mixed] = len(A) + np.arange(len(vs)).reshape(-1, 3); A2 = A[vs].copy(); A2[:, 5:7] = .5; G = m.G; nk = len(A); c.mesh = Mesh(np.concatenate([m.P, m.P[vs]]), T2, np.concatenate([m.N, m.N[vs]]), np.concatenate([m.R, m.R[vs]]), np.concatenate([A, A2])); c.mesh.G = G; c.wi = np.concatenate([c.wi, c.wi[vs]]); c.ww = np.concatenate([c.ww, c.ww[vs]]); A = c.mesh.A
-        T = np.asarray(c.mesh.T); N_ = np.zeros(len(A)); N_[:c.nv] = n(o); k = c.nv
-        for l in c.loops: N_[k:k + len(l)] = N_[:c.nv][l]; k += len(l)
-        u = A[:, 5]; r = u[T].max(1) - u[T].min(1); bad = np.nonzero((r > N_[T].min(1) * .5) & (N_[T].min(1) > 0))[0]; vs = np.unique(T[bad]); vs = vs[u[vs] < 0]; mp = np.arange(len(A)); mp[vs] = len(A) + np.arange(len(vs)); T2 = T.copy(); T2[bad] = mp[T[bad]]; A2 = A[vs].copy(); A2[:, 5] += N_[vs]; m = c.mesh; G = m.G; c.mesh = Mesh(np.concatenate([m.P, m.P[vs]]), T2, np.concatenate([m.N, m.N[vs]]), np.concatenate([m.R, m.R[vs]]), np.concatenate([A, A2])); c.mesh.G = G; c.wi = np.concatenate([c.wi, c.wi[vs]]); c.ww = np.concatenate([c.ww, c.ww[vs]])
+    """field(Co) -> three numbers for every point. Where a sleeve meets the trunk each stitch belongs to one side only.
+    n: cells round a limb, to close the web behind it"""
+    import copy
+    o = Co(c.Xn, c.src); m = c.mesh; row = np.concatenate([np.arange(c.nv)] + [np.asarray(l) for l in c.loops]) if c.loops else np.arange(c.nv); row = row[:len(m.P)]; row = np.r_[row, np.zeros(len(m.P) - len(row), int)] # which point of the cloth each vertex copies
+    def ev(arm, leg): q = copy.copy(o); q.arm, q.leg = np.broadcast_to(arm, o.arm.shape), np.broadcast_to(leg, o.leg.shape); return np.stack(np.broadcast_arrays(*[np.asarray(f, float) for f in field(q)]), 1)[row]
+    kd = (o.arm * 1 + (o.leg & ~o.arm) * 2)[row]; E_ = ev(o.arm, o.leg); CH_ = [4, 5, 6, 1, 7][:E_.shape[1]]; m.A[:, CH_] = E_; T = np.asarray(m.T); K = np.sort(kd[T], 1); mix_ = np.nonzero(K[:, 0] != K[:, 2])[0]
+    def dup(T2, vs, A2): G = m.G; c.mesh = Mesh(np.concatenate([m.P, m.P[vs]]), T2, np.concatenate([m.N, m.N[vs]]), np.concatenate([m.R, m.R[vs]]), np.concatenate([m.A, A2])); c.mesh.G = G; c.wi = np.concatenate([c.wi, c.wi[vs]]); c.ww = np.concatenate([c.ww, c.ww[vs]]); return c.mesh
+    if len(mix_): # the seam runs where the weight of the limb is one half: the triangles are cut there
+        E0, Ea, El = ev(False, False), ev(True, False), ev(False, True); S_ = np.where(o.arm | (o.aw > o.lw), o.aw, o.lw)[row] - .5; kk = np.where(kd > 0, kd, 0); W = unpackw(c.wi, c.ww); base = len(m.P); add = []; tn = []; key = {}
+        def mid(i, j, side): # a new stitch between two, for one of the two sides
+            h = (min(i, j), max(i, j), side)
+            if h not in key: t = float(np.clip(S_[i] / (S_[i] - S_[j]) if abs(S_[i] - S_[j]) > 1e-9 else .5, .02, .98)); key[h] = base + len(add); add.append((i, j, t, side))
+            return key[h]
+        for tri_ in T[mix_]:
+            ks = kd[tri_]; u_, ct = np.unique(ks, return_counts=True)
+            if len(u_) != 2: tn.append(tuple(tri_)); continue
+            lone = u_[np.argmin(ct)]; oth = u_[np.argmax(ct)]; r = int(np.nonzero(ks == lone)[0][0]); a_, b_, d_ = tri_[r], tri_[(r + 1) % 3], tri_[(r + 2) % 3]; x, y = mid(a_, b_, lone), mid(a_, d_, lone); x2, y2 = mid(a_, b_, oth), mid(a_, d_, oth); tn += [(a_, x, y), (x2, b_, d_), (x2, d_, y2)]
+        if add:
+            I_, J_, t_, sd_ = (np.array(q) for q in zip(*add)); t_ = t_[:, None]; L_ = lambda Q: Q[I_] * (1 - t_) + Q[J_] * t_; Fk = np.stack([E0, Ea, El]); FA, FB = Fk[sd_, I_], Fk[sd_, J_]
+            if n is not None: du = FB[:, 1] - FA[:, 1]; nn_ = np.where(sd_ > 0, np.asarray(n(o)).max(), 0); FB[:, 1] -= np.where((nn_ > 0) & (np.abs(du) > nn_ * .5), np.sign(du) * nn_, 0)
+            A2 = L_(m.A); A2[:, CH_] = FA * (1 - t_) + FB * t_; G = m.G; W2 = L_(W); wi2, ww2 = packw(W2, c.wi.shape[1]) if c.wi.shape[1] != 6 else packw(W2); c.mesh = Mesh(np.concatenate([m.P, L_(m.P)]), np.concatenate([np.delete(T, mix_, 0), np.array(tn)]), np.concatenate([m.N, nz(L_(m.N))]), np.concatenate([m.R, L_(m.R)]), np.concatenate([m.A, A2])); c.mesh.G = G; c.wi = np.concatenate([c.wi, wi2]); c.ww = np.concatenate([c.ww, ww2]); m = c.mesh; row = np.r_[row, np.where(t_[:, 0] < .5, row[I_], row[J_])]; side_ = np.r_[np.full(base, -1), sd_]
+        else: side_ = np.full(base, -1)
+    else: side_ = np.full(len(m.P), -1)
+    if n is not None: # the last cell meets the first one
+        T = np.asarray(m.T); N_ = np.asarray(n(o))[row].astype(float); N_ = np.where(side_ == 0, 0, np.where(side_ > 0, np.asarray(n(o)).max() if False else np.where(side_ == 1, na_(n, o, 1), na_(n, o, 2)), N_)); u = m.A[:, 5]; r = u[T].max(1) - u[T].min(1); bad = np.nonzero((r > N_[T].min(1) * .5) & (N_[T].min(1) > 0))[0]; vs = np.unique(T[bad]); vs = vs[u[vs] < 0]; mp = np.arange(len(m.P)); mp[vs] = len(m.P) + np.arange(len(vs)); T2 = T.copy(); T2[bad] = mp[T[bad]]; A2 = m.A[vs].copy(); A2[:, 5] += N_[vs]; m = dup(T2, vs, A2)
     return c
 def suit(a, field, m, arms=1.93, legs=1.97, torso=(-.8, 1.3), neck=(1.06, .05), off=.0035, soft=2, folds=.0016, foldf=1.4, oid=1, hands=False, feet=False, n=None, hem=.0025, cover=True, cut=None, waist=None, **k):
     """a second skin in up to four colours, from the neck to wherever it ends"""
     z = zone(torso=torso, arms=9 if hands else arms + .22 if arms is not None else None, legs=9 if feet else legs + .2 if legs is not None else None, neck=.10 if neck else None, hands=hands, feet=feet)
     c = shell(a, z, off, soft, folds=folds, foldf=foldf, hem=hem, shoe=feet, cover=cover, cut=cut or trim(sl=None if hands else arms, leg=None if feet else legs, neck=neck, waist=waist), **k); paint(c, field, n); return put(a, c, m, oid)
-def suitm(c0, c1=None, c2=None, c3=None, line=.0009, fold=.35, gloss=.22, gpow=16, rim=1., p=(), **k): return mat('suit', c0, c1, c2, c3, p=(line, 0) if not p else p, fold=fold, foldf=10, gloss=gloss, gpow=gpow, rim=rim, **k)
+def suitm(c0, c1=None, c2=None, c3=None, line=.0009, fold=.35, gloss=.22, gpow=16, rim=1., p=(), pipe=None, pipe2=None, scales=None, **k):
+    """pipe = (distance from the border in metres, half width, which colour): a cord. scales = (half width of the line, metres per scale, 1 if on the second colour)"""
+    if not p: p = (line, 3 if scales else 0, *(pipe or (0, 0, 0)), *(pipe2 or (0, 0, 0)), *(scales or (0, 0, 0)))
+    return mat('suit', c0, c1, c2, c3, p=p, fold=fold, foldf=10, gloss=gloss, gpow=gpow, rim=rim, **k)
 
 # ---------------------------------------------------------------- the head
 def hcut(f): return lambda x, s: f((x - H0) * 1000) / 1000
@@ -82,7 +103,7 @@ def _wrapmap(rows=88, nth=112):
 from scipy.spatial import Delaunay
 fine_n = normals(f4(MAP), i4(FT_)); _nk = fine(zone(neck=.13)); _nk = np.maximum(_nk, fine((_X[:, 1] < H0[1] - .07) & (_X[:, 1] > H0[1] - .19) & (ARMW < .02)))
 class Wrap: pass
-def headwrap(a, off=.0045, low=None, soft=3, nose=.5, m=None, oid=40, rows=88, nth=112, swell=None, hem=.0022, flat_=0, rigid_=None, keep=None, hide=True):
+def headwrap(a, off=.0045, low=None, soft=3, nose=.5, m=None, oid=40, rows=88, nth=112, swell=None, hem=.0022, flat_=0, rigid_=None, keep=None, hide=True, shape=None):
     """cloth pulled over a whole head. low(theta) = where it ends, in map millimetres (theta 0 in front); swell(map mm) = extra millimetres outwards (a helmet)"""
     R, g, Y, look_ = _wrapmap(rows, nth); h, k = headframe(a); low = low or (lambda t: -106 + 26 * (1 - np.cos(t)) / 2); lv = low(g); rl = np.array([np.interp(lv[j], Y[::-1, j, 1][np.argsort(Y[::-1, j, 1])], R[::-1][np.argsort(Y[::-1, j, 1])]) for j in range(nth)]); t = np.linspace(0, 1, rows) ** .92; q = 1.6 + (rl[None] - 1.6) * t[:, None]; q = np.stack([q * np.sin(g), q * np.cos(g)], 2).reshape(-1, 2); i_, b_ = look_(q); M_ = (MAP[i_] * b_[:, :, None]).sum(1); X = (a.X[i_] * b_[:, :, None]).sum(1).reshape(rows, nth, 3); Mg = M_.reshape(rows, nth, 3)
     def blur(Z, n, w=.5):
@@ -90,6 +111,7 @@ def headwrap(a, off=.0045, low=None, soft=3, nose=.5, m=None, oid=40, rows=88, n
         return Z
     x, y, z = np.abs(Mg[..., 0]), Mg[..., 1], Mg[..., 2]; fr = ss(6, 30, z); ov = lambda cx, cy, rx, ry: (fr * ss(1., .55, np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2)))[..., None]; X = blur(X, 3); X = blur(X, 260, .9 * ov(0, -30, 50, 34)); X = blur(X, 200, .9 * ov(31, 38, 36, 28)); ears = (ss(48, 58, x) * ss(-70, -52, y) * ss(84, 66, y) * ss(-84, -60, z) * ss(62, 40, z))[..., None]; X = blur(X, 90, .9 * ears); X = blur(X, 60 * nose, .8 * ov(0, 2, 30, 40)); X = blur(X, soft)
     if flat_: X = blur(X, flat_, .8)
+    if shape is not None: X = shape(X, Mg, h, k, off)
     T = np.asarray(grid(X, closed_v=True).T); N = normals(f4(X.reshape(-1, 3)), i4(T)); s_ = 1 if ((X.reshape(-1, 3) - h) * N).sum() > 0 else -1; N = N * s_; T = T if s_ > 0 else T[:, ::-1]; Nn = nz(blur(N.reshape(rows, nth, 3), 6)).reshape(-1, 3); P_ = X.reshape(-1, 3) + Nn * (off * k + (0 if swell is None else swell(Mg.reshape(-1, 3)) * k / 1000)[..., None] if swell is not None else off * k)
     n = len(P_); last = np.arange(n - nth, n); hm = [P_[last] - Nn[last] * hem * .4 + [0, -hem * .5, 0], P_[last] - Nn[last] * hem * 2.2]; top_ = P_[:nth].mean(0) + [0, .0002, 0]; V = np.vstack([P_, *hm, top_]); j = np.arange(nth); jn = (j + 1) % nth; T2 = [T]
     for a_, b in ((n - nth, n), (n, n + nth)): T2 += [np.stack([a_ + j, a_ + jn, b + j], 1), np.stack([a_ + jn, b + jn, b + j], 1)]
@@ -121,7 +143,7 @@ def headshell(a, field=None, off=.004, soft=8, ears=1., face=0., m=None, oid=40,
     c.f = f; return put(a, c, m, oid) if m is not None else c
 def rimtube(a, c, r=.003, m=None, oid=41, pick=None, bone=None, up=0.):
     """a cord along the free edges of a piece"""
-    for l in c.loops:
+    for l in getattr(c, 'edges', c.loops):
         if len(l) < 12 or (pick and not pick(c.Xn[l])): continue
         P_ = c.mesh.P[l] + c.mesh.N[l] * up
         for _ in range(5): P_ = P_ * .5 + (np.roll(P_, 1, 0) + np.roll(P_, -1, 0)) * .25
@@ -144,15 +166,19 @@ def _loop(p, n):
     for i in range(m):
         a, b, c, d = p[i - 1], p[i], p[(i + 1) % m], p[(i + 2) % m]; t = np.linspace(0, 1, n, endpoint=False)[:, None]; r.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3))
     return np.concatenate(r)
-def lens(a, c, pts, m, rim=None, rimw=2.4, off=1.2, squeeze=.5, oid=44, smooth_=4, flat_=0.):
+def lens(a, c, pts, m, rim=None, rimw=2.4, off=1.2, squeeze=.5, oid=44, smooth_=4, flat_=0., rimpts=None):
     """the eyes of a mask: they squint and widen with the face underneath. pts: the left eye (x > 0) in map millimetres"""
-    h, k = headframe(a); z = depth_of(a, c.mesh.P, s=7.); LV = np.linspace(-1, 1, 7); base = np.asarray(pts, float); cy = base[:, 1].mean(); inn = base[:, 0].min(); B = []
+    h, k = headframe(a); z = depth_of(a, c.mesh.P, s=7.); from scipy.interpolate import LinearNDInterpolator as LI; Vm, Nm = (c.mesh.P[:c.nv] - h) / k * 1000, c.mesh.N[:c.nv]; fv = (Nm[:, 2] > .12) & (Vm[:, 2] > 5); si = LI(Vm[fv][:, :2] + np.random.default_rng(1).normal(0, 1e-4, (fv.sum(), 2)), np.c_[Vm[fv][:, 2], Nm[fv]])
+    def onto(p2, u): q = si(p2); b_ = np.isnan(q[:, 0]); q[b_, 0] = z(p2[b_]); q[b_, 1:] = [0, 0, 1]; n_ = nz(q[:, 1:]); return np.c_[p2, q[:, 0]] + n_ * u
+    LV = np.linspace(-1, 1, 7); base = np.asarray(pts, float); cy = base[:, 1].mean(); cxm = base[:, 0].mean(); inn = base[:, 0].min(); B = []
     for e in LV:
-        q = base.copy(); up = q[:, 1] > cy; q[:, 1] = cy + (q[:, 1] - cy) * np.where(up, 1 - squeeze * max(0, e) + .18 * max(0, -e), 1 - squeeze * .55 * max(0, e) + .16 * max(0, -e)); q[:, 1] -= up * np.clip(1 - (q[:, 0] - inn) / 26, 0, 1) * 3.2 * max(0, e); q[:, 0] = np.mean(q[:, 0]) + (q[:, 0] - np.mean(q[:, 0])) * (1 + .05 * max(0, -e)); L_ = _loop(q, smooth_) if smooth_ else q; row = []
+        def warp(q0, e=e):
+            q = q0.copy(); up = q[:, 1] > cy; q[:, 1] = cy + (q[:, 1] - cy) * np.where(up, 1 - squeeze * max(0, e) + .18 * max(0, -e), 1 - squeeze * .55 * max(0, e) + .16 * max(0, -e)); q[:, 1] -= up * np.clip(1 - (q[:, 0] - inn) / 26, 0, 1) * 3.2 * max(0, e); q[:, 0] = cxm + (q[:, 0] - cxm) * (1 + .05 * max(0, -e)); return q
+        q = warp(base); RQ = None if rimpts is None else _loop(warp(np.asarray(rimpts, float)), smooth_); L_ = _loop(q, smooth_) if smooth_ else q; row = []
         for w, mt, o, u in ((rimw, rim, 0, off), (0, m, 1, off + .9)):
             if mt is None: continue
-            R_ = ring_out(L_, w) if w else L_; p, f, zz = sheet_of(lambda x, R_=R_: poly(x, R_), R_.min(0) - 2, R_.max(0) + 2, lambda x: z(x) * (1 - flat_) + flat_ * z(x * 0 + R_.mean(0)) + u, 1.25)
-            for g in (1, -1): P3 = h + np.stack([p[:, 0] * g, p[:, 1], zz], 1) / 1000 * k; full, _ = solid(P3, f if g > 0 else f[:, ::-1], .0012); full.A[:, 2] = 1; wi, ww = near(a, full.P); row.append((Part(full, wi, ww), mt, oid + o + (4 if g < 0 else 0), g))
+            R_ = (RQ if RQ is not None else ring_out(L_, w)) if w else L_; p, f, zz = sheet_of(lambda x, R_=R_: poly(x, R_), R_.min(0) - 2, R_.max(0) + 2, lambda x: z(x) * (1 - flat_) + flat_ * z(x * 0 + R_.mean(0)) + u, 1.25)
+            for g in (1, -1): P3 = h + ((onto(p, u) if not flat_ else np.c_[p, zz]) * [g, 1, 1]) / 1000 * k; full, _ = solid(P3, f if g > 0 else f[:, ::-1], .0012); full.A[:, 2] = 1; wi, ww = near(a, full.P); row.append((Part(full, wi, ww), mt, oid + o + (4 if g < 0 else 0), g))
         B.append(row)
     a.lensmesh = B
     def f(s, pg, M, oid_, flags):

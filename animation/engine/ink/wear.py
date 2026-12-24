@@ -33,7 +33,7 @@ def zone(torso=None, arms=None, legs=None, neck=None, arm0=-9, leg0=-9, hands=Fa
     return s
 def fine(sel): return SUB.linear(sel.astype(float)[:, None])[:, 0]
 TARMF, TLEGF, VTF, ARMF, LEGF = (SUB.linear(x[:, None])[:, 0] for x in (TARM, TLEG, VT, ARMW, LEGW)); XNF = SUB.smooth(_X); SRCF = np.stack([TARMF, TLEGF, VTF, ARMF, LEGF], 1); _zn = _nb.h[BN['neck01'], 2]
-def trim(hem=None, sl=None, leg=None, neck=None, vee=None, open=None, arm0=None, leg0=None, waist=None, hole=None):
+def trim(hem=None, sl=None, leg=None, neck=None, vee=None, open=None, arm0=None, leg0=None, waist=None, hole=None, wide=None):
     """where the scissors go. Heights in v, sleeves and legs in joints; returns metres of cloth left before the edge"""
     def f(x, s):
         ta, tl, v, aw, lw = s.T; d = np.full(len(x), 9.); m = lambda q: np.minimum(d, q); arm, lg = aw > .5, lw > .5; fr = x[:, 2] > _zn - .035
@@ -46,6 +46,7 @@ def trim(hem=None, sl=None, leg=None, neck=None, vee=None, open=None, arm0=None,
         if neck is not None: vb, dr = neck; t = np.clip((x[:, 2] - _zn + .03) / .085, 0, 1); d = m(np.where(np.abs(x[:, 0]) < .16, (vb - dr * t * t * (3 - 2 * t) - v) * .571, 9))
         if vee is not None: v0, wd = vee; d = m(np.where(fr & ~arm, np.maximum(np.abs(x[:, 0]) - wd * np.clip((v - v0) / (.95 - v0), 0, 1.3), (v0 - v) * .571), 9))
         if hole is not None: r_, dz, dr = hole; d = m(np.where((v > .62) & (aw < .9), np.hypot(x[:, 0], np.where(x[:, 2] > _zn, (x[:, 2] - _zn) * .55 + np.minimum(0, (x[:, 1] - _y1 + dr)) * -1.0 * 0, (x[:, 2] - _zn) * 1.)) - r_ + np.where(x[:, 2] > _zn, np.clip((dr - (_y1 - x[:, 1])) * -.9, 0, 9), 0), 9))
+        if wide is not None: d = m(wide + .016 * np.clip((v - .80) / .2, 0, 1) - np.abs(x[:, 0])) # a sleeveless edge, straight down from the shoulder
         if open is not None: d = m(np.where(fr & ~arm, np.abs(x[:, 0]) - np.interp(v, [0, .5, .95], open), 9))
         return d
     return f
@@ -68,20 +69,40 @@ def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cove
     if sub: S = Sub(q, len(vi)); Xn = S.smooth(_X[vi]); X = S.smooth(X); W = S.linear(W); fl, bend = (S.linear(x[:, None])[:, 0] for x in (fl, bend)); q = S.Q; src = S.linear(np.stack([ta, tl, VT[vi], aw, lw], 1))
     else: src = np.stack([ta, tl, VT[vi], aw, lw], 1)
     if cut is not None and sub:
-        dd = cut(Xn, src); ok = dd > 1e-5; q2 = q[ok[q].all(1)]; use = np.zeros(len(X), bool); use[q2] = True; e = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]], q[:, [0, 2]], q[:, [1, 3]]]); e = np.concatenate([e, e[:, ::-1]]); e = e[use[e[:, 0]] & ~ok[e[:, 1]]]; dr = (dd[e[:, 0]] - dd[e[:, 1]]) / np.maximum(1e-6, np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1)); o_ = np.argsort(dr); e = e[o_]; best = np.full(len(X), -1); best[e[:, 0]] = np.arange(len(e)); p = np.nonzero(best >= 0)[0]; n_ = e[best[p], 1]; k = np.clip(dd[p] / (dd[p] - dd[n_]), 0, 1)[:, None]; X = X.copy(); X[p] += (X[n_] - X[p]) * k; Xn[p] += (Xn[n_] - Xn[p]) * k; src[p] += (src[n_] - src[p]) * k; W[p] += (W[n_] - W[p]) * k; fl[p] += (fl[n_] - fl[p]) * k[:, 0]; v_ = np.nonzero(use)[0]; mp2 = np.full(len(X), -1); mp2[v_] = np.arange(len(v_)); X, W, fl, bend, src, Xn, q = X[v_], W[v_], fl[v_], bend[v_], src[v_], Xn[v_], mp2[q2]
+        dd = cut(Xn, src); ok = dd > 1e-5; q2 = q[ok[q].all(1)]; use = np.zeros(len(X), bool); use[q2] = True; e = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]], q[:, [0, 2]], q[:, [1, 3]]]); e = np.concatenate([e, e[:, ::-1]]); e = e[use[e[:, 0]] & ~ok[e[:, 1]]]; dr = (dd[e[:, 0]] - dd[e[:, 1]]) / np.maximum(1e-6, np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1)); o_ = np.argsort(dr); e = e[o_]; best = np.full(len(X), -1); best[e[:, 0]] = np.arange(len(e)); p = np.nonzero(best >= 0)[0]; n_ = e[best[p], 1]; k = np.clip(dd[p] / (dd[p] - dd[n_]), 0, 1)[:, None]; X0 = X; X = X.copy(); X[p] += (X[n_] - X[p]) * k; Xn[p] += (Xn[n_] - Xn[p]) * k; src[p] += (src[n_] - src[p]) * k; W[p] += (W[n_] - W[p]) * k; fl[p] += (fl[n_] - fl[p]) * k[:, 0]; q2 = crumbs(q2, X0, X); use = np.zeros(len(X), bool); use[q2] = True; v_ = np.nonzero(use)[0]; mp2 = np.full(len(X), -1); mp2[v_] = np.arange(len(v_)); X, W, fl, bend, src, Xn, q = X[v_], W[v_], fl[v_], bend[v_], src[v_], Xn[v_], mp2[q2]
         for l in loops(q):
             if len(l) > 9:
                 for _ in range(4): X[l] = X[l] * .5 + (X[np.roll(l, 1)] + X[np.roll(l, -1)]) * .25
+        edge = np.maximum(0, dd[v_])
+    if sub: fl = laplace(fl[:, None], tri2(q), 14, .6)[:, 0]
     T = i4(tri2(q)); N = normals(f4(X), T)
     if folds: n = ridged(X, fl, foldf, seed); X = X + N * (n * bend * folds)[:, None]; N = normals(f4(X), T)
+    if cut is not None and sub and off is not None: # near an edge the skin is still there: the cloth must stay over it
+        _ = near(a, X[:1]) if not hasattr(a, 'kd') else 0; m = np.nonzero(edge < .06)[0]; d_, i_ = a.kd.query(X[m]); e = ((X[m] - a.X[i_]) * a.N[i_]).sum(1); lo = np.minimum(.0042, .75 * (np.mean(o) if np.ndim(o) else o)); up = np.maximum(0, lo - e) * (d_ < .03); dv = np.zeros_like(X); dv[m] = a.N[i_] * up[:, None]; dv = 1.4 * laplace(dv, T, 5, .5) if up.any() else dv; X = X + dv; N = normals(f4(X), T)
     nv = len(X); A = np.zeros((nv, 8), 'f4'); A[:, 0] = fl; A[:, 4:7] = 1; A[:, 7] = bend; lp = loops(q)
-    if hem: # the thickness of the cloth, turned inwards
+    if hem: # the thickness of the cloth, turned inwards: a band of its own, facing out of the edge
         Xs, Ws, As, Ns, Ts = [X], [W], [A], [N], [T]; c = nv
-        for l in lp: Xs.append(X[l] - N[l] * (hem + .004)); Ws.append(W[l]); As.append(A[l] * [1, 1, 1, 1, .55, .55, .6, 1]); Ns.append(-N[l]); k = len(l); i = np.arange(k); j = (i + 1) % k; Ts.append(np.concatenate([np.stack([l[i], c + i, l[j]], 1), np.stack([l[j], c + i, c + j], 1)])[:, ::-1]); c += k
+        for l in lp:
+            k = len(l); i = np.arange(k); j = (i + 1) % k; t = nz(np.roll(X[l], -1, 0) - np.roll(X[l], 1, 0)); o = nz(np.cross(t, N[l]))
+            for _ in range(3): o = nz(o * .5 + (np.roll(o, 1, 0) + np.roll(o, -1, 0)) * .25)
+            dp = np.full(k, hem + .004)
+            if hasattr(a, 'kd'): d_, i_ = a.kd.query(X[l]); e = ((X[l] - a.X[i_]) * a.N[i_]).sum(1); dp = np.where((e > 0) & (e < .017) & (d_ < .025), np.maximum(dp, e + .003), dp)
+            for _ in range(4): dp = dp * .5 + (np.roll(dp, 1) + np.roll(dp, -1)) * .25
+            nb = N[l].astype(float)
+            for _ in range(10): nb = nz(nb * .5 + (np.roll(nb, 1, 0) + np.roll(nb, -1, 0)) * .25)
+            Y = X[l] - nb * dp[:, None]; Xs += [X[l], Y]; Ws += [W[l], W[l]]; As += [A[l], A[l] * [1, 1, 1, 1, .8, .8, .8, 1]]; Ns += [o, o]; f = np.concatenate([np.stack([c + i, c + k + i, c + j], 1), np.stack([c + j, c + k + i, c + k + j], 1)]); V_ = np.concatenate([X[l], Y]); g = np.cross(V_[f[:, 1] - c] - V_[f[:, 0] - c], V_[f[:, 2] - c] - V_[f[:, 0] - c]); q_ = (g * np.concatenate([o, o])).sum(); Ts.append(f if q_ > 0 else f[:, ::-1]); c += 2 * k
         X, W, A, N, T = np.concatenate(Xs), np.concatenate(Ws), np.concatenate(As), np.concatenate(Ns), np.concatenate(Ts)
-    A[:, 2] = ss(.05, .8, ao(X, N, T, 64, 512, .004)); r = Cut(); r.mesh = Mesh(X, T, N, X, A); r.wi, r.ww = packw(W); r.src = src; r.Xn = Xn if sub else _X[vi]; r.nv = nv; r.loops = lp; r.sel = sel; r.bend = bend
+    A[:, 2] = ss(.05, .8, ao(X, N, T, 64, 512, .004)); r = Cut(); r.mesh = Mesh(X, T, N, X, A); r.wi, r.ww = packw(W); r.src = src; r.Xn = Xn if sub else _X[vi]; r.nv = nv; r.edges = lp; r.loops = [l for l in lp for _ in range(2 if hem else 1)]; r.sel = sel; r.bend = bend
     if cover: a.hide |= (fine(inner(sel)) > .5) & (True if cut is None else cut(XNF, SRCF) > .036)
     return r
+def crumbs(q, X0, X):
+    """take away the patches that the cut has turned over or squeezed to nothing, and those that hang by one side"""
+    dg = lambda Y: np.cross(Y[q[:, 2]] - Y[q[:, 0]], Y[q[:, 3]] - Y[q[:, 1]]); a, b = dg(X0), dg(X); la, lb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1); q = q[((a * b).sum(1) > .35 * la * lb) & (lb > .06 * la)]
+    for _ in range(4):
+        e = np.sort(np.stack([q, np.roll(q, -1, 1)], 2).reshape(-1, 2), 1); _, inv, c = np.unique(e, axis=0, return_inverse=True, return_counts=True); nb = (c[inv.ravel()].reshape(-1, 4) == 1).sum(1)
+        if not (nb >= 3).any(): break
+        q = q[nb < 3]
+    return q
 def inner(sel, n=1):
     s = sel.copy(); e = np.concatenate([SKQ[:, [0, 1]], SKQ[:, [1, 2]], SKQ[:, [2, 3]], SKQ[:, [3, 0]]])
     for _ in range(n): bad = np.zeros(len(s), bool); m = s[e[:, 0]] != s[e[:, 1]]; bad[e[m].ravel()] = True; s = s & ~bad

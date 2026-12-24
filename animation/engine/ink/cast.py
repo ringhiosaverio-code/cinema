@@ -85,6 +85,7 @@ def tony(v=''):
     return a
 def sack(a, up=False, oid=26):
     """a potato sack over the head; rolled up it becomes a cap"""
+    if not up: a.parts = [q for q in a.parts if q[1][0] != KIND['hair']]; a.blind = True; a.brow = []; a.lines = dict(crease=0, wing=0, nostril=0, under=0) # hair and beard stay under the cloth
     h, k = headframe(a); y0, y1 = (62, 176) if up else (-112, 172); n = 48; prof = []
     for i, t in enumerate(np.linspace(0, 1, 17)): y = y0 + (y1 - y0) * t; r = (92 if up else 98) * np.clip(1 - max(0, (y - 70) / 108) ** 2.6, 0, 1) ** .5 * (1 if y > -70 else .80 + .2 * (y + 112) / 42); prof.append((max(2, r), y))
     g = np.linspace(0, 2 * np.pi, n, endpoint=False); X = np.zeros((17, n, 3))
@@ -155,7 +156,7 @@ def sue(v=''):
 def ben(v=''):
     crack = 1. if v == 'crepa' else 0.
     a = Actor('ben', dict(sex=1, age=.55, muscle=1., weight=1., height=.66, ideal=.4, head=.98, hands=1.22, scale=1.0, shoulders=.075, morphs=mf('head-square .9 chin-width .9 chin-prominent .5 measure-neck-circ 1. nose-scale-vert -.5 nose-scale-horiz .6 eyebrows-trans-down .6 upperarm-muscle .8 lowerarm-muscle 1. upperarm-scale-horiz .5 lowerarm-scale-horiz .7 lowerarm-scale-depth .7 upperleg-scale-horiz .3 hand-fingers-diameter .9')), skin='#33363f', eyes='#6f8fb0', hair=None, brow=0, soft=.05, scalp=False, blush=0, lines=dict(crease=0, wing=0, nostril=0, under=0), lidw=1.4)
-    a.rockskin = lambda P_: mat('rock', '#3a3e4b', '#22242e', '#d9722c', '#a34a1c', p=(crack, 0, 0, 0, .028), scale=17, line=1.5, black=.12, rim=1.6, gloss=.35, gpow=16); a.skin = a.rockskin(None); a.crack = crack; a.eyec = hexc('#5b8fd0' if crack else '#4a4f5c')
+    a.rockskin = lambda P_: mat('rock', '#3a3e4b', '#22242e', '#d9722c', '#a34a1c', p=(crack, 0, 0, 0, .028), scale=17, line=1.5, black=.12, rim=1.6, gloss=.35, gpow=16); zc = MAP - np.array([43, 17, 78]); zc = np.where(MAP[:, 2] > 30, np.linalg.norm(zc, axis=1), 1e6); zc = a.X[int(np.argmin(zc))]; a.rockskin = lambda P_: mat('rock', '#3a3e4b', '#22242e', '#e07a2e', '#a8481a', p=(crack, *zc, .026), scale=17, line=1.5, black=.12, rim=1.6, gloss=.35, gpow=16); a.skin = a.rockskin(None); a.crack = crack; a.eyec = hexc('#5b8fd0' if crack else '#4a4f5c')
     a.lines = dict(crease=0, wing=0, nostril=0, under=0); a.masked = True
     dk = LEATHER('#4a3a30', '#2a201c'); pants(a, cloth('#23262f', '#12141b', fold=.7), .28, 1.08, .016, .008); belt(a, .24, dk, .052, .014, .018, oid=9, buckle=(.062, .058, FE('#7c838c'))); strap(a, [(-.17, .95), (-.03, .62), (.13, .30)], dk, .038, .009, .010, oid=11); strap(a, [(-.17, .95), (.0, .62), (.14, .30)], dk, .038, .009, .010, side=-1, oid=11); return a
 
@@ -166,7 +167,7 @@ def johnny(v=''):
     if v == 'fuoco': return flameon(a)
     m = cloth('#4a5f86', '#2b3658', fold=.7); top(a, m, -.05, .42, .007, .004, neck=(1.03, .08)); pants(a, m, .3, 2.02, .008, .005); shoes(a, LEATHER('#2a2f42'), .006); belt(a, .27, LEATHER('#2a2f42'), .014, .004, .010, oid=9); anatomy(a, .7, front=False, back=False); return a
 def flameon(a):
-    a.skin = mat('fire', '#fff6d8', '#ffc83d', '#f2761b', '#7a1c0c', p=(0, 9., .5, .8), line=0, glow=.9); a.fire = True; a.eyec = hexc('#fffbe8'); a.browc = hexc('#7a1c0c'); a.lines = dict(crease=.8, wing=.8, nostril=.8, under=.6); return a
+    a.skin = mat('fire', '#fff2c4', '#ffc23a', '#f0701a', '#8a1c0c', p=(1., .35, .5, .8), line=0, glow=.4); a.fire = True; a.eyec = hexc('#fffbe8'); a.browc = hexc('#7a1c0c'); a.lines = dict(crease=.8, wing=.8, nostril=.8, under=.6); return a
 
 # ================================================================ the ones nobody watches
 @role
@@ -244,7 +245,7 @@ def dress(a, c, c1=None, L=.86, sl=1.9, apr=None, neck=(1.03, .12), belt_=None, 
     return d
 def suit(a, c, c1=None, shirt='#d9d2c6', trousers=None, L=.30, sl=1.92, wide=.05):
     """an old jacket over a shirt"""
-    top(a, cloth(shirt, fold=.4), .1, .3, .006, 0, oid=2, neck=(1.05, .09)); j = top(a, cloth(c, c1, fold=1.), .0, sl, .022, .010, oid=3, open=(wide * .5, wide, wide * .8), soft=9, joints=1.2); pants(a, cloth(trousers or c, c1, fold=1.), .30, 2.03, .013, .010); collar(a, cloth(shirt), .026, .036, 12, .018, off=.010); a.sheets = [skirt(a, cloth(c, c1, fold=0), None, v=.16, L=L, arc=(14, 346), nv=44, nu=8, flare=1.12, off=.022, oid=10, pleats=4, depth=.004)]; return j
+    top(a, cloth(shirt, fold=.4), .1, .3, .006, 0, oid=2, neck=(1.05, .09)); j = top(a, cloth(c, c1, fold=1.), .0, sl, .022, .010, oid=3, open=(wide * .5, wide, wide * .8), soft=9, joints=1.2); pants(a, cloth(trousers or c, c1, fold=1.), .30, 2.03, .013, .010); collar(a, cloth(shirt), .026, .036, 12, .018, off=.010); tails(a, cloth(c, c1, fold=0), v=.10, L=L - .05, off=.0225, arc=12); return j
 
 # ================================================================ the others with a name, or without
 @role
@@ -378,4 +379,4 @@ def cast(name):
         if name not in _made: a = folk(name); a.finish(); a.sheets = getattr(a, 'sheets', []); a.role = name; _made[name] = a
         return _made[name]
     return _cast0(name)
-from . import saga  # everybody who arrives after the first episode
+from . import saga, xmen, forze  # everybody who arrives after the first episode

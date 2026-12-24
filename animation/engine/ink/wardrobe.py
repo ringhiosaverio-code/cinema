@@ -13,13 +13,18 @@ def cape(a, m, inner, w=1., L=1.32, nu=30, nv=66, spread=150, flare=1.5, pleats=
         d = np.array([np.sin(f), 0, np.cos(f)]); q0 = np.array(r0) * s * w; q1 = np.array([sh * 1.06 * w, .185 * s]); run = np.hypot(d[0] * (q1[0] - q0[0]), d[2] * (q1[1] - q0[1])) * 1.08
         for i, u in enumerate(t):
             l = u * L_; q = min(1, l / run); e = np.sin(q * 1.5708) ** .9; r = q0 + (q1 - q0) * e; dn = max(0, l - run); y = c[1] - .10 * s * q ** 2 - dn; fl = 1 + (flare - 1) * (dn / L_) ** 1.05; wv = depth * s * np.cos(ph[j]) * (.12 + .88 * min(1, dn / (.5 * L_))) * (q > .3); X[i, j] = [d[0] * (r[0] * fl + wv), y, c[2] + d[2] * (r[1] * fl * (1 + .25 * dn / L_) + wv)]
+    near(a, X[0, :1]); top_ = np.nonzero(t * L_ < .34 * s)[0]; lift = kw.get('thick', .012) + .008
+    for _ in range(3): # the yoke lies on the shoulders, never inside them
+        Y = X[top_]; d_, i_ = a.kd.query(Y.reshape(-1, 3)); e = ((Y.reshape(-1, 3) - a.X[i_]) * a.N[i_]).sum(1); D_ = (a.N[i_] * (np.maximum(0, lift - e) * (d_ < .09))[:, None]).reshape(Y.shape)
+        for _ in range(2): D_[:, 1:-1] = D_[:, 1:-1] * .5 + (D_[:, 2:] + D_[:, :-2]) * .25; D_[1:-1] = D_[1:-1] * .5 + (D_[2:] + D_[:-2]) * .25
+        X[top_] = Y + D_ * 1.1
     pin = np.zeros((nu, nv)); pin[:pinrows] = 1; pin[pinrows] = .5; wi, ww = near(a, X.reshape(-1, 3), 6); return Sheet(X, pin, wi, ww, mat=m, inner=inner, oid=oid, **{**dict(fat=1.06, bend=.45), **kw})
-def skirt(a, m, inner=None, v=.12, L=.85, nu=16, nv=48, flare=1.5, off=.012, arc=None, oid=9, src=None, pleats=11, depth=.016, **kw):
+def skirt(a, m, inner=None, v=.12, L=.85, nu=16, nv=48, flare=1.5, off=.012, arc=None, oid=9, src=None, pleats=11, depth=.016, bulge=.035, **kw):
     """hangs from the hips; arc=(from, to) degrees for a panel, 0 is front"""
     P_, d = ring(a, v=v, off=off, src=src, n=96); th = np.arctan2(d[:, 0], d[:, 2]); g = np.radians(np.linspace(*(arc or (-180, 180)), nv, endpoint=arc is not None)); X = np.zeros((nu, nv, 3)); c = np.array([P_[:, 0].mean(), 0, P_[:, 2].mean()]); s = a.b.height / 1.75; hipw = a.b.h[BN['upperleg01.L'], 0] + .085 * s
     for j, f in enumerate(g):
         i = int(np.argmin(np.abs((th - f + np.pi) % (2 * np.pi) - np.pi))); p = P_[i]; q = p - c; q[1] = 0; r = np.linalg.norm(q); wv = np.cos(j / nv * pleats * 2 * np.pi)
-        for u in range(nu): t = u / (nu - 1); e = 1 + (flare - 1) * t + wv * depth * s * (.15 + .85 * t) / r; X[u, j] = [c[0] + d[i][0] * max(r * e, 0) + d[i][0] * .035 * s * np.sin(min(1, t * 5) * 1.57), p[1] - t * L * s, c[2] + d[i][2] * r * e + d[i][2] * .035 * s * np.sin(min(1, t * 5) * 1.57)]
+        for u in range(nu): t = u / (nu - 1); e = 1 + (flare - 1) * t + wv * depth * s * (.15 + .85 * t) / r; X[u, j] = [c[0] + d[i][0] * max(r * e, 0) + d[i][0] * bulge * s * np.sin(min(1, t * 5) * 1.57), p[1] - t * L * s, c[2] + d[i][2] * r * e + d[i][2] * bulge * s * np.sin(min(1, t * 5) * 1.57)]
     pin = np.zeros((nu, nv)); pin[0] = 1; wi, ww = near(a, X.reshape(-1, 3), 6); return Sheet(X, pin, wi, ww, closed=arc is None, mat=m, inner=inner, oid=oid, **kw)
 
 
@@ -28,6 +33,17 @@ def notch(sel, x=.03, v0=.5, v1=9., back=False):
     b = _X[:, 2] < _midz if back else _X[:, 2] > _midz; return sel & ~((np.abs(_X[:, 0]) < (x if np.isscalar(x) else np.interp(VT, [v0, v1], x))) & b & (VT > v0) & (VT < v1) & (ARMW < .5))
 from .wear import _X, _nb
 _midz = _nb.h[BN['spine03'], 2] - .01
+def tails(a, m, inner=None, v=.10, L=.22, off=.022, arc=14, oid=3, flare=.012, nu=9, nv=72, up=.012):
+    """the bottom of a jacket: it goes round the hips as one piece and follows them, without a seam"""
+    from scipy.spatial import ConvexHull
+    k = a.b.height / 1.75; P0, d0 = ring(a, v=v, off=0, n=96); y0 = P0[:, 1].mean(); body = a.X[(np.abs(a.X[:, 0]) < .27 * k * max(1, abs(a.b.h[BN['upperleg01.L'], 0]) / .11)) & (a.X[:, 1] < y0 + .05) & (a.X[:, 1] > y0 - L * k - .06)]; g = np.radians(np.linspace(arc, 360 - arc, nv)); D = np.stack([np.sin(g), np.cos(g)], 1); c = np.array([0, P0[:, 2].mean()]); R = np.zeros((nu, nv)); ys = y0 + up * k - np.linspace(0, 1, nu) * (L + up) * k
+    for i, y in enumerate(ys):
+        q = body[np.abs(body[:, 1] - y) < .016][:, [0, 2]] - c; h = q[ConvexHull(q).vertices]; e = np.roll(h, -1, 0) - h; n = np.stack([e[:, 1], -e[:, 0]], 1); n = n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; w = (n * h).sum(1); s_ = np.sign(w); n, w = n * s_[:, None], w * s_; t = w[None] / np.maximum(D @ n.T, 1e-6); t[D @ n.T <= 1e-6] = 9; R[i] = t.min(1)
+    R = np.maximum.accumulate(R, 0) * .75 + R * .25
+    for _ in range(3): R[:, 1:-1] = R[:, 1:-1] * .5 + (R[:, 2:] + R[:, :-2]) * .25; R[1:-1] = R[1:-1] * .5 + (R[2:] + R[:-2]) * .25
+    t = np.linspace(0, 1, nu)[:, None]; R = R + (off + .0012) * k + flare * k * t; X = np.stack([c[0] + D[None, :, 0] * R, np.repeat(ys[:, None], nv, 1), c[1] + D[None, :, 1] * R], 2); g0 = grid(X); S_ = Sub(g0.q, len(g0.P)); Y = S_.smooth(X.reshape(-1, 3)); Q = S_.Q; N_ = normals(f4(Y), i4(tri2(Q))); Q = Q if (N_ * (Y - [c[0], 0, c[1]]))[:, [0, 2]].sum() > 0 else Q[:, ::-1]; full, _ = solid(Y, Q, .0030); full.A[:, 0] = f4(full.P[:, 1]); full.A[:, 7] = 0; full.A[:, 2] = 1; a.add(full, *near(a, full.P, 10), m, oid)
+    if inner is not None: b = solid(Y - normals(f4(Y), i4(tri2(Q))) * .0045, Q, .0010)[0]; b.A[:, 2] = .35; a.add(b, *near(a, b.P, 10), inner, oid + 40)
+    return full
 def top(a, m, hem=-.06, sl=1.93, off=.010, fold=.006, neck=(1.05, .10), soft=6, oid=1, open=None, vee=None, foldf=1., band=None, **k):
     """anything worn on the trunk. neck=(height behind, how much lower in front); vee=(bottom, half width); open=(half widths at hip, chest, neck)"""
     z = zone(torso=(hem - .12, 1.3), arms=min(sl + .22, 2.4), neck=.10); c = put(a, shell(a, z, off, soft, folds=fold, foldf=foldf, cut=trim(hem=hem, sl=sl, neck=neck, vee=vee, open=open), **k), m, oid)

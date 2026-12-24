@@ -54,11 +54,11 @@ def shade_eyes(a, k=.35):
     """a face seen through a mask: skin in the dark"""
     a.A[:, 4:7] *= np.where((MAP[:, 2] > 20) & (ISHEAD > .5), k, 1)[:, None]; return a
 
-def hood(a, m, inner, up=1., depth=1., oid=7, peak=.0, wide=1., front=78., low=-70., th=.006, folds=1.):
+def hood(a, m, inner, up=1., depth=1., oid=7, peak=.0, wide=1., front=78., low=-70., th=.006, folds=1., sq=1.):
     """a cowl: from the opening round the face to the back of the neck. millimetres on the head map"""
     h, k = headframe(a); nu, nv = 22, 44; ph = np.radians(np.linspace(-62, 242, nv)); s = np.linspace(0, 1, nu); X = np.zeros((nv, nu, 3))
     for i, f in enumerate(ph):
-        c, sn = np.cos(f), np.sin(f); open_ = np.array([86 * wide * c, 34 + (104 * up if sn > 0 else 112) * sn + peak * max(0, sn) ** 8 * 12, front + 26 * max(0, sn) ** 1.5 - 34 * max(0, -sn)]); 
+        c, sn = np.cos(f), np.sin(f); c, sn = (np.sign(c) * abs(c) ** sq, abs(sn) ** sq) if sn > 0 else (c, sn); open_ = np.array([86 * wide * c, 34 + (104 * up if sn > 0 else 112) * sn + peak * max(0, sn) ** 8 * 12, front + 26 * max(0, sn) ** 1.5 - 34 * max(0, -sn)]); 
         for j, t in enumerate(s):
             a_ = t * 1.42; r = max(0, np.cos(min(1.5708, t * 1.5708))) ** .55 if t < 1 else 0.; bulge = 1 + .20 * np.sin(min(1, t * 2.2) * np.pi / 2) * (1 if t < .5 else 1); z_ = open_[2] - (open_[2] + 122 * depth) * np.sin(min(np.pi / 2, a_ * 1.08)); x = open_[0] * r * bulge; y = 36 + (open_[1] - 36) * (r * bulge if sn > 0 else 1 + .22 * t) - 10 * t; f_ = folds * (4.2 * np.sin(f * 7 + t * 4) * t * (1 - t) * 4 + 2.4 * np.sin(f * 15 + 2 + t * 2) * np.sin(t * 3.14)); X[i, j] = [x + c * f_, y + sn * f_, z_]
     X = h + X / 1000 * k; g = grid(X, flip=False); S_ = Sub(g.q, len(g.P)); Y = S_.smooth(X.reshape(-1, 3)); T = i4(tri2(S_.Q)); N = normals(f4(Y), T); 

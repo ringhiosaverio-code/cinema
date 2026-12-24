@@ -27,9 +27,17 @@ def capspos(cp, M):
     o = np.empty((len(cp), 8), 'f4')
     for i, (b0, p0, r0, b1, p1, r1) in enumerate(cp): o[i, :3] = M[b0][:, :3] @ p0 + M[b0][:, 3]; o[i, 3] = r0; o[i, 4:7] = M[b1][:, :3] @ p1 + M[b1][:, 3]; o[i, 7] = r1
     return o
+def unfold(s, X):
+    """a garment that goes round the body never folds back over itself: going along a row, the angle only grows. X: T x n x 3"""
+    Y = X.reshape(len(X), s.nu, s.nv, 3).astype(float); ax = Y[:, :1, :, [0, 2]].mean(2, keepdims=True); m = Y[..., [0, 2]].mean(2, keepdims=True); v = m - ax; d = np.linalg.norm(v, axis=3, keepdims=True); c = np.where(d < .22, ax, m - v / np.maximum(d, 1e-6) * .22); q = Y[..., [0, 2]] - c; r = np.linalg.norm(q, axis=3); th = np.unwrap(np.arctan2(q[..., 0], q[..., 1]), axis=2); sg = np.sign((th[..., -1:] - th[..., :1])); t = th * sg; up = np.maximum.accumulate(t, 2); dn = np.minimum.accumulate(t[..., ::-1], 2)[..., ::-1]; t2 = (up + dn) / 2; bad = np.abs(t2 - t).max(2, keepdims=True) > .01
+    if not bad.any(): return X
+    lin = t2[..., :1] + (t2[..., -1:] - t2[..., :1]) * np.linspace(0, 1, s.nv); t2 = t2 * .97 + lin * .03
+    for _ in range(3): t2[..., 1:-1] = t2[..., 1:-1] * .5 + (t2[..., 2:] + t2[..., :-2]) * .25
+    k = np.where(bad, 1., 0.); k = np.maximum(k, np.maximum(np.concatenate([k[:, 1:], k[:, -1:]], 1), np.concatenate([k[:, :1], k[:, :-1]], 1)) * .5); w = (s.w.reshape(s.nu, s.nv)[None] > 0) * k; t = (t + (t2 - t) * w) * sg; Y[..., 0] = c[..., 0] + np.sin(t) * r; Y[..., 2] = c[..., 1] + np.cos(t) * r; return Y.reshape(X.shape).astype(X.dtype)
 def layers(sheets, Xs, gap=.012):
     """an outer garment stays outside the inner ones: vertices that fell in are pushed out. Xs: list of T x n x 3"""
     from scipy.spatial import cKDTree
+    Xs = [unfold(s, X) if getattr(s, 'host', None) is None and s.over else X for s, X in zip(sheets, Xs)]
     for i, s in enumerate(sheets):
         if getattr(s, 'host', None) is not None:
             j = [k for k, u in enumerate(sheets) if u is s.host][0]
@@ -40,6 +48,13 @@ def layers(sheets, Xs, gap=.012):
             u = sheets[j]
             for t in range(len(Xs[i])):
                 A, B = Xs[i][t], Xs[j][t]; N = normals(f4(B), u.Q); d, k = cKDTree(B).query(A, k=4); w = 1 / (d + 1e-3) ** 2; w /= w.sum(1, keepdims=True); n = nz((N[k] * w[:, :, None]).sum(1)); e = ((A - (B[k] * w[:, :, None]).sum(1)) * n).sum(1); near_ = (d[:, 0] < .11) & (e > -.09); f = np.where(near_, np.maximum(0, gap - e), 0) * (s.w > 0); f = f.reshape(s.nu, s.nv); f[1:-1] = np.maximum(f[1:-1], (f[:-2] + f[2:]) * .35); Xs[i][t] = A + n * f.reshape(-1)[:, None]
+    for i, s in enumerate(sheets): # and the inner ones never come out: seen from the axis of the body, they stop short of the cloak
+        if not s.over: continue
+        for j in range(i):
+            u = sheets[j]
+            if getattr(u, 'host', None) is not None: continue
+            for t in range(len(Xs[i])):
+                O_, B = Xs[i][t], Xs[j][t].copy(); c = B[:u.nv].mean(0); po = O_ - c; ro = np.hypot(po[:, 0], po[:, 2]); m = ro > .06; th = np.arctan2(po[m, 0], po[m, 2]); R0 = .25; tr = cKDTree(np.vstack([np.c_[(th + q) * R0, O_[m, 1]] for q in (-2 * np.pi, 0, 2 * np.pi)])); rr = np.tile(ro[m], 3); pb = B - c; rb = np.hypot(pb[:, 0], pb[:, 2]); d, k = tr.query(np.c_[np.arctan2(pb[:, 0], pb[:, 2]) * R0, B[:, 1]], k=5); lim = rr[k].min(1) - gap * 1.6; f = np.where((d[:, 1] < .06) & (rb > lim) & (u.w > 0), np.maximum(lim, .05) / np.maximum(rb, 1e-6), 1.); B[:, 0] = c[0] + pb[:, 0] * f; B[:, 2] = c[2] + pb[:, 2] * f; Xs[j][t] = B
     return Xs
 class Sheet:
     """rest points nu (along the hanging direction) x nv (across), pinned where pin > 0 to the skin they were cut on"""

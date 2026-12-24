@@ -50,7 +50,7 @@ class Actor:
         blind = getattr(s, 'blind', False)
         if face_on and dist < 60 and not (blind and s.masked):
             for k, S in (('l', 'Left'), ('r', 'Right')) if not blind else ():
-                e = s.eyes[k].pose(M); c = e.P.mean(0); r = s.eyer[k]; em = eyemat(k) if eyemat else mat('eye', '#efece6', mul(s.eyec, 1.25), mul(s.eyec, .8), mul(s.eyec, .22), p=(*c, r, *g[k], .40, .40, 1., .10, *up, .45, .55), line=0); pg.draw(e, em, oid=oid, flags=flags)
+                e = s.eyes[k].pose(M); c = e.P.mean(0); r = s.eyer[k]; x_ = getattr(s, 'eyefx', {}); em = eyemat(k) if eyemat else mat('eye', x_.get('sclera', '#efece6'), mul(s.eyec, 1.25), mul(s.eyec, .8), mul(s.eyec, .22), p=(*c, r, *g[k], x_.get('iris', .40), x_.get('pupil', .40), x_.get('spec', 1.), .10, *up, .45, .55), line=0, glow=x_.get('glow', 0)); pg.draw(e, em, oid=oid, flags=flags)
             if u.get('JawDrop', 0) + u.get('lowerLipDown', 0) + u.get('UpperLipUp', 0) + u.get('JawDropStretched', 0) > .08:
                 for pt, mm in s.mouth: pg.draw(pt.pose(M), mm, oid=oid, flags=flags)
             P_ = m.P; ml = lambda w, k=.5, mx=2.4: np.maximum(w, np.minimum(k * px, mx * np.maximum(w, 1e-5)))

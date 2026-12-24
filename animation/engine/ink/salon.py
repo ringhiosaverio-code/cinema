@@ -23,7 +23,7 @@ def part_at(x0=24, sweep=.35, back_=.3):
     return f
 def fall(x0=0., front=1.):
     """long hair, parted at x0: aside and back at the front, then straight down"""
-    def f(m, s): x, y, z = m.T; sd = np.where(x > x0, 1., -1.); top = ss(62, 122, y); fr = ss(12, 52, z) * front; return np.stack([sd * (.85 * top + 1.15 * fr * (1 - .5 * top)) * ss(80, 58, np.abs(x)), -.22 - 1.25 * (1 - top) * (1 - .55 * fr), -.30 - .55 * fr - .25 * top], 1)
+    def f(m, s): x, y, z = m.T; sd = np.where(x > x0, 1., -1.); top = ss(62, 122, y); fr = ss(12, 52, z) * front; thr = ss(-42, -72, y) * ss(-14, 26, z); return np.stack([sd * (.85 * top + 1.15 * fr * (1 - .5 * top)) * ss(80, 58, np.abs(x)) + np.sign(x) * 1.5 * thr, -.22 - 1.25 * (1 - top) * (1 - .55 * fr), -.30 - .55 * fr - .25 * top], 1)
     return f
 def down(fwd=0.):
     def f(m, s): x, y, z = m.T; return np.stack([x * .004, -np.ones(len(x)), np.full(len(x), fwd) + z * .001], 1)
@@ -33,10 +33,10 @@ def toward(q, k=1.):
     def f(m, s): d = nz(q - m); d[:, 1] += 0; return d
     return f
 
-def locks(a, comb, n=260, L=.05, w=.0075, th=.42, mask=None, lift=.45, height=.012, grav=.05, curl=0., freq=2, seg=7, sides=6, col=None, hi=None, cling=.6, tip=1.6, gap=.75, jitter=.25, seed=0, wander=.12, bone='head', oid=1, soft=.55, m=None, back_bone=None, wfun=None, hfun=None, **mk):
+def locks(a, comb, n=260, L=.05, w=.0075, th=.42, mask=None, lift=.45, height=.012, grav=.05, curl=0., freq=2, seg=7, sides=6, col=None, hi=None, cling=.6, tip=1.6, gap=.75, jitter=.25, seed=0, wander=.12, bone='head', oid=1, soft=.55, m=None, back_bone=None, wfun=None, hfun=None, reach=None, **mk):
     """cover part of the head. L, w, height may be functions of the map position"""
     rng = np.random.default_rng(a.seed * 100 + seed); W = HAIRM if mask is None else mask; P_, N, t, B = seeds(a.X, a.hatN, FT_, W, n, rng, gap); mp = (MAP[t] * B[:, :, None]).sum(1); g = lambda v: np.array([v(q) for q in mp]) if callable(v) else np.full(len(P_), float(v)); r = 1 + rng.uniform(-jitter, jitter, len(P_)); LL = g(L) * r; hh = g(height) * (1 + rng.uniform(-.35, .35, len(P_)))
-    C, O = grow(P_, N, field_of(a, comb), LL, a.surf, seg, lift, cling, hh, grav, curl, freq, rng, wander); ms = tubes(C, O, g(w) * (1 + rng.uniform(-.25, .3, len(P_))), th, sides, tip, rid=rng.random(len(P_)), soft=soft); mt = m if m is not None else hairmat(col or a.hairc, hi, **mk); bi = np.full((len(ms.P), 2), BN[bone], 'i4'); bw = np.zeros((len(ms.P), 2), 'f4'); bw[:, 0] = 1
+    reach = (.118 * a.b.height / 1.75 if back_bone == 'spine01' and grav > .5 else None) if reach is None else reach; C, O = grow(P_, N, field_of(a, comb), LL, a.surf, seg, lift, cling, hh, grav, curl, freq, rng, wander, reach=reach); ms = tubes(C, O, g(w) * (1 + rng.uniform(-.25, .3, len(P_))), th, sides, tip, rid=rng.random(len(P_)), soft=soft); mt = m if m is not None else hairmat(col or a.hairc, hi, **mk); bi = np.full((len(ms.P), 2), BN[bone], 'i4'); bw = np.zeros((len(ms.P), 2), 'f4'); bw[:, 0] = 1
     if back_bone: # long hair leans on the neck and shoulders
         y = ms.P[:, 1] - a.b.h[BN['head'], 1]; k = ss(-.02, -.20, y) * .85; bi[:, 1] = BN[back_bone]; bw[:, 0] = 1 - k; bw[:, 1] = k
     a.parts.append((Part_(ms, bi, bw), mt, oid, {})); return ms

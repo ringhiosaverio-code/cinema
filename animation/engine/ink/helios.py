@@ -20,7 +20,7 @@ class Arena(Set):
     """x: Steve's plate towards -x (the Gate of the Sun), M'Baku's towards +x; the box of honour looks out from -z; the hammer is the origin"""
     H_, B_, C_ = 11.2, 15., 6.3          # pivot, half beam, chains of the plates
     def __init__(s):
-        super().__init__(); s.tilt = lambda t: 0.; s.swing = lambda t: 0.; s.cheer = lambda t: .25; s.blocks = lambda t: (0, 0); s.crane = None; s.rig = None; s.folk = lambda t: (True, True); s.gate = lambda t: 0.; s.look_ = {}; s.lines = None; s.wind = 1.; s.night = 0.; s.near_ = {}; s.crew = {}; s.baked = {}
+        super().__init__(); s.tilt = lambda t: 0.; s.swing = lambda t: 0.; s.cheer = lambda t: .25; s.blocks = lambda t: (0, 0); s.crane = None; s.rig = None; s.folk = lambda t: (True, True); s.gate = lambda t: 0.; s.look_ = {}; s.lines = None; s.wind = 1.; s.night = 0.; s.fill = .9; s.room = lambda p: np.hypot(p[0], p[2]) < RS - 1.4; s.push = None; s.gente = False; s.folk = None; s.near_ = {}; s.crew = {}; s.baked = {}
     def floor(s, x, z):
         r = np.hypot(x, z)
         if abs(x) < 6.2 and z < -RS + 2.6: return 4.6
@@ -29,7 +29,7 @@ class Arena(Set):
             if r < r0 + n * RUN: return y0 + max(0, np.floor((r - r0) / RUN)) * RISE
         return 30.
     def seat(s, a, row, tier=0): r0, y0, n = s.T_[tier]; r = r0 + (row + .5) * RUN; a = np.radians(a); return np.array([np.cos(a) * r, y0 + row * RISE, np.sin(a) * r]), np.degrees(np.arctan2(-np.cos(a), -np.sin(a)))
-    def plate(s, side, t): f = np.radians(s.tilt(t)); w = np.radians(s.swing(t)); e = np.array([side * s.B_ * np.cos(f), s.H_ + side * s.B_ * np.sin(f) - .5, 0]); return e, e + s.C_ * np.array([np.sin(w) * .8, -np.cos(w), np.sin(w * 1.3) * .5])
+    def plate(s, side, t): f = np.radians(s.tilt(t)); w = np.radians(s.swing(t)); e = np.array([side * s.B_ * np.cos(f), s.H_ + side * s.B_ * np.sin(f) - .5, 0]); q = np.asarray(s.push(side, t), float) if s.push else 0.; return e, e + s.C_ * np.array([np.sin(w) * .8, -np.cos(w), np.sin(w * 1.3) * .5]) + q
     def ride(s, side): return lambda tt: np.stack([s.plate(side, t)[1] - np.array([side * s.B_, s.H_ - .5 - s.C_, 0]) for t in np.floor(np.asarray(tt) * 12 + 1e-6) / 12])
     def folkdish(s, sc, side, L_):
         """ten people tied by the ankles on a plate. L_: [(cast name, alias, angle, clip)]; printed from afar, real when near(side) says so"""
@@ -44,14 +44,23 @@ class Arena(Set):
         """the people of the plates, printed small: once, before the shooting"""
         from .crowd import prebake
         do = ['spavento', 'attesa', 'freddo', 'giunte']; k = dict(n=6, cells=(.034, .06)); jobs = [(n, dict(do=do[i % 4], **k)) for sd, (R, nm) in s.crew.items() if sd not in s.baked for i, n in enumerate(nm)]
+        k2 = dict(n=8, cells=(.026, .055)); s.gente and jobs.extend((n, dict(do=q, **k2)) for q in ('guarda', 'esulta2') for n in s.FOLK)
         if jobs: prebake(jobs)
+        if s.gente and s.folk is None: s.folk = [Crowd(list(s.FOLK), do=q, **k2) for q in ('guarda', 'esulta2')]
         for sd, (R, nm) in s.crew.items():
             if sd not in s.baked: s.baked[sd] = Crowd(nm, do=do, **k).place(np.stack([r.home for r in R]), [r.base[0]['yaw'] for r in R], kind=np.arange(len(R)), seed=sd + 3, scale=1.)
     def men(s, C):
-        t = np.floor(C.t * 12) / 12
-        if s.crew and not s.baked: s.prepare()
+        t = C.tt
+        if (s.crew and not s.baked) or (s.gente and s.folk is None): s.prepare()
         for sd in s.crew:
-            if any(a <= C.t < b for a, b in s.near_[sd]): continue
+            R = s.crew[sd][0]
+            if any(a <= C.t < b for a, b in s.near_[sd]):
+                on = [r for r in R if r.on(C.t) and r.name in C.ev and r.name not in C.x.get('hide', ())]; A = sorted(((np.arctan2(*(C.ev[r.name]['X'][C.i, I['hips']] - (r.ride(np.array([C.t]))[0] + [sd * s.B_, 0, 0]))[[2, 0]]), r) for r in on), key=lambda q: q[0]); an = lambda r, S: C.ev[r.name]['X'][C.i, I['foot' + S]] + [0, .045, 0]
+                for (a0, r0), (a1, r1) in zip(A, A[1:] + A[:1]):
+                    for S in 'LR': c_ = an(r0, S); C.pg.stroke(np.stack([c_ + [.058 * np.cos(q) * r0.b.height / 1.75, .012 * np.sin(q * 2), .070 * np.sin(q) * r0.b.height / 1.75] for q in np.linspace(0, 6.6, 15)]), np.full(15, .013), '#c9a46a', wmax=12)
+                    for p0, p1, L_ in ((an(r0, 'L'), an(r0, 'R'), 1.02), (an(r0, 'R'), an(r1, 'L'), 1.12)):
+                        if np.linalg.norm(p1 - p0) < 2.2: q = FX.hang(p0, p1, np.linalg.norm(p1 - p0) * L_ + .02, C.ev[r0.name]['X'][C.i, I['footL']][1] - .05, 14); C.pg.stroke(q, np.full(len(q), .011), '#c9a46a', wmax=10)
+                continue
             c = s.baked[sd]; c.draw(C, X=c.X + s.ride(sd)([t])[0], near=22, rate=.22)
     def build(s):
         s.T_ = tiers(); g0, g1 = 180 + 11.5, 540 - 11.5 + 0; arc = lambda p, g=0, n=150: turned(p, n=n, g=g, a0=g0, a1=g1); top = s.T_[2][0] + 20 * RUN, s.T_[2][1] + 20 * RISE
@@ -71,21 +80,21 @@ class Arena(Set):
         # the galleries of the fighters: bars and darkness
         for a in (0, 118, 62, 242, 298):
             t = np.radians(a); c = np.array([np.cos(t) * (RS - .08), 0, np.sin(t) * (RS - .08)]); yw = np.degrees(np.arctan2(-np.cos(t), -np.sin(t))); w = 2.4 if a == 0 else 1.5; g = [move(extrude([(-w, 0), (w, 0), (w, 1.9), (w * .7, 2.9), (0, 3.3), (-w * .7, 2.9), (-w, 1.9)], .06), c, yw)]; s.put(join(g), BLACK); s.put(join([move(box(.5, .62, .5, (np.cos(b) * (w + .15), 1.75 + np.sin(b) * 1.5 * (.9 if a else 1), .12), r=RZ(np.degrees(b) - 90)), c, yw) for b in np.linspace(0, np.pi, 9)] + [move(box(.5, 1.8, .5, (sx * (w + .2), 0, .12)), c, yw) for sx in (-1, 1)]), TRIM)
-            if a: s.put(join([move(cyl(.035, 3.1, (x, 0, .1), 6), c, yw) for x in np.arange(-w + .2, w, .32)] + [move(box(2 * w, .07, .05, (0, y_, .1)), c, yw) for y_ in (.8, 1.7)]), IRON)
+            if a not in (0, 298): s.put(join([move(cyl(.035, 3.1, (x, 0, .1), 6), c, yw) for x in np.arange(-w + .2, w, .32)] + [move(box(2 * w, .07, .05, (0, y_, .1)), c, yw) for y_ in (.8, 1.7)]), IRON)
         # the Gate of the Sun and its two towers
         X0 = -RS - .5; gt = [wall((X0, 8.2), (X0, -8.2), 15.5, 5, [(8.2 - 5, 8.2 + 5, 0, 12.6, 4.6)], g=0), box(5.6, 1.2, 17.6, (X0 - 2.4, 15.5, 0), g=1)] + [box(.5, 1.0, .9, (X0 + .15, 7.9 + np.sin(b) * 4.9 - .2, np.cos(b) * 5.45), r=RX(-np.degrees(b) + 90), g=1) for b in np.linspace(.05, np.pi - .05, 15)]
         for sz in (-1, 1): gt += [facet(turned([(0, 43), (6.4, 43), (6.4, 41), (5.7, 40.4), (5.7, 27), (6.3, 26.6), (6.3, 25.6), (6.0, 25), (6.4, 0)][::-1], (X0 - 4, 0, sz * 13.6), n=10))]
         s.put(join(gt), [RED, TRIM]); ds = join([turned([(4.6, 0), (4.6, .3), (4.1, .55), (3.6, .35), (1.5, .8), (0, .95)], n=40, rot=RZ(-90), g=0)] + [move(extrude([(-.28, 4.4), (.28, 4.4), (0, 5.9)], .25, (0, 0, .1)), (0, 0, 0), r=RY(90) @ RZ(i * 18)) for i in range(20)]); s.disc = ds; s.put(ds, BRONZE, xf=X4((X0 + 2.3, 34, -13.6))); s.put(ds, BRONZE, xf=X4((X0 + 2.3, 34, 13.6)))
         dr = [extrude([(0, 0), (4.9, 0), (4.9, 12.6), (3.3, 12.1), (1.6, 10.8), (.5, 9.2), (0, 8.0)], .35, (0, 0, 0))] + [cyl(.16, .14, (x, y, .02), 10, rot=RX(90)) for x in (.7, 2.4, 4.2) for y in np.arange(.8, 8.2, 1.2)] + [box(4.9, .5, .16, (2.45, y, .1)) for y in (2.0, 5.6)]; s.leaf_ = join(dr); m2 = s.leaf_.copy(); m2.P = f4(m2.P * [-1, 1, 1]); m2.N = f4(m2.N * [-1, 1, 1]); m2.T = i4(m2.T[:, ::-1]); m2.R = m2.P.copy(); s.leaf2 = m2
         q = np.random.default_rng(3); bump = lambda x, z: 90 + 520 * np.maximum(0, np.sin(z * .0031 + 1.1) * .5 + .62 + .30 * np.sin(z * .0117 + 2) + .14 * np.sin(z * .031) + .10 * np.sin(z * .071 + 1)) * np.clip((-x - 1100) / 500., 0, 1) * np.clip((2300 + x) / 500., .0, 1) + 26 * np.sin(x * .021 + z * .013) * np.sin(z * .027)
-        mt_ = ground(-2300, -1050, -2600, 2600, bump, (12, 90)); s.put(facet(mt_), mat('flat', '#b26a78', line=.8, rim=.4), flags=2); s.put(Mesh(np.array([[-2400, -2, -2600], [0, -2, -2600], [0, -2, 2600], [-2400, -2, 2600]], 'f4'), [[0, 2, 1], [0, 3, 2]]), mat('flat', '#e8bd84', line=0), flags=2)
+        mt_ = ground(-2300, -1050, -2600, 2600, bump, (12, 90)); s.put(facet(mt_), mat('flat', '#b26a78', line=.8, rim=.4), flags=2); s.put(Mesh(np.array([[-2400, -2, -2600], [-70, -2, -2600], [-70, -2, 2600], [-2400, -2, 2600]], 'f4'), [[0, 2, 1], [0, 3, 2]]), mat('flat', '#e8bd84', line=0), flags=2)
         # the Mouths of the arena, and the crier's pulpit
         bm = [mat('metal', '#6a4526', '#c98f4e', '#f3c983', '#2a1812', p=(.18, .8, .3, 0, 0), line=1.2), BLACK, TRIM]; s.mouths = []
         for a in (232, 308, 128, 52, 205, 335): t = np.radians(a); s.mouths.append(((np.cos(t) * (RS - .05), 2.35, np.sin(t) * (RS - .05)), np.degrees(np.arctan2(-np.cos(t), -np.sin(t)))))
         for at, yw in s.mouths: s.put(bocca(), bm, xf=X4(at, yw, s=1.25))
         # sand, with two holes
         xs = np.linspace(-RS - 1, RS + 1, 117); n = len(xs); X, Z = np.meshgrid(xs, xs, indexing='ij'); r = np.hypot(X, Z); Y = .05 * np.sin(X * .7) * np.sin(Z * .9) * np.clip(r / 6, 0, 1); m = ground(xs[0], xs[-1], xs[0], xs[-1], lambda x, z: .05 * np.sin(x * .7) * np.sin(z * .9), (116, 116)); c = m.P[m.T]; hole = (np.minimum(np.hypot(c[..., 0] - 14.2, c[..., 2]), np.hypot(c[..., 0] + 14.2, c[..., 2])) < 4.9).any(1) & (np.minimum(np.hypot(c[..., 0] - 14.2, c[..., 2]), np.hypot(c[..., 0] + 14.2, c[..., 2])) < 5.4).all(1); m.T = m.T[~hole]; m.G = m.G[~hole]; m.N = normals(m.P, m.T); s.put(m, SAND)
-        for sx in (-1, 1): s.put(facet(turned([(5.9, -.3), (5.9, .16), (5.6, .22), (4.05, .22), (4.0, .1), (4.0, -14)], (sx * 14.2, 0, 0), n=30)), RED2); s.put(flat([(sx * 14.2 + 4 * np.cos(a), -13.9, -4 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)], [tuple(range(24))]), mat('light', '#ff7a2a', glow=1.6, line=0))
+        for sx in (-1, 1): s.put(facet(turned([(5.9, -.3), (5.9, .16), (5.6, .22), (4.05, .22), (4.0, .1)], (sx * 14.2, 0, 0), n=30)), RED2); sh_ = facet(turned([(4.0, .1), (4.0, -1.2), (4.0, -2.6), (4.0, -4.4), (4.0, -6.6), (4.0, -9.5), (4.0, -26)], (sx * 14.2, 0, 0), n=30)); sh_.A[:, 4:7] *= np.clip(np.exp((sh_.P[:, 1:2] + .6) / 2.9), .02, 1); s.put(sh_, RED2); s.put(flat([(sx * 14.2 + 4 * np.cos(a), -25.9, -4 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)], [tuple(range(24))]), mat('light', '#4a120c', glow=.25, line=0))
         # the trestle and what it straddles
         H = s.H_; tr = []
         for sx in (-1, 1):
@@ -108,13 +117,21 @@ class Arena(Set):
                 r = r0 + (j + .5) * RUN; da = np.degrees(.56 / r); a = np.arange(g0 + .8, g1 - .8, da) + q.uniform(0, da); a = a + q.uniform(-.2, .2, len(a)) * da; ok = np.abs(a[:, None] - stw[None]).min(1) > np.degrees(.65 / r); ok &= ~((np.abs(r * np.cos(np.radians(a))) < 6.6) & (np.sin(np.radians(a)) < 0) & (r < 52)); ok &= q.random(len(a)) < .965; a = a[ok]; t = np.radians(a); PX.append(np.stack([np.cos(t) * r, 0 * t + y0 + j * RISE, np.sin(t) * r], 1)); PY.append(np.degrees(np.arctan2(-np.cos(t), -np.sin(t))) + q.normal(0, 9, len(a)))
         s.PX = np.concatenate(PX); s.PY = np.concatenate(PY); n = len(s.PX); s.PK = q.integers(0, 10, n); s.PF = q.uniform(0, 1, n); c = q.uniform(.80, 1.08, (n, 1)) * q.uniform(.93, 1.05, (n, 3)); s.PT = np.c_[c, np.zeros(n)]; s.PS = q.uniform(.94, 1.10, n)
         sk = ['#d9a07c', '#a8714e', '#7a4c34', '#e0b090', '#c08a62']; hr = ['#2a1c18', '#4a2f22', '#171214', '#8a8078', '#5f3a24']; cl = ['#a8613c', '#d9a24a', '#7d4a3c', '#cfa884', '#5f6a5a', '#c47a44', '#8f3f34', '#e0c090', '#3f6f74', '#9a7a4a']; s.PM = [(body(1, sk[i % 5], cl[i], hr[(i * 3) % 5]), body(1, sk[i % 5], cl[i], hr[(i * 3) % 5], True)) for i in range(10)]; s.pm = mat('flat', '#ffffff', line=.75, rim=.5)
+    FOLK = tuple(f'helios-{n}' for n in ('31m', '32f', '33m', '34f', '35k', '36m', '37f', '38m', '39f', '40m', '41f', '42k'))
+    def real(s, C, i, t, ch):
+        """whoever sits close to the camera is a person of the cast, not a doll"""
+        import copy
+        for st_k, m in ((1, np.mod(s.PF[i] * 9.1, 1) < ch * 1.15), (0, np.mod(s.PF[i] * 9.1, 1) >= ch * 1.15)):
+            j = i[m]
+            if len(j): c = copy.copy(s.folk[st_k]); c.X, c.yaw, c.kind, c.phase, c.speed, c.scale, c.tint = s.PX[j], s.PY[j], (s.PF[j] * 997).astype(int) % len(s.FOLK), s.PF[j], np.ones(len(j)), s.PS[j] * .98, s.PT[j]; c.draw(C, near=8.5, rate=.62 if st_k else .16, t=t)
     def crowd(s, C, near=26.):
-        t = np.floor(C.t * 12) / 12; ch = float(s.cheer(t)); pg = C.pg; v = s.PX + [0, .4, 0] - pg.eye; d = np.linalg.norm(v, axis=1); f = pg.Rc[2]; z = v @ f; hx = pg.W * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); hy = pg.H * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); sx, sy = pg.shift; ok = (z > .4) & (np.abs(v @ pg.Rc[0] / np.maximum(z, .1) + sx * pg.W / pg.f) < hx) & (np.abs(v @ pg.Rc[1] / np.maximum(z, .1) + sy * pg.H / pg.f) < hy); i = np.nonzero(ok)[0]
+        t = C.tt; ch = float(s.cheer(t)); pg = C.pg; v = s.PX + [0, .4, 0] - pg.eye; d = np.linalg.norm(v, axis=1); f = pg.Rc[2]; z = v @ f; hx = pg.W * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); hy = pg.H * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); sx, sy = pg.shift; ok = (z > .4) & (d > (15. if s.folk else 0)) & (np.abs(v @ pg.Rc[0] / np.maximum(z, .1) + sx * pg.W / pg.f) < hx) & (np.abs(v @ pg.Rc[1] / np.maximum(z, .1) + sy * pg.H / pg.f) < hy); i = np.nonzero(ok)[0]
+        if s.folk: m_ = np.nonzero((d <= 15.) & (z > .2) & (np.abs(v @ pg.Rc[0]) < z * (pg.W * .5 / pg.f) * 1.3 + 1.6))[0]; s.real(C, m_, t, ch) if len(m_) else None
         ph = s.PF[i] * 6.28; up = (np.sin(t * (6.5 + 2 * s.PF[i]) + ph * 3) * .5 + .5) * ch; arms = (up > .42) & (np.mod(s.PF[i] * 7.3, 1) < ch * 1.1); a = np.radians(s.PY[i] + np.sin(t * .7 + ph) * 8); c, s_ = np.cos(a) * s.PS[i], np.sin(a) * s.PS[i]; M = np.zeros((len(i), 3, 4), 'f4'); M[:, 0, 0] = c; M[:, 0, 2] = s_; M[:, 1, 1] = s.PS[i] * (1 + .35 * (ch > .6) * (np.mod(s.PF[i] * 3.7, 1) < ch - .3)); M[:, 2, 0] = -s_; M[:, 2, 2] = c; M[:, :, 3] = s.PX[i]; M[:, 1, 3] += up * .12
         for k in range(10):
             for u in (0, 1): m = (s.PK[i] == k) & (arms == bool(u)); pg.many(s.PM[k][u], s.pm, M[m], s.PT[i][m], step=1, flags=2) if m.any() else None
     def look(s, C):
-        pg, t = C.pg, C.t; tw = np.floor(t * 12) / 12; f = s.tilt(tw)
+        pg, t = C.pg, C.t; tw = C.tt; f = s.tilt(tw)
         if not C.x.get('nocrowd'): s.crowd(C)
         s.men(C)
         pg.draw(s.beam, [BEAM, BRONZE], xf=X4((0, s.H_, 0), 0, RZ(f))); L1, L2 = [], []; bl = s.blocks(tw)

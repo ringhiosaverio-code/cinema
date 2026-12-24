@@ -53,7 +53,7 @@ ARMSET = dict( # L and R: wrist, fingers, palm, elbow
     vassoio=dict(L=((.125, -.215, .165), (-.15, .05, 1), (-.1, 1, 0), (.8, -.7, -.3)), R=((.125, -.215, .165), (-.15, .05, 1), (-.1, 1, 0), (.8, -.7, -.3))),
     spallucce=dict(L=((.175, -.200, .110), (.55, .10, .8), (-.1, 1, 0), (.6, -.8, -.4), 14), R=((.175, -.200, .110), (.55, .10, .8), (-.1, 1, 0), (.6, -.8, -.4), 14)),
     scudo=dict(L=((.020, -.045, .200), (-.9, .1, .1), (0, 0, -1), (.9, -.3, .3))), secchio=dict(L=((.060, -.235, .165), (-.2, -.2, 1), (-.7, .6, 0)), R=((.060, -.235, .165), (-.2, -.2, 1), (-.7, .6, 0))), bastone=dict(R=((.130, -.180, .120), (-.1, -.25, 1), IN, (.6, -.7, -.4))), asta=dict(R=((.130, -.060, .150), (-.3, 0, 1), IN, (.8, -.5, -.2))), pugni=dict(L=((.055, -.035, .185), (-.1, .7, .6), IN, (.7, -.8, .1)), R=((.075, -.045, .140), (-.1, .7, .5), IN, (.7, -.8, .1))),
-    collo=dict(R=((.020, .015, .060), (-.5, .6, -.7), (-.5, 0, -.8), (.7, -.4, .5))), catena=dict(L=((.110, -.330, .080), (0, -1, .2), IN), R=((.060, -.330, .090), (0, -1, .2), IN)), spalla=dict(R=((.050, -.020, .270), (-.1, .1, 1), DN, (.6, -.7, 0))))
+    collo=dict(R=((.020, .015, .060), (-.5, .6, -.7), (-.5, 0, -.8), (.7, -.4, .5))), catena=dict(L=((.110, -.330, .080), (0, -1, .2), IN), R=((.060, -.330, .090), (0, -1, .2), IN)), spalla=dict(R=((.115, -.050, .150), (-1, .12, 0), (0, -.77, -.62), (.7, -.8, .1))))
 _arm = {}
 def armpose(b, name, flip=False):
     k = (id(b), name, flip)
@@ -136,7 +136,6 @@ class Role:
         x = np.interp(sd, g['L'], g['P'][:, 0]); z = np.interp(sd, g['L'], g['P'][:, 1]); e = .35; x2, z2 = (np.interp(np.clip(sd + e, 0, g['D']), g['L'], g['P'][:, k]) for k in (0, 1)); x1, z1 = (np.interp(np.clip(sd - e, 0, g['D']), g['L'], g['P'][:, k]) for k in (0, 1)); yw = np.unwrap(np.arctan2(x2 - x1, z2 - z1)) + (np.pi if g['back'] else 0); R = qy(yw); q = q.copy(); q[:, 0] = qm(R, q[:, 0]); root = np.stack([x, np.full(len(x), g['y']), z], 1) + qr(R, p * [1, 0, 1]) * b.leg; root[:, 1] = g['y'] + p[:, 1] * b.leg + b.ankle - ANK_ * b.leg; return q, root
     def play(s, tt):
         """body for the frames tt (seconds): q, p in the world, before gaze"""
-        if s.twos: tt = np.floor(tt * 12 + 1e-6) / 12
         n = len(tt); q = np.tile(ID, (n, NJ, 1)); p = np.zeros((n, 3)); B = sorted(s.base, key=lambda g: g['t'])
         for i, g in enumerate(B):
             a = g['t']; e = B[i + 1]['t'] + B[i + 1]['fade'] if i + 1 < len(B) else 1e9; m = (tt >= a) & (tt <= e + .1)
@@ -202,8 +201,8 @@ def hash_(x):
     h = 5381
     for c in str(x): h = (h * 33 + ord(c)) & 0x7fffffff
     return h
-DOWN = {'rialza', 'rialza2', 'a_terra', 'capriola'}
-IDLE = {'fermo', 'forte', 'attesa', 'dama', 'curvo', 'fianchi', 'giunte', 'affanno', 'freddo', 'seduto', 'seduto2', 'accovacciato', 'in_ginocchio', 'a_terra', 'triste', 'piange', 'culla', 'parla1', 'parla2', 'parla3', 'parla4', 'parla5', 'guarda', 'impasta', 'scrive', 'scopa', 'scava', 'spavento', 'esulta', 'esulta2', 'boxe', 'pugno_tavolo'}
+DOWN = {'rialza', 'rialza2', 'a_terra', 'capriola', 'sdraiato', 'gomito', 'fianco'}
+IDLE = {'fermo', 'forte', 'attesa', 'dama', 'curvo', 'fianchi', 'giunte', 'affanno', 'freddo', 'seduto', 'seduto2', 'accovacciato', 'in_ginocchio', 'a_terra', 'triste', 'piange', 'culla', 'parla1', 'parla2', 'parla3', 'parla4', 'parla5', 'guarda', 'impasta', 'scrive', 'scopa', 'scava', 'spavento', 'esulta', 'esulta2', 'boxe', 'pugno_tavolo', 'terra', 'terra2', 'terra3', 'sdraiato', 'gomito', 'fianco'}
 def library_d(n):
     z = np.load(FILE); return float(z['d:' + n.rstrip('~')])
 from .face import _nb as _nb0, catmull

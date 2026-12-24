@@ -22,6 +22,7 @@ def shot(sc, x, ev):
     def P(w):
         if isinstance(w, str):
             a, _, b = w.partition(':')
+            if a in ev and (b.startswith('palm') or (x['kind'] == 'ins' and b.startswith('hand'))): from .film import grip; e = ev[a]; return np.stack([grip(e['a'].b, e['pl']['M'][i], b[-1])[:3, 3] for i in range(n)]) # the hollow of the hand
             if a in ev: return ev[a]['X'][:, I[b]] if b in I else ev[a]['eye']
             return np.tile(sc.point(a), (n, 1))
         if callable(w): return np.asarray(w(tt), float).reshape(n, 3)
@@ -49,7 +50,7 @@ def shot(sc, x, ev):
         c = still(P(who), 'mean' if not isinstance(who, str) else None); hh = x.get('size', .4); fov = np.full(n, float(fv or 26.)); D = hh / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_); yw = np.full(n, float(x.get('yaw', 0))) + x.get('orbit', 0) * e_; pt = np.radians(np.full(n, float(x.get('pitch', 12))) + x.get('tilt', 0) * e_); d = yv(yw) * np.cos(pt)[:, None] + np.stack([0 * pt, np.sin(pt), 0 * pt], 1); eye = c + d * D[:, None]; at = c
         if off: sh[:] = off
     elif kd == 'two': # both, from the side of the line between them
-        a, b = still(P(who)), still(P(to)); m = (a + b) / 2; v = (b - a) * [1, 0, 1]; L_ = np.linalg.norm(v, axis=1); dr = nz(v.mean(0)); s = x['side'] * (1 if str(who) < str(to) else -1); base = angle(np.cross(dr, [0, 1, 0]) * s); yw = base + x.get('yaw', 0) + x.get('orbit', 0) * e_; fov = np.full(n, float(fv or 38.)); w = L_.max() * abs(np.cos(np.radians(x.get('yaw', 0)))) + x.get('air', 1.15); hh = max(w * H_ / W_, x.get('size', .95)); D = hh / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_); c = m.copy(); c[:, 1] = np.maximum(a[:, 1], b[:, 1]).mean() + .17 - hh / 2 + x.get('dy', 0); pt = np.radians(x.get('pitch', 2)); eye = c + yv(yw) * (np.cos(pt) * D)[:, None] + np.array([0, 1, 0]) * np.sin(pt) * D[:, None]; at = c
+        a, b = still(P(who)), still(P(to)); m = (a + b) / 2; v = (b - a) * [1, 0, 1]; L_ = np.linalg.norm(v, axis=1); dr = nz(v.mean(0)); s = x['side'] * (1 if str(who) < str(to) else -1); base = angle(np.cross(dr, [0, 1, 0]) * -s); yw = base + x.get('yaw', 0) + x.get('orbit', 0) * e_; fov = np.full(n, float(fv or 38.)); w = L_.max() * abs(np.cos(np.radians(x.get('yaw', 0)))) + x.get('air', 1.15); hh = max(w * H_ / W_, x.get('size', .95)); D = hh / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_); c = m.copy(); c[:, 1] = np.maximum(a[:, 1], b[:, 1]).mean() + .17 - hh / 2 + x.get('dy', 0); pt = np.radians(x.get('pitch', 2)); eye = c + yv(yw) * (np.cos(pt) * D)[:, None] + np.array([0, 1, 0]) * np.sin(pt) * D[:, None]; at = c
         if off: sh[:] = off
     else:
         k = kd if kd != 'ots' else x.get('size', 'mcu'); H, dy, f0 = SIZE[k] if isinstance(k, str) else (k, k * .25, 30); r = ev[who]['r'] if who in ev else None; hs = r.b.height / 1.75 if r else 1.; H = H * hs * x.get('zoom', 1.); dy = dy * hs * x.get('zoom', 1.) + x.get('dy', 0); p = still(P(who)); fov = np.full(n, float(fv or f0)); D = H / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_)
@@ -70,7 +71,13 @@ def shot(sc, x, ev):
     if x.get('shake'): # blows: [(t, strength)] from the beginning of the scene
         for t0, a in x['shake']: q = noise1(n, int(t0 * 100) + 9, 5.5) * a * (np.exp(-np.maximum(0, tt - t0) * 5) * (tt >= t0))[:, None]; at = at + q * np.linalg.norm(at - eye, axis=1, keepdims=True); eye = eye + q * .3
     if x.get('zoomto'): fov = fov + (x['zoomto'] - fov) * e_
-    fl = sc.floor
-    lo = np.array([fl(a, b) for a, b in eye[:, [0, 2]]]) + .06 if fl else .06
+    rm = getattr(sc.stage, 'room', None)
+    if rm and kd not in ('free', 'ins'): # walls: come nearer with a wider lens
+        k = np.ones(n)
+        for i in range(0, n, 4):
+            while k[i] > .2 and not rm(at[i] + (eye[i] - at[i]) * k[i]): k[i] -= .04
+        k = k[::4].min(); eye = at + (eye - at) * k; fov = np.degrees(2 * np.arctan(np.tan(np.radians(fov) / 2) / k)) if k < 1 else fov
+    fl = sc.floor; up = .06 if kd in ('free', 'ins') else .30
+    lo = np.array([fl(a, b) for a, b in eye[:, [0, 2]]]) + up if fl else up
     if not x.get('under'): eye = eye.copy(); eye[:, 1] = np.maximum(eye[:, 1], lo)
     return eye, at, fov, roll, sh

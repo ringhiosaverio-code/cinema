@@ -399,6 +399,7 @@ void ink_render(Ctx* C, unsigned char* out, int w, int h, int seed, int wantGlow
   double t2 = now(); paint(*C); double t3 = now(); contours(*C); strokes(*C, false); double t4 = now(); compose(*C); effects(*C); strokes(*C, true); if (wantGlow) glow(*C); double t5 = now(); grade(*C, seed); reduce(*C, out, w, h); double t6 = now(); C->ms[0] = t1 - t0; C->ms[1] = t2 - t1; C->ms[2] = t3 - t2; C->ms[3] = t4 - t3; C->ms[4] = t5 - t4; C->ms[5] = t6 - t5;
 }
 void ink_times(Ctx* C, float* o) { memcpy(o, C->ms, 24); }
+void ink_ids(Ctx* C, int* o) { memcpy(o, C->oid.data(), (size_t)C->W * C->H * 4); }
 void ink_depth(Ctx* C, float* o) { memcpy(o, C->z.data(), (size_t)C->W * C->H * 4); }
 
 /** skinning: up to 8 bones a vertex */

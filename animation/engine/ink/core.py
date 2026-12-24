@@ -6,7 +6,7 @@ L.ink_new.restype = vp; L.ink_new.argtypes = [ci, ci]; L.ink_free.argtypes = [vp
 L.ink_camera.argtypes = [vp, vp, vp, cf, cf, cf, cf, cf]; L.ink_materials.argtypes = [vp, vp, ci]; L.ink_texture.argtypes = [vp, vp, ci, ci]; L.ink_texture.restype = ci
 L.ink_draw.argtypes = [vp, ci, vp, vp, vp, vp, ci, vp, vp, ci, ci, ci, vp, vp]; L.ink_draw_many.argtypes = [vp, ci, vp, vp, vp, vp, ci, vp, vp, ci, ci, ci, vp, ci, ci]
 L.ink_strokes.argtypes = [vp, ci, vp, vp, vp, vp, vp]; L.ink_style.argtypes = [vp, vp, vp]; L.ink_lights.argtypes = [vp, vp, ci]; L.ink_shadow.argtypes = [vp, ci, vp, vp, cf, cf, cf, ci, cf]
-L.ink_render.argtypes = [vp, vp, ci, ci, ci, ci]; L.ink_times.argtypes = [vp, vp]; L.ink_depth.argtypes = [vp, vp]
+L.ink_render.argtypes = [vp, vp, ci, ci, ci, ci]; L.ink_times.argtypes = [vp, vp]; L.ink_depth.argtypes = [vp, vp]; L.ink_ids.argtypes = [vp, vp]
 L.ink_skin.argtypes = [ci, vp, vp, vp, vp, ci, vp, vp, vp]; L.ink_normals.argtypes = [ci, vp, ci, vp, vp]
 L.ink_ao.argtypes = [ci, vp, vp, ci, vp, ci, ci, cf, vp]
 def P(a): return None if a is None else a.ctypes.data_as(vp)
@@ -109,6 +109,10 @@ class Page:
         for z, R, o, f, zn, zr, p, b in s.shspec: L.ink_shadow(s.c, z, P(s.k(f4(R))), P(s.k(f4(o))), f, zn, zr, p, b)
         if s.stk: n = i4([len(a) for a, *_ in s.stk]); L.ink_strokes(s.c, len(s.stk), P(n), P(s.k(np.concatenate([a for a, *_ in s.stk]))), P(f4([c for _, c, *_ in s.stk])), P(f4([b for _, _, b, _ in s.stk])), P(i4([g for *_, g in s.stk])))
         out = np.empty((s.h, s.w, 3), 'u1'); L.ink_render(s.c, P(out), s.w, s.h, seed, int(glow)); return out
+    def ids(s):
+        """who is in every pixel (the object id), after render()"""
+        o = np.zeros((s.H, s.W), 'i4'); L.ink_ids(s.c, P(o)); return o >> 8
+    def project(s, X): d = np.asarray(X, float) - s.eye; q = d @ s.Rc.T; z = np.maximum(1e-6, q[..., 2]); return s.W * (.5 + s.shift[0]) + s.f * q[..., 0] / z, s.H * (.5 + s.shift[1]) - s.f * q[..., 1] / z, q[..., 2]
     def times(s): t = np.zeros(6, 'f4'); L.ink_times(s.c, P(t)); return dict(zip(('raster', 'ombre', 'colore', 'inchiostro', 'effetti', 'stampa'), t.round().astype(int).tolist()))
 
 class Mesh:

@@ -34,14 +34,17 @@ def mouth(l, tt):
             for u, a in VIS[s].items(): r[u] = r.get(u, 0) + W[:, i] * a * (k if u in ('JawDrop', 'lowerLipDown', 'UpperLipUp') else np.minimum(1, k + .3) * (e > .02))
     r['InnerE'] = e; return r
 SIZE = dict(ecu=(.150, -.02), cu=(.300, .04), mcu=(.52, .17), ms=(.86, .27), mls=(1.28, .34), ls=(2.15, .37), xls=(4.2, .30))
+def clock(f0, f1, i, twos=True):
+    """the time a drawing tells: two frames each from the cut on, never a hair before it nor what belongs to the next"""
+    i = np.asarray(i); o = f0 / FPS; t = o + (np.floor(i / 2) / 12 if twos else i / FPS); return np.where(i >= 0, np.clip(t, o + .035, max(o + .035, f1 / FPS - .105)), t)
 class Scene:
     def __init__(s, num, stage=None, seed=0):
         if stage is not None and not stage.made: stage.build(); stage.made = True
-        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = True
+        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = True; s.fades = None
     def role(s, name, *a, **k): return Role(s, name, *a, **k)
     def wait(s, d): s.t += d; return s
     def mark(s, n): s.marks[n] = s.t; return s.t
-    def fade(s, a, b, dur=1., t=None, col=(0, 0, 0)): t = s.t if t is None else t; s.fades = getattr(s, 'fades', []) + [(t, a, col), (t + dur, b, col)]; return s
+    def fade(s, a, b, dur=1., t=None, col=(0, 0, 0)): t = s.t if t is None else t; s.fades = (s.fades or []) + [(t, a, col), (t + dur, b, col)]; return s
     def sfx(s, name, gain=1., t=None, dt=0., **k): s.cues.append(dict(t=(s.t if t is None else t) + dt, name=name, gain=gain, **k)); return s
     def bed(s, name, a=None, b=None, gain=1., **k):
         """a sound that lasts: from a to b (None: to the end of the scene); gain may be a list of (time, gain)"""
@@ -89,14 +92,14 @@ class Scene:
         tt = np.arange(f0 - pad, f1 + pad) / FPS; ev = {}; cut = slice(pad, len(tt) - pad); tm = (f0 + f1) / 2 / FPS
         for n, r in s.roles.items():
             if not (r.on(f0 / FPS) or r.on(f1 / FPS) or any(f0 / FPS <= a <= f1 / FPS for a, _ in r.on_)): continue
-            q, p, G, X = r.play(tt); ev[n] = dict(r=r, q=q, p=p, G=G, X=X, a=cast(r.costume_at(f0 / FPS + .02)), tt=tt)
+            T = clock(f0, f1, np.arange(-pad, f1 - f0 + pad), r.twos and s.twos); lb = max([b['t'] + b['fade'] for b in r.base if tt[0] < b['t'] <= f0 / FPS + .035 and b['fade'] < .06], default=-1e9); T = np.maximum(T, min(lb, f0 / FPS + .035)); q, p, G, X = r.play(T); ev[n] = dict(r=r, q=q, p=p, G=G, X=X, a=cast(r.costume_at(f0 / FPS + .02)), tt=tt, tq=T)
         for n, e in ev.items(): b = e['r'].b; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * b.height / 1.75); e['fw'] = qr(e['G'][:, I['head']], V3(0, 0, 1))
-        for n, e in ev.items(): s._gaze(e, ev, tt)
-        for n, e in ev.items(): s._reach(e, ev, tt)
+        for n, e in ev.items(): s._gaze(e, ev, e['tq'])
+        for n, e in ev.items(): s._reach(e, ev, e['tq'])
         for n, e in ev.items():
             r = e['r']; u, bl, fg = s._face(r, tt); pl = e['a'].plan(e['q'], e['p'], u, e['gz'], bl, fg); e['pl'] = {k: (v[cut] if isinstance(v, np.ndarray) and len(v) == len(tt) else {a: b[cut] for a, b in v.items()} if isinstance(v, dict) else v) for k, v in pl.items()}
             for k in ('q', 'p', 'G', 'X', 'eye', 'fw', 'gz'): e[k] = e[k][cut]
-            e['G'], e['X'] = e['pl']['G'], e['pl']['X']; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * r.b.height / 1.75); e['tt'] = tt[cut]
+            e['G'], e['X'] = e['pl']['G'], e['pl']['X']; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * r.b.height / 1.75); e['tt'] = e['tq'][cut]
         return ev
     def _target(s, w, e, ev, tt):
         if w is None: return None
@@ -200,11 +203,11 @@ def simulate(sc, x, ev, warm=26):
         Xs = layers(a.sheets, Xs); out[n] = Xs
     return out
 def frame(sc, x, ev, cl, cam, i, pg):
-    f = x['f0'] + i; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=f / 24, f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=np.floor(f / 2) / 12, u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ())
+    f = x['f0'] + i; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=max(f / 24, x['f0'] / 24 + .022), f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=float(clock(x['f0'], x['f1'], i)), u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ())
     for n, e in ev.items():
         r = e['r']
-        if n in hide or not r.on(f / 24): continue
-        o = pg.newid(); C.oid = o
+        if n in hide or not r.on(C.t): continue
+        o = pg.newid(); C.oid = o; e['oid'] = o
         if not x.get('noact'):
             e['a'].ink(pg, e['pl'], i, oid=o, eyemat=r.eyemat)
             if n in cl:
@@ -212,15 +215,44 @@ def frame(sc, x, ev, cl, cam, i, pg):
         for fn in r.fx: fn(C, n, e)
     sty, sk = sc.stage.dress(C); 
     for a, b, fn in sc.fx:
-        if (a is None or f / 24 >= a - 1e-6) and (b is None or f / 24 < b): fn(C)
+        if (a is None or C.t >= a - 1e-6) and (b is None or C.t < b): fn(C)
+    fl_ = getattr(sc.stage, 'fill', 0) * x.get('fill', 1.); lu_ = x.get('luce', 0.)
+    if fl_ or lu_: # against the sun the page keeps its colours: fewer blacks, some light from the ground
+        from .core import STYLE, SKYS; a_ = SKYS['sundir'][0]; d_ = np.asarray(sk[a_:a_ + 3], float); d_ = d_ / (np.hypot(d_[0], d_[2]) + 1e-6); w_ = pg.Rc[2]; q_ = float(np.clip((w_[0] * d_[0] + w_[2] * d_[2]) / (np.hypot(w_[0], w_[2]) + 1e-6) * 1.15 + .25, 0, 1)) * fl_; q_ = max(q_, lu_); sty = sty.copy(); sty[STYLE['tb'][0]] -= .62 * q_; sty[STYLE['cast'][0]] *= 1 - .85 * q_; sty[STYLE['ao'][0]] *= 1 - .45 * q_; i_ = STYLE['shade'][0]; sty[i_:i_ + 3] = sty[i_:i_ + 3] * (1 + .16 * q_)
     k = x.get('style')
     if k: from .core import STYLE, hexc; sty = sty.copy(); [sty.__setitem__(slice(STYLE[q][0], STYLE[q][0] + STYLE[q][1]), hexc(v) if isinstance(v, str) else v) for q, v in k.items()]
-    im = pg.render(sty, sk, seed=(f // 2) % 997 if not x.get('live') else f, glow=True); fd = getattr(sc, 'fades', None)
+    im = pg.render(sty, sk, seed=(x['f0'] // 2 + i // 2) % 997 if not x.get('live') else f, glow=True); fd = getattr(sc, 'fades', None)
     if fd: im = fade_(im, fd, f / 24)
     post = getattr(sc, 'post', None)
     if post: im = post(C, im)
     if x.get('post'): im = x['post'](C, im)
     return im
+def seen(sc, x, ev, pg, im):
+    """is the face of whoever the shot is about really there? -> (share of the face in view, share of it that is black)"""
+    w = x.get('chi') or (x['who'].split(':')[0] if isinstance(x.get('who'), str) and x['kind'] in ('ecu', 'cu', 'mcu', 'ms', 'mls', 'ls', 'ots', 'two') else None); r = []
+    if not w: return r
+    ids = pg.ids(); lum = np.asarray(im, float) @ [.3, .59, .11]; i = x.get('i_', 0)
+    for n in ([w] if x['kind'] != 'two' else [w, x['to']]):
+        if n not in ev or 'oid' not in ev[n]: r.append((n, 0., 0.)); continue
+        e = ev[n]; c = e['X'][i, I['head']] + e['fw'][i] * .06 + np.array([0, .05, 0]); u, v, z = pg.project(c); R = max(2., pg.f * .085 / max(z, .05)); y0, y1, x0, x1 = (int(q) for q in (v - R, v + R + 1, u - R, u + R + 1))
+        if z < .05: r.append((n, 0., 0.)); continue
+        tot = max(1, (y1 - y0) * (x1 - x0)); a = ids[max(0, y0):max(0, y1), max(0, x0):max(0, x1)] == e['oid']; k = im.shape[0] / pg.H; ly = np.clip((np.arange(max(0, y0), min(pg.H, max(0, y1))) * k).astype(int), 0, im.shape[0] - 1); lx = np.clip((np.arange(max(0, x0), min(pg.W, max(0, x1))) * k).astype(int), 0, im.shape[1] - 1); L_ = lum[np.ix_(ly, lx)] if len(ly) and len(lx) else np.zeros((0, 0)); r.append((n, float(a.sum() / tot), float((L_[a] < 26).mean()) if a.any() else 1.))
+    return r
+def expose(sc, x, ev, cl, cam, pg=None):
+    """the bounce board: how much light must come back on the face the shot is about before one can read it. 0 = the sun is enough"""
+    if 'luce' in x: return x['luce']
+    x['luce'] = 0.; w = x.get('chi') or (x['who'].split(':')[0] if isinstance(x.get('who'), str) and x['kind'] in ('ecu', 'cu', 'mcu', 'ms', 'ots', 'two') else None); top = getattr(sc.stage, 'viso', .40)
+    if not w or w not in ev or x.get('noluce'): return 0.
+    pg = pg or Page(480, 270, 1.8); N = x['f1'] - x['f0']; I_ = sorted({min(2, N - 1), N // 2, max(0, N - 3)}); post, fades = getattr(sc, 'post', None), sc.fades; sc.post = None; sc.fades = None; R = {}
+    try:
+        for q in (0., .5, 1.):
+            x['luce'] = q; b = []
+            for i in I_: im = frame(sc, x, ev, cl, cam, i, pg); x['i_'] = i; b += [k for _, a, k in seen(sc, x, ev, pg, im) if a > .3]
+            R[q] = float(np.mean(b)) if b else 0.
+            if R[q] <= top: break
+        g = max(top, min(R.values()) + .05); x['luce'] = min(q for q, v in R.items() if v <= g)
+    finally: sc.post, sc.fades = post, fades
+    return x['luce']
 def fade_(im, K, t):
     """K: [(time, value, colour)] value 0 = all colour, 1 = the picture"""
     ts = [k[0] for k in K]; v = float(np.interp(t, ts, [k[1] for k in K])); 
@@ -228,13 +260,13 @@ def fade_(im, K, t):
     c = next((k[2] for k in reversed(K) if len(k) > 2 and k[0] <= t + 1e-6), (0, 0, 0)); c = np.array(hexc(c) if isinstance(c, str) else c) * 255; return np.clip(im * v + c * (1 - v), 0, 255).astype('u1')
 def same(sc, x, ev, cam, i):
     """is this drawing the one before?"""
-    if i == 0 or (x['f0'] + i) % 2 or x.get('live') or getattr(sc.stage, 'live', False): return False
+    if i % 2 == 0 or x.get('live') or getattr(sc.stage, 'live', False): return False
     if any(not e['r'].twos for n, e in ev.items() if n not in x.get('hide', ())): return False
     return all(np.abs(c[i] - c[i - 1]).max() < 2e-5 for c in cam)
 def takes(sc, only=None):
     S = sc.times(); return S if only is None else [x for x in S if x['n'] in only]
 def render_shot(sc, x, out, w=1920, h=1080, ss=1.34, a=0, b=None, crf=15, every=1, pg=None):
-    ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev); n = x['f1'] - x['f0']; b = n if b is None else min(b, n); pg = pg or Page(w, h, ss); im = None
+    ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev); expose(sc, x, ev, cl, cam); n = x['f1'] - x['f0']; b = n if b is None else min(b, n); pg = pg or Page(w, h, ss); im = None
     if out is None: return [frame(sc, x, ev, cl, cam, i, pg) for i in range(a, b, every)]
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', '24', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-threads', '1', '-x264-params', 'keyint=48:scenecut=0', out], stdin=subprocess.PIPE); k = 0
     for i in range(a, b):

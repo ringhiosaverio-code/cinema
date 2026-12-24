@@ -28,21 +28,24 @@ def warm(sc): # everybody dressed before we fork
     if not sc.stage.made: sc.stage.build(); sc.stage.made = True
     if hasattr(sc.stage, 'prepare'): sc.stage.prepare(sc)
     print(f'{len(names)} costumi e il set in {time.time() - t:.1f} s', flush=True)
-def tavole(n, w=480, shots=None, k=3, cols=2, dur=None):
-    sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f'tav{n}'); os.makedirs(d, exist_ok=True); h = w * 9 // 16
+def tavole(n, w=480, shots=None, k=3, cols=2, dur=None, only=False):
+    sc = load(n); S = takes(sc, shots); only or warm(sc); d = os.path.join(WORK, f'tav{n}'); os.makedirs(d, exist_ok=True); h = w * 9 // 16
     def one(x):
-        pg = Page(w, h, max(1.34, 1280 / w)); ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev, 16); N = x['f1'] - x['f0']; ii = [min(N - 1, 1), N // 2, max(0, N - 2)] if k == 3 else [int(v) for v in np.linspace(min(1, N - 1), max(0, N - 2), k)]; ims = [frame(sc, x, ev, cl, cam, i, pg) for i in ii]; Image.fromarray(np.hstack(ims)).save(f'{d}/{x["n"]:03d}.png')
-    t = time.time(); bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), one); F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', max(11, w // 34)); lab = max(16, w // 24); T = []
+        pg = Page(w, h, max(1.34, 1280 / w)); ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev, 16); expose(sc, x, ev, cl, cam); N = x['f1'] - x['f0']; ii = [min(N - 1, 1), N // 2, max(0, N - 2)] if k == 3 else [int(v) for v in np.linspace(min(1, N - 1), max(0, N - 2), k)]; ims = []
+        for i in ii: ims.append(frame(sc, x, ev, cl, cam, i, pg)); x['i_'] = i; q = seen(sc, x, ev, pg, ims[-1]); [open(f'{d}/visi.txt', 'a').write(f'{x["n"]:03d} {x["kind"]} {n_} fot {i}: viso in campo {a_:.2f}, nero {b_:.2f}\n') for n_, a_, b_ in q if a_ < .42 or b_ > .55]; k_ = float((np.asarray(ims[-1], float).mean(2) < 26).mean()); k_ > .66 and open(f'{d}/visi.txt', 'a').write(f'{x["n"]:03d} {x["kind"]} fot {i}: pagina nera {k_:.2f}\n')
+        Image.fromarray(np.hstack(ims)).save(f'{d}/{x["n"]:03d}.png')
+    os.path.exists(f'{d}/visi.txt') and not only and os.remove(f'{d}/visi.txt')
+    t = time.time(); bad = 0 if only else par(sorted(S, key=lambda x: x['f0'] - x['f1']), one); F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', max(11, w // 34)); lab = max(16, w // 24); T = []
     for x in S:
         p = f'{d}/{x["n"]:03d}.png'
         if not os.path.exists(p): continue
-        im = Image.open(p); q = Image.new('RGB', (im.width, im.height + lab), 'white'); q.paste(im, (0, lab)); says = ' · '.join(l['id'] for l in sc.lines if l['t0'] * 24 < x['f1'] and l['t1'] * 24 > x['f0']); ImageDraw.Draw(q).text((4, 1), f'{x["n"]}  {x["kind"]} {x["who"] or ""}  {x["f0"] / 24:.1f}-{x["f1"] / 24:.1f}s  [{says}]', 'black', font=F); T.append(np.asarray(q))
+        im = Image.open(p); q = Image.new('RGB', (im.width, im.height + lab), 'white'); q.paste(im, (0, lab)); says = ' · '.join(l['id'] for l in sc.lines if l['t0'] * 24 < x['f1'] and l['t1'] * 24 > x['f0']); ImageDraw.Draw(q).text((4, 1), f'{x["n"]}  {x["kind"]} {x["who"] if isinstance(x["who"], str) else ""}  {x["f0"] / 24:.1f}-{x["f1"] / 24:.1f}s  [{says}]', 'black', font=F); T.append(np.asarray(q))
     pages = []; per = 7 * cols
     for a in range(0, len(T), per):
         C = T[a:a + per]
         while len(C) % cols: C.append(np.full_like(C[0], 255))
         out = f'{WORK}/tav{n}_{a // per}.png'; Image.fromarray(np.vstack([np.hstack(C[i:i + cols]) for i in range(0, len(C), cols)])).save(out); pages.append(out)
-    print(f'{len(T)} inquadrature, {sc.t:.1f} s di scena, tavole in {time.time() - t:.0f} s, errori {bad}', *pages); return bad
+    print(f'{len(T)} inquadrature, {sc.t:.1f} s di scena, tavole in {time.time() - t:.0f} s, errori {bad}', *pages); v = f'{d}/visi.txt'; print(''.join(sorted(open(v))) if os.path.exists(v) else 'visi: tutti in campo'); return bad
 def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=96, out=None, k=4):
     sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); jobs = []
     for x in S: N = x['f1'] - x['f0']; c = max(1, round(N / chunk)); e = np.linspace(0, N, c + 1).astype(int); jobs += [(x, int(a), int(b), f'{d}/{x["n"]:03d}_{i:02d}.mp4') for i, (a, b) in enumerate(zip(e[:-1], e[1:]))]
@@ -53,6 +56,6 @@ def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=96, out=None, k=4
     print(f'scena {n}: {sc.t:.1f} s girati in {(time.time() - t) / 60:.1f} min, errori {bad}'); return bad
 if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda k, d: a[a.index(k) + 1] if k in a else d; sh = opt('--shots', None); sh = None if sh is None else {int(v) for s in sh.split(',') for v in (range(int(s.split('-')[0]), int(s.split('-')[-1]) + 1))}; os.makedirs(WORK, exist_ok=True)
-    if a[0] == 'tavole': sys.exit(tavole(a[1], int(opt('--w', 480)), sh, int(opt('--k', 3)), int(opt('--cols', 2))))
+    if a[0] == 'tavole': sys.exit(tavole(a[1], int(opt('--w', 480)), sh, int(opt('--k', 3)), int(opt('--cols', 2)), only='--impagina' in a))
     if a[0] == 'gira': sys.exit(gira(a[1], int(opt('--w', 1920)), int(opt('--w', 1920)) * 9 // 16, float(opt('--ss', 1.34)), sh, k=int(opt('--k', 4))))
-    if a[0] == 'quadro': sc = load(a[1]); x = takes(sc, {int(a[2])})[0]; ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev, 16); Image.fromarray(frame(sc, x, ev, cl, cam, int((x['f1'] - x['f0'] - 1) * float(a[3])), Page(1920, 1080, 1.34))).save(opt('-o', f'{WORK}/quadro.png'))
+    if a[0] == 'quadro': sc = load(a[1]); x = takes(sc, {int(a[2])})[0]; ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev, 16); expose(sc, x, ev, cl, cam); Image.fromarray(frame(sc, x, ev, cl, cam, int((x['f1'] - x['f0'] - 1) * float(a[3])), Page(1920, 1080, 1.34))).save(opt('-o', f'{WORK}/quadro.png'))

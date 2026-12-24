@@ -364,7 +364,7 @@ def folk(v):
         if k == 0: m = cloth(c, fold=1.); top(a, m, -.05, C([1., 1.9, 1.9]), .017, .010, vee=(U(.74, .88), .03)); collar(a, m, .020, .034, 18, .02, off=.015); pants(a, cloth(c1, fold=1.), .10, 2.03, .010, .007); belt(a, .26, lt, .012, .005, .017, oid=9)
         elif k == 1: suit(a, c, None, C(['#d9d2c6', '#b9b2a8', '#8f9aa8']), c1, U(.18, .34))
         else: top(a, cloth('#c9c0b0', fold=1.), -.02, 1.0, .012, .010); rolled(a, cloth('#c9c0b0'), 1.0); top(a, cloth(c, fold=.8), .02, .12, .019, .006, oid=3, open=(.03, .04, .05), soft=8); pants(a, cloth(c1, fold=1.), .30, 2.0, .013, .010); collar(a, cloth('#c9c0b0'), .020, .034, 18, .02, off=.012)
-        if old or r.random() < .25: hat(a, cloth(C(['#3a3436', '#5a4a3e', '#6a6050']), fold=0), .096, U(.03, .07), U(.07, .10), 80, -6, .006, None, .012)
+        if (old or r.random() < .25) and dom not in ('jabari', 'arena') and not kid: hat(a, cloth(C(['#3a3436', '#5a4a3e', '#6a6050']), fold=0), .096, U(.03, .07), U(.07, .10), 80, -6, .006, None, .012)
     else:
         dress(a, c, None, U(.72, .92) if not kid else U(.34, .44), C([1., 1.9]), C([None, None, '#cfc5b0', '#b8ab98']) if not kid else None, col=C([None, '#ddd6ca']))
         if not kid and r.random() < .35: kerchief(a, cloth(C(['#a94f3a', '#d9d0c0', '#7a6a8a', '#c9a24a']), fold=.6))

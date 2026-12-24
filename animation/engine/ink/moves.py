@@ -31,7 +31,9 @@ def library():
 def clip(name):
     """'nome', 'nome~' (mirrored)"""
     m = name.endswith('~'); L_ = library(); 
-    if name not in L_: L_[name] = L_[name[:-1]].mirror()
+    if name not in L_:
+        if m: L_[name] = clip(name[:-1]).mirror()
+        else: from .poses import pose; L_[name] = pose(name)
     return L_[name]
 
 # ---------------------------------------------------------------- a normal skeleton to measure on

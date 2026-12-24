@@ -17,9 +17,13 @@ SHOUT = 'acompressor=threshold=0.08:ratio=5:attack=3:release=80:makeup=2.2,asoft
 FX = dict(piano=(.95, 0, -5, 'highpass=f=150', .05), grido=(1.04, .8, 2, SHOUT, .05), bocca=(.97, 0, 0, 'highpass=f=240,lowpass=f=4000,equalizer=f=900:t=q:w=1.5:g=4,aecho=0.9:0.6:31|59:0.28|0.2,aecho=0.9:0.7:230|410:0.26|0.15', 1.2), arena=(1.0, .5, 1.5, SHOUT + ',highpass=f=220,lowpass=f=4600,equalizer=f=1100:t=q:w=1.4:g=3,aecho=0.9:0.6:37|71:0.25|0.2,aecho=0.9:0.75:290|530|810:0.30|0.2|0.12', 1.6),
   lontano=(.90, 0, 0, 'highpass=f=260,lowpass=f=3300,equalizer=f=800:t=q:w=1.4:g=4,aecho=0.9:0.8:61|113:0.35|0.3,aecho=0.9:0.8:340|620|990:0.4|0.3|0.2', 2.4), mente=(.94, 0, -2, 'highpass=f=240,lowpass=f=7000,aecho=0.85:0.75:60|140|260|420:0.42|0.3|0.2|0.12', 1.2), disco=(1, 0, -1, 'highpass=f=480,lowpass=f=5200,equalizer=f=2400:t=q:w=1.2:g=4,acrusher=bits=10:mix=0.25', .1), galleria=(.98, 0, 1, 'highpass=f=380,lowpass=f=5000,equalizer=f=2000:t=q:w=1.2:g=3,aecho=0.9:0.8:47|89|131:0.35|0.3|0.22,aecho=0.9:0.8:370|690|1130:0.42|0.3|0.2', 2.2),
   scarica=(.95, 0, 0, 'highpass=f=380,lowpass=f=5000,equalizer=f=2000:t=q:w=1.2:g=3', .1), elmo=(1, 0, 0, 'highpass=f=170,equalizer=f=620:t=q:w=1:g=5,lowpass=f=5200,aecho=0.9:0.5:9|14:0.3|0.22', .05), fiamma=(1, 0, 0, 'equalizer=f=5200:t=q:w=1:g=3,aecho=0.9:0.45:11|23:0.20|0.14', .1), fuori=(1, 0, -3, 'lowpass=f=3400,aecho=0.9:0.5:27|49:0.2|0.12', .2))
+ALL = ('c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7')
+CONTORNO = { # the people around: short takes that the mixer throws together, many at a time
+  'niente': (("Niente. In cielo non c'è niente.", "In cielo non c'è niente."), ALL, .92), 'grida': (('No! No!', 'Aiuto!', 'Aaaah!', 'Tenetemi!', 'Oddio!'), ALL, 1.1), 'uh': (('Uh! Uh! Uh!', 'Uuuh! Uuuh!'), ('c0', 'c1', 'c2', 'c6', 'mbaku', 'dragan'), .95), 'risa': (('Ah ah ah ah!', 'Eh eh eh!', 'Oh oh oh!'), ALL, 1.05), 'risabimbo': (('Ah ah ah!', 'Ih ih ih ih!', 'Ah! Ah ah!'), ('carl',), 1.05),
+  'strada': (('Buongiorno, buongiorno.', 'Hai dormito bene?', 'Il pane è ancora caldo.', 'Quanto ne vuoi?', 'Passami il secchio, per favore.', 'Oggi fa più fresco.', 'Salutami tua madre.', 'Ci vediamo dopo.'), ALL, 1.), 'tifo': (('Forza! Forza!', 'Dai! Dai!', 'Ancora!', 'Alzati!', 'Colpisci!', 'Eccolo!'), ALL, 1.12), 'mercato': (('Venite a vedere!', 'Due per uno!', 'Quanto costa questo?', 'È troppo.', 'Affare fatto.', 'Non toccare, si rompe.'), ALL, 1.05), 'fiato': (('Ah!', 'Uff!', 'Mh!', 'Ngh!'), ('steve', 'mbaku', 'doom', 'tony', 'zemo', 'ben', 'johnny', 'reed', 'sue', 'owen', 'vera', 'cantastorie'), 1.1)}
 norm = lambda s: re.sub(r'[^a-z ]', '', ''.join(c for c in unicodedata.normalize('NFD', s.lower().replace('’', ' ').replace("'", ' ').replace('...', ' ')) if not unicodedata.combining(c)))
 same = lambda a, b: difflib.SequenceMatcher(None, norm(a).replace(' ', ''), norm(b).replace(' ', '')).ratio()
-def main(md, wd, out, part, only):
+def main(md, wd, out, part, only, extra=False):
     import sherpa_onnx as s, soundfile as sf
     raw = open(os.path.join(md, 'voice.bin'), 'rb').read(); dim = np.frombuffer(raw[:48], '<i8').copy(); n, a, b, _, c, d = (int(x) for x in dim); dat = np.frombuffer(raw[48:], '<f4'); ttl, dp = dat[:n*a*b].reshape(n, -1), dat[n*a*b:].reshape(n, -1); names = list(V); mx = lambda M, w: sum(M[k] * x for k, x in w.items()) / sum(w.values()); dim[0] = dim[3] = len(names)
     vf = tempfile.NamedTemporaryFile(suffix='.bin', delete=False); vf.write(dim.tobytes() + np.stack([mx(ttl, V[k][0]) for k in names]).astype('<f4').tobytes() + np.stack([mx(dp, V[k][0]) for k in names]).astype('<f4').tobytes()); vf.close(); m = s.OfflineTtsModelConfig(); u = m.supertonic; j = lambda x: os.path.join(md, x)
@@ -41,6 +45,15 @@ def main(md, wd, out, part, only):
     def ff(x, af, tail): i, o = tempfile.mktemp(suffix='.wav'), tempfile.mktemp(suffix='.wav'); sf.write(i, x, SR); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', i, '-af', ','.join(z for z in af if z) + f',apad=pad_dur={tail}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', o], check=True); y, _ = sf.read(o, dtype='float32'); os.remove(i); os.remove(o); return y
     def level(x, lvl): act = np.abs(x) > .02; x = x * 10 ** ((-17 + lvl) / 20) / max(1e-4, float(np.sqrt((x[act] ** 2).mean())) if act.any() else 1); pk = np.abs(x).max(); return np.tanh(x / pk * 1.2) / np.tanh(1.2) * .97 if pk > .97 else x
     os.makedirs(out, exist_ok=True); i0, np_ = part
+    if extra:
+        J = [(n_, v, i, t, sp) for n_, (T, W, sp) in CONTORNO.items() for v in W for i, t in enumerate(T)]
+        for k, (n_, v, i, t, sp) in enumerate(J):
+            dst = os.path.join(out, 'contorno', f'{n_}_{v}_{i}.wav')
+            if k % np_ != i0 or os.path.exists(dst): continue
+            os.makedirs(os.path.dirname(dst), exist_ok=True); T = [x for x in (say(t, v, V[v][3] * sp) for _ in range(2 if len(t) > 14 else 3)) if len(x) > 2000]
+            if not T: print(dst, 'muto', flush=True); continue
+            x = max(T, key=(lambda x: same(heard(x), t)) if len(t) > 14 else spread); x = ff(x, [f'rubberband=pitch={2**(V[v][1]/12):.4f}:formant={"shifted" if V[v][2] else "preserved"}' if V[v][1] else '', 'highpass=f=70'], .05); sf.write(dst, level(x, 0), SR, subtype='PCM_16'); print(k, n_, v, i, f'{len(x)/SR:.2f}s', flush=True)
+        return
     for k, (id_, l) in enumerate(COP.items()):
         dst = os.path.join(out, id_ + '.wav')
         if k % np_ != i0 or (only and id_ not in only) or (os.path.exists(dst) and not only): continue
@@ -78,4 +91,4 @@ def tempi(out):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == '--tempi': tempi(a[1])
-    else: opt = lambda k, d: a[a.index(k) + 1] if k in a else d; o = opt('--only', ''); main(*a[:3], [int(x) for x in opt('--part', '0/1').split('/')], set(o.split(',')) if o else None)
+    else: opt = lambda k, d: a[a.index(k) + 1] if k in a else d; o = opt('--only', ''); main(*a[:3], [int(x) for x in opt('--part', '0/1').split('/')], set(o.split(',')) if o else None, '--contorno' in a)

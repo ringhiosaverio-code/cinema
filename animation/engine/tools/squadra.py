@@ -4,7 +4,7 @@
   squadra.py assegna NOME ID "gira 12 --shots 0-5" …   aggiunge lavori alla coda (poi commit e push)
 The key is in ~/.squadra, never in the repository."""
 import sys, os, io, json, subprocess, time, hashlib, glob, shutil, tarfile
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f'{HERE}/../../..'); DEV = 'claude/lucid-lovelace-c14qee'; OUT = 'claude/ep01-disegno-'; HOME = os.path.expanduser('~/squadra'); KEY = os.path.expanduser('~/.squadra'); PART = 90 * 1000 * 1000; CODA = 'animation/episode_01/coda.json'
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f'{HERE}/../../..'); DEV = 'claude/lucid-lovelace-c14qee'; OUT = 'claude/ep01-disegno-'; HOME = os.path.expanduser('~/squadra'); KEY = next((k for k in (os.path.expanduser('~/.squadra'), f'{HOME}/chiave') if os.path.isfile(k)), ''); PART = 90 * 1000 * 1000; CODA = 'animation/episode_01/coda.json'
 def sh(*a, **k): return subprocess.run(a, capture_output=True, text=k.pop('text', True), **k)
 def git(d, *a, **k): return sh('git', '-C', d, *a, **k)
 def insist(f, n=5):

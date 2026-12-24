@@ -11,7 +11,7 @@ WORK = os.environ.get('INK_WORK', os.path.join(tempfile.gettempdir(), 'inchiostr
 INK, PAPER = (14, 11, 17), (246, 236, 214); font = lambda f, s: ImageFont.truetype(os.path.join(CA, f), s)
 V709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 X264 = lambda crf, pre='medium': ['-c:v', 'libx264', '-preset', pre, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-x264-params', 'keyint=48:min-keyint=24:open-gop=0', '-video_track_timescale', '12288'] + V709
-X265 = lambda crf, pre='fast': ['-c:v', 'libx265', '-preset', pre, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-tag:v', 'hvc1', '-x265-params', 'log-level=error:keyint=48:min-keyint=24:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited:aq-mode=3', '-video_track_timescale', '12288'] + V709
+X265 = lambda crf, pre='fast': ['-c:v', 'libx265', '-preset', pre if crf < 26 else 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-tag:v', 'hvc1', '-x265-params', f'log-level=error:keyint={48 if crf < 26 else 240}:min-keyint=24:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited:aq-mode=3', '-video_track_timescale', '12288'] + V709
 HEVC = os.environ.get('MONTA_CODEC', 'hevc') == 'hevc'; COD = lambda crf: X265(crf) if HEVC else X264(crf) # what everybody watches: H.265, or H.264 on request
 hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 ease = lambda x: 1 - (1 - np.clip(x, 0, 1)) ** 3

@@ -79,5 +79,20 @@
 {"id": "f12b", "chi": "6", "fa": "finale 12 --crf 22"},
 {"id": "f3b", "chi": "1", "fa": "finale 3 --crf 22"},
 {"id": "r12c", "chi": "6", "fa": "gira 12 --shots 8,9,10,11,12,13"},
-{"id": "f12c", "chi": "6", "fa": "finale 12 --crf 22"}
+{"id": "f12c", "chi": "6", "fa": "finale 12 --crf 22"},
+{"id": "u3", "chi": "1", "fa": "finale 3 --crf 31"},
+{"id": "u1", "chi": "2", "fa": "finale 1 --crf 31"},
+{"id": "u17", "chi": "4", "fa": "finale 17 --crf 31"},
+{"id": "u16", "chi": "5", "fa": "finale 16 --crf 31"},
+{"id": "u8", "chi": "6", "fa": "finale 8 --crf 31"},
+{"id": "u14", "chi": "1", "fa": "finale 14 --crf 31"},
+{"id": "u4", "chi": "4", "fa": "finale 4 --crf 31"},
+{"id": "u7", "chi": "5", "fa": "finale 7 --crf 31"},
+{"id": "u13", "chi": "6", "fa": "finale 13 --crf 31"},
+{"id": "u5", "chi": "4", "fa": "finale 5 --crf 31"},
+{"id": "u9", "chi": "5", "fa": "finale 9 --crf 31"},
+{"id": "u12", "chi": "6", "fa": "finale 12 --crf 31"},
+{"id": "u10", "chi": "5", "fa": "finale 10 --crf 31"},
+{"id": "u11", "chi": "6", "fa": "finale 11 --crf 31"},
+{"id": "u2", "chi": "6", "fa": "finale 2 --crf 31"}
 ]}

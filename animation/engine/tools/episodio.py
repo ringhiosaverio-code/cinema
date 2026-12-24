@@ -1,7 +1,7 @@
 """The whole episode: order, titles, credits, one sound from beginning to end. Pictures are copied as they were encoded, never decoded again.
   python monta.py episodio FILE.mp4 [--parti SECONDI]"""
 from monta import *
-import soundfile as sf
+import re, soundfile as sf
 sys.path.insert(0, os.path.join(H, '..', 'suono')); sys.path.insert(0, os.path.join(H, '..')); sys.path.insert(0, os.path.normpath(os.path.join(AN, '..', 'tools', 'audio')))
 SR = 44100; SPF = SR / FPS; NOTE = 'Opera amatoriale non ufficiale, senza scopo di lucro. I personaggi appartengono a Marvel.'
 LUOGHI = {1: 'Doomstadt, alba', 2: 'In volo', 3: 'La Bilancia', 4: 'Il cratere', 5: 'Il grano', 6: 'La Tavola', 7: 'Le Fosse, sera', 8: 'Le Fosse, notte', 9: 'Il mercato', 10: 'La Torre', 11: 'Il ponte dei ragazzi', 12: 'La stessa notte', 13: 'La lampada', 14: 'Mezzogiorno', 15: 'La Porta del Sole', 16: 'Sotto', 17: 'La cresta', 19: 'Una direzione'}
@@ -68,33 +68,67 @@ def lista():
     o = ordine(); L = [('avviso', f'{FIN}/avviso.mp4', None, None)]
     for n in o: L.append((f'{n:02d}', f'{FIN}/{n:02d}.mp4', n, LUOGHI.get(n, str(n)))); n == o[0] and L.append(('cartello', f'{FIN}/cartello.mp4', 90, 'Titolo'))
     return L + [('titoli', f'{FIN}/titoli.mp4', 91, 'Titoli di coda')]
+def spezza(t, w=78):
+    """a long line in pieces a phone can show: at the full stops first, then at the commas, never in the middle of a word"""
+    P = [t]
+    for sep in (r'(?<=[.!?…])\s+', r'(?<=[,;:])\s+', r'\s+'):
+        Q = []
+        for p in P:
+            if len(p) <= w: Q.append(p); continue
+            c = ''; k = -(-len(p) // w); m = w if sep != r'\s+' else min(w, len(p) // k + 8)
+            for q in re.split(sep, p):
+                if c and len(c) + 1 + len(q) > m: Q.append(c); c = q
+                else: c = f'{c} {q}'.strip()
+            Q.append(c)
+        P = Q
+    return P
+def righe(t, w=42):
+    """two rows of about the same length"""
+    if len(t) <= w: return t
+    W = t.split(' '); k = min(range(1, len(W)), key=lambda i: abs(len(' '.join(W[:i])) - len(' '.join(W[i:])))); return ' '.join(W[:k]) + '\n' + ' '.join(W[k:])
 def sottotitoli(L, F):
-    """what they say, for whoever watches without sound"""
-    C = json.load(open(f'{EP}/copione.json')); X = {}
-    def cerca(z):
-        if isinstance(z, dict):
-            if 'id' in z and any(k in z for k in ('testo', 'text')): X[str(z['id'])] = z.get('testo') or z.get('text')
-            for v in z.values(): cerca(v)
-        elif isinstance(z, list): [cerca(v) for v in z]
-    cerca(C); O = []; f = lambda t: f'{int(t // 3600):02d}:{int(t // 60 % 60):02d}:{t % 60:06.3f}'.replace('.', ','); a = 0
+    """what they say, as it was cut and spoken, for whoever watches without sound"""
+    O = []; f = lambda t: f'{int(t // 3600):02d}:{int(t // 60 % 60):02d}:{t % 60:06.3f}'.replace('.', ','); a = 0
     for (nome, p, n, _), k in zip(L, F):
         if n and n < 90:
             for l in json.load(open(f'{WORK}/s{n:02d}/scena.json'))['lines']:
-                t = X.get(str(l['id']))
-                if t: O.append([a / FPS + l['t0'], a / FPS + max(l['t1'], l['t0'] + .8), ' '.join(t.split())])
+                t = ' '.join((l.get('text') or '').split())
+                if l.get('mute') or not l.get('gain', 1) or not re.search(r'\w', t): continue # lips that move without a voice
+                P = spezza(t); c = np.r_[0, np.cumsum([len(x) for x in P])] / sum(len(x) for x in P); d = max(l['t1'] - l['t0'], .8)
+                for x, u, v in zip(P, c, c[1:]): O.append([a / FPS + l['t0'] + u * d, a / FPS + l['t0'] + v * d, righe(x)])
         a += k
-    O.sort()
-    for i in range(len(O) - 1): O[i][1] = max(O[i][0] + .4, min(O[i][1] + .35, O[i + 1][0] - .02)) if O[i + 1][0] > O[i][0] + .45 else O[i][1]
-    return '\n'.join(f'{i + 1}\n{f(x)} --> {f(y)}\n{t}\n' for i, (x, y, t) in enumerate(O)), len(O)
-def episodio(out, crf=21, carte=True):
+    O.sort(key=lambda o: o[:2]); Q = []
+    for o in O: # two people at once share the same subtitle
+        if Q and o[0] < Q[-1][1] - .30: Q[-1][1] = max(Q[-1][1], o[1]); Q[-1][2] = '\n'.join('- ' + r.replace('\n', ' ').removeprefix('- ') for r in (Q[-1][2], o[2])) if o[2] not in Q[-1][2] else Q[-1][2]
+        else: Q.append(o)
+    for i, q in enumerate(Q): n = Q[i + 1][0] if i + 1 < len(Q) else 1e9; q[1] = min(max(q[1] + .3, q[0] + .9), n - .04)
+    assert Q and all(y > x for x, y, _ in Q); return '\n'.join(f'{i + 1}\n{f(x)} --> {f(y)}\n{t}\n' for i, (x, y, t) in enumerate(Q)), len(Q)
+def mescola(L, F):
+    """one sound from beginning to end; the tail of a scene goes on under the next one"""
     from dsp import lufs, limit, db
-    L = lista(); manca = [p for _, p, *_ in L if not os.path.exists(p) and os.path.basename(p)[:2].isdigit()]; assert not manca, ('mancano', manca)
-    if carte or not os.path.exists(f'{FIN}/titoli.mp4'): carta('avviso', avviso(), crf); carta('cartello', cartello(), crf); carta('titoli', titoli(), crf)
-    F = [lungo(p) for _, p, *_ in L]; tot = sum(F); X = np.zeros((round(tot * SPF) + SR, 2), 'f4'); a = 0; cap = [';FFMETADATA1', 'title=Secret Wars — Il giorno dopo la fine', f'comment={NOTE}']
-    for (nome, p, n, tit), k in zip(L, F):
+    tot = sum(F); X = np.zeros((round(tot * SPF) + SR, 2), 'f4'); a = 0
+    for (nome, p, n, _), k in zip(L, F):
         if n: x = suono(n) * (1.8 if n == 91 else 1.); i = round(a * SPF); m = min(len(x), len(X) - i); X[i:i + m] += x[:m]
+        a += k
+    X = X[:round(tot * SPF)]; g = -16. - lufs(X); return limit(X * db(g)), g
+def chiudi(out, L, F, X, titolo, kbs=256):
+    """pictures as they were encoded, sound, chapters and subtitles in one file"""
+    from spenti import spegni
+    X = X.copy(); X[:SR // 100] *= np.linspace(0, 1, SR // 100)[:, None]; X[-SR // 4:] *= np.linspace(1, 0, SR // 4)[:, None]; a = 0; cap = [';FFMETADATA1', f'title={titolo}', f'comment={NOTE}']; T = tempfile.mkdtemp(dir=WORK)
+    for (_, p, n, tit), k in zip(L, F):
         if tit: cap += ['[CHAPTER]', 'TIMEBASE=1/24', f'START={a}', f'END={a + k}', f'title={tit}']
         a += k
-    X = X[:round(tot * SPF)]; g = -16. - lufs(X); X = limit(X * db(g)); X[-SR // 4:] *= np.linspace(1, 0, SR // 4)[:, None]; T = tempfile.mkdtemp(dir=WORK); sf.write(f'{T}/a.wav', X, SR, subtype='PCM_24'); open(f'{T}/l.txt', 'w').write(''.join(f"file '{p}'\n" for _, p, *_ in L)); open(f'{T}/c.txt', 'w').write('\n'.join(cap)); srt, ns = sottotitoli(L, F); open(f'{T}/s.srt', 'w').write(srt)
-    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{T}/l.txt', '-i', f'{T}/a.wav', '-i', f'{T}/s.srt', '-f', 'ffmetadata', '-i', f'{T}/c.txt', '-map', '0:v', '-map', '1:a', '-map', '2:s', '-map_metadata', '3', '-map_chapters', '3', '-c:v', 'copy', *(['-tag:v', 'hvc1'] if HEVC else []), '-af', 'aresample=48000:filter_size=64:cutoff=0.97', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=ita', '-metadata:s:a:0', 'language=ita', '-disposition:s:0', '0', '-movflags', '+faststart', out])
-    [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); print(f'{out}: {tot / FPS / 60:.2f} min, {len(L)} pezzi, {ns} sottotitoli, guadagno {g:+.1f} dB, picco {20 * np.log10(np.abs(X).max()):.1f} dB, {os.path.getsize(out) / 1e6:.0f} MB')
+    sf.write(f'{T}/a.wav', X, SR, subtype='PCM_24'); open(f'{T}/l.txt', 'w').write(''.join(f"file '{p}'\n" for _, p, *_ in L)); open(f'{T}/c.txt', 'w').write('\n'.join(cap)); srt, ns = sottotitoli(L, F); open(f'{T}/s.srt', 'w').write(srt)
+    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{T}/l.txt', '-i', f'{T}/a.wav', '-i', f'{T}/s.srt', '-f', 'ffmetadata', '-i', f'{T}/c.txt', '-map', '0:v', '-map', '1:a', '-map', '2:s', '-map_metadata', '3', '-map_chapters', '3', '-c:v', 'copy', *(['-tag:v', 'hvc1'] if HEVC else []), '-af', 'aresample=48000:filter_size=64:cutoff=0.97', '-ar', '48000', '-c:a', 'aac', '-b:a', f'{kbs}k', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=ita', '-metadata:s:a:0', 'language=ita', '-disposition:s:0', '0', '-movflags', '+faststart', out])
+    [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); spegni(out); print(f'{out}: {sum(F) / FPS / 60:.2f} min, {len(L)} pezzi, {ns} sottotitoli, picco {20 * np.log10(np.abs(X).max()):.1f} dB, {os.path.getsize(out) / 1e6:.0f} MB', flush=True)
+def episodio(out, crf=22, carte=True, inizi=(), intero=True, kbs=256):
+    """`inizi`: the scenes that open a new part, for whoever cannot receive a file this big: same pictures, same sound, cut between two scenes"""
+    L = lista(); manca = [p for _, p, *_ in L if not os.path.exists(p) and os.path.basename(p)[:2].isdigit()]; assert not manca, ('mancano', manca)
+    if carte or not os.path.exists(f'{FIN}/titoli.mp4'): carta('avviso', avviso(), crf); carta('cartello', cartello(), crf); carta('titoli', titoli(), crf)
+    F = [lungo(p) for _, p, *_ in L]; X, g = mescola(L, F); print(f'guadagno {g:+.1f} dB', flush=True); T = 'Secret Wars — Il giorno dopo la fine'
+    if intero: chiudi(out, L, F, X, T, kbs)
+    if inizi:
+        I = [0] + [next(i for i, l in enumerate(L) if l[2] == n) for n in inizi] + [len(L)]; A = np.r_[0, np.cumsum(F)]
+        def uno(j): a, b = I[j], I[j + 1]; chiudi(out.replace('.mp4', f'_parte_{j + 1}_di_{len(I) - 1}.mp4'), L[a:b], F[a:b], X[round(A[a] * SPF):round(A[b] * SPF)], f'{T}, parte {j + 1} di {len(I) - 1}', kbs)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(3) as Q: list(Q.map(uno, range(len(I) - 1)))

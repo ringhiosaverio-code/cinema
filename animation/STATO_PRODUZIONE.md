@@ -2,7 +2,7 @@
 
 Aggiornato il 24 dicembre 2026. Qui solo ciò che è stato fatto davvero.
 
-**L'episodio è completo:** 19 scene, 1920 × 1080, 24 disegni al secondo, @MIN@ con titoli e crediti. Dettagli e impronta del file in `REGISTRO.md`.
+**L'episodio è completo:** 19 scene, 1920 × 1080, 24 disegni al secondo, 28 minuti e 59 secondi con titoli e crediti. Dettagli e impronta del file in `REGISTRO.md`.
 
 | scena | durata | inquadrature | battute | disegnata in Full HD | guardata dopo il disegno | suono |
 |---|---|---|---|---|---|---|

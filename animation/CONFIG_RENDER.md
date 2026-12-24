@@ -5,7 +5,7 @@
 | Quadro finale | 1920 × 1080, 16:9, 24 fps, BT.709, gamma limitata |
 | Calcolo interno | 2576 × 1449 (`ss=1.34`), poi ridotto: è ciò che rende puliti i contorni |
 | Pezzi del motore | H.264 crf 15, senza etichette di colore (BT.601): li converte il montaggio |
-| Consegna | H.265 (`hvc1`), crf 21, `fast`; con `MONTA_CODEC=x264` esce in H.264 crf 21 |
+| Consegna | H.265 (`hvc1`), `fast`; episodio 1: crf 22, 1,34 GB per 29 minuti; con `MONTA_CODEC=x264` esce in H.264 |
 | Audio | 48 kHz stereo, AAC 256 kb/s, −16 LUFS, picco sotto −1 dB |
 | Memoria | 0,7–2 GB per processo; 4 processi su 4 CPU |
 | Velocità | circa 5 secondi di macchina per ogni secondo di film (4 CPU AVX-512) |

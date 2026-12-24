@@ -13,6 +13,7 @@ class Parla:
     def cut(s, kind, who, to, t, **k):
         d = dict(cu=dict(push=.05, yaw=22), mcu=dict(push=.05, yaw=30), ms=dict(push=.04, yaw=34), mls=dict(yaw=36), ls=dict(yaw=40), ecu=dict(push=.04, yaw=16), ots=dict(push=.05), two=dict(push=.05)).get(kind, {}); own = s.kk.get(who, {})
         if kind in ('cu', 'mcu', 'ms', 'ecu') and 'yaw' not in k and 'yaw' not in own: q = s.n_[who] = s.n_.get(who, -1) + 1; d['yaw'] = d['yaw'] + (0, 12, -9, 19)[q % 4]; k.setdefault('pitch', own.get('pitch', 0) + (0, -5, 4, -8)[q % 4]) # never twice the same picture
+        if kind in ('cu', 'mcu', 'ecu') and isinstance(to, str) and 'hide' not in k and 'hide' not in own: k['hide'] = (to,) # a single is a single: nobody's shoulder in front of it
         s.sc.cut(kind, who, to, t=t, side=k.pop('side', s.side), **{**d, **s.kk.get(who, {}), **k}); s.on, s.kind = who, kind; s.wide = 0 if kind in ('two', 'ls', 'mls') else s.wide + 1
     def held(s, t): return t - s.sc.shots[-1]['t'] if s.sc.shots else 99
     def pick(s, w, o, dur, hot):

@@ -45,8 +45,14 @@ def clock(f0, f1, i, twos=True):
 class Scene:
     def __init__(s, num, stage=None, seed=0):
         if stage is not None and not stage.made: stage.build(); stage.made = True
-        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = False; s.fades = None
+        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = s.casa = stage; s.set_ = None; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = False; s.fades = None
     def role(s, name, *a, **k): return Role(s, name, *a, **k)
+    def su(s, st=None): s.set_ = st; return s # from now on the shots are taken in another place (None: back home)
+    def luogo(s, x):
+        """the place of a shot, built the first time somebody goes there"""
+        st = x.get('set') or s.casa
+        if s.stage is not st: s.stage = st; s.floor = getattr(st, 'floor', None)
+        if st is not None and not st.made: st.build(); st.made = True; hasattr(st, 'prepare') and st.prepare(s)
     ritmo = 1. # how much of every pause survives in the cutting room
     def wait(s, d): s.t += d * (s.ritmo if d > .5 else 1); return s
     def mark(s, n): s.marks[n] = s.t; return s.t
@@ -83,6 +89,7 @@ class Scene:
     # ------------------------------------------------------------ cutting
     def cut(s, kind='mcu', who=None, to=None, t=None, dt=0., **k):
         t = (s.t if t is None else t) + dt
+        if s.set_ is not None: k.setdefault('set', s.set_)
         while s.shots and 0 <= t - s.shots[-1]['t'] < .30: s.shots.pop() # nobody can read a shot of a few frames
         s.shots.append(dict(t=t, kind=kind, who=who, to=to, side=k.pop('side', s.side), **k)); return s
     def cover(s, *sizes, **k):
@@ -105,6 +112,12 @@ class Scene:
         s._ok = len(s.shots); S = s.times(); C = [(x['f0'] / FPS, x['f1'] / FPS) for x in S]; s.spostati = []
         for r in s.roles.values():
             B = sorted(r.base, key=lambda g: g['t'])
+            for i, g in enumerate(B): # whoever changes place exactly at a cut is already there in its first frame
+                c0 = next((c[0] for c in C if abs(c[0] - g['t']) < .045), None)
+                if i and c0 is not None and g['k'] == 'fly' and 0 < g.get('fade', 0) < .13:
+                    try: gap = np.linalg.norm(r._seg(B[i - 1], np.array([g['t']]))[1][0] - r._seg(g, np.array([g['t']]))[1][0])
+                    except Exception: gap = 0
+                    if gap > .25: g['fade'] = 0
             for i, g in enumerate(B):
                 if i == 0 or not (g.get('fade') == 0 or g['k'] == 'fly' and g.get('fade', 1) < .1) or not r.on(g['t'] - .06): continue
                 w = next((c for c in C if c[0] + .012 < g['t'] < c[1] - .012), None)
@@ -118,7 +131,15 @@ class Scene:
                 if go_: [h.__setitem__('t', h['t'] + d) for h in B[i + 1:] if h['t'] < w[1]]
                 g['t'] = new; g['fade'] = 0
     def evaluate(s, f0, f1, pad=20, only=None):
+        """a gesture prepared for the next shot is not seen in the last frames of this one"""
         if getattr(s, '_ok', None) != len(s.shots): s.stacchi()
+        x_ = next((x for x in s.times() if x['f0'] <= f0 < x['f1']), None); x_ and s.luogo(x_); tc = f1 / FPS; K = ('reach_', 'over', 'gaze', 'moods', 'hand', 'leans', 'heads'); old = []; when = lambda g: g['t'] if isinstance(g, dict) else g[0]
+        for r in s.roles.values():
+            if any(abs(g['t'] - tc) < .035 and g.get('fade', 1) < .03 for g in r.base):
+                for k in K: L = getattr(r, k); old.append((r, k, L)); setattr(r, k, [g for g in L if not tc - .36 < when(g) < tc - 1e-6])
+        try: return s._evaluate(f0, f1, pad, only)
+        finally: [setattr(r, k, L) for r, k, L in old]
+    def _evaluate(s, f0, f1, pad=20, only=None):
         tt = np.arange(f0 - pad, f1 + pad) / FPS; ev = {}; cut = slice(pad, len(tt) - pad); tm = (f0 + f1) / 2 / FPS
         for n, r in s.roles.items():
             if not (r.on(f0 / FPS) or r.on(f1 / FPS) or any(f0 / FPS <= a <= f1 / FPS for a, _ in r.on_)): continue
@@ -127,7 +148,7 @@ class Scene:
         for n, e in ev.items(): s._gaze(e, ev, e['tq'])
         for n, e in ev.items(): s._reach(e, ev, e['tq'])
         for n, e in ev.items():
-            r = e['r']; u, bl, fg = s._face(r, tt); pl = e['a'].plan(e['q'], e['p'], u, e['gz'], bl, fg); e['pl'] = {k: (v[cut] if isinstance(v, np.ndarray) and len(v) == len(tt) else {a: b[cut] for a, b in v.items()} if isinstance(v, dict) else v) for k, v in pl.items()}
+            r = e['r']; u, bl, fg = s._face(r, tt); pl = e['a'].plan(e['q'], e['p'], u, e['gz'], bl, fg); [stira(e['a'].b, pl['M'], tt, *q) for q in getattr(r, 'gomma', ())]; e['pl'] = {k: (v[cut] if isinstance(v, np.ndarray) and len(v) == len(tt) else {a: b[cut] for a, b in v.items()} if isinstance(v, dict) else v) for k, v in pl.items()}
             for k in ('q', 'p', 'G', 'X', 'eye', 'fw', 'gz'): e[k] = e[k][cut]
             e['G'], e['X'] = e['pl']['G'], e['pl']['X']; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * r.b.height / 1.75); e['tt'] = e['tq'][cut]
         return ev
@@ -148,7 +169,7 @@ class Scene:
         for t, w, hd, dt in E:
             tg = s._target(w, e, ev, tt); k = ramp(tt, t + .04, dt + .12); ke = ramp(tt, t, .09)
             if isinstance(tg, str) or tg is None: ty, tp, g2 = y0, p0, eye + qr(G[:, I['head']], V3(0, -.02, 1)) * 4; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + g2 * ke[:, None]; continue
-            v = qr(qc(gc), nz(tg - eye)); ty = np.arctan2(v[:, 0], v[:, 2]); tp = np.arcsin(np.clip(v[:, 1], -1, 1)); ty = np.clip(ty, -1.25, 1.25); tp = np.clip(tp, -.75, .6); ty = y0 + (ty - y0) * hd; tp = p0 + (tp - p0) * hd * .85; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + tg * ke[:, None]
+            v = qr(qc(gc), nz(tg - eye)); ty = np.arctan2(v[:, 0], v[:, 2]); tp = np.arcsin(np.clip(v[:, 1], -1, 1)); wy = st((2.95 - np.abs(ty)) / 1.0); wz = st((np.hypot(v[:, 0], v[:, 2]) - .12) / .5); ty = np.clip(ty, -1.25, 1.25) * wy * wz; tp = tp * np.maximum(wy, 1 - wz); tp = np.clip(tp, -.75, .6); ty = y0 + (ty - y0) * hd; tp = p0 + (tp - p0) * hd * .85; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + tg * ke[:, None]
         nx = np.zeros(len(tt)); ny = np.zeros(len(tt)); nz_ = np.zeros(len(tt))
         for t, ax, k, n, dt in r.heads:
             u = (tt - t) / dt; m = (u > 0) & (u < n)
@@ -160,15 +181,25 @@ class Scene:
         G[:, I['neck']] = qm(gc, qm(R1, qm(qc(gc), G[:, I['neck']]))); G[:, I['head']] = qm(gc, qm(R2, qm(qc(gc), qm(G[:, I['head']], rl)))); e['q'] = tolocal(G); e['G'], e['X'] = fk(e['q'], e['p'], b.off)
         rg = np.random.default_rng(hash_(r.name)); k = np.floor(tt * 1.7 + rg.uniform(0, 1)).astype(int); js = np.array([np.random.default_rng((abs(int(a)) + 17) * 131 + hash_(r.name) % 1000).normal(0, 1, 3) for a in k]); d = np.linalg.norm(gz - eye, axis=1, keepdims=True); e['gz'] = gz + js * d * .010
     def _reach(s, e, ev, tt):
+        """hands really arrive: if arm and trunk are not enough, whoever reaches stands a little closer for the whole shot"""
+        if not e['r'].reach_: return s._reach1(e, ev, tt)
+        keep = {k: e[k].copy() for k in ('q', 'p', 'G', 'X', 'eye')}; e['prese'] = []; s._reach1(e, ev, tt, .45); c = slice(20, len(tt) - 20); R = []; tm = tt[len(tt) // 2]; B = [g for g in e['r'].base if g['t'] <= tm]; n = str(max(B, key=lambda g: g['t']).get('c', '')) if B else ''; lim = .16 if any(w in n for w in ('sedut', 'terra', 'trono', 'sdraiat', 'gomito', 'fianco')) else .50
+        for S, g, tg, k, d in e['prese']:
+            m = (np.broadcast_to(k, d.shape) > .985); m = m[c] if len(d) > 41 else m
+            if m.sum() < 3: continue
+            h = e['H_'][S] if 'H_' in e else None; D = d[c] if len(d) > 41 else d; w = float(np.median(D[m]))
+            if .022 < w < .95: G, X = fk(e['q'], e['p'], e['r'].b.off); v = (tg - X[:, I['hand' + S]])[c] if len(d) > 41 else tg - X[:, I['hand' + S]]; v = np.median(v[m], axis=0) * [1, 0, 1]; L = np.linalg.norm(v); L > .015 and R.append(v * (1 + .05 / L))
+        v = np.mean(R, axis=0) if R else V3(0, 0, 0); L = np.linalg.norm(v); v = v * min(1., lim / max(L, 1e-6)); [e.__setitem__(k, keep[k] + (v if k in ('p', 'X', 'eye') else 0)) for k in keep]; e['prese'] = []; e['accosta'] = v; s._reach1(e, ev, tt)
+    def _reach1(s, e, ev, tt, tk=1.):
         r = e['r']; b = r.b; done = False
-        if not r.reach_: return
         G, X = fk(e['q'], e['p'], b.off)
         for g in sorted(r.reach_, key=lambda x: x['t']):
             if g['t'] > tt[-1] or (g['dur'] is not None and g['t'] + g['dur'] + 1 < tt[0]): continue
-            k = ramp(tt, g['t'], g['fade'])
-            if g['dur'] is not None: k = k * (1 - ramp(tt, g['t'] + g['dur'], g.get('out', g['fade'])))
+            fi = g['fade'] if g['t'] <= tt[min(20, len(tt) - 1)] + .06 else max(g['fade'], .18); k = kb = ramp(tt, g['t'], fi) # nothing snaps in front of the camera: hands take a fifth of a second, the trunk a little longer
+            if g['dur'] is not None: ou = max(g.get('out', g['fade']), .24); k = k * (1 - ramp(tt, g['t'] + g['dur'], ou)); kb = kb * (1 - ramp(tt, g['t'] + g['dur'], ou + .14))
             p = g['p']; off = 0
             if isinstance(p, tuple) and isinstance(p[0], str): p, off = p[0], V3(*p[1])
+            if isinstance(p, str) and np.ndim(off) and p.partition(':')[0] not in ev: continue # nobody there any more
             tg = s._target(p, e, ev, tt)
             if tg is None: continue
             if isinstance(p, str) and np.ndim(off): n, _, part = p.partition(':'); o = ev[n]; tg = tg + qr(o['G'][:, I[part] if part in I else I['head']], off)
@@ -176,7 +207,12 @@ class Scene:
             if g['point'] is not None:
                 x = 1 if S == 'L' else -1; f = nz(np.asarray(g['point'], float)); pl = np.asarray(g['palm'] if g['palm'] is not None else (0, -1, 0), float); pl = nz(pl - f * (f @ pl)); hq = matq(np.stack([f, pl, np.cross(f, pl)], 1) @ np.stack([[x, 0, 0], [0, -1, 0], np.cross([x, 0, 0], [0, -1, 0])], 1).T); hq = np.tile(hq, (len(tt), 1))
                 if g.get('rel'): n, _, part = (g['rel'] if isinstance(g['rel'], str) else p).partition(':'); hq = qm(ev[n]['G'][:, I[part if part in I else 'head']], hq)
-            pole = None if g['pole'] is None else qr(G[:, I['chest']], np.asarray(g['pole'], float) * [1 if S == 'L' else -1, 1, 1]); G, X = ik2(G, X, b.off, (f'arm{S}', f'fore{S}', f'hand{S}'), tg, pole, hq, k); done = True
+            pole = None if g['pole'] is None else qr(G[:, I['chest']], np.asarray(g['pole'], float) * [1 if S == 'L' else -1, 1, 1]); G, X = tendi(G, X, e['p'], b.off, S, tg, kb, tuple(v_ * tk for v_ in (14, 11, 9, 20))); G, X = ik2(G, X, b.off, (f'arm{S}', f'fore{S}', f'hand{S}'), tg, pole, hq, k); done = True; e.setdefault('prese', []).append((S, g, tg, k, np.linalg.norm(X[:, I[f'hand{S}']] - tg, axis=1)))
+        if not done: G, X = fk(e['q'], e['p'], b.off)
+        G, X = ginocchia(G, X, b.off); done = True
+        for S, x in (('L', 1.), ('R', -1.)): # no wrist folds beyond what a wrist can do
+            f = X[:, I['hand' + S]] - X[:, I['fore' + S]]; f = f / np.maximum(1e-9, np.linalg.norm(f, axis=1))[:, None]; h = qr(G[:, I['hand' + S]], V3(x, 0, 0)); a = np.arccos(np.clip((f * h).sum(1), -1, 1)); lim = np.radians(62); ov = np.where(a > lim, a - lim - np.radians(14) * np.tanh((a - lim) / np.radians(14)), 0)
+            if ov.max() > .02: ax = np.cross(h, f); n = np.linalg.norm(ax, axis=1); ax = np.where(n[:, None] < 1e-4, V3(0, 1, 0), ax / np.maximum(1e-9, n)[:, None]); G = G.copy(); G[:, I['hand' + S]] = qm(np.concatenate([np.cos(ov / 2)[:, None], np.sin(ov / 2)[:, None] * ax], 1), G[:, I['hand' + S]]); done = True
         if done: e['q'] = tolocal(G)
     def _face(s, r, tt):
         u = {}; one = np.ones(len(tt)); M_ = sorted(r.moods, key=lambda x: x[0]) or [(-1e9, 'calmo', 1., .1)]
@@ -219,6 +255,17 @@ def grip(b, M, S):
     if k not in _gr:
         h = lambda n: b.h[BN[f'{n}.{S}']]; k_ = nz(h('finger3-1') - h('wrist')); ac = nz(h('finger2-1') - h('finger5-1')); pn = nz(np.cross(k_, ac)); pn = pn if pn[1] < 0 else -pn; pc = (h('finger3-1') + h('wrist')) / 2 + (h('finger3-1') - h('wrist')) * .30 + pn * .034 * b.height / 1.75; z = nz(ac - pn * (ac @ pn)); y = -pn; x = np.cross(y, z); X = np.eye(4); X[:3, :3] = np.stack([x, y, z], 1); X[:3, 3] = pc; _gr[k] = X
     m = np.eye(4); m[:3] = M[BN[f'wrist.{S}']]; return m @ _gr[k]
+def stira(b, M, tt, S, to, k, sag=.10):
+    """Mister Fantastic: past the elbow the arm goes on for metres, the hand where he wants it. to: f(tt) -> n x 3; k: f(tt) -> 0..1. Changes M in place"""
+    k = np.asarray(k(tt), float).reshape(-1, 1)
+    if k.max() <= 0: return
+    w = BN[f'wrist.{S}']; ch = [i for i in range(NB) if _sotto(i, w)]; h = b.h[w]; P = np.asarray(to(tt), float).reshape(-1, 3); W = M[:, w, :, :3] @ h + M[:, w, :, 3]; D = (P - W) * k; L_ = np.linalg.norm(D, axis=1)[:, None]; up = np.array([0, 1., 0]); u = np.arange(len(ch))
+    for n, q in ((f'upperarm02.{S}', .06), (f'lowerarm01.{S}', .34), (f'lowerarm02.{S}', .70)): M[:, BN[n], :, 3] += D * q - up * np.sin(np.pi * q) * L_ * sag
+    M[:, ch, :, 3] += D[None]
+def _sotto(i, w):
+    from .body import BP
+    while i >= 0 and i != w: j = int(BP[i]); i = j if j != i else -1
+    return i == w
 def bone(e, i, name): m = np.eye(4); m[:3] = e['pl']['M'][i][BN[name]]; return m
 def TR(x=0, y=0, z=0, r=None, s=1.):
     m = np.eye(4); m[:3, :3] = (np.eye(3) if r is None else qmat(np.asarray(r, float))) * s; m[:3, 3] = (x, y, z); return m

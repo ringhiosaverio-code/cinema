@@ -27,6 +27,24 @@ def capspos(cp, M):
     o = np.empty((len(cp), 8), 'f4')
     for i, (b0, p0, r0, b1, p1, r1) in enumerate(cp): o[i, :3] = M[b0][:, :3] @ p0 + M[b0][:, 3]; o[i, 3] = r0; o[i, 4:7] = M[b1][:, :3] @ p1 + M[b1][:, 3]; o[i, 7] = r1
     return o
+def piega_(M, b):
+    """how much the thighs are folded on the belly, in degrees (the more folded of the two). M: T x bones x 3 x 4"""
+    up = M[:, BN['spine05'], :, 1]; r = []
+    for S in 'LR': d = nz(b.h[BN[f'lowerleg01.{S}']] - b.h[BN[f'upperleg01.{S}']]); r.append(np.degrees(np.arccos(np.clip(-((M[:, BN[f'upperleg01.{S}'], :, :3] @ d) * up).sum(1), -1, 1))))
+    return np.maximum(*r)
+def scende(M0, b, n):
+    """the way down: from standing to the first pose of the shot. So a skirt is laid on the knees, and is not born inside them"""
+    from scipy.spatial.transform import Rotation as Q
+    M0 = np.asarray(M0, float); R0, h = M0[:, :, :3], np.asarray(b.h, float); par = np.asarray(BP); rt = [i for i in range(NB) if par[i] < 0 or par[i] == i]; order = []; todo = list(range(NB))
+    while todo: k = [i for i in todo if i in rt or par[i] in order]; order += k; todo = [i for i in todo if i not in k]
+    U, _, Vt = np.linalg.svd(R0); R0 = U @ Vt; loc = np.array([Q.from_matrix(R0[i] if i in rt else R0[par[i]].T @ R0[i]).as_rotvec() for i in range(NB)]); out = np.zeros((n, NB, 3, 4)); r0 = rt[0]; f = R0[r0] @ np.array([0, 0, 1.]); y0 = Q.from_euler('y', np.arctan2(f[0], f[2])); P0 = R0[r0] @ h[r0] + M0[r0, :, 3]; low = min((M0[BN[f'foot.{S}'], :, :3] @ h[BN[f'foot.{S}']] + M0[BN[f'foot.{S}'], :, 3])[1] - h[BN[f'foot.{S}']][1] for S in 'LR'); top = np.array([P0[0], low + h[r0][1], P0[2]]); dr = (y0.inv() * Q.from_matrix(R0[r0])).as_rotvec()
+    for k in range(n):
+        u = min(1., k / (n * .62)); u = u * u * (3 - 2 * u); R = Q.from_rotvec(loc * u).as_matrix()
+        for i in order:
+            if i in rt: G = (y0 * Q.from_rotvec(dr * u)).as_matrix(); p = top + (P0 - top) * u
+            else: G = out[k, par[i], :, :3] @ R[i]; p = out[k, par[i], :, :3] @ h[i] + out[k, par[i], :, 3]
+            out[k, i, :, :3] = G; out[k, i, :, 3] = p - G @ h[i]
+    return out
 def unfold(s, X):
     """a garment that goes round the body never folds back over itself: going along a row, the angle only grows. X: T x n x 3"""
     Y = X.reshape(len(X), s.nu, s.nv, 3).astype(float); ax = Y[:, :1, :, [0, 2]].mean(2, keepdims=True); m = Y[..., [0, 2]].mean(2, keepdims=True); v = m - ax; d = np.linalg.norm(v, axis=3, keepdims=True); c = np.where(d < .22, ax, m - v / np.maximum(d, 1e-6) * .22); q = Y[..., [0, 2]] - c; r = np.linalg.norm(q, axis=3); th = np.unwrap(np.arctan2(q[..., 0], q[..., 1]), axis=2); sg = np.sign((th[..., -1:] - th[..., :1])); t = th * sg; up = np.maximum.accumulate(t, 2); dn = np.minimum.accumulate(t[..., ::-1], 2)[..., ::-1]; t2 = (up + dn) / 2; bad = np.abs(t2 - t).max(2, keepdims=True) > .01
@@ -74,12 +92,12 @@ class Sheet:
     def run(s, body, Ms, wind=(0, 0, 0), gust=.4, floor=0., warm=36, sub=5, iters=9, dt=1 / 24, start=None, extra=None):
         """Ms: bone matrices per frame. -> T x n x 3. wind may be a function of the frame"""
         if getattr(s, 'host', None) is not None: return np.zeros((len(Ms), s.n, 3), 'f4')
-        cp = capsules(body, s.fat); T_ = len(Ms); out = np.empty((T_, s.n, 3), 'f4'); tg = lambda M: skin(s.X0, s.X0, s.wi, s.ww, f4(M))[0]; X = tg(Ms[0]) if start is None else start.copy(); V_ = np.zeros_like(X); pc = capspos(cp, Ms[0]); w = (lambda i: f4(wind(i))) if callable(wind) else (lambda i: f4(wind)); g = f4((0, s.g, 0)); ex = (lambda i: f4(extra(i)).reshape(-1, 8)) if extra else None
+        cp = capsules(body, s.fat); T_ = len(Ms); out = np.empty((T_, s.n, 3), 'f4'); tg = lambda M: skin(s.X0, s.X0, s.wi, s.ww, f4(M))[0]; pg_ = piega_(np.asarray(Ms), body); Mw = scende(Ms[0], body, warm) if start is None and warm > 12 and pg_[0] > 50 else None; M_ = lambda f: Ms[f] if f >= 0 else Ms[0] if Mw is None else Mw[f + warm]; X = tg(M_(-warm)) if start is None else start.copy(); V_ = np.zeros_like(X); pc = capspos(cp, M_(-warm)); w = (lambda i: f4(wind(i))) if callable(wind) else (lambda i: f4(wind)); g = f4((0, s.g, 0)); ex = (lambda i: f4(extra(i)).reshape(-1, 8)) if extra else None
         if ex: pc = np.concatenate([pc, ex(0)])
         for f in range(-warm, T_):
-            i = max(0, f); cc = capspos(cp, Ms[i])
+            i = max(0, f); cc = capspos(cp, M_(f))
             if ex: cc = np.concatenate([cc, ex(i)])
-            t = f4(tg(Ms[i])); cc = f4(cc); L.cloth_step(s.n, P(X), P(V_), P(s.w), P(t), len(s.C), P(s.C), P(s.L), P(s.K), len(cc), P(f4(pc)), P(cc), floor, P(g), P(w(i)), gust, (f + warm) * dt, s.drag, s.thick, s.fric, dt, sub, iters, len(s.Q), P(s.Q)); pc = cc
+            t = f4(tg(M_(f))); cc = f4(cc); L.cloth_step(s.n, P(X), P(V_), P(s.w), P(t), len(s.C), P(s.C), P(s.L), P(s.K), len(cc), P(f4(pc)), P(cc), floor, P(g), P(w(i)), gust, (f + warm) * dt, s.drag, s.thick, s.fric, dt, sub, iters, len(s.Q), P(s.Q)); pc = cc
             if f < 0: V_ *= .92
             if f >= 0: out[i] = X
         return out

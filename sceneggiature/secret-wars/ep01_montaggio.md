@@ -10,7 +10,7 @@
 
 **Come si legge.** Quando un personaggio riscritto da Doom torna per un istante sé stesso, cambia il nome sopra la battuta: JOHNNY, LA FIAMMA diventa JOHNNY.
 
-> **Versione di montaggio.** È una copia di `ep01.md` con i tagli elencati in `03_RAPPORTO_RITMO.md`: undici battute in meno, quattro accorciate, la scena 13 prima della 12. L'originale resta `ep01.md`.
+> **Versione di montaggio.** Copia di `ep01.md` con i tagli elencati in `animation/episode_01/tagli.json`: 20 battute in meno, 5 accorciate, due mondi in meno nel volo. La 5 apre la 6; la notte va 11, 13, 10 e 12, e le ultime due sono una scena sola; la 18 chiude la 17. L'originale resta intatto.
 
 ---
 
@@ -82,8 +82,6 @@ Sotto di noi scorrono pezzi di mondo che non dovrebbero toccarsi. Il marmo di Do
 «Non guardate.»
 
 La nebbia si strappa su una giungla color ruggine. Un animale alto come un campanile solleva il collo sopra gli alberi. Lo cavalca un gigante scarlatto, che punta la lancia contro la linea di fuoco e abbaia un ordine. Mille altri giganti, nella radura, si voltano nello stesso istante.
-
-Poi il mare. Una città costruita metà sopra e metà sotto il pelo dell'acqua; su una terrazza due troni affiancati, bagnati dalla stessa onda. Poi una città di vetro senza un'ombra, piena di gente che cammina, dove nessuno alza la testa.
 
 Tra un pezzo e l'altro, ogni volta, c'è la cicatrice: una striscia larga qualche chilometro dove nevica sulla sabbia, e un fiume si interrompe a mezz'aria e ricomincia venti metri più in là. Sulle mappe si chiamano SUTURE. Le mappe consigliano di girarci intorno.
 
@@ -163,14 +161,8 @@ Steve lo riprende a un palmo da terra, per la pelliccia, e lo rimette in piedi.
 **STEVE:**  
 «Resta in piedi.»
 
-**M'BAKU:**  
-«Mi prendi in giro davanti ai miei.»
-
 **STEVE:**  
 «Guarda la Bilancia.»
-
-**M'BAKU:**  
-«Io guardo te.»
 
 Testata. Steve vede bianco. Una spazzata alle caviglie fa il resto.
 
@@ -312,12 +304,6 @@ Qualcosa rischiara la neve dall'alto. Un secondo sole scende verso il cratere, e
 
 **JOHNNY, LA FIAMMA:**  
 «Cittadino, in cielo non c'è niente. Quindi dal cielo non cade niente. Quindi questa» *(la capsula)* «non c'è. Spostati, che finisco di non trovarla.»
-
-**TONY:**  
-«Fammi capire. La bruci finché la frase non diventa vera.»
-
-**JOHNNY, LA FIAMMA:**  
-«È un bel lavoro. Si sta all'aperto.»
 
 **TONY:**  
 «E l'uomo che c'era dentro?»
@@ -832,12 +818,6 @@ Dove la pietra rossa di Helios incontra la striscia in cui niente combacia, è c
 TONY, avvolto in una coperta, mangia zuppa da una latta. L'hanno ripescato dal fiume due raccoglitori di rottami: RUTA, quarant'anni, svelta, e OSK, enorme, che non ha ancora detto una parola.
 
 **RUTA:**  
-«Non sei di qui.»
-
-**TONY:**  
-«Da che si vede?»
-
-**RUTA:**  
 «Quello dell'acqua ti ha detto “Egli veglia”. E tu hai risposto “anche a lei”.»
 
 Sul loro banco c'è la roba che si trova al confine: una targa d'automobile, una scarpa da ballo, metà di un violino. Tony prende una palla di vetro e la scuote. Nevica sulla Torre Eiffel.
@@ -942,63 +922,6 @@ Buio: un sacco di patate, visto da dentro.
 
 ## SEQUENZA 7 · La Veglia
 
-### SCENA 10 — EST. TORRE DI DOOMSTADT, UN BALCONE — NOTTE
-
-*In scena: Reed, l'Araldo; Sue, la Lama; la folla in basso.*
-
-Un fiume di candele scende dalle strade verso la piazza. La folla canta una frase sola, quattro note, e se la passa di quartiere in quartiere. La cantano da mille anni. Stasera è la prima volta.
-
-Su un balcone a mezza torre REED, L'ARALDO, e SUE, LA LAMA, assistono in piedi, a tre metri l'uno dall'altra, come le due statue di un portone.
-
-**SUE, LA LAMA:**  
-«Il mantello, Araldo.»
-
-**REED, L'ARALDO:**  
-«Prego?»
-
-**SUE, LA LAMA:**  
-«È abbottonato storto.»
-
-Fa i tre metri, lo sbottona, lo riabbottona, e alla fine gli dà una piccola pacca sul petto, come si manda qualcuno al lavoro. Poi si accorge della mano. La ritira come da un fornello.
-
-**REED, L'ARALDO:**  
-«Avete una certa pratica.»
-
-**SUE, LA LAMA:**  
-«Non ho mai abbottonato nessuno.» *(pausa)* «Che io ricordi.»
-
-Torna al suo posto. In basso il canto riprende da capo. Lei indica col mento il registro che lui tiene contro la balaustra: lungo il margine, fitta, corre una riga di simboli.
-
-**SUE, LA LAMA:**  
-«E quello?»
-
-**REED, L'ARALDO:**  
-«Niente. Mi scappa dalla mano mentre scrivo le petizioni. È sempre la stessa.»
-
-**SUE, LA LAMA:**  
-«È giusta?»
-
-**REED, L'ARALDO:**  
-«È incompleta. Manca un termine.» *(guarda in su, verso la cima)* «Ho provato a metterci Lui. Non torna.»
-
-È la frase più pericolosa che si possa dire su quel balcone, e lui l'ha detta col tono con cui si parla del tempo. Sue dovrebbe arrestarlo. Invece si porta una mano allo stomaco e si appoggia alla pietra.
-
-**REED, L'ARALDO:**  
-«State male?»
-
-**SUE, LA LAMA:**  
-«Da stamattina.»
-
-**REED, L'ARALDO:**  
-«Posso chiamare il Chirurgo.»
-
-**SUE, LA LAMA** *(troppo in fretta)*:  
-«No.»
-
-Tornano a guardare le candele, a tre metri di distanza.
-
-Due e mezzo.
-
 ### SCENA 11 — EST. HELIOS, CORTILE DELLE GABBIE — NOTTE
 
 *In scena: Tony; un Cantastorie.*
@@ -1064,7 +987,7 @@ Non risponde nessuno. Tony si volta.
 
 La gabbia accanto è vuota. Il lucchetto è chiuso.
 
-### SCENA 13 — INT. HELIOS, STUDIO DEL BARONE / STANZA DI CARL — NOTTE *(montata prima della 12)*
+### SCENA 13 — INT. HELIOS, STUDIO DEL BARONE / STANZA DI CARL — NOTTE
 
 *In scena: Zemo, Tony incappucciato; poi Zemo e Carl addormentato.*
 
@@ -1119,6 +1042,60 @@ Zemo ci pensa. Si vede che ci pensa davvero. Poi prende il bicchiere, lo sciacqu
 Si porta il pollice al naso. Resina. Le hanno incise tutte ieri.
 
 Resta a guardare suo figlio che respira. Poi spegne la lampada, e nel buio sentiamo che non se ne va.
+
+### SCENA 10 — EST. TORRE DI DOOMSTADT, UN BALCONE — NOTTE
+
+*In scena: Reed, l'Araldo; Sue, la Lama; la folla in basso.*
+
+Un fiume di candele scende dalle strade verso la piazza. La folla canta una frase sola, quattro note, e se la passa di quartiere in quartiere. La cantano da mille anni. Stasera è la prima volta.
+
+Su un balcone a mezza torre REED, L'ARALDO, e SUE, LA LAMA, assistono in piedi, a tre metri l'uno dall'altra, come le due statue di un portone.
+
+**SUE, LA LAMA:**  
+«Il mantello, Araldo.»
+
+**SUE, LA LAMA:**  
+«È abbottonato storto.»
+
+Fa i tre metri, lo sbottona, lo riabbottona, e alla fine gli dà una piccola pacca sul petto, come si manda qualcuno al lavoro. Poi si accorge della mano. La ritira come da un fornello.
+
+**REED, L'ARALDO:**  
+«Avete una certa pratica.»
+
+**SUE, LA LAMA:**  
+«Non ho mai abbottonato nessuno.» *(pausa)* «Che io ricordi.»
+
+Torna al suo posto. In basso il canto riprende da capo. Lei indica col mento il registro che lui tiene contro la balaustra: lungo il margine, fitta, corre una riga di simboli.
+
+**SUE, LA LAMA:**  
+«E quello?»
+
+**REED, L'ARALDO:**  
+«Niente. Mi scappa dalla mano mentre scrivo le petizioni. È sempre la stessa.»
+
+**SUE, LA LAMA:**  
+«È giusta?»
+
+**REED, L'ARALDO:**  
+«È incompleta. Manca un termine.» *(guarda in su, verso la cima)* «Ho provato a metterci Lui. Non torna.»
+
+È la frase più pericolosa che si possa dire su quel balcone, e lui l'ha detta col tono con cui si parla del tempo. Sue dovrebbe arrestarlo. Invece si porta una mano allo stomaco e si appoggia alla pietra.
+
+**REED, L'ARALDO:**  
+«State male?»
+
+**SUE, LA LAMA:**  
+«Da stamattina.»
+
+**REED, L'ARALDO:**  
+«Posso chiamare il Chirurgo.»
+
+**SUE, LA LAMA** *(troppo in fretta)*:  
+«No.»
+
+Tornano a guardare le candele, a tre metri di distanza.
+
+Due e mezzo.
 
 ### SCENA 12 — EST. CIMA DELLA TORRE — NOTTE
 
@@ -1191,12 +1168,6 @@ Doom non si volta.
 La Bilancia è rimasta come l'hanno lasciata: tre blocchi sul piatto sprofondato, l'altro braccio puntato al cielo, la catena tesa fino al martello. Le persone le hanno tirate fuori con le scale. Il resto non si può smontare: per togliere la catena bisognerebbe spostare la Pietra.
 
 La Corte è arrivata. EMERALD sta in piedi nel palco d'onore. REED, L'ARALDO, è seduto accanto alla Bocca grande dell'arena, col registro sulle ginocchia. BEN, IL GUARDIANO, aspetta nel vano della Porta del Sole, e la porta sembra più piccola. In alto, immobile sopra la sabbia, LA FIAMMA fa da secondo mezzogiorno.
-
-**EMERALD:**  
-«Noi siamo qui per l'uomo, Barone. Non per i giochi.»
-
-**ZEMO:**  
-«A Helios, Eccellenza, le due cose non si distinguono.»
 
 Bacia la mano a Heike, tocca i capelli di Carl e scende sulla sabbia. I gladiatori sono allineati davanti alle Fosse: STEVE, M'BAKU, una trentina di altri. Dietro di loro KRISTOFF, con il secchio. Due guardie portano avanti un uomo con un sacco in testa.
 
@@ -1365,7 +1336,7 @@ Steve guarda il fuoco scendere di un gradino. Muove le labbra finché non scende
 «Una ogni dieci secondi. Dieci minuti.» *(si china davanti al bambino)* «L'acqua che porti. Da dove entra?»
 
 **KRISTOFF:**  
-«Dall'acquedotto. Passa sotto le Fosse. Quando svuotano la cisterna, per le battaglie con le barche, resta asciutto un quarto d'ora. Ci si sta in piedi.» *(è un bambino onesto)* «Però c'è una porta.»
+«Dall'acquedotto. Passa sotto le Fosse. Quando svuotano la cisterna, resta asciutto un quarto d'ora.» *(è un bambino onesto)* «Però c'è una porta.»
 
 **STEVE:**  
 «E la cisterna, come si svuota?»

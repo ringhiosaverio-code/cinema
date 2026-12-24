@@ -1,6 +1,6 @@
 """The human body: one CC0 mesh, 698 morphs, 163 bones. Every character of the series is cast from here."""
 import numpy as np, os
-from .core import Mesh, normals, skin, f4, i4, hexc, L, P, drape
+from .core import Mesh, normals, skin, f4, i4, hexc, L, P, drape, memo
 from .rig import *
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'); _b = np.load(f'{DATA}/body.npz'); D = {k: _b[k] for k in _b.files}; _m = np.load(f'{DATA}/morphs.npz'); MN = {n: i for i, n in enumerate(_m['names'].tolist())}; MS = _m['start']; MI = np.cumsum(_m['idx']); MD = np.stack([_m['dx'], _m['dy'], _m['dz']], 1)
 GR = {n: i for i, n in enumerate(D['groups'].tolist())}; BN = {n: i for i, n in enumerate(D['bones'].tolist())}; BP = D['parent']; NB = len(BP); FU = {n: i for i, n in enumerate(D['fnames'].tolist())}; NV = len(D['V'])
@@ -135,6 +135,7 @@ def flow(b, vi):
     v = b.V[vi]; w = D['ww'][vi]; k = D['wi'][vi]; c = np.zeros(len(vi)); 
     for q in range(k.shape[1]): c += w[:, q] * (st[k[:, q]] + ((v - b.h[k[:, q]]) * d[k[:, q]]).sum(1))
     return c
+@memo
 def laplace(P_, T, n, k=.5, w=None):
     e = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0); m = len(P_); deg = np.bincount(e.ravel(), minlength=m).astype(float); X = np.asarray(P_, float).copy(); kk = k if w is None else (k * w)[:, None]
     for _ in range(int(n)):
@@ -142,6 +143,7 @@ def laplace(P_, T, n, k=.5, w=None):
         for c in range(X.shape[1]): s[:, c] = np.bincount(e[:, 0], X[e[:, 1], c], m) + np.bincount(e[:, 1], X[e[:, 0], c], m)
         X += kk * (s / np.maximum(1, deg)[:, None] - X)
     return X
+@memo
 def cavity(P_, N, T, n=1):
     e = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0); d = P_[e[:, 1]] - P_[e[:, 0]]; l = np.maximum(1e-6, np.linalg.norm(d, axis=1)); m = len(P_); a = (N[e[:, 0]] * d).sum(1) / l; b = -(N[e[:, 1]] * d).sum(1) / l; c = np.bincount(e[:, 0], a, m) + np.bincount(e[:, 1], b, m); deg = np.maximum(1, np.bincount(e.ravel(), minlength=m)); c = (c / deg)[:, None]
     return laplace(c, T, n)[:, 0]

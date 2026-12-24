@@ -19,7 +19,7 @@ def GLOW(c0='#ffe0a0', c1='#ff9a3c', a=.6, g=.6): return mat('glow', c0, c1, p=(
 def ENERGY(t, c0='#f0ffe0', c1='#3fe06a', n=5., sp=1.2, a=1., g=1.): return mat('energy', c0, c1, p=(n, sp, 8., g), alpha=a, time=t)
 def dust(C, t0, p, size=1., n=9, spread=1.4, dur=1.6, seed=0, up=.8, col=None, a=.85, flat_=.35, dirn=None):
     """a burst: puffs that jump out of the ground and thin away"""
-    t = C.tt - t0
+    t = C.tt - t0; col = (col,) if isinstance(col, str) else col
     if t < 0 or t > dur: return
     q = np.random.default_rng(seed + int(t0 * 97)); an = q.uniform(0, 2 * np.pi, n); r = q.uniform(.25, 1, n) ** .6; k = 1 - (1 - min(1, t / dur)) ** 3; d = np.stack([np.cos(an) * r, up * q.uniform(.2, 1, n), np.sin(an) * r], 1)
     if dirn is not None: d = d * .6 + np.asarray(dirn, float) * q.uniform(.4, 1.3, (n, 1))

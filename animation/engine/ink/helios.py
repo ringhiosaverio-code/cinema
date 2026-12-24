@@ -26,7 +26,11 @@ class Arena(Set):
     suolo, sala = 'sabbia', 'arena'
     H_, B_, C_ = 11.2, 15., 6.3          # pivot, half beam, chains of the plates
     def __init__(s):
-        super().__init__(); s.tilt = lambda t: 0.; s.swing = lambda t: 0.; s.cheer = lambda t: .25; s.blocks = lambda t: (0, 0); s.crane = None; s.rig = None; s.folk = lambda t: (True, True); s.gate = lambda t: 0.; s.look_ = {}; s.lines = None; s.wind = 1.; s.night = 0.; s.fill = .9; s.room = lambda p: np.hypot(p[0], p[2]) < RS - 1.4; s.push = None; s.gente = False; s.folk = None; s.near_ = {}; s.crew = {}; s.baked = {}
+        super().__init__(); s.tilt = lambda t: 0.; s.swing = lambda t: 0.; s.cheer = lambda t: .25; s.blocks = lambda t: (0, 0); s.crane = None; s.rig = None; s.folk = lambda t: (True, True); s.gate = lambda t: 0.; s.look_ = {}; s.lines = None; s.wind = 1.; s.night = 0.; s.fill = .9; s.room = lambda p: np.hypot(p[0], p[2]) < RS - 1.4; s.push = None; s.gente = False; s.folk = None; s.near_ = {}; s.crew = {}; s.baked = {}; s.fila = None; s.sd = (.62, .70, .48); s.arco = None
+    def dopo(s):
+        """the day after: three blocks on the plate that sank, the other arm pointing at the sky, the chain tight down to the hammer, three turns round the handle"""
+        s.gente = True; s.tilt = lambda t: 25.; s.swing = lambda t: .22 * np.sin(t * .7); s.blocks = lambda t: (3, 0); s.push = lambda side, t: (0, 0, 1.22) if side < 0 else (0, 0, 0); s.crane = lambda t: (-145., 9., False); s.tip = np.array([15.3 * np.cos(np.radians(25)), s.H_ + 15.3 * np.sin(np.radians(25)), 0]); s.rig = lambda t: FX.hang(s.tip, (0, .14, 0), 22.6, .04, 60); s.sd = (.44, .84, .32); s.legata = lambda t: True
+        s.coil_ = FX.links([(.050 * np.cos(a), .06 + .034 * a / 6.28, .050 * np.sin(a)) for a in np.linspace(0, 6 * np.pi, 60)], .055); s.lk3 = FX.link(.06, .009, .020); s.hook_ = join([rope([(.0, .0, 0), (0, .07, 0), (.045, .11, 0), (.08, .07, 0), (.07, .02, 0)], .014, 7), cyl(.02, .06, (0, -.05, 0), 10)]); return s
     def floor(s, x, z):
         r = np.hypot(x, z)
         if abs(x) < 6.2 and z < -RS + 2.6: return 4.6
@@ -50,9 +54,9 @@ class Arena(Set):
         """the people of the plates, printed small: once, before the shooting"""
         from .crowd import prebake
         do = ['spavento', 'attesa', 'freddo', 'giunte']; k = dict(n=6, cells=(.034, .06)); jobs = [(n, dict(do=do[i % 4], **k)) for sd, (R, nm) in s.crew.items() if sd not in s.baked for i, n in enumerate(nm)]
-        k2 = dict(n=8, cells=(.026, .055, .088)); s.gente and jobs.extend((n, dict(do=q, **k2)) for q in ('guarda', 'esulta2') for n in s.FOLK)
+        k2 = dict(n=8, cells=(.026, .055, .088)); s.gente and jobs.extend((n, dict(do=q, **k2)) for q in ('guarda', 'esulta2') + (('dorme',) if s.fila else ()) for n in s.FOLK)
         if jobs: prebake(jobs)
-        if s.gente and s.folk is None: s.folk = [Crowd(list(s.FOLK), do=q, **k2) for q in ('guarda', 'esulta2')]
+        if s.gente and s.folk is None: s.folk = [Crowd(list(s.FOLK), do=q, **k2) for q in ('guarda', 'esulta2') + (('dorme',) if s.fila else ())]
         for sd, (R, nm) in s.crew.items():
             if sd not in s.baked: s.baked[sd] = Crowd(nm, do=do, **k).place(np.stack([r.home for r in R]), [r.base[0]['yaw'] for r in R], kind=np.arange(len(R)), seed=sd + 3, scale=1.)
     def men(s, C):
@@ -117,23 +121,26 @@ class Arena(Set):
         # the hammer: what shows of it
         s.ham = join([cyl(.024, .30, (0, -.02, 0), 14), cyl(.031, .035, (0, .27, 0), 14, g=1), cyl(.034, .03, (0, -.01, 0), 14, g=1), rope([(0, .30, 0), (.03, .36, 0), (.075, .33, .02), (.085, .24, .035), (.06, .17, .04)], .008, 6, g=2)]); s.put(s.ham, [mat('bands', '#6a3f28', '#4a2a1c', p=(38, .22)), mat('metal', '#8a8d9a', '#c9d0dc', '#ffffff', '#2a2a36', p=(.05, .7, .1, 0, 0)), mat('flat', '#54301f')])
         # people
-        PX, PY, K = [], [], []; stw = np.linspace(g0, g1, 26)
+        PX, PY, K, PR = [], [], [], []; stw = np.linspace(g0, g1, 26)
         for k, (r0, y0, n) in enumerate(s.T_):
             for j in range(n):
-                r = r0 + (j + .5) * RUN; da = np.degrees(.56 / r); a = np.arange(g0 + .8, g1 - .8, da) + q.uniform(0, da); a = a + q.uniform(-.2, .2, len(a)) * da; ok = np.abs(a[:, None] - stw[None]).min(1) > np.degrees(.65 / r); ok &= ~((np.abs(r * np.cos(np.radians(a))) < 6.6) & (np.sin(np.radians(a)) < 0) & (r < 52)); ok &= q.random(len(a)) < .965; a = a[ok]; t = np.radians(a); PX.append(np.stack([np.cos(t) * r, 0 * t + y0 + j * RISE, np.sin(t) * r], 1)); PY.append(np.degrees(np.arctan2(-np.cos(t), -np.sin(t))) + q.normal(0, 9, len(a)))
-        s.PX = np.concatenate(PX); s.PY = np.concatenate(PY); n = len(s.PX); s.PK = q.integers(0, 10, n); s.PF = q.uniform(0, 1, n); c = q.uniform(.80, 1.08, (n, 1)) * q.uniform(.93, 1.05, (n, 3)); s.PT = np.c_[c, np.zeros(n)]; s.PS = q.uniform(.94, 1.10, n)
+                r = r0 + (j + .5) * RUN; da = np.degrees(.56 / r); a = np.arange(g0 + .8, g1 - .8, da) + q.uniform(0, da); a = a + q.uniform(-.2, .2, len(a)) * da; ok = np.abs(a[:, None] - stw[None]).min(1) > np.degrees(.65 / r); ok &= ~((np.abs(r * np.cos(np.radians(a))) < 6.6) & (np.sin(np.radians(a)) < 0) & (r < 52)); ok &= q.random(len(a)) < .965; a = a[ok]; t = np.radians(a); PX.append(np.stack([np.cos(t) * r, 0 * t + y0 + j * RISE, np.sin(t) * r], 1)); PY.append(np.degrees(np.arctan2(-np.cos(t), -np.sin(t))) + q.normal(0, 9, len(a))); PR.append(np.full(len(a), k * 20 + j))
+        s.PX = np.concatenate(PX); s.PR = np.concatenate(PR); s.PY = np.concatenate(PY); n = len(s.PX); s.PK = q.integers(0, 10, n); s.PF = q.uniform(0, 1, n); c = q.uniform(.80, 1.08, (n, 1)) * q.uniform(.93, 1.05, (n, 3)); s.PT = np.c_[c, np.zeros(n)]; s.PS = q.uniform(.94, 1.10, n)
         sk = ['#d9a07c', '#a8714e', '#7a4c34', '#e0b090', '#c08a62']; hr = ['#2a1c18', '#4a2f22', '#171214', '#8a8078', '#5f3a24']; cl = ['#a8613c', '#d9a24a', '#7d4a3c', '#cfa884', '#5f6a5a', '#c47a44', '#8f3f34', '#e0c090', '#3f6f74', '#9a7a4a']; s.PM = [(body(1, sk[i % 5], cl[i], hr[(i * 3) % 5]), body(1, sk[i % 5], cl[i], hr[(i * 3) % 5], True)) for i in range(10)]; s.pm = mat('flat', '#ffffff', line=.75, rim=.5)
     FOLK = tuple(f'helios-{n}' for n in ('31m', '32f', '33m', '34f', '35k', '36m', '37f', '38m', '39f', '40m', '41f', '42k'))
     def real(s, C, i, t, ch):
         """whoever sits close to the camera is a person of the cast, not a doll"""
         import copy
-        for st_k, m in ((1, np.mod(s.PF[i] * 9.1, 1) < ch * 1.15), (0, np.mod(s.PF[i] * 9.1, 1) >= ch * 1.15)):
+        zz = s.PR[i] >= s.fila(t) if s.fila else np.zeros(len(i), bool); hi = np.mod(s.PF[i] * 9.1, 1) < ch * 1.15
+        for st_k, m in ((1, hi & ~zz), (0, ~hi & ~zz)) + (((2, zz),) if s.fila else ()):
             j = i[m]
             if len(j): c = copy.copy(s.folk[st_k]); c.X, c.yaw, c.kind, c.phase, c.speed, c.scale, c.tint = s.PX[j], s.PY[j], (s.PF[j] * 997).astype(int) % len(s.FOLK), s.PF[j], np.ones(len(j)), s.PS[j] * .98, s.PT[j]; f_ = C.pg.f / C.pg.W * 1920; c.draw(C, near=(f_ * .5 / 120, f_ * .5 / 52), rate=.62 if st_k else .16, t=t)
     def crowd(s, C, near=26.):
         t = C.tt; ch = float(s.cheer(t)); pg = C.pg; v = s.PX + [0, .4, 0] - pg.eye; d = np.linalg.norm(v, axis=1); f = pg.Rc[2]; z = v @ f; hx = pg.W * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); hy = pg.H * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); sx, sy = pg.shift; big = (d <= 15.) | (d < pg.f / pg.W * 1920 * .5 / 27.); ok = (z > .4) & (~big if s.folk else True) & (np.abs(v @ pg.Rc[0] / np.maximum(z, .1) + sx * pg.W / pg.f) < hx) & (np.abs(v @ pg.Rc[1] / np.maximum(z, .1) + sy * pg.H / pg.f) < hy); i = np.nonzero(ok)[0]
         if s.folk: m_ = np.nonzero(big & (z > .2) & (np.abs(v @ pg.Rc[0]) < z * (pg.W * .5 / pg.f) * 1.08 + 1.2) & (np.abs(v @ pg.Rc[1]) < z * (pg.H * .5 / pg.f) * 1.08 + 1.4))[0]; s.real(C, m_, t, ch) if len(m_) else None
         ph = s.PF[i] * 6.28; up = (np.sin(t * (6.5 + 2 * s.PF[i]) + ph * 3) * .5 + .5) * ch; arms = (up > .42) & (np.mod(s.PF[i] * 7.3, 1) < ch * 1.1); a = np.radians(s.PY[i] + np.sin(t * .7 + ph) * 8); c, s_ = np.cos(a) * s.PS[i], np.sin(a) * s.PS[i]; M = np.zeros((len(i), 3, 4), 'f4'); M[:, 0, 0] = c; M[:, 0, 2] = s_; M[:, 1, 1] = s.PS[i] * (1 + .35 * (ch > .6) * (np.mod(s.PF[i] * 3.7, 1) < ch - .3)); M[:, 2, 0] = -s_; M[:, 2, 2] = c; M[:, :, 3] = s.PX[i]; M[:, 1, 3] += up * .12
+        if s.fila: # whoever the ring has touched sits down against the neighbour, and does not move any more
+            zz = s.PR[i] >= s.fila(t); arms &= ~zz; th = np.radians(np.where(np.mod(s.PF[i] * 13.3, 1) < .5, -1, 1) * (13 + 13 * np.mod(s.PF[i] * 5.7, 1))); a = np.radians(s.PY[i]); c, s_, C_, S_, h_ = np.cos(a), np.sin(a), np.cos(th), np.sin(th), s.PS[i]; Z = np.zeros_like(M); Z[:, 0, 0] = c * C_ * h_; Z[:, 1, 0] = S_ * h_; Z[:, 2, 0] = -s_ * C_ * h_; Z[:, 0, 1] = -c * S_ * h_; Z[:, 1, 1] = C_ * h_ * .93; Z[:, 2, 1] = s_ * S_ * h_; Z[:, 0, 2] = s_ * h_; Z[:, 2, 2] = c * h_; Z[:, :, 3] = s.PX[i]; M[zz] = Z[zz]
         for k in range(10):
             for u in (0, 1): m = (s.PK[i] == k) & (arms == bool(u)); pg.many(s.PM[k][u], s.pm, M[m], s.PT[i][m], step=1, flags=2) if m.any() else None
     def look(s, C):
@@ -149,10 +156,11 @@ class Arena(Set):
         for lf, sz in ((s.leaf_, 1), (s.leaf2, -1)): pg.draw(lf, BRONZE, xf=X4((-RS - 2.6, 0, sz * 4.95), 90 - sz * 78 * g)) if g < 1.5 else None
         cr = s.crane(tw) if callable(s.crane) else (-90., 6., False); pg.draw(s.mast, [DARKW, RED2]); psi = cr[0]; c_, s_ = np.cos(np.radians(psi)), np.sin(np.radians(psi)); pg.draw(s.jib, [DARKW, IRON], xf=X4((0, 0, -10.5), psi)); jt = np.array([c_ * 16.9, 14.4, -10.5 - s_ * 16.9]); pg.stroke(np.stack([jt, jt - [0, cr[1], 0]]), np.array([.035, .035]), '#1c1418')
         if cr[2]: pg.draw(s.block, [GRAN, IRON], xf=X4(jt - [0, cr[1] + 1.15, 0], tw * 9))
+        if getattr(s, 'legata', None) and s.legata(tw): pg.many(s.lk3, IRON, s.coil_, step=0); pg.draw(s.hook_, IRON, xf=X4((.06, .15, .03), 40, s=.8))
         if s.rig is not None:
             p = s.rig(tw)
             if p is not None: pg.many(s.lk2, IRON, FX.links(p, .30), step=0)
-        d = nz(np.array([.62, .70, .48])); D = np.linalg.norm(np.asarray(C.at) - C.eye); hf = float(np.clip(D * .8, 3.4, 48)); fwd = nz(np.asarray(C.at) - C.eye); cen = np.asarray(C.at) if D < 14 else C.eye + fwd * min(D, 46) * .8; cen = cen * [1, 0, 1] + [0, np.clip(cen[1], 0, 9), 0]; sh = pg.shadow_sun(d, cen, hf, size=3072 if hf > 9 else 2048, depth=max(60, hf * 3)); pg.light(sun(d, (1.10, 1.02, .90)), (sh, 1))
+        d = nz(np.array(s.sd, float)); D = np.linalg.norm(np.asarray(C.at) - C.eye); hf = float(np.clip(D * .8, 3.4, 48)); fwd = nz(np.asarray(C.at) - C.eye); cen = np.asarray(C.at) if D < 14 else C.eye + fwd * min(D, 46) * .8; cen = cen * [1, 0, 1] + [0, np.clip(cen[1], 0, 9), 0]; sh = pg.shadow_sun(d, cen, hf, size=3072 if hf > 9 else 2048, depth=max(60, hf * 3)); pg.light(sun(d, (1.10, 1.02, .90)), (sh, 1))
         for sd in (-1, 1): # the warm breath of the wells
             q = np.random.default_rng(5 + sd); n = 9; u = np.mod(q.uniform(0, 1, n) + tw * q.uniform(.10, .22, n), 1); a = q.uniform(0, 6.28, n) + tw * .3; r = q.uniform(.6, 3.4, n); P_ = np.stack([sd * 14.2 + np.cos(a) * r, -1.5 + u * 7.5, np.sin(a) * r], 1); FX.cards(C, P_, .8 + 1.4 * u, 1.2 + 1.6 * u, FX.SMOKE(tw * .8, '#ffd9a0', '#f0a868', '#c8703c', a=.34 * s.wind, ink=.35, soft=1.), seed=q.uniform(0, 9, n), alpha=np.sin(u * np.pi))
         k = dict(line=1.85, lmin=.62, hb=.30, hbk=.62, tb=-.10, fw=.42, hsp=9.5, hk=.95, dot=.55, dotpx=7., shade=(.55, .36, .50), mid=(.93, .82, .82), light=(1.06, 1.01, .95), rim='#ffe2a0', rimdir=(.6, .35, -.6), rimthr=.60, vig=.22, sat=1.10, con=1.08, fog0=60, fog1=2400, fog='#e9b9a0', fogmax=.75, grain=.05); k.update(s.look_); return style(**k), sky(zenith='#12808f', horizon='#e9e2b4', ground='#e8bd84', clouds=.40, cscale=.75, clight='#fff6e0', cshade='#e9b7a0', cline=.55, cstretch=2.2, width=.62, sundir=d)

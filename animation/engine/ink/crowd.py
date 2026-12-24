@@ -10,7 +10,9 @@ class Rec:
     def stroke(s, *a, **k): pass
     def draw(s, m, mt, oid=None, flags=0, xf=None, tint=None, tex=None):
         if flags & (4 | 8): return
-        C = np.stack([q[4:7] if q[0] != 2 else q[7:10] for q in (mt if isinstance(mt, (list, tuple)) else [mt])]); m = m if xf is None else m.xf(np.asarray(xf, float).reshape(-1, 4)[:3] if np.asarray(xf).shape != (4, 4) else xf); s.M.append((m.P.copy(), m.T.copy(), np.asarray(m.G, int).copy(), m.A[:, 4:7].copy(), C))
+        C = np.stack([q[4:7] if q[0] != 2 else q[7:10] for q in (mt if isinstance(mt, (list, tuple)) else [mt])]); m = m if xf is None else m.xf(np.asarray(xf, float).reshape(-1, 4)[:3] if np.asarray(xf).shape != (4, 4) else xf); vc = m.A[:, 4:7].copy(); m1 = mt[0] if isinstance(mt, (list, tuple)) else mt
+        if m1[0] == 18: vc = np.where(vc[:, 1:2] > 0, m1[10:13], np.where(vc[:, :1] > 0, m1[7:10], m1[4:7])) / np.maximum(C[0], 1e-3) # a painted suit keeps distances there, not colours
+        s.M.append((m.P.copy(), m.T.copy(), np.asarray(m.G, int).copy(), vc, C))
 def cluster(P_, T, C, cell):
     """vertices that share a small cube become one"""
     k = np.floor(P_ / cell).astype(np.int64); key = (k[:, 0] + 4096) * 67108864 + (k[:, 1] + 4096) * 8192 + (k[:, 2] + 4096); u, inv = np.unique(key, return_inverse=True); n = np.bincount(inv).astype(float); q = np.stack([np.bincount(inv, P_[:, i]) / n for i in range(3)], 1); c = np.stack([np.bincount(inv, C[:, i]) / n for i in range(3)], 1); t = inv[T]; ok = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2]); t = t[ok]; s = np.sort(t, 1); _, i = np.unique(s[:, 0].astype(np.int64) * len(q) * len(q) + s[:, 1].astype(np.int64) * len(q) + s[:, 2], return_index=True); return q, t[i], c
@@ -19,7 +21,7 @@ def bake(name, poses, arms=None, cells=(.034, .075), cloth=True):
     """poses: [(q, p)]. -> [[mesh per pose] per size]"""
     from .cast import cast
     from .stage import armpose
-    h = hashlib.md5(repr((name, [np.round(np.r_[q.ravel(), p], 3).tolist() for q, p in poses], arms, cells, 8 if name.startswith('helios') else 7)).encode()).hexdigest()[:16]; f = os.path.join(CACHE, f'{name.replace("/", "_")}_{h}.npz')
+    h = hashlib.md5(repr((name, [np.round(np.r_[q.ravel(), p], 3).tolist() for q, p in poses], arms, cells, 8 if name.startswith('helios') else 10 if name.startswith('legionario') else 7)).encode()).hexdigest()[:16]; f = os.path.join(CACHE, f'{name.replace("/", "_")}_{h}.npz')
     if os.path.exists(f): z = np.load(f); return [[mesh(z[f'P{c}_{i}'], z[f'T{c}_{i}'], z[f'C{c}_{i}']) for i in range(len(poses))] for c in range(len(cells))]
     a = cast(name); b = a.b; Q = np.stack([q for q, _ in poses]); Pp = np.stack([p for _, p in poses])
     if arms:

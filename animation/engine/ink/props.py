@@ -26,3 +26,12 @@ def club(): # M'Baku's: a trunk hooped with iron. groups 0 wood 1 iron 2 leather
     for m, (z, k, i) in zip(st_, [(z, k, i) for z, k in ((.78, 5), (.945, 6)) for i in range(k)]): a = np.radians(i * 360 / k); m.P = f4(m.P + np.array([np.cos(a), np.sin(a), 0]) * (.066 if z < .8 else .078)); m.R = m.P.copy()
     return join([q] + r + st_ + [turned([(.026, -.24), (.027, -.22), (.026, .16), (.022, .18)], n=14, g=2, rot=RX(90))])
 CLUBM = [mat('wood', '#6d452a', '#54331f', p=(.06, 0, .8, .003)), IRONP, mat('bands', '#2f2320', '#453228', p=(30, .2))]
+def cadono(P0, V0, T=4., r=.04, e=.38, mu=2.0, floor=lambda x, z: 0., t0=None, hz=120):
+    """round things that fall, bounce and roll until they stop: weight, restitution, friction. Returns f(seconds) -> places, turns (radians, axis)"""
+    P0, V0 = np.asarray(P0, float).copy(), np.asarray(V0, float).copy(); n = int(T * hz) + 1; dt = 1 / hz; X = np.empty((n, len(P0), 3)); A = np.empty((n, len(P0), 3)); p, v = P0, V0; w = np.zeros_like(p); a = np.zeros_like(p); t0 = np.zeros(len(p)) if t0 is None else np.asarray(t0, float)
+    for i in range(n):
+        X[i] = p; A[i] = a; go = (i * dt >= t0)[:, None]; v = v + go * np.array([0, -9.81, 0]) * dt; q = p + go * v * dt; y = np.asarray(floor(q[:, 0], q[:, 2])) + r; hit = q[:, 1] < y; q[:, 1] = np.where(hit, y, q[:, 1]); vy = np.where(hit, np.where(-v[:, 1] > .45, -v[:, 1] * e, 0), v[:, 1]); s = np.hypot(v[:, 0], v[:, 2]); k = np.where(hit, np.maximum(0, 1 - np.where(vy > 0, .18, mu * dt / np.maximum(s, 1e-6))), 1.); v = np.stack([v[:, 0] * k, vy, v[:, 2] * k], 1); w = np.where(hit[:, None], np.stack([v[:, 2], 0 * s, -v[:, 0]], 1) / r, w); a = a + w * dt * go; p = q
+    def f(t): k = float(np.clip(t * hz, 0, n - 1.001)); i = int(k); u = k - i; return X[i] * (1 - u) + X[i + 1] * u, A[i] * (1 - u) + A[i + 1] * u
+    return f
+def giri(P_, A): # matrices of things that turned by A
+    th = np.linalg.norm(A, axis=1); k = A / np.maximum(th, 1e-9)[:, None]; c, s = np.cos(th), np.sin(th); K = np.zeros((len(P_), 3, 3)); K[:, 0, 1], K[:, 0, 2], K[:, 1, 0], K[:, 1, 2], K[:, 2, 0], K[:, 2, 1] = -k[:, 2], k[:, 1], k[:, 2], -k[:, 0], -k[:, 1], k[:, 0]; R = np.eye(3) + s[:, None, None] * K + (1 - c)[:, None, None] * (K @ K); return np.concatenate([R, np.asarray(P_, float)[:, :, None]], 2).astype('f4')

@@ -139,6 +139,25 @@ class Mesh:
     def paint(s, c): s.A[:, 4:7] = hexc(c); return s
     def group(s, g): s.G = i4(np.full(len(s.T), g)); return s
 def normals(P_, T): n = np.empty_like(P_); L.ink_normals(len(P_), P(P_), len(T), P(T), P(n)); return n
+def memo(f):
+    """what takes long and depends only on its numbers is computed once and kept on disk, byte for byte"""
+    import functools, hashlib, os, tempfile
+    D_ = os.path.join(os.environ.get('INK_CACHE', os.path.join(tempfile.gettempdir(), 'inchiostro', 'cache')), 'memo')
+    @functools.wraps(f)
+    def g(*a, **k):
+        h = hashlib.blake2b(f.__name__.encode(), digest_size=16)
+        for v in (*a, *(x for q in sorted(k.items()) for x in q)):
+            if isinstance(v, np.ndarray): v = np.ascontiguousarray(v); h.update(repr((v.dtype.str, v.shape)).encode()); h.update(v.data)
+            else: h.update(repr(v).encode())
+        p = os.path.join(D_, h.hexdigest() + '.npy')
+        try: return np.load(p)
+        except Exception: pass
+        r = f(*a, **k)
+        try: os.makedirs(D_, exist_ok=True); q = f'{p}.{os.getpid()}.npy'; np.save(q, r); os.replace(q, p)
+        except OSError: pass
+        return r
+    return g
+@memo
 def ao(P_, N, T, n=96, size=512, bias=.004): o = np.empty(len(P_), 'f4'); a, b, c = f4(P_), f4(N), i4(T); L.ink_ao(len(a), P(a), P(b), len(c), P(c), n, size, bias, P(o)); return o
 def join(ms):
     ms = [m for m in ms if m is not None and len(m.T)]; o = np.cumsum([0] + [len(m.P) for m in ms]); r = Mesh.__new__(Mesh); r.P, r.N, r.R, r.A = (np.concatenate([getattr(m, k) for m in ms]) for k in 'PNRA'); r.T = np.concatenate([m.T + o[i] for i, m in enumerate(ms)]).astype('i4'); r.G = np.concatenate([m.G for m in ms]); return r

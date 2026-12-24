@@ -18,10 +18,9 @@ def copione():
         for p in P:
             q = [k for k in range(a, b) if p.strip() in L[k]]; assert len(q) == 1, (i, p)
             L[q[0]] = re.sub(r'\s*\*\([^)]*\)\*\s*«»', '', L[q[0]].replace(p if p in L[q[0]] else p.strip(), '')).replace('« ', '«').replace(' »', '»')
-    h = {int(m[1]): k for k, r in enumerate(L) if (m := re.match(r'### SCENA (\d+)', r))}; a, b = h[12], h[13]; c = next(k for k in range(b, len(L)) if L[k].strip() == '---')
-    keep = lambda r: [L[k] for k in r if k not in via]; tredici = keep(range(b, c)); tredici[0] += ' *(montata prima della 12)*'
-    out = keep(range(0, a)) + tredici + keep(range(a, b)) + keep(range(c, len(L)))
-    k = next(i for i, r in enumerate(out) if r.strip() == '---'); out[k:k] = ['> **Versione di montaggio.** È una copia di `ep01.md` con i tagli elencati in `03_RAPPORTO_RITMO.md`: undici battute in meno, quattro accorciate, la scena 13 prima della 12. L\'originale resta `ep01.md`.', '']
+    h = {int(m[1]): k for k, r in enumerate(L) if (m := re.match(r'### SCENA (\d+)', r))}; c = next(k for k in range(h[13], len(L)) if L[k].strip() == '---'); h[14] = c; keep = lambda r: [L[k] for k in r if k not in via] # the night, in its new order
+    out = keep(range(0, h[10])) + sum((keep(range(h[n], h[n + 1])) for n in T['ordine'] if 10 <= n <= 13), []) + keep(range(c, len(L)))
+    k = next(i for i, r in enumerate(out) if r.strip() == '---'); out[k:k] = [f"> **Versione di montaggio.** Copia di `ep01.md` con i tagli elencati in `animation/episode_01/tagli.json`: {len(T['tolte'])} battute in meno, {len(T['accorciate'])} accorciate, due mondi in meno nel volo. La 5 apre la 6; la notte va 11, 13, 10 e 12, e le ultime due sono una scena sola; la 18 chiude la 17. L'originale resta intatto.", '']
     open(os.path.join(SW, 'ep01_montaggio.md'), 'w', encoding='utf8').write('\n'.join(out)); print('righe', n0, '->', len(out))
 def voci(d):
     import soundfile as sf, numpy as np

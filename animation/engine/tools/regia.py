@@ -9,9 +9,9 @@ from ink.film import *
 WORK = os.environ.get('INK_WORK', os.path.join(tempfile.gettempdir(), 'inchiostro', 'film'))
 def load(n):
     p = os.path.join(AN, 'episode_01', f'scene_{int(n):02d}', 'scena.py'); sp = importlib.util.spec_from_file_location(f'scena{n}', p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.scene()
-def par(jobs, fn, k=4):
-    """run fn(job) in k forks, biggest first; returns when all are done"""
-    q = list(jobs); run = {}; bad = 0
+def par(jobs, fn, k=None):
+    """run fn(job) in k forks (INK_K at most), biggest first; returns when all are done"""
+    k = min(k or 4, int(os.environ.get('INK_K', 4))); q = list(jobs); run = {}; bad = 0
     while q or run:
         while q and len(run) < k:
             j = q.pop(0); pid = os.fork()
@@ -25,6 +25,8 @@ def par(jobs, fn, k=4):
 def warm(sc): # everybody dressed before we fork
     t = time.time(); names = {n for r in sc.roles.values() for _, n in r.costume}
     for n in sorted(names): cast(n)
+    for x in sc.shots: x.get('set') is not None and sc.luogo(x)
+    sc.luogo({})
     if not sc.stage.made: sc.stage.build(); sc.stage.made = True
     if hasattr(sc.stage, 'prepare'): sc.stage.prepare(sc)
     print(f'{len(names)} costumi e il set in {time.time() - t:.1f} s', flush=True)

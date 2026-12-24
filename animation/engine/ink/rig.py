@@ -26,6 +26,11 @@ def swing_twist(q, axis): q = np.asarray(q, float); ax = np.asarray(axis, float)
 def powq(q, k): return slerp(np.array([1., 0, 0, 0]), q, np.asarray(k, float))
 ID = np.array([1., 0, 0, 0])
 
+def _below(k, j):
+    while k >= 0:
+        k = PA[k]
+        if k == j: return True
+    return False
 def fk(q, p, off):
     """local rotations (..., 22, 4), root (..., 3), offsets (22, 3) -> global rotations and positions"""
     G = [None] * NJ; X = [None] * NJ
@@ -40,7 +45,7 @@ def tolocal(G): return np.stack([G[..., j, :] if PA[j] < 0 else qm(qc(G[..., PA[
 def ik2(G, X, off, chain, target, pole=None, handq=None, k=1.):
     """bend a limb (upper, lower, end) so the end reaches target. Works on whole takes. pole: direction the elbow or knee points to"""
     a, b, c = (I[n] for n in chain); L1, L2 = np.linalg.norm(off[b]), np.linalg.norm(off[c]); pa = X[..., a, :]; cur = X[..., c, :]; T = cur + (np.asarray(target, float) - cur) * np.asarray(k, float)[..., None] if np.ndim(k) else cur + (np.asarray(target, float) - cur) * k
-    d = T - pa; D = np.linalg.norm(d, axis=-1, keepdims=True); D2 = np.clip(D, abs(L1 - L2) + 1e-3, (L1 + L2) * .9985); u = d / np.maximum(1e-9, D); T = pa + u * D2
+    d = T - pa; D = np.linalg.norm(d, axis=-1, keepdims=True); D2 = np.clip(D, np.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * .899), (L1 + L2) * .9985); u = d / np.maximum(1e-9, D); T = pa + u * D2
     if pole is None: m = X[..., b, :] - pa
     else: m = np.broadcast_to(np.asarray(pole, float), u.shape)
     m = m - u * (m * u).sum(-1, keepdims=True); n = np.linalg.norm(m, axis=-1, keepdims=True); m = np.where(n < 1e-4, np.cross(u, [0, 0, 1.]), m / np.maximum(1e-9, n)); m = m / np.maximum(1e-9, np.linalg.norm(m, axis=-1, keepdims=True))
@@ -52,6 +57,26 @@ def ik2(G, X, off, chain, target, pole=None, handq=None, k=1.):
         if PA[j] >= c and PA[j] in (c,): X[..., j, :] = X[..., c, :] + qr(G[..., c, :], off[j])
     return G, X
 
+def ginocchia(G, X, off):
+    """a knee bends one way only: where a capture bends it backwards, it goes to the other side of the straight line, the foot where it was"""
+    for S in 'LR':
+        a, b, c = I['leg' + S], I['shin' + S], I['foot' + S]; t = X[:, b] - X[:, a]; t = t / np.linalg.norm(t, axis=1)[:, None]; s = X[:, c] - X[:, b]; s = s / np.linalg.norm(s, axis=1)[:, None]; fw = qr(G[:, a], np.array([0., 0, 1])); fw = fw - t * (fw * t).sum(1)[:, None]; fw = fw / np.maximum(1e-6, np.linalg.norm(fw, axis=1))[:, None]; bad = (s * fw).sum(1) > 0
+        if not bad.any(): continue
+        G2, X2 = ik2(G, X, off, (f'leg{S}', f'shin{S}', f'foot{S}'), X[:, c], fw, G[:, c]); toe = I['toe' + S]; G2[:, toe] = G[:, toe]; G = np.where(bad[:, None, None], G2, G); X = np.where(bad[:, None, None], X2, X)
+    return G, X
+UPP = {j: [k for k in range(NJ) if k == I[j] or _below(k, I[j])] for j in ('low', 'mid', 'chest', 'clavL', 'clavR')}
+def tendi(G, X, p, off, S, tg, k, lim=(14, 11, 9, 20)):
+    """the arm alone is too short: the trunk goes with the hand, from the loins up, and the shoulder last. The head keeps looking where it looked"""
+    L = np.linalg.norm(off[I['fore' + S]]) + np.linalg.norm(off[I['hand' + S]]); tg = np.asarray(tg, float); k = np.broadcast_to(np.asarray(k, float), X.shape[:1]); G = G.copy()
+    for j, lm in zip(('low', 'mid', 'chest', 'clav' + S), lim):
+        sh = X[:, I['arm' + S]]; d = tg - sh; D = np.linalg.norm(d, axis=1); far = np.clip((D - L - .30) / .30, 0, 1); need = np.clip(D - .965 * L, 0, None) * k * (1 - far)
+        if need.max() < .004: break
+        u = d / np.maximum(D, 1e-6)[:, None]; r = sh - X[:, I[j]]; ax = np.cross(r, u); e = np.linalg.norm(ax, axis=1); ax = ax / np.maximum(e, 1e-6)[:, None]; th = np.clip(need / np.maximum(e, .06), 0, np.radians(lm)) * np.clip(e / .05, 0, 1); th = lm * np.pi / 180 * np.tanh(th / (lm * np.pi / 180)) / np.tanh(1.) if False else th; q = np.concatenate([np.cos(th / 2)[:, None], np.sin(th / 2)[:, None] * ax], 1)
+        for c in UPP[j]:
+            if c == I['head']: continue
+            G[:, c] = qm(slerp(ID, q, np.full(len(q), .5)) if c == I['neck'] else q, G[:, c])
+        G, X = fk(tolocal(G), p, off)
+    return G, X
 # ---------------------------------------------------------------- motion capture
 CMU = os.environ.get('CMU_MOCAP', '/home/user/una-dinosauria/cmu-mocap/data')
 MAPB = dict(hips='Hips', low='LowerBack', mid='Spine', chest='Spine1', neck='Neck', head='Head', clavL='LeftShoulder', armL='LeftArm', foreL='LeftForeArm', handL='LeftHand', clavR='RightShoulder', armR='RightArm', foreR='RightForeArm', handR='RightHand', legL='LeftUpLeg', shinL='LeftLeg', footL='LeftFoot', toeL='LeftToeBase', legR='RightUpLeg', shinR='RightLeg', footR='RightFoot', toeR='RightToeBase')

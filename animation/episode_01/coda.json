@@ -56,5 +56,12 @@
 {"id": "f13", "chi": "6", "fa": "finale 13 --crf 22"},
 {"id": "f19", "chi": "3", "fa": "finale 19 --crf 22"},
 {"id": "f16", "chi": "5", "fa": "finale 16 --crf 22"},
-{"id": "f12", "chi": "6", "fa": "finale 12 --crf 22"}
+{"id": "f12", "chi": "6", "fa": "finale 12 --crf 22"},
+{"id": "r3b", "chi": "1", "fa": "gira 3 --shots 17,44,88"},
+{"id": "f3", "chi": "1", "fa": "finale 3 --crf 22"},
+{"id": "f7", "chi": "5", "fa": "finale 7 --crf 22"},
+{"id": "f11", "chi": "6", "fa": "finale 11 --crf 22"},
+{"id": "f2", "chi": "6", "fa": "finale 2 --crf 22"},
+{"id": "r10b", "chi": "5", "fa": "gira 10"},
+{"id": "f10", "chi": "5", "fa": "finale 10 --crf 22"}
 ]}

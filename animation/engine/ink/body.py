@@ -95,31 +95,23 @@ class Body:
         for j in range(1, NJ): s.off[j] = qr(s.A[PA[j]], an[j] - an[PA[j]])
         s.leg = np.linalg.norm(s.off[I['shinL']]) + np.linalg.norm(s.off[I['footL']]); s.arm = np.linalg.norm(s.off[I['foreL']]) + np.linalg.norm(s.off[I['handL']]); s.midhip = (s.off[I['legL']] + s.off[I['legR']]) / 2; s.ankle = an[I['footL'], 1]
         s.rest = np.tile(ID, (NJ, 1)); s.stand = np.array([0, s.leg + s.ankle - s.midhip[1], 0]) + [0, 0, 0]
-    # ---- the pose becomes 163 bone matrices
+    # ---- the pose becomes 163 bone matrices, for one drawing or for a whole take
     def bones(s, q, p, face=None, fingers=None, Gx=None):
-        """q 22x4 local rotations, p root; face: 163-bone local rotations {bone: quat}; fingers {bone: quat}. -> 163 x 3 x 4"""
-        G, X = fk(np.asarray(q, float), np.asarray(p, float), s.off); Rb = np.empty((NB, 4)); GA = qm(G, s.A)
-        for b in range(NB): Rb[b] = GA[D1[b]]
-        def mixb(n, a, c, k): Rb[BN[n]] = slerp(G[I[a]], G[I[c]], k)
+        """q (..., 22, 4) local rotations, p (..., 3) root; face and fingers: {bone: quat (..., 4)}. -> (..., 163, 3, 4)"""
+        q, p = np.asarray(q, float), np.asarray(p, float); G, X = fk(q, p, s.off); GA = qm(G, s.A); Rb = GA[..., D1, :].copy()
+        def mixb(n, a, c, k): Rb[..., BN[n], :] = slerp(G[..., I[a], :], G[..., I[c], :], k)
         mixb('spine05', 'hips', 'low', .5); mixb('neck02', 'neck', 'head', .33); mixb('neck03', 'neck', 'head', .66)
         for S, x in (('L', 1.), ('R', -1.)):
-            ax = np.array([x, 0, 0]); sw, tw = swing_twist(q[I['arm' + S]], ax); Rb[BN['upperarm01.' + S]] = qm(qm(G[I['clav' + S]], qm(sw, powq(tw, .45))), s.A[I['arm' + S]]); Rb[BN['shoulder01.' + S]] = qm(G[I['clav' + S]], powq(sw, .22))
-            _, th = swing_twist(q[I['hand' + S]], ax); Rb[BN['lowerarm02.' + S]] = qm(qm(G[I['fore' + S]], powq(th, .6)), s.A[I['fore' + S]]); Rb[BN['lowerarm01.' + S]] = qm(qm(G[I['fore' + S]], powq(th, .12)), s.A[I['fore' + S]])
-            sw, tw = swing_twist(q[I['leg' + S]], np.array([0, -1., 0])); Rb[BN['upperleg01.' + S]] = qm(qm(G[0], qm(sw, powq(tw, .5))), s.A[I['leg' + S]])
-        loc = {**(fingers or {}), **(face or {})}; Xb = np.empty((NB, 3)); ex = {}
+            ax = np.array([x, 0, 0]); a_, f_, c_, h_, l_ = (I[n + S] for n in ('arm', 'fore', 'clav', 'hand', 'leg')); sw, tw = swing_twist(q[..., a_, :], ax); Rb[..., BN['upperarm01.' + S], :] = qm(qm(G[..., c_, :], qm(sw, powq(tw, .45))), s.A[a_]); Rb[..., BN['shoulder01.' + S], :] = qm(G[..., c_, :], powq(sw, .22))
+            _, th = swing_twist(q[..., h_, :], ax); Rb[..., BN['lowerarm02.' + S], :] = qm(qm(G[..., f_, :], powq(th, .6)), s.A[f_]); Rb[..., BN['lowerarm01.' + S], :] = qm(qm(G[..., f_, :], powq(th, .12)), s.A[f_])
+            sw, tw = swing_twist(q[..., l_, :], np.array([0, -1., 0])); Rb[..., BN['upperleg01.' + S], :] = qm(qm(G[..., 0, :], qm(sw, powq(tw, .5))), s.A[l_])
+        loc = {**(fingers or {}), **(face or {})}; ex = {}; Rf = Rb.copy(); Xb = np.empty((*q.shape[:-2], NB, 3)); dh = s.h - np.where(BP[:, None] >= 0, s.h[np.maximum(BP, 0)], s.h[0])
         for b in range(NB):
             a = BP[b]
-            if b in loc: ex[b] = qm(ex.get(a, ID), qm(qm(Rb[b], loc[b]), qc(Rb[b]))) if False else None
-        Rf = Rb.copy()
-        for b in range(NB):
-            a = BP[b]
-            if a >= 0 and D1[b] == D1[a] and (a in ex or b in loc): d = qm(Rf[a], qc(Rb[a])); Rf[b] = qm(d, Rb[b]); ex[b] = 1
-            if b in loc: Rf[b] = qm(Rf[b], loc[b]); ex[b] = 1
-            Xb[b] = p + qr(G[0], s.h[b] - s.h[0]) if a < 0 else Xb[a] + qr(Rf[a], s.h[b] - s.h[a])
-        # the actor's joints win over small offsets collected along the way (keeps hands and feet where IK put them)
-        for S in 'LR':
-            for top, chain in ((f'arm{S}', (f'upperarm01.{S}', f'upperarm02.{S}')), (f'fore{S}', (f'lowerarm01.{S}', f'lowerarm02.{S}')), (f'leg{S}', (f'upperleg01.{S}', f'upperleg02.{S}')), (f'shin{S}', (f'lowerleg01.{S}', f'lowerleg02.{S}'))): pass
-        R3 = qmat(Rf); M = np.empty((NB, 3, 4)); M[:, :, :3] = R3; M[:, :, 3] = Xb - np.einsum('bij,bj->bi', R3, s.h); s.G, s.X, s.Rf, s.Xb = G, X, Rf, Xb; return f4(M)
+            if a >= 0 and D1[b] == D1[a] and (a in ex or b in loc): Rf[..., b, :] = qm(qm(Rf[..., a, :], qc(Rb[..., a, :])), Rb[..., b, :]); ex[b] = 1
+            if b in loc: Rf[..., b, :] = qm(Rf[..., b, :], loc[b]); ex[b] = 1
+            Xb[..., b, :] = p + qr(G[..., 0, :], dh[b]) if a < 0 else Xb[..., a, :] + qr(Rf[..., a, :], dh[b])
+        R3 = qmat(Rf); M = np.empty((*q.shape[:-2], NB, 3, 4), 'f4'); M[..., :3] = R3; M[..., 3] = Xb - np.einsum('...bij,bj->...bi', R3, s.h); s.G, s.X, s.Rf, s.Xb = G, X, Rf, Xb; return np.ascontiguousarray(M)
 
 _wi8 = i4(D['wi']); _ww = f4(D['ww'])
 def flow(b, vi):

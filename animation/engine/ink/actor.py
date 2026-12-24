@@ -32,19 +32,21 @@ class Actor:
     def finish(s): keep = ~s.hide[FT_].all(1); s.body = Part(Mesh(s.X, FT_[keep], s.N, s.X, s.A), *_W); return s
     def add(s, mesh, wi, ww, m, oid=0, **k): s.parts.append((Part(mesh, wi, ww), m, oid, k)); return s
     def onhead(s, mesh, m, oid=1, bone='head'): s.parts.append((Part(mesh, *HEADONLY(mesh.P, BN[bone])), m, oid, {})); return s
-    # ---- one drawing
-    def draw(s, pg, q, p, face=None, gaze=None, blink=0., fingers=None, oid=None, flags=0, lod=0, visc=1., eyemat=None):
-        """face: units {name: amount}; gaze: world point or None; oid: base number for outlines"""
-        b = s.b; u = dict(face or {}); G, X = fk(np.asarray(q, float), np.asarray(p, float), b.off); hq = G[I['head']]; g = {}; pit = 0.
+    # ---- a take: everything that can be known before drawing
+    def plan(s, q, p, face=None, gaze=None, blink=0., fingers=None):
+        """q (T, 22, 4), p (T, 3); face {unit: amount (T,)}; gaze (T, 3) or None; blink (T,); fingers {bone: (T, 4) or (4,)}"""
+        b = s.b; q = np.asarray(q, float); p = np.asarray(p, float); u = dict(face or {}); G, X = fk(q, p, b.off); T_ = len(q); hq = G[:, I['head']]; hx = X[:, I['head']]; g = {}; pit = np.zeros(T_); al = np.zeros(T_)
         for k in 'lr':
-            c = X[I['head']] + qr(hq, s.eyec0[k] - b.h[BN['head']]); d = qr(qc(hq), Hr.nz(np.asarray(gaze, float) - c)) if gaze is not None else np.array([0, 0, 1.]); d = d * [1, 1, 1]; d[2] = max(d[2], .35); d[0] = np.clip(d[0] / d[2], -.62, .62) ; d[1] = np.clip(d[1] / d[2], -.42, .38); d[2] = 1; pit += d[1] / 2; d[1] -= .10; g[k] = qr(hq, Hr.nz(d)); s.eyeX = c
-        if pit < 0: u = blend((u, 1), (Fc.LR('UpperLidClosed', min(.55, -pit * 1.3)), 1))
-        else: u = blend((u, 1), (Fc.LR('UpperLidOpen', min(.6, pit * 1.2)), 1))
-        bl = float(np.clip(blink, 0, 1)); cl = [u.get(f'{S}UpperLidClosed', 0) for S in ('Left', 'Right')]
-        for S in ('Left', 'Right'): c = u.get(f'{S}UpperLidClosed', 0); u[f'{S}UpperLidClosed'] = c + (1.12 - c) * bl; u[f'{S}UpperLidOpen'] = u.get(f'{S}UpperLidOpen', 0) * (1 - bl)
-        M = b.bones(q, p, units(u), fingers or s.fing); oid = pg.newid() if oid is None else oid; s.M = M; sm = s.skin; dist = float(np.linalg.norm(b.X[I['head']] - pg.eye)); px = dist / pg.f * (pg.W / 1920); m = s.body.pose(M); m.N = m.N.copy()
+            c = hx + qr(hq, s.eyec0[k] - b.h[BN['head']]); d = qr(qc(hq), Hr.nz(np.asarray(gaze, float) - c)) if gaze is not None else np.tile([0, 0, 1.], (T_, 1)); d = d.copy(); d[:, 2] = np.maximum(d[:, 2], .35); d[:, 0] = np.clip(d[:, 0] / d[:, 2], -.62, .62); d[:, 1] = np.clip(d[:, 1] / d[:, 2], -.42, .38); d[:, 2] = 1; pit += d[:, 1] / 2; d[:, 1] -= .10; g[k] = qr(hq, Hr.nz(d))
+        u = blend((u, 1), (Fc.LR('UpperLidClosed', np.minimum(.55, np.maximum(0, -pit * 1.3))), 1), (Fc.LR('UpperLidOpen', np.minimum(.6, np.maximum(0, pit * 1.2))), 1)); u = {k: v + al for k, v in u.items()}; bl = np.clip(np.asarray(blink, float) + al, 0, 1)
+        for S in ('Left', 'Right'): c = u[f'{S}UpperLidClosed']; u[f'{S}UpperLidClosed'] = c + (1.12 - c) * bl; u[f'{S}UpperLidOpen'] = u[f'{S}UpperLidOpen'] * (1 - bl)
+        M = b.bones(q, p, units(u), fingers or s.fing); return dict(M=M, u=u, g=g, hq=hq, hx=hx, bl=bl, G=G, X=X, T=T_)
+    def draw(s, pg, q, p, face=None, gaze=None, blink=0., fingers=None, oid=None, flags=0, eyemat=None, **k): return s.ink(pg, s.plan(np.asarray(q)[None], np.asarray(p)[None], face, None if gaze is None else np.asarray(gaze, float)[None], blink, fingers), 0, oid, flags, eyemat)
+    # ---- one drawing
+    def ink(s, pg, pl, i, oid=None, flags=0, eyemat=None, skin_=None):
+        M = pl['M'][i]; u = {k: float(v[i]) for k, v in pl['u'].items()}; bl = float(pl['bl'][i]); g = {k: v[i] for k, v in pl['g'].items()}; hq = pl['hq'][i]; hx = pl['hx'][i]; oid = pg.newid() if oid is None else oid; s.M = M; s.b.X, s.b.G = pl['X'][i], pl['G'][i]; sm = skin_ or s.skin; dist = float(np.linalg.norm(hx - pg.eye)); px = dist / pg.f * (pg.W / 1920); m = s.body.pose(M); m.N = m.N.copy()
         pg.draw(m, sm, oid=oid, flags=flags); s.P = m.P
-        fwd = qr(hq, [0, 0, 1.]); up = qr(hq, [0, 1., 0]); face_on = (pg.eye - b.X[I['head']]) @ fwd > -.12
+        fwd = qr(hq, [0, 0, 1.]); up = qr(hq, [0, 1., 0]); face_on = (pg.eye - hx) @ fwd > -.12
         if face_on and dist < 60:
             for k, S in (('l', 'Left'), ('r', 'Right')):
                 e = s.eyes[k].pose(M); c = e.P.mean(0); r = s.eyer[k]; em = eyemat(k) if eyemat else mat('eye', '#efece6', mul(s.eyec, 1.25), mul(s.eyec, .8), mul(s.eyec, .22), p=(*c, r, *g[k], .40, .40, 1., .10, *up, .45, .55), line=0); pg.draw(e, em, oid=oid, flags=flags)
@@ -52,7 +54,7 @@ class Actor:
                 for pt, mm in s.mouth: pg.draw(pt.pose(M), mm, oid=oid, flags=flags)
             P_ = m.P; ml = lambda w, k=.5, mx=2.4: np.maximum(w, np.minimum(k * px, mx * np.maximum(w, 1e-5)))
             lp, _ = skin(s.lid[0], s.lid[0], s.lid[1], s.lid[2], M); nU, nL = len(LIDU[0]), len(LIDL[0]); wu = np.array([.35, .5, .7, .95, 1.15, 1.25, 1.3, 1.3, 1.3, 1.35, 1.4, 1.4, 1.3, 1.0 * (.45 + .55 * s.wing), .6 * s.wing, .05]) / 1000 * s.lidw; wl = np.array([.05, .15, .25, .3, .35, .4, .5, .55, .6, .5, .3]) / 1000
-            tow = Hr.nz(pg.eye - b.X[I['head']]) * .0008
+            tow = Hr.nz(pg.eye - hx) * .0008
             pg.stroke(lp[:nU] + tow, ml(wu, .75)); pg.stroke(lp[nU:2 * nU] + tow, ml(wu, .75)); pg.stroke(lp[2 * nU:2 * nU + nL] + tow, wl); pg.stroke(lp[2 * nU + nL:] + tow, wl)
             if not s.masked: s.facelines(pg, P_, tow, ml, u, bl)
         for pt, mt, o, k in s.parts: pg.draw(pt.pose(M), mt, oid=oid + o * 1000, flags=flags | k.get('flags', 0), tex=k.get('tex'))

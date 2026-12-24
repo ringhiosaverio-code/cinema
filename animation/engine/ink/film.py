@@ -1,0 +1,239 @@
+"""The film: scenes, lines, cuts, cameras, frames."""
+import numpy as np, json, os, subprocess, sys, time
+from .stage import *; from .core import *; from .rig import *; from .moves import *; from .cast import cast
+from .face import MOOD, VIS, blend, LR; from .cloth import layers; from .hair import nz
+EP = os.path.join(CORE, 'episode_01'); _j = lambda p, d: json.load(open(p)) if os.path.exists(p) else d
+COPY = _j(os.path.join(EP, 'copione.json'), {}); TIMES = _j(os.path.join(CORE, 'audio', 'tempi.json'), {})
+VOW = 'aeiou'; ACC = str.maketrans('àèéìíòóùú', 'aeeiioouu')
+def visemes(text):
+    """letters -> mouth shapes with a length each"""
+    w = ''.join(c for c in text.lower().translate(ACC) if c.isalpha() or c in ' .,;:!?…'); r = []; i = 0
+    while i < len(w):
+        c = w[i]; n = w[i + 1] if i + 1 < len(w) else ' '
+        if c in VOW: r.append((c, 1.15))
+        elif c in 'mpb': r.append(('m', .75 + .25 * (n == c)))
+        elif c in 'fv': r.append(('f', .75))
+        elif c in 'tdnl': r.append(('l', .55))
+        elif c in 'sz': r.append(('s', .8))
+        elif c in 'cg': r.append((('c', .7) if n in 'ei' else ('k', .6)))
+        elif c == 'q': r.append(('u', .6))
+        elif c == 'r': r.append(('r', .55))
+        elif c == 'h': pass
+        elif c in 'kxjwy': r.append(('k', .5))
+        elif c in '.!?…:;': r.append(('sil', 1.6))
+        elif c == ',': r.append(('sil', .9))
+        else: r.append(('sil', .12))
+        i += 2 if n == c and c not in VOW else 1
+    return r
+def guess(text): n = sum(c.isalpha() for c in text); return .25 + n / 13.5 + .28 * sum(text.count(c) for c in '.!?…') + .12 * text.count(',')
+def mouth(l, tt):
+    """amounts of the face units while a line is spoken"""
+    v = visemes(l['text']); d = l['t1'] - l['t0']; env = np.asarray(l['env'], float); n = len(env); on = np.maximum(env, .04) ** .5; cum = np.concatenate([[0], np.cumsum(on)]); cum /= cum[-1]; w = np.array([x[1] for x in v]); c = np.concatenate([[0], np.cumsum(w)]) / w.sum(); ts = np.interp(c, cum, np.arange(n + 1) / n * d) + l['t0']; mid = (ts[1:] + ts[:-1]) / 2; hw = np.maximum((ts[1:] - ts[:-1]) * .78, .040); r = {}; W = np.maximum(0, 1 - np.abs(tt[:, None] - mid[None]) / hw[None]); W = W / np.maximum(1, W.sum(1, keepdims=True)); e = np.interp(tt, l['t0'] + (np.arange(n) + .5) / n * d, env, 0, 0); k = np.clip(.45 + e * .85, 0, 1.25) * (e > .02); k = smooth(k[:, None], .6)[:, 0]
+    for i, (s, _) in enumerate(v):
+        if W[:, i].max() > 0:
+            for u, a in VIS[s].items(): r[u] = r.get(u, 0) + W[:, i] * a * (k if u in ('JawDrop', 'lowerLipDown', 'UpperLipUp') else np.minimum(1, k + .3) * (e > .02))
+    r['InnerE'] = e; return r
+SIZE = dict(ecu=(.150, -.02), cu=(.300, .04), mcu=(.52, .17), ms=(.86, .27), mls=(1.28, .34), ls=(2.15, .37), xls=(4.2, .30))
+class Scene:
+    def __init__(s, num, stage=None, seed=0):
+        if stage is not None and not stage.made: stage.build(); stage.made = True
+        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = True
+    def role(s, name, *a, **k): return Role(s, name, *a, **k)
+    def wait(s, d): s.t += d; return s
+    def mark(s, n): s.marks[n] = s.t; return s.t
+    def fade(s, a, b, dur=1., t=None, col=(0, 0, 0)): t = s.t if t is None else t; s.fades = getattr(s, 'fades', []) + [(t, a, col), (t + dur, b, col)]; return s
+    def sfx(s, name, gain=1., t=None, dt=0., **k): s.cues.append(dict(t=(s.t if t is None else t) + dt, name=name, gain=gain, **k)); return s
+    def draw(s, fn, a=None, b=None): s.fx.append((a, b, fn)); return s
+    def mute(s, who, t, dur, text, k=.8):
+        """somebody's lips move, and the voice comes from elsewhere"""
+        n = max(3, int(dur * 24)); s.lines.append(dict(id=f'm{who}{t:.2f}', who=who, text=text, t0=t, t1=t + dur, env=[abs(np.sin(i * .9)) * .6 * k + .25 for i in range(n)], gest=0, to=None, off=False, gain=0, mute=True)); return s
+    def point(s, who):
+        if isinstance(who, str): r = s.roles[who.split(':')[0]]; return r.pos + V3(0, r.b.height * .93, 0)
+        if isinstance(who, Role): return who.pos + V3(0, who.b.height * .93, 0)
+        return np.asarray(who, float) if len(who) == 3 else V3(who[0], 1.4, who[1])
+    def say(s, id_, to=None, gap=.30, mood=None, gest=None, look=True, dt=0., k=1., over=False, who=None, off=False, react=True, also=()):
+        """the line id_ is spoken now; time moves on to its end plus gap"""
+        d = COPY[id_]; t = TIMES.get(id_); w = who or d['role']; dur = t['dur'] if t else guess(d['text']); n = max(2, int(dur * 24)); env = t['env'] if t else [abs(np.sin(i * .9)) * .6 + .3 if (i % 31) > 2 else .05 for i in range(n)]; t0 = s.t + dt; l = dict(id=id_, who=w, text=d['text'], t0=t0, t1=t0 + dur, env=env, gest=gest, to=to, off=off, gain=k, also=also); s.lines.append(l)
+        if to is None and s.last and s.last != w and s.last in s.roles: to = s.last
+        if s.cover_ and not off: s._auto(w, to, t0, dur)
+        if w in s.roles and not off:
+            r = s.roles[w]
+            if mood: r.mood(mood, t=t0 - .15)
+            if look and to is not None: r.look(to, t=t0 - .12)
+            if look and react and isinstance(to, str) and to in s.roles: s.roles[to].look(w, t=t0 + .18)
+        s.last = w
+        if not over: s.t = t0 + dur + gap
+        return l
+    # ------------------------------------------------------------ cutting
+    def cut(s, kind='mcu', who=None, to=None, t=None, dt=0., **k): s.shots.append(dict(t=(s.t if t is None else t) + dt, kind=kind, who=who, to=to, side=k.pop('side', s.side), **k)); return s
+    def cover(s, *sizes, **k):
+        """let the camera follow the dialogue: sizes used in turn for every new speaker"""
+        s.cover_ = dict(sizes=sizes, i=0, who=None, k=k) if sizes else None; return s
+    def _auto(s, w, to, t0, dur):
+        c = s.cover_
+        if w == c['who'] and s.shots and t0 - s.shots[-1]['t'] < 7: return
+        kd = c['sizes'][c['i'] % len(c['sizes'])]; c['i'] += 1; c['who'] = w; o = to if to is not None else None
+        if kd == 'ots' and not (isinstance(o, str) and o in s.roles): kd = 'mcu'
+        s.cut(kd, w, o, t=t0 - .10, **c['k'])
+        if dur > 5.2 and isinstance(o, str) and o in s.roles: s.cut('cu' if kd != 'cu' else 'mcu', o, w, t=t0 + dur * .55, **c['k']); s.cut('cu' if kd != 'cu' else 'mcu', w, o, t=t0 + dur * .55 + 1.5, **c['k'])
+    # ------------------------------------------------------------ evaluation
+    def times(s): # the list of shots, with an end each
+        S = sorted(s.shots, key=lambda x: x['t']); S = [x for i, x in enumerate(S) if i + 1 == len(S) or S[i + 1]['t'] - x['t'] > 1 / 48]; r = []
+        for i, x in enumerate(S): a = round(max(0, x['t']) * FPS); e = round((S[i + 1]['t'] if i + 1 < len(S) else s.t) * FPS); r.append({**x, 'f0': a if i else 0, 'f1': e, 'n': i})
+        return [x for x in r if x['f1'] > x['f0']]
+    def evaluate(s, f0, f1, pad=20, only=None):
+        tt = np.arange(f0 - pad, f1 + pad) / FPS; ev = {}; cut = slice(pad, len(tt) - pad); tm = (f0 + f1) / 2 / FPS
+        for n, r in s.roles.items():
+            if not (r.on(f0 / FPS) or r.on(f1 / FPS) or any(f0 / FPS <= a <= f1 / FPS for a, _ in r.on_)): continue
+            q, p, G, X = r.play(tt); ev[n] = dict(r=r, q=q, p=p, G=G, X=X, a=cast(r.costume_at(f0 / FPS + .02)), tt=tt)
+        for n, e in ev.items(): b = e['r'].b; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * b.height / 1.75); e['fw'] = qr(e['G'][:, I['head']], V3(0, 0, 1))
+        for n, e in ev.items(): s._gaze(e, ev, tt)
+        for n, e in ev.items(): s._reach(e, ev, tt)
+        for n, e in ev.items():
+            r = e['r']; u, bl, fg = s._face(r, tt); pl = e['a'].plan(e['q'], e['p'], u, e['gz'], bl, fg); e['pl'] = {k: (v[cut] if isinstance(v, np.ndarray) and len(v) == len(tt) else {a: b[cut] for a, b in v.items()} if isinstance(v, dict) else v) for k, v in pl.items()}
+            for k in ('q', 'p', 'G', 'X', 'eye', 'fw', 'gz'): e[k] = e[k][cut]
+            e['G'], e['X'] = e['pl']['G'], e['pl']['X']; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * r.b.height / 1.75); e['tt'] = tt[cut]
+        return ev
+    def _target(s, w, e, ev, tt):
+        if w is None: return None
+        if callable(w): return np.asarray(w(tt), float)
+        if isinstance(w, str):
+            n, _, part = w.partition(':')
+            if n in ev:
+                o = ev[n]
+                if part in I: return o['X'][:, I[part]]
+                return o['eye']
+            if n in ('cam', 'avanti'): return 'cam'
+            return np.tile(s.point(n), (len(tt), 1)) if n in s.roles else None
+        w = np.asarray(w, float); w = w if len(w) == 3 else V3(w[0], 1.4, w[1]); return np.tile(w, (len(tt), 1))
+    def _gaze(s, e, ev, tt):
+        r = e['r']; G, X, b = e['G'], e['X'], r.b; eye = e['eye']; gc = G[:, I['chest']]; f0 = qr(qc(gc), qr(G[:, I['head']], V3(0, 0, 1))); y0, p0 = np.arctan2(f0[:, 0], f0[:, 2]), np.arcsin(np.clip(f0[:, 1], -1, 1)); Y, P_ = y0.copy(), p0.copy(); gz = eye + qr(G[:, I['head']], V3(0, -.02, 1)) * 4; E = sorted(r.gaze, key=lambda x: x[0]); E = [x for i, x in enumerate(E) if x[0] <= tt[-1] and not (i + 1 < len(E) and E[i + 1][0] + 2.5 < tt[0])]; first = True
+        for t, w, hd, dt in E:
+            tg = s._target(w, e, ev, tt); k = ramp(tt, t + .04, dt + .12); ke = ramp(tt, t, .09)
+            if isinstance(tg, str) or tg is None: ty, tp, g2 = y0, p0, eye + qr(G[:, I['head']], V3(0, -.02, 1)) * 4; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + g2 * ke[:, None]; continue
+            v = qr(qc(gc), nz(tg - eye)); ty = np.arctan2(v[:, 0], v[:, 2]); tp = np.arcsin(np.clip(v[:, 1], -1, 1)); ty = np.clip(ty, -1.25, 1.25); tp = np.clip(tp, -.75, .6); ty = y0 + (ty - y0) * hd; tp = p0 + (tp - p0) * hd * .85; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + tg * ke[:, None]
+        nx = np.zeros(len(tt)); ny = np.zeros(len(tt)); nz_ = np.zeros(len(tt))
+        for t, ax, k, n, dt in r.heads:
+            u = (tt - t) / dt; m = (u > 0) & (u < n)
+            if ax == 'z': nz_ += k * st((tt - t) / .3) * st((t + dt - tt) / .35)
+            else: w = np.where(m, np.sin(np.clip(u, 0, n) * 2 * np.pi - (np.pi / 2 if ax == 'x' else 0)) + (1 if ax == 'x' else 0), 0) * k * (.5 if ax == 'x' else 1); nx, ny = (nx + w, ny) if ax == 'x' else (nx, ny + w)
+        for l in s.lines: # the head marks the stresses of what it says
+            if l['who'] == r.name and l['t1'] > tt[0] and l['t0'] < tt[-1]: env = np.asarray(l['env'], float); e_ = np.interp(tt, l['t0'] + np.arange(len(env)) / 24, env, 0, 0); e_ = smooth(e_[:, None], 3)[:, 0]; rr = np.random.default_rng(hash_(l['id'])); on = st((tt - l['t0']) / .2) * st((l['t1'] - tt) / .2); nx += e_ * 5.5 * (1 if r.talk[1] > .1 else .35); ny += on * np.sin(tt * rr.uniform(1.6, 2.6) + rr.uniform(0, 6)) * 2.2 * (r.talk[1] > .1); nz_ += on * np.sin(tt * rr.uniform(1., 1.9) + rr.uniform(0, 6)) * 1.8 * (r.talk[1] > .1)
+        dY, dP = np.degrees(Y - y0) + ny, np.degrees(P_ - p0) - nx; yy0 = qa((0, 1, 0), np.degrees(y0)); half = qm(qm(yy0, qa((1, 0, 0), -dP * .4)), qc(yy0)); full = qm(qm(yy0, qa((1, 0, 0), -dP)), qc(yy0)); R1 = qm(qa((0, 1, 0), dY * .42), half); R2 = qm(qa((0, 1, 0), dY), full); rl = qa((0, 0, 1), nz_); G = G.copy()
+        G[:, I['neck']] = qm(gc, qm(R1, qm(qc(gc), G[:, I['neck']]))); G[:, I['head']] = qm(gc, qm(R2, qm(qc(gc), qm(G[:, I['head']], rl)))); e['q'] = tolocal(G); e['G'], e['X'] = fk(e['q'], e['p'], b.off)
+        rg = np.random.default_rng(hash_(r.name)); k = np.floor(tt * 1.7 + rg.uniform(0, 1)).astype(int); js = np.array([np.random.default_rng((abs(int(a)) + 17) * 131 + hash_(r.name) % 1000).normal(0, 1, 3) for a in k]); d = np.linalg.norm(gz - eye, axis=1, keepdims=True); e['gz'] = gz + js * d * .010
+    def _reach(s, e, ev, tt):
+        r = e['r']; b = r.b; done = False
+        if not r.reach_: return
+        G, X = fk(e['q'], e['p'], b.off)
+        for g in sorted(r.reach_, key=lambda x: x['t']):
+            if g['t'] > tt[-1] or (g['dur'] is not None and g['t'] + g['dur'] + 1 < tt[0]): continue
+            k = ramp(tt, g['t'], g['fade'])
+            if g['dur'] is not None: k = k * (1 - ramp(tt, g['t'] + g['dur'], g.get('out', g['fade'])))
+            p = g['p']; off = 0
+            if isinstance(p, tuple) and isinstance(p[0], str): p, off = p[0], V3(*p[1])
+            tg = s._target(p, e, ev, tt)
+            if tg is None: continue
+            if isinstance(p, str) and np.ndim(off): n, _, part = p.partition(':'); o = ev[n]; tg = tg + qr(o['G'][:, I[part] if part in I else I['head']], off)
+            S = g['S']; hq = None
+            if g['point'] is not None:
+                x = 1 if S == 'L' else -1; f = nz(np.asarray(g['point'], float)); pl = np.asarray(g['palm'] if g['palm'] is not None else (0, -1, 0), float); pl = nz(pl - f * (f @ pl)); hq = matq(np.stack([f, pl, np.cross(f, pl)], 1) @ np.stack([[x, 0, 0], [0, -1, 0], np.cross([x, 0, 0], [0, -1, 0])], 1).T); hq = np.tile(hq, (len(tt), 1))
+                if g.get('rel'): n, _, part = (g['rel'] if isinstance(g['rel'], str) else p).partition(':'); hq = qm(ev[n]['G'][:, I[part if part in I else 'head']], hq)
+            pole = None if g['pole'] is None else qr(G[:, I['chest']], np.asarray(g['pole'], float) * [1 if S == 'L' else -1, 1, 1]); G, X = ik2(G, X, b.off, (f'arm{S}', f'fore{S}', f'hand{S}'), tg, pole, hq, k); done = True
+        if done: e['q'] = tolocal(G)
+    def _face(s, r, tt):
+        u = {}; one = np.ones(len(tt)); M_ = sorted(r.moods, key=lambda x: x[0]) or [(-1e9, 'calmo', 1., .1)]
+        for t, n, k, f in M_:
+            w = ramp(tt, t, f); d = MOOD[n] if isinstance(n, str) else n
+            for a in set(u) | set(d): u[a] = u.get(a, 0 * one) * (1 - w) + d.get(a, 0) * k * w
+        for l in s.lines:
+            if (l['who'] == r.name or r.name in l.get('also', ())) and not l['off'] and l['t1'] > tt[0] and l['t0'] < tt[-1]:
+                m = mouth(l, tt); e = m.pop('InnerE'); on = (e > .02).astype(float); on = smooth(on[:, None], 1)[:, 0]
+                for a in ('JawDrop', 'lowerLipUp', 'UpperLipUp', 'lowerLipDown'):
+                    if a in u: u[a] = u[a] * (1 - .75 * on)
+                for a, v in m.items(): u[a] = u.get(a, 0 * one) + v * getattr(r, 'jaw', 1.)
+                sm = smooth(e[:, None], 4)[:, 0]; u['LeftOuterBrowUp'] = u.get('LeftOuterBrowUp', 0 * one) + sm * .22; u['RightOuterBrowUp'] = u.get('RightOuterBrowUp', 0 * one) + sm * .22; u['LeftInnerBrowUp'] = u.get('LeftInnerBrowUp', 0 * one) + sm * .18; u['RightInnerBrowUp'] = u.get('RightInnerBrowUp', 0 * one) + sm * .18
+        bl = np.zeros(len(tt)); rg = np.random.default_rng(hash_(r.name) + 5); t = rg.uniform(0, 3); B = []
+        while t < tt[-1] + 1: B.append((t, .17)); t += rg.uniform(1.9, 5.2) if rg.random() > .12 else .34
+        if getattr(r, 'noblink', False): B = []
+        B += [(a, .15) for a, *_ in r.gaze if rg.random() < .45]
+        for a, d in B: x = (tt - a) / d; bl = np.maximum(bl, np.where((x > 0) & (x < 1), np.minimum(1, np.minimum(x * 4, (1 - x) * 2.2)), 0))
+        for x in r.blinks: a, d = x[0], x[1]; bl = np.maximum(bl, st((tt - a) / .12) * st((a + d - tt) / .16))
+        H = sorted(r.hand, key=lambda x: x[0]); cur = ['molle', 'molle']; ts = [(-1e9, .1), (-1e9, .1)]; prev = ['molle', 'molle']
+        for t, L, R, f in H:
+            for i, v in enumerate((L, R)):
+                if v and t <= tt[-1]:
+                    if t + f < tt[0]: cur[i] = prev[i] = v; ts[i] = (-1e9, .1)
+                    else: prev[i], cur[i], ts[i] = cur[i], v, (t, f)
+        return u, bl, fingers(*[(prev[i], cur[i], ramp(tt, *ts[i])) for i in (0, 1)])
+
+# ================================================================ frames
+from .camera import shot as aim
+class Ctx:
+    """what a set or a prop sees while a frame is drawn"""
+    def __init__(s, **k): s.__dict__.update(k)
+    def on(s, n): return n in s.ev
+    def hand(s, n, S='R'): # the 3x4 matrix of a fist: z along the handle, y away from the palm
+        e = s.ev[n]; return grip(e['a'].b, e['pl']['M'][s.i], S)
+_gr = {}
+def grip(b, M, S):
+    k = (id(b), S)
+    if k not in _gr:
+        h = lambda n: b.h[BN[f'{n}.{S}']]; k_ = nz(h('finger3-1') - h('wrist')); ac = nz(h('finger2-1') - h('finger5-1')); pn = nz(np.cross(k_, ac)); pn = pn if pn[1] < 0 else -pn; pc = (h('finger3-1') + h('wrist')) / 2 + (h('finger3-1') - h('wrist')) * .30 + pn * .034 * b.height / 1.75; z = nz(ac - pn * (ac @ pn)); y = -pn; x = np.cross(y, z); X = np.eye(4); X[:3, :3] = np.stack([x, y, z], 1); X[:3, 3] = pc; _gr[k] = X
+    m = np.eye(4); m[:3] = M[BN[f'wrist.{S}']]; return m @ _gr[k]
+def bone(e, i, name): m = np.eye(4); m[:3] = e['pl']['M'][i][BN[name]]; return m
+def TR(x=0, y=0, z=0, r=None, s=1.):
+    m = np.eye(4); m[:3, :3] = (np.eye(3) if r is None else qmat(np.asarray(r, float))) * s; m[:3, 3] = (x, y, z); return m
+def simulate(sc, x, ev, warm=26):
+    """every cloth of every one on stage for a whole shot"""
+    out = {}
+    for n, e in ev.items():
+        a = e['a']; r = e['r']
+        if not getattr(a, 'sheets', None): continue
+        M = e['pl']['M']; T_ = len(M); w = sc.wind if not callable(sc.wind) else sc.wind(x['f0'] / 24); Xs = []
+        fl = getattr(sc, 'clothfloor', None)
+        for s in a.sheets: Xs.append(s.run(a.b, M, wind=w, gust=getattr(r, 'gust', sc.gust), floor=float(e['X'][:, [I['toeL'], I['toeR']], 1].min()) - .03 if fl is None else fl, warm=warm)[-T_:])
+        Xs = layers(a.sheets, Xs); out[n] = Xs
+    return out
+def frame(sc, x, ev, cl, cam, i, pg):
+    f = x['f0'] + i; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=f / 24, f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=np.floor(f / 2) / 12, u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ())
+    for n, e in ev.items():
+        r = e['r']
+        if n in hide or not r.on(f / 24): continue
+        o = pg.newid(); C.oid = o
+        if not x.get('noact'):
+            e['a'].ink(pg, e['pl'], i, oid=o, eyemat=r.eyemat)
+            if n in cl:
+                for s, X in zip(e['a'].sheets, cl[n]): s.draw(pg, X[i], o)
+        for fn in r.fx: fn(C, n, e)
+    sty, sk = sc.stage.dress(C); 
+    for a, b, fn in sc.fx:
+        if (a is None or f / 24 >= a - 1e-6) and (b is None or f / 24 < b): fn(C)
+    k = x.get('style')
+    if k: from .core import STYLE, hexc; sty = sty.copy(); [sty.__setitem__(slice(STYLE[q][0], STYLE[q][0] + STYLE[q][1]), hexc(v) if isinstance(v, str) else v) for q, v in k.items()]
+    im = pg.render(sty, sk, seed=(f // 2) % 997 if not x.get('live') else f, glow=True); fd = getattr(sc, 'fades', None)
+    if fd: im = fade_(im, fd, f / 24)
+    post = getattr(sc, 'post', None)
+    if post: im = post(C, im)
+    if x.get('post'): im = x['post'](C, im)
+    return im
+def fade_(im, K, t):
+    """K: [(time, value, colour)] value 0 = all colour, 1 = the picture"""
+    ts = [k[0] for k in K]; v = float(np.interp(t, ts, [k[1] for k in K])); 
+    if v > .999: return im
+    c = next((k[2] for k in reversed(K) if len(k) > 2 and k[0] <= t + 1e-6), (0, 0, 0)); c = np.array(hexc(c) if isinstance(c, str) else c) * 255; return np.clip(im * v + c * (1 - v), 0, 255).astype('u1')
+def same(sc, x, ev, cam, i):
+    """is this drawing the one before?"""
+    if i == 0 or (x['f0'] + i) % 2 or x.get('live') or getattr(sc.stage, 'live', False): return False
+    if any(not e['r'].twos for n, e in ev.items() if n not in x.get('hide', ())): return False
+    return all(np.abs(c[i] - c[i - 1]).max() < 2e-5 for c in cam)
+def takes(sc, only=None):
+    S = sc.times(); return S if only is None else [x for x in S if x['n'] in only]
+def render_shot(sc, x, out, w=1920, h=1080, ss=1.34, a=0, b=None, crf=15, every=1, pg=None):
+    ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev); n = x['f1'] - x['f0']; b = n if b is None else min(b, n); pg = pg or Page(w, h, ss); im = None
+    if out is None: return [frame(sc, x, ev, cl, cam, i, pg) for i in range(a, b, every)]
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', '24', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-threads', '1', '-x264-params', 'keyint=48:scenecut=0', out], stdin=subprocess.PIPE); k = 0
+    for i in range(a, b):
+        if im is None or not same(sc, x, ev, cam, i): im = frame(sc, x, ev, cl, cam, i, pg); k += 1
+        p.stdin.write(im.tobytes())
+    p.stdin.close(); p.wait(); return k

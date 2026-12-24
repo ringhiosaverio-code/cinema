@@ -56,13 +56,14 @@ BEARD = np.where((MAP[:, 2] > -8) & (ISHEAD > .3), np.minimum(np.interp(np.abs(M
 # ---- expression: sixty small muscles, the MakeHuman pose units
 _fr = np.stack([matq(D['frot'][i]) for i in range(len(FU))]); FBI = D['fbones']
 def units(w):
-    """{unit: amount} -> {bone: local rotation}"""
-    v = {}
+    """{unit: amount, number or one per frame} -> {bone: local rotation(s)}"""
+    v = None
     for n, k in w.items():
-        if abs(k) < 1e-3: continue
-        q = _fr[FU[n]]; q = np.where(q[:, :1] < 0, -q, q); a = np.arccos(np.clip(q[:, 0], -1, 1)); s = np.sin(a); r = np.where(s[:, None] > 1e-6, q[:, 1:] / np.maximum(1e-6, s)[:, None], 0) * a[:, None] * k; v = r if isinstance(v, dict) else v + r
-    if isinstance(v, dict): return {}
-    a = np.linalg.norm(v, axis=1); on = a > 1e-5; q = np.concatenate([np.cos(a)[:, None], v * (np.sin(a) / np.maximum(1e-9, a))[:, None]], 1); return {int(FBI[i]): q[i] for i in np.nonzero(on)[0]}
+        k = np.asarray(k, float)
+        if np.abs(k).max() < 1e-3: continue
+        q = _fr[FU[n]]; q = np.where(q[:, :1] < 0, -q, q); a = np.arccos(np.clip(q[:, 0], -1, 1)); s = np.sin(a); r = np.where(s[:, None] > 1e-6, q[:, 1:] / np.maximum(1e-6, s)[:, None], 0) * a[:, None] * k[..., None, None]; v = r if v is None else v + r
+    if v is None: return {}
+    a = np.linalg.norm(v, axis=-1); on = a.reshape(-1, a.shape[-1]).max(0) > 1e-5; q = np.concatenate([np.cos(a)[..., None], v * (np.sin(a) / np.maximum(1e-9, a))[..., None]], -1); return {int(FBI[i]): q[..., i, :] for i in np.nonzero(on)[0]}
 def LR(n, k, k2=None): return {f'Left{n}': k, f'Right{n}': k if k2 is None else k2}
 def ML(n, k, k2=None): return {f'MouthLeft{n}': k, f'MouthRight{n}': k if k2 is None else k2}
 # moods: what the muscles do

@@ -33,7 +33,7 @@ def zone(torso=None, arms=None, legs=None, neck=None, arm0=-9, leg0=-9, hands=Fa
     return s
 def fine(sel): return SUB.linear(sel.astype(float)[:, None])[:, 0]
 TARMF, TLEGF, VTF, ARMF, LEGF = (SUB.linear(x[:, None])[:, 0] for x in (TARM, TLEG, VT, ARMW, LEGW)); XNF = SUB.smooth(_X); SRCF = np.stack([TARMF, TLEGF, VTF, ARMF, LEGF], 1); _zn = _nb.h[BN['neck01'], 2]
-def trim(hem=None, sl=None, leg=None, neck=None, vee=None, open=None, arm0=None, leg0=None, waist=None):
+def trim(hem=None, sl=None, leg=None, neck=None, vee=None, open=None, arm0=None, leg0=None, waist=None, hole=None):
     """where the scissors go. Heights in v, sleeves and legs in joints; returns metres of cloth left before the edge"""
     def f(x, s):
         ta, tl, v, aw, lw = s.T; d = np.full(len(x), 9.); m = lambda q: np.minimum(d, q); arm, lg = aw > .5, lw > .5; fr = x[:, 2] > _zn - .035
@@ -45,6 +45,7 @@ def trim(hem=None, sl=None, leg=None, neck=None, vee=None, open=None, arm0=None,
         if leg0 is not None: d = m(np.where(lg, (tl - leg0) * .42, -1))
         if neck is not None: vb, dr = neck; t = np.clip((x[:, 2] - _zn + .03) / .085, 0, 1); d = m(np.where(np.abs(x[:, 0]) < .16, (vb - dr * t * t * (3 - 2 * t) - v) * .571, 9))
         if vee is not None: v0, wd = vee; d = m(np.where(fr & ~arm, np.maximum(np.abs(x[:, 0]) - wd * np.clip((v - v0) / (.95 - v0), 0, 1.3), (v0 - v) * .571), 9))
+        if hole is not None: r_, dz, dr = hole; d = m(np.where((v > .62) & (aw < .9), np.hypot(x[:, 0], np.where(x[:, 2] > _zn, (x[:, 2] - _zn) * .55 + np.minimum(0, (x[:, 1] - _y1 + dr)) * -1.0 * 0, (x[:, 2] - _zn) * 1.)) - r_ + np.where(x[:, 2] > _zn, np.clip((dr - (_y1 - x[:, 1])) * -.9, 0, 9), 0), 9))
         if open is not None: d = m(np.where(fr & ~arm, np.abs(x[:, 0]) - np.interp(v, [0, .5, .95], open), 9))
         return d
     return f
@@ -78,7 +79,7 @@ def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cove
         for l in lp: Xs.append(X[l] - N[l] * (hem + .004)); Ws.append(W[l]); As.append(A[l] * [1, 1, 1, 1, .55, .55, .6, 1]); Ns.append(-N[l]); k = len(l); i = np.arange(k); j = (i + 1) % k; Ts.append(np.concatenate([np.stack([l[i], c + i, l[j]], 1), np.stack([l[j], c + i, c + j], 1)])[:, ::-1]); c += k
         X, W, A, N, T = np.concatenate(Xs), np.concatenate(Ws), np.concatenate(As), np.concatenate(Ns), np.concatenate(Ts)
     A[:, 2] = ss(.05, .8, ao(X, N, T, 64, 512, .004)); r = Cut(); r.mesh = Mesh(X, T, N, X, A); r.wi, r.ww = packw(W); r.src = src; r.nv = nv; r.loops = lp; r.sel = sel; r.bend = bend
-    if cover: a.hide |= (fine(inner(sel)) > .5) & (True if cut is None else cut(XNF, SRCF) > .014)
+    if cover: a.hide |= (fine(inner(sel)) > .5) & (True if cut is None else cut(XNF, SRCF) > .036)
     return r
 def inner(sel, n=1):
     s = sel.copy(); e = np.concatenate([SKQ[:, [0, 1]], SKQ[:, [1, 2]], SKQ[:, [2, 3]], SKQ[:, [3, 0]]])

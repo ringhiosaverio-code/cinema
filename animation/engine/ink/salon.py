@@ -21,6 +21,10 @@ def crown(c=(6, 142, -34), down=.5):
 def part_at(x0=24, sweep=.35, back_=.3):
     def f(m, s): x, y, z = m.T; sd = np.where(x > x0, 1., -1.); top = ss(70, 125, y); return np.stack([sd * (1. * top + .12), -.15 - 1.05 * (1 - top), -np.full(len(x), back_) - .5 * (1 - top) * (z < 40) + sweep * top * (z > 40) * 0], 1)
     return f
+def fall(x0=0., front=1.):
+    """long hair, parted at x0: aside and back at the front, then straight down"""
+    def f(m, s): x, y, z = m.T; sd = np.where(x > x0, 1., -1.); top = ss(62, 122, y); fr = ss(12, 52, z) * front; return np.stack([sd * (.85 * top + 1.15 * fr * (1 - .5 * top)) * ss(80, 58, np.abs(x)), -.22 - 1.25 * (1 - top) * (1 - .55 * fr), -.30 - .55 * fr - .25 * top], 1)
+    return f
 def down(fwd=0.):
     def f(m, s): x, y, z = m.T; return np.stack([x * .004, -np.ones(len(x)), np.full(len(x), fwd) + z * .001], 1)
     return f

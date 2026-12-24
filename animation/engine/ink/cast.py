@@ -119,7 +119,7 @@ def heike(v=''):
 def bun(c, p=(0, 92, -92), r=.036, n=90, hi=None):
     def f(a): h, k = headframe(a); b = ball((0, 0, 0), r * k, 10, (1.05, .95, .85)); c0 = h + np.array(p) / 1000 * k; ax = nz(np.array([0, .45, -.9])); rng = np.random.default_rng(4); X, N, _, _ = seeds(b.P, b.N, b.T, np.ones(len(b.P)), n, rng, .7); C, O = grow(X, N, lambda q, s: np.cross(ax, nz(q)) + 0 * N, .045 * k, None, 6, .05, 0, .004, 0, rng=rng, wander=.05); C = nz(C) * (r * k * 1.02); O = nz(C); m = tubes(C, O, .006, .5, 6, 1.6, rid=rng.random(len(X))); a.onhead(place(m, c0), S.hairmat(c, hi), 1); a.onhead(place(ball((0, 0, 0), r * k * .97, 8), c0), mat('flat', mul(hexc(c), .5)), 1)
     return f
-def shawl(a, m, oid=25, v0=.72, arms=.55, off=.032, neck=(.965, .13), **k): return put(a, shell(a, zone(torso=(v0 - .12, 1.3), arms=arms + .22, neck=.04), off, 18, folds=.010, foldf=1.3, cover=False, joints=1.6, cut=trim(hem=v0, sl=arms, neck=neck), **k), m, oid)
+def shawl(a, m, oid=25, v0=.72, arms=.55, off=.034, hole=(.098, 0, .14), **k): return put(a, shell(a, zone(torso=(v0 - .12, 1.3), arms=arms + .22, neck=.04), off, 18, folds=.010, foldf=1.3, cover=False, joints=1.6, cut=trim(hem=v0, sl=arms, hole=hole), **k), m, oid)
 
 # ================================================================ the Court
 def hem(n): return n
@@ -197,7 +197,12 @@ def zora(v=''):
     d = cloth('#6f7f95', '#454f6b', fold=1.); top(a, d, .0, 1.02, .011, .008); rolled(a, d, 1.02); collar(a, cloth('#ddd6ca'), .018, .034, 14, .018, off=.010); ap = cloth('#d9ccb4', '#a79a92', fold=0); sk = skirt(a, cloth('#6f7f95', '#454f6b', fold=0), None, v=.24, L=.92, nv=54, flare=1.6, off=.014, oid=10, pleats=11, depth=.018); a.sheets = [sk, apron(a, ap, None, v=.27, L=.66, w=62, off=.030, host=sk)]; shoes(a, LEATHER('#4a3830'), .006); kerchief(a, cloth('#a94f3a', '#6f3230', fold=.7)); return a
 def kerchief(a, m, oid=26):
     """a cloth tied over the hair"""
-    k = (HAIRM > -2) & (MAP[:, 1] > 34 - .55 * (MAP[:, 2] + 20) * (MAP[:, 2] < -20)) & (ISHEAD > .4); T = FT_[k[FT_].all(1)]; vv, inv = np.unique(T, return_inverse=True); t = inv.reshape(-1, 3); P_ = laplace(a.X[vv], t, 14, .5) + nz(laplace(a.N[vv], t, 8, .5)) * .017; m0 = Mesh(P_, t); m0.A[:, 7] = .8; m0.A[:, 0] = MAP[vv, 1] / 1000 * 1.0; a.onhead(m0, m, oid); h, s = headframe(a); kn = h + np.array([0, 40, -104]) / 1000 * s; a.onhead(join([ball(kn, .015 * s, 6, (1.2, .9, .9)), tube([kn, kn + [.02, -.03, -.012], kn + [.032, -.075, -.004]], [.006, .012, .003], 8), tube([kn, kn + [-.018, -.034, -.012], kn + [-.026, -.082, -.002]], [.006, .012, .003], 8)]), m, oid)
+    k = (HAIRM > -2) & (MAP[:, 1] > 34 - .55 * (MAP[:, 2] + 20) * (MAP[:, 2] < -20)) & (ISHEAD > .4); T = FT_[k[FT_].all(1)]; vv, inv = np.unique(T, return_inverse=True); t = inv.reshape(-1, 3); P_ = laplace(a.X[vv], t, 14, .5) + nz(laplace(a.N[vv], t, 8, .5)) * .017; m0 = Mesh(P_, t); m0.A[:, 7] = .8
+    from scipy.spatial import cKDTree
+    kt = cKDTree(P_); nn = m0.N
+    for pt, mt, o, _ in a.parts:
+        if not isinstance(mt, list) and mt[0] == 12: d, i = kt.query(pt.m.P); h_ = ((pt.m.P - P_[i]) * nn[i]).sum(1); ins = (d < .030); pt.m.T = i4(pt.m.T[~ins[pt.m.T].any(1)])
+    m0.A[:, 7] = .8; m0.A[:, 0] = MAP[vv, 1] / 1000 * 1.0; a.onhead(m0, m, oid); h, s = headframe(a); kn = h + np.array([0, 40, -104]) / 1000 * s; a.onhead(join([ball(kn, .015 * s, 6, (1.2, .9, .9)), tube([kn, kn + [.02, -.03, -.012], kn + [.032, -.075, -.004]], [.006, .012, .003], 8), tube([kn, kn + [-.018, -.034, -.012], kn + [-.026, -.082, -.002]], [.006, .012, .003], 8)]), m, oid)
 @role
 def danil(v=''):
     a = Actor('danil', dict(sex=1, age=.46, muscle=.55, weight=.42, height=.56, ideal=.7, head=.97, morphs=mf('head-oval .2 ear-wing .4 nose-scale-vert .2')), skin='#dca688', eyes='#6a4a30', hair='#3d2a20', brow=1., blush=.45, hairdo=S.short(S.crown((-6, 140, -36), .35), L=.050, n=270, w=.0078, height=.018, jitter=.45, wander=.35))
@@ -205,3 +210,169 @@ def danil(v=''):
     if v != 'pulito': # flour on one cheek until his mother wipes it off
         m = np.exp(-(((MAP[:, 0] - 37) / 16) ** 2 + ((MAP[:, 1] - 2) / 14) ** 2) * 1.) * (MAP[:, 2] > 30) * (ISHEAD > .5) * (.75 + .25 * np.sin(MAP[:, 0] * 1.3) * np.sin(MAP[:, 1] * 1.7)); m = ss(.30, .52, m)[:, None]; a.A[:, 4:7] = a.A[:, 4:7] * (1 - m) + np.array([min(1.5, .96 / c) for c in a.skinc]) * m; a.A[:, 7] *= 1 - m[:, 0]
     return a
+
+# ================================================================ hats, plaits, blankets
+def _crownpts(a, y, tilt=0, z=0, grow_=1.):
+    h, s = headframe(a); return h + np.array([0, y, z]) / 1000 * s, s * grow_
+def hat(a, m, r=.094, brim=.066, h=.095, y=92, tilt=-9, dip=.012, band=None, dent=0., oid=27, curl=.0):
+    """a round hat: crown and brim"""
+    c, s = _crownpts(a, y, z=-14); q = qa((1, 0, 0), tilt); up = qr(q, [0, 1., 0])
+    for pt, mt, o, _ in a.parts: # the hair under a hat stays under the hat
+        if not isinstance(mt, list) and mt[0] == 12: z_ = (pt.m.P - (c + up * .001)) @ up; pt.m.T = i4(pt.m.T[(z_[pt.m.T] < 0).any(1)])
+    L_ = lathe([(0, h), (r * .62, h * .985), (r * .88, h * .90), (r * .985, h * .55), (r, 0), (r * 1.005, -.002), (r + brim * .5, -.004 + curl * .3), (r + brim, -dip + curl), (r + brim, -dip - .004 + curl), (r + brim * .5, -.009 + curl * .3), (r * .98, -.008), (r * .96, h * .5)], 44, 'y'); L_.P = f4(L_.P * [.90 * s, s, 1.12 * s]); X = L_.P
+    if dent: t = ss(h * .6 * s, h * s, X[:, 1]); X[:, 1] -= dent * t * np.exp(-(X[:, 0] / (.022 * s)) ** 2) * (X[:, 2] > -.08); X[:, 0] *= 1 - .22 * t * ss(0, .1, X[:, 2])
+    L_.N = normals(L_.P, L_.T); L_.A[:, 0] = np.arctan2(X[:, 0], X[:, 2]) * r; a.onhead(place(L_, c, q), m, oid)
+    if band is not None: b = lathe([(r * 1.0, .002), (r * 1.02, .003), (r * 1.015, .024), (r * .99, .025)], 44, 'y'); b.P = f4(b.P * [.90 * s, s, 1.12 * s]); a.onhead(place(b, c, q), band, oid + 1)
+def plait(a, p0, p1, m, r=.013, n=9, oid=28, bone='head', bow=None):
+    """a plait: beads of hair that hang from p0 to p1 (metres from the head joint, scaled)"""
+    h, s = headframe(a); P0, P1 = h + np.array(p0) * s, h + np.array(p1) * s; ms = []
+    for i in range(n): t = i / (n - 1); c = P0 + (P1 - P0) * t + np.array([0, 0, -.012 * np.sin(t * 3.14)]) * s; ms.append(place(ball((0, 0, 0), r * s * (1.05 - .45 * t), 7, (1.15, 1.25, .95)), c, qa((0, 0, 1), 24 if i % 2 else -24)))
+    q = join(ms); a.onhead(q, m, oid)
+    if bow is not None: a.onhead(place(ball((0, 0, 0), r * s * 1.1, 6, (1.7, .6, .8)), P1, ID), bow, oid + 1)
+def longhair(a, L=.36, n=440, w=.0084, col=None, hi=None, dirs=None, **k): S.locks(a, dirs or S.fall(3), n, lambda q: L * (1. if q[2] < 20 else .92), w, height=.008, lift=.10, cling=1.05, grav=1.25, seg=11, back_bone='spine01', wander=.10, **{**dict(hi=hi), **k})
+def mirrorface(a):
+    """a mirror where the face should be"""
+    h, s = headframe(a); L_ = lathe([(0, .010), (.050, .009), (.070, .004), (.074, -.002), (.070, -.010), (0, -.012)], 48, 'z'); L_.P = f4(L_.P * [1. * s, 1.34 * s, 1.5 * s]); L_.N = normals(L_.P, L_.T); L_.G[:] = (L_.P[L_.T].mean(1)[:, 2] < .004 * s); c = h + np.array([0, 24, 92]) / 1000 * s; front = L_.T[L_.G == 0]; rimt = L_.T[L_.G == 1]; g = L_.copy(); g.T = i4(front); g.G = i4(np.zeros(len(front))); r = L_.copy(); r.T = i4(rimt); r.G = i4(np.zeros(len(rimt)))
+    a.onhead(place(g, c, ID), mat('mirror', '#b9c6d3', '#dfe8ef', '#7f8a99', '#2b303a', gloss=0, rim=0), 31); a.onhead(place(r, c, ID), FE('#6d747e'), 32); a.mirror = True; a.masked = True; a.hide |= (ISHEAD > .4) & (MAP[:, 2] > 25) & (MAP[:, 1] > -75); a.lines = dict(crease=0, wing=0, nostril=0, under=0)
+def person(name, sex=1, age=.55, h=.5, w=.5, m=.5, skin='#d9a27e', hair='#4a3526', eyes='#5d4a35', face='', do=None, **k): return Actor(name, dict(sex=sex, age=age, muscle=m, weight=w, height=h, ideal=.6, head=k.pop('head', .97), morphs=mf(face) if face else {}, **{q: v for q, v in ((q, k.pop(q, None)) for q in ('race', 'cup', 'shoulders')) if v is not None}), skin=skin, hair=hair, eyes=eyes, hairdo=do, **k)
+def dress(a, c, c1=None, L=.86, sl=1.9, apr=None, neck=(1.03, .12), belt_=None, col=None, flare=1.6, pleats=11, sw=None):
+    d = cloth(c, c1, fold=1.); top(a, d, .0, sl, .011, .008, neck=neck); a.sheets = [skirt(a, cloth(c, c1, fold=0), None, v=.24, L=L, nv=50, flare=flare, off=.014, oid=10, pleats=pleats, depth=.018)]
+    if sl < 1.3: rolled(a, d, sl)
+    if col: collar(a, cloth(col), .018, .034, 14, .018, off=.010)
+    if apr: ap = cloth(apr, fold=0); a.sheets.append(apron(a, ap, None, v=.27, L=L * .72, w=60, off=.030, host=a.sheets[0]))
+    if belt_: belt(a, .27, LEATHER(belt_), .012, .005, .014, oid=9)
+    return d
+def suit(a, c, c1=None, shirt='#d9d2c6', trousers=None, L=.30, sl=1.92, wide=.05):
+    """an old jacket over a shirt"""
+    top(a, cloth(shirt, fold=.4), .1, .3, .006, 0, oid=2, neck=(1.05, .09)); j = top(a, cloth(c, c1, fold=1.), .0, sl, .022, .010, oid=3, open=(wide * .5, wide, wide * .8), soft=9, joints=1.2); pants(a, cloth(trousers or c, c1, fold=1.), .30, 2.03, .013, .010); collar(a, cloth(shirt), .026, .036, 12, .018, off=.010); a.sheets = [skirt(a, cloth(c, c1, fold=0), None, v=.16, L=L, arc=(14, 346), nv=44, nu=8, flare=1.12, off=.022, oid=10, pleats=4, depth=.004)]; return j
+
+# ================================================================ the others with a name, or without
+@role
+def rossa(v=''):
+    """the girl on the moor: her lips never move"""
+    a = person('rossa', 0, .46, .50, .36, .45, '#ecc4a8', '#a8431f', '#5a8a6a', 'head-oval .4 cheek-bones .4 nose-point-up .25 eye-scale .15', lambda a: longhair(a, .40, 460, .0088, hi='#e58a4a'), cup=.4, blush=.35, browc='#8a3a1e', lips='#b0564a')
+    dress(a, '#5e4a45', '#382b33', .92, 1.93); m = cloth('#6f2a26', '#3d1820', fold=0); a.sheets.append(cape(a, m, cloth('#45232a', fold=0), L=1.36, flare=1.7, spread=140, depth=.024, thick=.022, fat=1.2, over=True)); shoes(a, LEATHER('#3b2a24')); return a
+@role
+def bimbo(v=''):
+    a = person('bimbo', 1, .125, .5, .4, .4, '#e6b797', '#9a5a30', '#6a7f5a', KID, S.short(S.crown((8, 140, -30), .5), L=.050, n=240, w=.008, height=.014, jitter=.35, wander=.3), head=1.08, blush=.4); top(a, cloth('#7a7a62', '#4c4b46', fold=1.), -.05, 1.9, .012, .008); pants(a, cloth('#564840', fold=1.), .3, 2.0, .010, .008); shoes(a, LEATHER('#4a382c')); return a
+@role
+def bimba(v=''):
+    a = person('bimba', 0, .105, .5, .4, .4, '#ecc2a4', '#b06a38', '#5f86a0', KID, lambda a: longhair(a, .20, 330, .008, hi='#e0a060'), head=1.09, blush=.45); dress(a, '#8a7a58', '#5a4d44', .40, 1.9, flare=1.7); shoes(a, LEATHER('#4a382c')); return a
+@role
+def carl(v=''):
+    a = person('carl', 1, .146, .5, .45, .4, '#e5b698', '#6a4a30', '#5f7f9a', KID + ' head-round .2', S.short(S.part_at(24, .4, .2), L=.036, n=260, w=.0076, height=.008, cling=1.3, hi='#b58a5a'), head=1.07, blush=.5)
+    p = cloth('#59406a', '#33243f', fold=.8); top(a, p, -.02, 1.92, .013, .008); collar(a, cloth('#efe8da'), .024, .044, 12, .02, off=.010); buttons(a, 0, .1, .85, 5, GOLD(), .007, .018); limb(a, GOLD(), 1.80, .004, .015, .003, oid=22); pants(a, cloth('#3c3340', fold=.8), .3, 1.10, .012, .008); shoes(a, LEATHER('#2b2224')); limb(a, cloth('#e4ddd0'), 1.5, .050, .004, .002, leg=True, oid=33)
+    if v == 'notte': a2 = a
+    if v == 'zucchero': m = ss(.35, .55, np.exp(-(((MAP[:, 0] - 6) / 13) ** 2 + ((MAP[:, 1] + 52) / 8) ** 2)) * (MAP[:, 2] > 30) * (ISHEAD > .5) * (.8 + .2 * np.sin(MAP[:, 0] * 2.3)))[:, None]; a.A[:, 4:7] = a.A[:, 4:7] * (1 - m) + np.array([min(1.6, 1. / c) for c in a.skinc]) * m
+    return a
+@role
+def vera(v=''):
+    a = person('vera', 0, .78, .42, .55, .4, '#dcae90', '#9a9692', '#6a7078', 'head-round .3 cheek-volume -.2 nose-hump .3 chin-prominent -.1 nose-scale-vert .2', S.several(S.short(S.part_at(-20, .3, .3), L=.075, n=300, w=.0075, height=.012, cling=1., hi='#e0dedb')), cup=.55, lines=dict(naso=.6, bag=.6, fore=.4, crow=.6), browc='#77726e')
+    dress(a, '#59646e', '#363d4c', .74, 1.9, col='#cfc7ba'); j = top(a, cloth('#8a7a68', '#574a48', fold=1.), .16, 1.86, .026, .011, oid=3, open=(.055, .045, .05), soft=9); shoes(a, LEATHER('#3a2e2a')); return a
+@role
+def nandi(v=''):
+    a = person('nandi', 0, .104, .5, .4, .4, '#8a5a3e', '#1e1716', '#3a2418', KID, S.short(S.back(.45, .05), L=.040, n=260, w=.0072, height=.008, cling=1.5, hi='#4a3a34'), head=1.09, race=(1, 0, 0), blush=.25, browc='#1e1716'); h = S.hairmat('#1e1716', '#4a3a34')
+    for g in (1, -1): plait(a, (g * .070, .070, -.050), (g * .104, -.060, -.030), h, .014, 8, 28, bow=cloth('#e2a23c'))
+    dress(a, '#d9792f', '#9a4a2a', .36, .55, flare=1.8, neck=(1.03, .08)); shoes(a, LEATHER('#5a4030')); return a
+@role
+def banditore(v=''):
+    a = person('banditore', 1, .80, .60, .28, .4, '#d8b093', '#c9c5bf', '#6a7480', 'head-rectangular .4 cheek-volume -.6 nose-scale-vert .5 nose-hump .5 chin-height .3 cheek-bones .5', S.several(S.short(S.back(.3, .1), L=.060, n=170, w=.007, height=.010, mask=HAIRM - 9 * (MAP[:, 1] > 96)), fullbeard(.030, 420, .0030, dark=.9)), lines=dict(naso=.7, bag=.7, fore=.7, hollow=.7, crow=.6), browc='#a8a39d')
+    d = cloth('#8a3b2c', '#54222a', fold=1.); top(a, d, .0, 1.9, .014, .010); a.sheets = [skirt(a, cloth('#8a3b2c', '#54222a', fold=0), None, v=.24, L=.98, nv=54, flare=1.5, off=.016, oid=10, pleats=9, depth=.018)]; belt(a, .28, BRONZE(), .020, .005, .018, oid=9); shoes(a, LEATHER('#3b2a24'))
+    st = cloth('#d9b35c', '#9a7236', fold=.3); [strap(a, [(g * .075, 1.0), (g * .065, .75), (g * .055, .5), (g * .05, .30)], st, .024, .004, .016) for g in (1, -1)]; limb(a, st, 1.8, .022, .018, .004, oid=22); return a
+def _pes(i):
+    r = np.random.default_rng(40 + i); sk = ['#d9a07c', '#a8714e', '#7a4c34', '#e0b090', '#c08a62', '#8f5d42'][i]; a = person(f'pesatore{i}', 1, .55 + .05 * r.random(), .60 + .06 * r.random(), .7 + .2 * r.random(), .9, sk, ['#3a2a20', '#2a1e1a', '#1c1517', '#7a5a38', '#8a8580', '#1e1a1c'][i], face=['head-square .5 chin-width .3', 'head-round .5 nose-scale-horiz .3', 'head-oval .3 nose-width2 .4', 'head-rectangular .4 nose-hump .4', 'head-square .3 cheek-volume .4', 'head-triangular .3 cheek-bones .4'][i], do=[None, fullbeard(.012, 420, .0032), None, S.short(S.back(.5, .2), L=.03, n=220), S.several(S.short(S.back(.3, .1), L=.025, n=200), fullbeard(.008, 360, .0026)), S.short(S.crown(), L=.02, n=240)][i], race=(1, 0, 0) if i in (2, 5) else None, lines=dict(naso=.4, bag=.4, fore=.4)); 
+    if i in (0, 2): a.scalp = False
+    pants(a, cloth('#4b4038', '#2e2830', fold=1.), .3, 1.6, .012, .009); boots(a, LEATHER('#33261f'), 1.45, .012, '#1b1614'); anatomy(a, .9, abs_=.4); m = LEATHER('#6b4a32', '#40291f', fold=0); a.sheets = [apron(a, m, None, v=.25, L=.62, w=62, off=.018)]; limb(a, LEATHER('#4a3226'), 1.72, .030, .006, .006, oid=32); return a
+for _i in range(6): CAST[f'pesatore{_i}'] = (lambda i: lambda v='': _pes(i))(_i)
+@role
+def dragan(v=''):
+    a = person('dragan', 1, .64, .48, .58, .5, '#dba684', '#2e2320', '#5a4430', 'head-round .3 nose-scale-horiz .3 nose-hump .3 chin-width .2 cheek-volume .2', S.several(S.short(S.part_at(20, .3, .3), L=.034, n=230, height=.009), lambda a: S.locks(a, lambda p, s: np.stack([np.sign(p[:, 0]) * 1.4, -.5 - 0 * p[:, 0], .2 + 0 * p[:, 0]], 1), 130, .024, .0036, height=.004, cling=.6, grav=.4, seg=6, mask=np.minimum(np.minimum(MAP[:, 1] + 27.5, -11 - MAP[:, 1]), 27 - np.abs(MAP[:, 0])))), lines=dict(naso=.5, bag=.5, fore=.4, crow=.5), browp=None)
+    suit(a, '#3f3a40', '#25222b', '#e6dfd2'); top(a, cloth('#7a3a34', '#4f2428', fold=.4), .2, .2, .012, .002, oid=5, vee=(.72, .04), neck=(1.03, .1)); shoes(a, LEATHER('#1f1a1a')); hat(a, cloth('#1c1a20', '#0e0d12', fold=0, gloss=.25, gpow=20), .096, .060, .108, 80, -6, .006, cloth('#4a4650'), .016, curl=.006); return a
+@role
+def walt(v=''):
+    a = person('walt', 1, .82, .46, .5, .45, '#dba27c', '#c4bfb8', '#6f8494', 'head-round .3 nose-point-width .4 nose-scale-horiz .3 cheek-volume -.2 ear-wing .4', S.several(S.short(S.back(.3, .1), L=.040, n=160, w=.007, height=.010, mask=HAIRM - 9 * (MAP[:, 1] > 92)), fullbeard(.006, 300, .0022, dark=1.05, paint=.4)), lines=dict(naso=.7, bag=.7, fore=.6, crow=.8), browc='#a29c94', stubble=.3)
+    top(a, cloth('#b9a07a', '#7f6656', fold=1.), -.03, 1.0, .013, .010, vee=(.86, .02)); rolled(a, cloth('#b9a07a', '#7f6656'), 1.0); p = cloth('#4f5f74', '#303a50', fold=1.); pants(a, p, .34, 1.98, .015, .011)
+    for g in (1, -1): strap(a, [(g * .075, .34), (g * .080, .6), (g * .085, 1.0)], cloth('#4a3a30'), .014, .003, .016, oid=11); strap(a, [(g * .055, .34), (g * .062, .6), (g * .085, 1.0)], cloth('#4a3a30'), .014, .003, .016, oid=11, side=-1)
+    collar(a, cloth('#b9a07a', '#7f6656'), .018, .034, 16, .02, off=.012); shoes(a, LEATHER('#4a3626')); hat(a, mat('wood', '#dcb866', '#a87b3a', scale=26, rim=.8), .098, .105, .095, 80, -8, .018, cloth('#7a4a34'), .010); return a
+@role
+def irina(v=''):
+    a = person('irina', 0, .57, .48, .36, .45, '#e2b294', '#5a3c2c', '#6a5a44', 'head-oval .4 cheek-volume -.4 cheek-bones .4 nose-scale-vert .15', lambda a: longhair(a, .30, 420, .0088, hi='#8f6a50'), cup=.45, lines=dict(naso=.35, bag=.55, fore=.25), blush=.3)
+    dress(a, '#7d8a90', '#4d586a', .80, 1.9); return a
+@role
+def luka(v=''):
+    a = person('luka', 1, .125, .48, .34, .35, '#e6b89c', '#4a3224', '#6a5a44', KID, S.short(S.crown((6, 140, -30), .5), L=.050, n=250, w=.008, height=.010, jitter=.3, wander=.25), head=1.09, blush=.35); top(a, cloth('#b8b4a4', '#7d7a80', fold=1.), -.10, 1.9, .012, .009); pants(a, cloth('#6a5a4c', fold=1.), .3, 1.7, .010, .008); return a
+@role
+def ruta(v=''):
+    a = person('ruta', 0, .62, .46, .42, .6, '#d39a72', '#2c1f1c', '#4a3322', 'head-triangular .3 cheek-bones .5 nose-hump .35 chin-prominent .3', S.several(S.short(S.back(.3, .05), L=.07, n=300, height=.012, hi='#5a4038')), cup=.45, lines=dict(naso=.4, bag=.35, crow=.45, frown=.2))
+    top(a, cloth('#8f8a5a', '#5a563f', fold=1.), -.02, 1.0, .010, .008); rolled(a, cloth('#8f8a5a', '#5a563f'), 1.0); j = top(a, LEATHER('#6a4632', '#3e2a24'), .02, .12, .020, .005, oid=3, open=(.05, .055, .06), soft=9); m = LEATHER('#7a553c')
+    for g in (1, -1): pocket(a, g * .085, .30, .030, .15, m, .026, j, True, FE(), oid=19); pocket(a, g * .088, .62, .022, .10, m, .026, j, True, None, oid=23)
+    pants(a, cloth('#4a4f5a', '#2f323f', fold=1.), .32, 1.6, .012, .010); boots(a, LEATHER('#3a2a22'), 1.45, .010); belt(a, .20, LEATHER('#4a3428'), .020, .006, .016, oid=9, buckle=(.022, .022, FE())); kerchief(a, cloth('#c0552f', '#7f332b', fold=.6)); return a
+@role
+def osk(v=''):
+    a = person('osk', 1, .60, .84, .92, .95, '#d6a07e', '#6a4a34', '#5a6a70', 'head-square .7 chin-width .6 measure-neck-circ .8 nose-scale-horiz .4', S.several(S.short(S.back(.5, .2), L=.018, n=240), fullbeard(.010, 460, .0030)), head=.90, shoulders=.03, lines=dict(naso=.4, bag=.5, fore=.5))
+    top(a, cloth('#5b6a62', '#38433f', fold=1.), -.05, .40, .016, .012, neck=(1.04, .08)); pants(a, cloth('#5a4a3e', '#382e2c', fold=1.), .3, 1.6, .016, .012); boots(a, LEATHER('#33261f'), 1.45, .012); belt(a, .22, LEATHER('#4a3428'), .030, .007, .018, oid=9, buckle=(.034, .032, FE())); return a
+@role
+def mirela(v=''):
+    a = person('mirela', 0, .60, .44, .44, .45, '#dfae8e', '#6a4732', '#5a6a4a', 'head-round .3 cheek-volume .2 nose-point-up .2', S.several(S.short(S.part_at(0, .3, .2), L=.080, n=320, height=.012, cling=1.1, hi='#9a6f50'), lambda a: bun(a, '#6a4732', (0, 40, -96), .036, 80, '#9a6f50')) if False else S.several(S.short(S.part_at(0, .3, .2), L=.080, n=320, height=.012, cling=1.1, hi='#9a6f50'), bun('#6a4732', (0, 40, -96), .036, 80, '#9a6f50')), cup=.5, lines=dict(naso=.3, bag=.35), blush=.35)
+    dress(a, '#6f5a6a', '#443747', .88, 1.9); shawl(a, cloth('#e8b93a', '#b07a2a', fold=1.), v0=.60, arms=.75); shoes(a, LEATHER('#4a342a')); return a
+@role
+def guardia(v=''):
+    a = person('guardia', 1, .55, .60, .5, .6, '#8f8b88', '#33343a', '#444444', '', None, scalp=False, brow=0); g = cloth('#7f858d', '#4b505e', fold=.6, rim=.9); top(a, g, .0, 1.93, .012, .006); collar(a, g, .048, .02, 5, 0, off=.010, flare=.002, stand=True, v=1.02); pants(a, cloth('#5a5f69', '#363a47', fold=.6), .3, 1.6, .010, .007); boots(a, LEATHER('#23252c'), 1.2, .011, '#121318'); belt(a, .26, LEATHER('#23252c'), .024, .006, .016, oid=9, buckle=(.024, .024, FE('#c3c8cf'))); buttons(a, 0, .34, .92, 6, FE('#c3c8cf'), .007, .017); strap(a, [(-.13, .93), (.0, .6), (.13, .29)], LEATHER('#23252c'), .016, .005, .017, oid=11)
+    a.sheets = [skirt(a, cloth('#7f858d', '#4b505e', fold=0), cloth('#3a3e4a', fold=0), v=.22, L=.52, arc=(16, 344), nv=46, nu=12, flare=1.35, off=.016, oid=10, pleats=6, depth=.010)]
+    put(a, shell(a, zone(arms=9, arm0=1.86, hands=True), .004, 1, joints=0), cloth('#e4e6e8', fold=0), 5); helm(a, g); mirrorface(a); return a
+def helm(a, m, oid=29):
+    """a close grey hood that hides the hair and the ears"""
+    k = (ISHEAD > .4) & (MAP[:, 2] < 40) & (MAP[:, 1] > -95); T = FT_[k[FT_].all(1)]; vv, inv = np.unique(T, return_inverse=True); t = inv.reshape(-1, 3); P_ = laplace(a.X[vv], t, 26, .5) + nz(laplace(a.N[vv], t, 14, .5)) * .012; a.onhead(Mesh(P_, t), m, oid)
+@role
+def guercia(v=''):
+    a = person('guercia', 0, .58, .62, .5, .92, '#c98f68', '#3a2620', '#4a6a50', 'head-square .3 cheek-bones .6 chin-width .2 nose-hump .4 nose-greek .3', S.short(S.back(1.2, .2), L=.055, n=280, w=.008, height=.022, jitter=.4, hi='#7a4a34', mask=np.where(np.abs(MAP[:, 0]) > 42, -9, HAIRM)), cup=.4, shoulders=.012, lines=dict(naso=.45, bag=.3, frown=.5, hollow=.35), scars=[([(30, 66), (31, 52), (30, 36), (26, 18)], [.3, 1.2, 1.2, .3])])
+    top(a, LEATHER('#4a3a34', '#2b2226'), .05, .10, .014, .004, neck=(1.0, .16)); pants(a, cloth('#5b4038', '#36262a', fold=1.), .32, 1.6, .010, .008); boots(a, LEATHER('#33261f'), 1.25, .012); belt(a, .24, LEATHER('#6a4630'), .030, .008, .016, oid=9, buckle=(.034, .034, BRONZE())); pads(a, IRON('#5a5550'), .086, (1.05, .72, 1.05), .028, .010, oid=14, n=2, sides=(-1,)); strap(a, [(.12, .93), (.0, .62), (-.13, .30)], LEATHER('#6a4630'), .024, .006, .018, oid=11)
+    for t in (1.40, 1.62, 1.84): limb(a, LEATHER('#6a4630'), t, .016, .004, .005, oid=32)
+    h, s = headframe(a); e = lathe([(0, .004), (.017, .003), (.021, -.002), (0, -.004)], 20, 'z'); e.P = f4(e.P * [1.05, .9, 1] * s); a.onhead(place(e, h + np.array([29.3, 40, 97]) / 1000 * s, qa((0, 1, 0), 14)), LEATHER('#241c1c'), 30); g = np.linspace(0, 2 * np.pi, 60); r = np.stack([np.sin(g) * 78, 52 + 22 * np.cos(g - .5) * 0 + 18 * np.sin(g), np.cos(g) * 99 - 2], 1); d, i = cKDTree(a.X).query(h + r / 1000 * s); P_ = a.X[i] + a.N[i] * .004; P_ = laplace_line(P_, 6); a.onhead(tube(P_, .0028, 6), LEATHER('#241c1c'), 30); return a
+def laplace_line(P_, n):
+    P_ = P_.copy()
+    for _ in range(n): P_ = P_ * .5 + (np.roll(P_, 1, 0) + np.roll(P_, -1, 0)) * .25
+    return P_
+@role
+def cappotto(v=''):
+    """the woman who holds a man's coat"""
+    a = person('cappotto', 0, .58, .50, .42, .45, '#e0b092', '#3a2a24', '#5a6a80', 'head-oval .4 cheek-bones .3', S.short(S.part_at(-18, .3, .15), L=.095, n=320, w=.008, height=.013, cling=1., hi='#6a4d40'), cup=.45, lines=dict(naso=.3, bag=.45)); dress(a, '#7a8f8a', '#4b5a60', .80, 1.9, col='#e0d8c8'); shoes(a, LEATHER('#3a2e2a')); return a
+@role
+def vecchio(v=''):
+    a = person('vecchio', 1, .86, .44, .40, .45, '#cf9670', '#cfcac3', '#6a7a80', 'head-round .2 cheek-volume -.6 nose-point-width .5 nose-scale-vert .3 chin-prominent .2 ear-wing .3', S.several(S.short(S.back(.3, .1), L=.045, n=150, height=.010, mask=HAIRM - 9 * (MAP[:, 1] > 92)), fullbeard(.022, 420, .0030, dark=.95)), lines=dict(naso=.7, bag=.8, fore=.8, crow=.9, hollow=.5), browc='#aca69e'); top(a, cloth('#a58f70', '#6c5a50', fold=1.), -.04, 1.0, .014, .011, vee=(.80, .03)); rolled(a, cloth('#a58f70', '#6c5a50'), 1.0); pants(a, cloth('#5b5048', '#3a3236', fold=1.), .32, 1.9, .015, .011); shoes(a, LEATHER('#4a3626')); belt(a, .25, LEATHER('#3a2c26'), .010, .005, .016, oid=9); return a
+
+# ================================================================ people without a name: always different, always the same for the same number
+SK = ['#e6b898', '#dba684', '#cf9468', '#b57a52', '#8f5d42', '#6f4632', '#e9c4a8', '#c98f68']; HR = ['#2a1f1c', '#4a3324', '#6a4a30', '#8d6a42', '#1c1719', '#8f8a86', '#a8683a', '#c9a868', '#5a4038', '#d0ccc6']
+PALS = dict(doomstadt=['#6f7f95', '#8a7a68', '#a08a6c', '#7a5a52', '#5f6f62', '#8f8a96', '#b9a07a', '#59566a'], helios=['#9a5a3a', '#b98a4a', '#7a4a3a', '#6a6a52', '#a07a5a', '#5a4a4a', '#c0a070', '#84503c'], vrasna=['#a89a72', '#8f8260', '#7d6f5a', '#9a8a7a', '#6f7a62', '#b0a080'], sutura=['#5f6a7a', '#7a6a58', '#8a5a48', '#556a62', '#6a5a72', '#8a8468', '#4f5a68'])
+def folk(v):
+    """folk 'helios-12', 'doomstadt-3f', 'vrasna-5k' (k: a child), 'arena-4' (a gladiator)"""
+    dom, _, n = v.partition('-'); sx = None; kid = n.endswith('k'); n = n.rstrip('k')
+    if n and n[-1] in 'mf': sx = n[-1] == 'm'; n = n[:-1]
+    r = np.random.default_rng(9000 + int(n) * 7 + sum(map(ord, dom))); man = bool(r.random() < .5) if sx is None else sx; U = r.uniform; C = lambda q: q[int(r.integers(len(q)))]; age = U(.104, .19) if kid else min(.92, .47 + r.exponential(.14)); old = age > .76; hc = C([5, 9]) if old else C([0, 1, 2, 3, 4, 6, 7, 8]); hc = HR[hc]; si = int(r.integers(len(SK))); fc = ' '.join(f'{q} {U(-.4, .6):.2f}' for q in r.permutation(['head-oval', 'head-round', 'head-square', 'nose-hump', 'nose-scale-vert', 'nose-scale-horiz', 'chin-prominent', 'cheek-volume', 'cheek-bones', 'chin-width'])[:6]); fc = ' '.join(f'{a_} {abs(float(b_)) if a_.startswith("head") else b_}' for a_, b_ in zip(fc.split()[::2], fc.split()[1::2])); fc = (KID if kid else fc)
+    hc = ('#8f8a86', '#b9b4ae', '#6f6a68', '#d8d4cd')[int(n) % 4] if old > .70 else hc
+    kinds = [S.short(S.part_at(U(-30, 30), .3, .2), L=U(.03, .05), n=230, w=.0078, height=.010, jitter=.3), S.short(S.back(U(.3, 1.), .15), L=U(.03, .06), n=230, w=.0078, height=.012, jitter=.3), S.short(S.crown((U(-8, 8), 140, -34), .4), L=.045, n=230, w=.008, height=.012, jitter=.4, wander=.3)] if man else [lambda a: longhair(a, U(.22, .36), 330, .0092), S.several(S.short(S.back(.4, .05), L=.07, n=240, w=.0085, height=.010), bun(hc, (0, U(20, 70), -94), .036, 60)), S.short(S.part_at(U(-20, 20), .3, .2), L=.085, n=260, w=.0088, height=.012, cling=1.)]
+    do = kinds[int(r.integers(3))]; do = S.several(do, fullbeard(U(.006, .018), 320, .0032)) if man and not kid and r.random() < .45 else do
+    a = person(v, int(man), age, U(.36, .62), U(.35, .75), U(.35, .7), SK[si], hc, C(['#5a4430', '#4a3322', '#6a7a80', '#5a7a5a']), fc, do, head=1.07 if kid else .97, race=(1, 0, 0) if si == 5 else None, lines=dict(naso=U(.1, .6) + .3 * old, bag=U(.1, .5) + .3 * old, fore=U(0, .4) + .4 * old, crow=.7 * old), blush=U(.1, .5), seed=int(n), **({} if man or kid else dict(cup=U(.35, .65)))); P_ = PALS.get(dom, PALS['doomstadt']); c = C(P_); c1 = C(P_); lt = LEATHER(C(['#4a3626', '#3a2c26', '#5a4030']))
+    if dom == 'arena':
+        a = person(v, int(man), U(.5, .66), U(.5, .7), U(.45, .7), U(.85, 1.), SK[si], hc, '#5a4430', fc, do, race=(1, 0, 0) if si == 5 else None, lines=dict(naso=.4, bag=.3, frown=.4), seed=int(n)); pants(a, cloth(C(['#5b4038', '#4a4a44', '#5a4a3a']), fold=1.), .30, 1.6, .012, .009); boots(a, LEATHER('#33261f'), U(1.2, 1.5), .012); belt(a, .23, lt, .032, .008, .016, oid=9, buckle=(.036, .034, FE())); lea = LEATHER(C(['#6f452b', '#5a4a40', '#7a3a2a', '#4a4440']))
+        if man and r.random() < .4: anatomy(a, .9)
+        else: top(a, lea, .0, .16, .016, .005, soft=9, neck=(1.02, .12))
+        strap(a, [(-.13, .93), (.0, .62), (.13, .30)], LEATHER('#3b2a22'), .024, .006, .020, oid=11); pads(a, C([IRON('#5a5550'), LEATHER('#5b3825', gloss=.5), BRONZE()]), .088, (1.05, .72, 1.05), .028, .010, oid=14, n=int(r.integers(1, 4)), sides=C([(1,), (-1,), (1, -1)])); [limb(a, LEATHER('#5a3d2b'), t, .018, .005, .005, oid=32) for t in (1.4, 1.65, 1.86)]; return a
+    if man or (kid and r.random() < .4):
+        k = int(r.integers(3)) if not kid else 0
+        if k == 0: m = cloth(c, fold=1.); top(a, m, -.05, C([1., 1.9, 1.9]), .017, .010, vee=(U(.74, .88), .03)); collar(a, m, .020, .034, 18, .02, off=.015); pants(a, cloth(c1, fold=1.), .10, 2.03, .010, .007); belt(a, .26, lt, .012, .005, .017, oid=9)
+        elif k == 1: suit(a, c, None, C(['#d9d2c6', '#b9b2a8', '#8f9aa8']), c1, U(.18, .34))
+        else: top(a, cloth('#c9c0b0', fold=1.), -.02, 1.0, .012, .010); rolled(a, cloth('#c9c0b0'), 1.0); top(a, cloth(c, fold=.8), .02, .12, .019, .006, oid=3, open=(.03, .04, .05), soft=8); pants(a, cloth(c1, fold=1.), .30, 2.0, .013, .010); collar(a, cloth('#c9c0b0'), .020, .034, 18, .02, off=.012)
+        if old or r.random() < .25: hat(a, cloth(C(['#3a3436', '#5a4a3e', '#6a6050']), fold=0), .096, U(.03, .07), U(.07, .10), 80, -6, .006, None, .012)
+    else:
+        dress(a, c, None, U(.72, .92) if not kid else U(.34, .44), C([1., 1.9]), C([None, None, '#cfc5b0', '#b8ab98']) if not kid else None, col=C([None, '#ddd6ca']))
+        if not kid and r.random() < .35: kerchief(a, cloth(C(['#a94f3a', '#d9d0c0', '#7a6a8a', '#c9a24a']), fold=.6))
+        elif not kid and r.random() < .3: shawl(a, cloth(c1, fold=1.), v0=.62, arms=.6)
+    shoes(a, lt); return a
+_cast0 = cast
+def cast(name):
+    d = name.split('-')[0]
+    if d in PALS or d == 'arena':
+        if name not in _made: a = folk(name); a.finish(); a.sheets = getattr(a, 'sheets', []); a.role = name; _made[name] = a
+        return _made[name]
+    return _cast0(name)

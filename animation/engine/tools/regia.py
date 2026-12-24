@@ -55,6 +55,13 @@ def dati(n, sc=None):
     for q in sorted(names): cast(q)
     bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), lambda x: json.dump(listen(sc, x), open(f'{d}/asc_{x["n"]:03d}.json', 'w'))); P_ = [json.load(open(f'{d}/asc_{x["n"]:03d}.json')) for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]; o = score_sheet(sc, P_); json.dump(o, open(f'{d}/scena.json', 'w'), default=float); [os.remove(f'{d}/asc_{x["n"]:03d}.json') for x in S if os.path.exists(f'{d}/asc_{x["n"]:03d}.json')]
     print(f'scena {n}: {o["dur"]:.1f} s, {len(o["lines"])} battute, {len(o["cues"])} rumori, {len(o["steps"])} passi, {len(o["cloth"])} fruscii, {len(o["beds"])} ambienti, in {time.time() - t:.0f} s, errori {bad}'); return bad
+def unisci(n, sc=None, d=None, chunk=60):
+    """the pieces drawn here and elsewhere, in the order of the film. Says which are missing"""
+    sc = sc or load(n); d = d or os.path.join(WORK, f's{int(n):02d}'); A = []; no = []
+    for x in takes(sc):
+        N = x['f1'] - x['f0']; c = max(1, round(N / chunk)); o = [f'{d}/{x["n"]:03d}_{i:02d}.mp4' for i in range(c)]; k = [int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', q], capture_output=True, text=True).stdout.strip() or 0) if os.path.exists(q) else 0 for q in o]; A += o; sum(k) != N and no.append(f'{x["n"]}({sum(k)}/{N})')
+    if no: print('mancano:', *no); return 1
+    l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{o}'\n" for o in A)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True); print(f'scena {n}: {sum(x["f1"] - x["f0"] for x in takes(sc)) / 24:.1f} s montati'); return 0
 def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=60, k=4):
     """a shot is thought once, then drawn in pieces by whoever is free: k at work at any time"""
     import multiprocessing as mp; sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); sem = mp.Semaphore(k); t = time.time(); names = []
@@ -81,5 +88,6 @@ if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda k, d: a[a.index(k) + 1] if k in a else d; sh = opt('--shots', None); sh = None if sh is None else {int(v) for s in sh.split(',') for v in (range(int(s.split('-')[0]), int(s.split('-')[-1]) + 1))}; os.makedirs(WORK, exist_ok=True)
     if a[0] == 'tavole': sys.exit(tavole(a[1], int(opt('--w', 480)), sh, int(opt('--k', 3)), int(opt('--cols', 2)), only='--impagina' in a))
     if a[0] == 'gira': sys.exit(gira(a[1], int(opt('--w', 1920)), int(opt('--w', 1920)) * 9 // 16, float(opt('--ss', 1.34)), sh, k=int(opt('--k', 4))))
+    if a[0] == 'unisci': sys.exit(unisci(a[1]))
     if a[0] == 'dati': sys.exit(dati(a[1]))
     if a[0] == 'quadro': sc = load(a[1]); x = takes(sc, {int(a[2])})[0]; ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev, 16); expose(sc, x, ev, cl, cam); Image.fromarray(frame(sc, x, ev, cl, cam, int((x['f1'] - x['f0'] - 1) * float(a[3])), Page(1920, 1080, 1.34))).save(opt('-o', f'{WORK}/quadro.png'))

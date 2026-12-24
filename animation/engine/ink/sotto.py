@@ -11,7 +11,7 @@ class Acquedotto(Luogo):
     cielo = dict(zenith='#05060a', horizon='#05060a', ground='#05060a'); viso = 0
     ST = mat('stone', '#8d6f5c', '#6e554a', '#ab8a70', p=(.44, .92, .016, .8, .22, 0, 0, 0), rim=0); VO = mat('stone', '#80634f', '#634b42', '#9c7c64', p=(.36, .70, .014, .8, .22, 0, 0, 0), rim=0); PV = mat('stone', '#6f5a50', '#574640', '#8a7060', p=(.7, 1.1, .016, .8, .2, 0, 0, 0), rim=0); AC = mat('metal', '#525a68', '#a9b5c6', '#dfe8f4', '#1c1f28', p=(.22, .8, .25, 0, 0), line=1.3)
     def __init__(s):
-        super().__init__(); s.fill = .42; s.acqua = lambda t: .02; s.porta = lambda t: 0.; s.crepa = None; s.vento = lambda t: 0.; s.room = lambda p: abs(p[0]) < W and .3 < p[2] < 25 and .05 < p[1] - SL * p[2] < 2.2; s.gente = lambda t: True; s.passa = None; s.tor = np.array([(-W + .16, 1.62, 2.6), (W - .16, 1.62, 6.4), (-W + .16, 1.62, 10.6), (W - .16, 1.62, 15.2), (-W + .16, 1.62, 20.)]); s.tor[:, 1] += SL * s.tor[:, 2]; s.muto = None
+        super().__init__(); s.fill = .42; s.acqua = lambda t: .02; s.porta = lambda t: 0.; s.crepa = None; s.vento = lambda t: 0.; s.room = lambda p: abs(p[0]) < W and .3 < p[2] < 25 and .05 < p[1] - SL * p[2] < 2.2; s.gente = lambda t: True; s.passa = None; s.tor = np.array([(W - .16, 1.62, 1.05), (-W + .16, 1.62, 3.5), (W - .16, 1.62, 6.8), (-W + .16, 1.62, 10.4), (W - .16, 1.62, 14.4), (-W + .16, 1.62, 19.)]); s.tor[:, 1] += SL * s.tor[:, 2]; s.va = None
     def floor(s, x, z): return SL * z if z > -.4 else -.012
     def build(s):
         arco = lambda z0, z1, n, m, k: s.put(land(np.linspace(-1, 1, 25), np.linspace(z0, z1, n), lambda u, z: 0 * u), m) # placeholder of the grid, bent below
@@ -32,16 +32,19 @@ class Acquedotto(Luogo):
         while len(P_) < n: x, z = q.uniform(-W + .32, W - .32), zf + q.random() ** .85 * 19.5; P_.append((x, z)) if all((x - a) ** 2 + (z - b) ** 2 > .40 ** 2 for a, b in P_) else None
         P_ = np.array(P_); s.PG = np.stack([P_[:, 0], SL * P_[:, 1], P_[:, 1]], 1); s.PYw = 180 + q.normal(0, 14, n); s.wm = mat('water', '#1c2a36', '#33485a', '#e0a868', '#141c26', p=(.020,), scale=3.2); xs, zs = np.linspace(-W, W, 24), np.linspace(-.08, 24, 120); s.wat = land(xs, zs, lambda x, z: 0 * x)
     def prepare(s, sc=None):
-        nm = [f'helios-{a}' for a in ('31m', '32f', '33m', '34f', '36m', '37f', '38m', '39f', '40m', '41f')]; s.cr = Crowd(nm, do=['attesa', 'fermo', 'freddo', 'giunte', 'guarda'], n=8, cells=(.022, .05)); s.cr.place(s.PG, s.PYw, seed=3); q = np.random.default_rng(6); i = np.nonzero(q.random(len(s.PG)) < .30)[0]; s.bi = i; s.cb = Crowd([f'helios-{a}' for a in ('35k', '42k', '55k', '65k')], do='portato', n=4, cells=(.022, .05)).place(s.PG[i], s.PYw[i], seed=5, scale=.92)
+        nm = [f'helios-{a}' for a in ('31m', '32f', '33m', '34f', '36m', '37f', '38m', '39f', '40m', '41f')]; s.cr = Crowd(nm, do=['attesa', 'fermo', 'freddo', 'giunte', 'guarda'], n=8, cells=(.022, .05)); s.cr.place(s.PG, s.PYw, seed=3); q = np.random.default_rng(6); i = np.nonzero(q.random(len(s.PG)) < .30)[0]; s.bi = i; s.cw = Crowd(nm, gait='cammina', n=8, cells=(.022, .05)).place(s.PG, 180, seed=3); s.cb = Crowd([f'helios-{a}' for a in ('35k', '42k', '55k', '65k')], do='portato', n=4, cells=(.022, .05)).place(s.PG[i], s.PYw[i], seed=5, scale=.92)
     def anim(s, C):
         pg, t, e = C.pg, C.tt, C.pg.eye
         if not hasattr(s, 'cr'): s.prepare()
         k = s.porta(t)
-        for m, sg in zip(s.anta, (1, -1)): pg.draw(m, [s.AC, IRONP], xf=X4((sg * (W - .22) * k, 0, 0)))
-        if k < .5: pg.draw(s.pan, [IRONP, mat('flat', '#14161c'), mat('metal', '#8a6a3a', '#e8c070', '#fff0c0', '#2a1a10', p=(.2, .8, .3, 0, 0))], xf=X4((-.30, 1.02, -.012)))
-        pg.draw(s.pu, mat('picture', '#ffffff', p=(0,), line=0, black=0), xf=X4((W - .32 + (W - .22) * k, .17, -.016)), flags=16 | 32); w = float(s.vento(t))
+        s.wild = k < .004 and e[2] < -.02 # the camera stands where the door is: on a film set it would be a wild wall
+        for m, sg in zip(s.anta, (1, -1)): s.wild or pg.draw(m, [s.AC, IRONP], xf=X4((sg * (W - .22) * k, 0, 0)))
+        if k < .5 and not s.wild: pg.draw(s.pan, [IRONP, mat('flat', '#14161c'), mat('metal', '#8a6a3a', '#e8c070', '#fff0c0', '#2a1a10', p=(.2, .8, .3, 0, 0))], xf=X4((-.30, 1.02, -.012)))
+        s.wild or pg.draw(s.pu, mat('picture', '#ffffff', p=(0,), line=0, black=0), xf=X4((W - .32 + (W - .22) * k, .17, -.016)), flags=16 | 32); w = float(s.vento(t))
         for i, p in enumerate(s.tor): X = X4(p, 90 if p[0] < 0 else -90, s=1.); f = p + [.11 * (1 if p[0] < 0 else -1), .24, 0]; pg.draw(s.ferro, IRONP, xf=X); FX.cards(C, np.stack([f + [0, .05, .22 * w], f + [0, .13, .40 * w]]), [.26, .16], [.46, .34], FX.FLAME(t + i * 3.1), seed=np.array([i, i + 4.]), base=True); FX.cards(C, f[None] + [0, .16, 0], .95, .95, FX.GLOW('#ffd890', '#ff8a30', .26, .5))
-        if s.gente(C.t):
+        if s.va is not None and t > s.va: # one after the other, through the door and along the ledge
+            u = np.maximum(0, t - s.va - .14 * (s.PG[:, 2] - 3.7)); z = s.PG[:, 2] - 1.15 * u; h = np.clip((1.9 - z) / 1.9, 0, 1); h = h * h * (3 - 2 * h); X = np.stack([s.PG[:, 0] * (1 - h) + (.86 + (s.PG[:, 0] + W) / (2 * W) * (W - 1.24)) * h, SL * np.maximum(z, 0), z], 1); s.cw.draw(C, X=X, yaw=np.full(len(z), 180.), near=9., keep=((X - e) @ pg.Rc[2] > -.6) & (np.hypot(*(X - e)[:, [0, 2]].T) > .62) & (z > -66))
+        elif s.gente(C.t):
             g = getattr(s, 'gira', None); yw = s.PYw if g is None else s.PYw + g(C.t); cl = np.ones(len(s.PG), bool) if s.passa is None else s.passa(C.t); vis = ((s.PG - e) @ pg.Rc[2] > -.6) & (np.hypot(*(s.PG - e)[:, [0, 2]].T) > .75) & cl; s.cr.draw(C, X=s.PG, yaw=yw, near=9., rate=.10, keep=vis); b = s.bi; X = s.PG[b] + [0, 1.36, 0] + np.stack([np.sin(np.radians(yw[b])) * -.06, 0 * b, np.cos(np.radians(yw[b])) * -.06], 1); s.cb.draw(C, X=X, yaw=yw[b], near=9., rate=.15, keep=vis[b])
         lv = float(s.acqua(t))
         if lv > .004: m = s.wat.copy(); m.P = m.P.copy(); m.P[:, 1] = lv + .004 * np.sin(m.P[:, 0] * 5 + t * 2.2) * np.cos(m.P[:, 2] * 3.1 - t * 1.7); pg.draw(m, s.wm)
@@ -52,4 +55,5 @@ class Acquedotto(Luogo):
             FX.cards(C, np.array([[.2, 1.35, -69.]]), 1.5, 1.9, FX.GLOW('#ffffff', '#cfe4ff', 1., 1.)); FX.cards(C, np.array([[.2, 1.35, -68.8]]), 7., 7., FX.GLOW('#dfeeff', '#7fa8d8', .35, .5))
     def luci(s, C):
         k = float(s.porta(C.tt)); L = [((*(p + [.40 * (1 if p[0] < 0 else -1), .20, 0]),), (.98, .60, .27), 5.4, dict(tremola=.05)) for p in s.tor if abs(p[2] - np.asarray(C.at)[2]) < 11 or abs(p[2] - C.pg.eye[2]) < 7]
+        if getattr(s, 'wild', False): L.append(((*(np.asarray(C.pg.eye) + [.25, .35, .05]),), (.40, .30, .24), 3.6))
         return L + ([((.2, 1.5, -3.5), (.30 * k, .42 * k, .60 * k), 9.)] if k > .01 else [])

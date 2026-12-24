@@ -28,11 +28,17 @@ def bake(name, poses, arms=None, cells=(.034, .075), cloth=True):
     for i in range(len(Q)):
         r = Rec(); a.ink(r, pl, i, oid=1); [s.draw(r, X_[i], 1) for s, X_ in zip(sh or [], Xs)]; o = np.cumsum([0] + [len(m[0]) for m in r.M]); P_ = np.concatenate([m[0] for m in r.M]).astype(float); T = np.concatenate([m[1] + o[k] for k, m in enumerate(r.M)]); tc = np.concatenate([m[4][np.minimum(m[2], len(m[4]) - 1)] for m in r.M]); vc = np.concatenate([m[3] for m in r.M]); acc = np.zeros((len(P_), 3)); cnt = np.zeros(len(P_)); [(np.add.at(acc, T[:, k], tc), np.add.at(cnt, T[:, k], 1)) for k in range(3)]; C = acc / np.maximum(1, cnt)[:, None] * vc; used = cnt > 0; mp = np.cumsum(used) - 1; P_, C, T = P_[used], C[used], mp[T]
         for k, c in enumerate(cells): out[k].append(cluster(P_, T, C, c))
-    os.makedirs(CACHE, exist_ok=True); np.savez_compressed(f, **{f'{n}{c}_{i}': np.asarray(v, 'f4' if n != 'T' else 'i4') for c in range(len(cells)) for i in range(len(Q)) for n, v in zip('PTC', out[c][i])}); return [[mesh(*m) for m in L_] for L_ in out]
+    os.makedirs(CACHE, exist_ok=True); tmp = f'{f[:-4]}.{os.getpid()}.npz'; np.savez_compressed(tmp, **{f'{n}{c}_{i}': np.asarray(v, 'f4' if n != 'T' else 'i4') for c in range(len(cells)) for i in range(len(Q)) for n, v in zip('PTC', out[c][i])}); os.replace(tmp, f); return [[mesh(*m) for m in L_] for L_ in out]
 def cycle_poses(gait, b, n=12):
     c = clip(gait); f = np.linspace(0, c.n, n, endpoint=False); q, p = c.at(np.minimum(f, c.n - 1)); return [(q[i].copy(), np.array([p[i, 0] * b.leg, p[i, 1] * b.leg + b.ankle * .4, p[i, 2] * b.leg * 0])) for i in range(n)]
 def clip_poses(name, b, n=8, a=0, e=1.):
     c = clip(name); f = np.linspace(c.n * a, (c.n - 1) * e, n); q, p = c.at(f); R = qy(-float(np.median(yaw_of(c.q[:, 0])))); q = q.copy(); q[:, 0] = qm(R, q[:, 0]); return [(q[i], np.array([0, p[i, 1] * b.leg + b.ankle * .4, 0])) for i in range(n)]
+def _one(a): Crowd([a[0]], **a[1]); return a[0]
+def prebake(jobs, k=4):
+    """[(name, Crowd arguments)]: every person drawn once, several at a time, before anybody needs them"""
+    import multiprocessing as mp
+    if len(jobs) < 3: return [_one(j) for j in jobs]
+    with mp.get_context('fork').Pool(min(k, len(jobs))) as p: return p.map(_one, jobs, chunksize=1)
 class Crowd:
     """types x drawings; every instance has a place, a heading, a type, a phase"""
     WHITE = None

@@ -76,12 +76,18 @@ class Role:
     def leave(s, t=None): s.on_.append((s._t(t), False)); return s
     def at(s, x, z, yaw=None, t=None, y=None, do=None): # jump there (between shots)
         s.pos = V3(x, s.pos[1] if y is None else y, z); s.yaw = s.yaw if yaw is None else yaw; l = s.base[-1]; s.base.append(dict(t=s._t(t), k='do', c=do or (l['c'] if l['k'] == 'do' else 'fermo'), f0=l.get('f0', 0), sp=1., loop='pp', fade=0, pos=s.pos.copy(), yaw=s.yaw)); return s
-    def do(s, c, f0=None, sp=1., loop=None, fade=.35, yaw=None, t=None, hold=True, amp=1.):
+    def do(s, c, f0=None, sp=1., loop=None, fade=.35, yaw=None, t=None, hold=True, amp=1., stop=None):
         """a move, where we stand. loop: 'pp' to and fro, 'no' once, 'si' round. f0 in seconds"""
-        q = clip(c); loop = loop or ('pp' if c.rstrip('~') in IDLE else 'no'); s.yaw = s.yaw if yaw is None else yaw; f0 = (s.rng.uniform(0, q.n * .6) if loop == 'pp' else 0) if f0 is None else f0 * FPS; s.base.append(dict(t=s._t(t), k='do', c=c, f0=f0, sp=sp, loop=loop, fade=fade, pos=s.pos.copy(), yaw=s.yaw, amp=amp))
+        q = clip(c); loop = loop or ('pp' if c.rstrip('~') in IDLE else 'no'); s.yaw = s.yaw if yaw is None else yaw; f0 = (s.rng.uniform(0, q.n * .6) if loop == 'pp' else 0) if f0 is None else f0 * FPS; s.base.append(dict(t=s._t(t), k='do', c=c, f0=f0, sp=sp, loop=loop, fade=fade, pos=s.pos.copy(), yaw=s.yaw, amp=amp, stop=None if stop is None else stop * FPS))
         if loop == 'no': # where it leaves us
-            d = clip(c); e = d.p[-1] - d.at([f0])[1][0]; R = qy(np.radians(s.yaw) - yaw_of(d.at([f0])[0][0, 0])); s._end = (s.pos + qr(R, e * [1, 0, 1]) * s.b.leg * amp, s.yaw + np.degrees(yaw_of(d.q[-1, 0]) - yaw_of(d.at([f0])[0][0, 0]))); s._len = (d.n - f0) / FPS / sp
+            d = clip(c); fe = (0 if sp < 0 else d.n - 1) if stop is None else stop * FPS; qe, pe = d.at([fe]); e = pe[0] - d.at([f0])[1][0]; R = qy(np.radians(s.yaw) - yaw_of(d.at([f0])[0][0, 0])); s._end = (s.pos + qr(R, e * [1, 0, 1]) * s.b.leg * amp, s.yaw + np.degrees(yaw_of(qe[0, 0]) - yaw_of(d.at([f0])[0][0, 0]))); s._len = abs(fe - f0) / FPS / abs(sp)
         return s
+    def fly(s, p1, T, h=0., c='affanno', f0=.5, f1=None, yaw=None, r0=(0, 0, 0), r1=(0, 0, 0), p0=None, t=None, fade=.08, lin=False):
+        """the hips go from p0 to p1 (their height included) in T seconds through an arc h high, while the body turns from r0 to r1 (pitch, yaw, roll in degrees: pitch < 0 falls on the back)"""
+        t = s._t(t); s.yaw = s.yaw if yaw is None else yaw; p0 = V3(s.pos[0], .95 * s.b.leg if p0 is None else 0, s.pos[2]) if p0 is None else np.asarray(p0, float); p1 = np.asarray(p1, float); s.base.append(dict(t=t, k='fly', c=c, f0=f0 * FPS, f1=(f0 if f1 is None else f1) * FPS, T=T, h=h, p0=p0, p1=p1, r0=r0, r1=r1, yaw=s.yaw, fade=fade, pos=p1 * [1, 0, 1], lin=lin)); s.pos = p1 * [1, 0, 1] + [0, s.pos[1], 0]; return T
+    def both(s, t=None, dur=None, d=-.26, fade=.12, S='L'):
+        """the other hand takes the same handle, d metres along it"""
+        b = s.b; O = 'R' if S == 'L' else 'L'; h = lambda n: b.h[BN[f'{n}.{O}']]; f = nz(h('finger3-1') - h('wrist')); ac = nz(h('finger2-1') - h('finger5-1')); pn = nz(np.cross(f, ac)); pn = pn if pn[1] < 0 else -pn; z = nz(ac - pn * (ac @ pn)); k = .034 * b.height / 1.75; return s.reach(S, (f'{s.name}:hand{O}', tuple(z * d + pn * 2 * k)), t=t, dur=dur, fade=fade, rel=True, point=tuple(f), palm=tuple(-pn))
     def then(s, c='fermo', fade=.45, t=None, **k):
         """after a move that travels: stay where it brought us"""
         l = s.base[-1]; s.pos, s.yaw = s._end[0].copy(), s._end[1]; return s.do(c, fade=fade, t=(l['t'] + s._len - fade) if t is None else t, **k)
@@ -122,7 +128,10 @@ class Role:
             f = g['f0'] + (tt - t0) * FPS * g['sp']; n = c.n - 1
             if g['loop'] == 'pp': m = max(1., n - 2); f = np.mod(f, 2 * m); f = np.where(f > m, 2 * m - f, f); f = f + 1; e = 9.; f = np.where(f < e, e / 2 + f * f / (2 * e), f); f = np.where(f > n - e, n - e / 2 - (n - f) ** 2 / (2 * e), f)
             elif g['loop'] == 'si': f = np.mod(f, n)
+            elif g.get('stop') is not None: f = np.minimum(f, g['stop']) if g['sp'] > 0 else np.maximum(f, g['stop'])
             q, p = c.at(f); a = g.get('amp', 1.); f0 = 0 if g['loop'] == 'pp' else g['f0']; q0, p0 = c.at([f0]); R = qy(np.radians(g['yaw']) - (yaw_of(q0[0, 0]) if g['loop'] != 'pp' else np.median(np.unwrap(yaw_of(c.q[:, 0]))))); q = q.copy(); q[:, 0] = qm(R, q[:, 0]); c0 = p0[0] if g['loop'] != 'pp' else c.p.mean(0); dp = qr(R, (p - c0) * [1, 0, 1]) * b.leg * a; h = p[:, 1] * b.leg + b.ankle - ANK_ * b.leg; root = g['pos'] + dp; root[:, 1] = g['pos'][1] + h; return q, root
+        if g['k'] == 'fly':
+            u = np.clip((tt - g['t']) / g['T'], 0, 1); f = g['f0'] + (g['f1'] - g['f0']) * u; q, p = c.at(f); q = q.copy(); q[:, 0] = qm(qy(np.radians(g['yaw']) - yaw_of(c.at([g['f0']])[0][0, 0])), q[:, 0]); w = u if g['lin'] else st(u); A = np.asarray(g['r0'], float) * (1 - w[:, None]) + np.asarray(g['r1'], float) * w[:, None]; Y = qa((0, 1, 0), g['yaw'] + A[:, 1]); q[:, 0] = qm(qm(Y, qm(qa((1, 0, 0), A[:, 0]), qa((0, 0, 1), A[:, 2]))), qm(qa((0, 1, 0), -g['yaw'] + 0 * u), q[:, 0])); root = g['p0'] * (1 - u[:, None]) + g['p1'] * u[:, None]; root[:, 1] += 4 * g['h'] * u * (1 - u); return q, root
         u = np.clip(tt - g['t'], 0, g['T']); a_ = .5; T_ = g['T']; v = g['v']; sd = np.where(u < a_, v * u * u / (2 * a_), np.where(u > T_ - a_, g['D'] - v * (T_ - u) ** 2 / (2 * a_), v * (u - a_ / 2))) if T_ > 2 * a_ else g['D'] * st(u / T_); ph = np.mod(sd / g['d'] + g['ph'], 1.) * (-1 if g['back'] else 1); f = np.mod(ph, 1.) * c.n; i = np.floor(f).astype(int) % c.n; j = (i + 1) % c.n; w = (f - np.floor(f)); q = slerp(c.q[i], c.q[j], w[:, None].repeat(NJ, 1)); p = c.p[i] * (1 - w)[:, None] + c.p[j] * w[:, None]
         x = np.interp(sd, g['L'], g['P'][:, 0]); z = np.interp(sd, g['L'], g['P'][:, 1]); e = .35; x2, z2 = (np.interp(np.clip(sd + e, 0, g['D']), g['L'], g['P'][:, k]) for k in (0, 1)); x1, z1 = (np.interp(np.clip(sd - e, 0, g['D']), g['L'], g['P'][:, k]) for k in (0, 1)); yw = np.unwrap(np.arctan2(x2 - x1, z2 - z1)) + (np.pi if g['back'] else 0); R = qy(yw); q = q.copy(); q[:, 0] = qm(R, q[:, 0]); root = np.stack([x, np.full(len(x), g['y']), z], 1) + qr(R, p * [1, 0, 1]) * b.leg; root[:, 1] = g['y'] + p[:, 1] * b.leg + b.ankle - ANK_ * b.leg; return q, root
     def play(s, tt):
@@ -136,7 +145,12 @@ class Role:
         fl = s.sc.floor if not getattr(s, 'air', False) else None
         if fl: p[:, 1] += smooth(np.array([fl(x, z) for x, z in p[:, [0, 2]]])[:, None], 2)[:, 0]
         q = s._overlays(q, tt); q = s._lean(q, p, tt)
-        G, X = fk(q, p, s.b.off); q, G, X = s._feet(q, p, G, X, tt); return q, p, G, X
+        G, X = fk(q, p, s.b.off); s._off = np.zeros(n, bool)
+        for i, g in enumerate(B):
+            if g['k'] == 'fly' or g.get('c', '').rstrip('~') in DOWN: s._off |= (tt >= g['t'] - .05) & (tt < (B[i + 1]['t'] + .1 if i + 1 < len(B) else 1e9))
+        q, G, X = s._feet(q, p, G, X, tt); rd = getattr(s, 'ride', None)
+        if rd is not None: d = np.asarray(rd(tt), float); p = p + d; X = X + d[:, None]
+        return q, p, G, X
     def _overlays(s, q, tt):
         # talking with the hands
         for l in s.sc.lines:
@@ -179,7 +193,7 @@ class Role:
             if W.any(): # carry the correction smoothly between contacts
                 k = np.nonzero(W)[0]; ii = np.arange(len(tt)); D2 = np.stack([np.interp(ii, k, D_[k, c]) for c in range(3)], 1); near_ = np.minimum(np.abs(ii[:, None] - k[None]).min(1), 9) / 9.; D2 *= (1 - st(near_) * (1 - W))[:, None]
             else: D2 = D_
-            low = (y0 + b.ankle * .55) - (A[:, 1] + D2[:, 1]); D2[:, 1] += np.maximum(0, low)
+            D2 = np.where(s._off[:, None], 0, D2); low = (y0 + b.ankle * .55) - (A[:, 1] + D2[:, 1]); D2[:, 1] += np.maximum(0, low)
             if np.abs(D2).max() > 1e-3: hq = G[:, f].copy(); G, X = ik2(G, X, b.off, (f'leg{S}', f'shin{S}', f'foot{S}'), A + D2, None, hq); ch = True
         return (tolocal(G) if ch else q), G, X
     def _ground(s, tt): return s.base[0]['pos'][1] if not s.lift else s.base[0]['pos'][1]
@@ -188,6 +202,7 @@ def hash_(x):
     h = 5381
     for c in str(x): h = (h * 33 + ord(c)) & 0x7fffffff
     return h
+DOWN = {'rialza', 'rialza2', 'a_terra', 'capriola'}
 IDLE = {'fermo', 'forte', 'attesa', 'dama', 'curvo', 'fianchi', 'giunte', 'affanno', 'freddo', 'seduto', 'seduto2', 'accovacciato', 'in_ginocchio', 'a_terra', 'triste', 'piange', 'culla', 'parla1', 'parla2', 'parla3', 'parla4', 'parla5', 'guarda', 'impasta', 'scrive', 'scopa', 'scava', 'spavento', 'esulta', 'esulta2', 'boxe', 'pugno_tavolo'}
 def library_d(n):
     z = np.load(FILE); return float(z['d:' + n.rstrip('~')])

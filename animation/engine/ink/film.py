@@ -37,12 +37,16 @@ SIZE = dict(ecu=(.150, -.02), cu=(.300, .04), mcu=(.52, .17), ms=(.86, .27), mls
 class Scene:
     def __init__(s, num, stage=None, seed=0):
         if stage is not None and not stage.made: stage.build(); stage.made = True
-        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = True
+        s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = True
     def role(s, name, *a, **k): return Role(s, name, *a, **k)
     def wait(s, d): s.t += d; return s
     def mark(s, n): s.marks[n] = s.t; return s.t
     def fade(s, a, b, dur=1., t=None, col=(0, 0, 0)): t = s.t if t is None else t; s.fades = getattr(s, 'fades', []) + [(t, a, col), (t + dur, b, col)]; return s
     def sfx(s, name, gain=1., t=None, dt=0., **k): s.cues.append(dict(t=(s.t if t is None else t) + dt, name=name, gain=gain, **k)); return s
+    def bed(s, name, a=None, b=None, gain=1., **k):
+        """a sound that lasts: from a to b (None: to the end of the scene); gain may be a list of (time, gain)"""
+        s.beds.append(dict(name=name, a=s.t if a is None else a, b=b, gain=gain, **k)); return s
+    def score(s, name, t=None, **k): s.music.append(dict(name=name, t=s.t if t is None else t, **k)); return s
     def draw(s, fn, a=None, b=None): s.fx.append((a, b, fn)); return s
     def mute(s, who, t, dur, text, k=.8):
         """somebody's lips move, and the voice comes from elsewhere"""

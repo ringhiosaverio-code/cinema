@@ -26,6 +26,7 @@ def warm(sc): # everybody dressed before we fork
     t = time.time(); names = {n for r in sc.roles.values() for _, n in r.costume}
     for n in sorted(names): cast(n)
     if not sc.stage.made: sc.stage.build(); sc.stage.made = True
+    if hasattr(sc.stage, 'prepare'): sc.stage.prepare(sc)
     print(f'{len(names)} costumi e il set in {time.time() - t:.1f} s', flush=True)
 def tavole(n, w=480, shots=None, k=3, cols=2, dur=None):
     sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f'tav{n}'); os.makedirs(d, exist_ok=True); h = w * 9 // 16
@@ -46,7 +47,7 @@ def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=96, out=None, k=4
     sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); jobs = []
     for x in S: N = x['f1'] - x['f0']; c = max(1, round(N / chunk)); e = np.linspace(0, N, c + 1).astype(int); jobs += [(x, int(a), int(b), f'{d}/{x["n"]:03d}_{i:02d}.mp4') for i, (a, b) in enumerate(zip(e[:-1], e[1:]))]
     def one(j): x, a, b, o = j; t = time.time(); k_ = render_shot(sc, x, o + '.tmp.mp4', w, h, ss, a, b, crf); os.replace(o + '.tmp.mp4', o); print(f'{x["n"]:03d} {x["kind"]:4s} {b - a} fot, {k_} disegni, {(time.time() - t) / max(1, k_):.2f} s l\'uno', flush=True)
-    t = time.time(); bad = par(sorted(jobs, key=lambda j: j[1] - j[2]), one, k); json.dump(dict(dur=sc.t, shots=[(x['n'], x['f0'], x['f1']) for x in S], lines=[{k: l[k] for k in ('id', 'who', 't0', 't1', 'off', 'gain')} for l in sc.lines], cues=sc.cues, music=sc.music, marks=sc.marks), open(f'{d}/scena.json', 'w'), default=float)
+    t = time.time(); bad = par(sorted(jobs, key=lambda j: j[1] - j[2]), one, k); json.dump(dict(dur=sc.t, shots=[(x['n'], x['f0'], x['f1']) for x in S], lines=[{k: l[k] for k in ('id', 'who', 't0', 't1', 'off', 'gain')} for l in sc.lines], cues=sc.cues, beds=sc.beds, music=sc.music, marks=sc.marks), open(f'{d}/scena.json', 'w'), default=float)
     if shots is None and not bad:
         l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{j[3]}'\n" for j in jobs)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True)
     print(f'scena {n}: {sc.t:.1f} s girati in {(time.time() - t) / 60:.1f} min, errori {bad}'); return bad

@@ -201,7 +201,7 @@ def kerchief(a, m, oid=26):
     from scipy.spatial import cKDTree
     kt = cKDTree(P_); nn = m0.N
     for pt, mt, o, _ in a.parts:
-        if not isinstance(mt, list) and mt[0] == 12: d, i = kt.query(pt.m.P); h_ = ((pt.m.P - P_[i]) * nn[i]).sum(1); ins = (d < .030); pt.m.T = i4(pt.m.T[~ins[pt.m.T].any(1)])
+        if not isinstance(mt, list) and mt[0] == 12: d, i = kt.query(pt.m.P); h_ = ((pt.m.P - P_[i]) * nn[i]).sum(1); ins = (d < .030); ok_ = ~ins[pt.m.T].any(1); pt.m.T = i4(pt.m.T[ok_]); pt.m.G = pt.m.G[ok_] if len(np.atleast_1d(pt.m.G)) == len(ok_) else pt.m.G
     m0.A[:, 7] = .8; m0.A[:, 0] = MAP[vv, 1] / 1000 * 1.0; a.onhead(m0, m, oid); h, s = headframe(a); kn = h + np.array([0, 40, -104]) / 1000 * s; a.onhead(join([ball(kn, .015 * s, 6, (1.2, .9, .9)), tube([kn, kn + [.02, -.03, -.012], kn + [.032, -.075, -.004]], [.006, .012, .003], 8), tube([kn, kn + [-.018, -.034, -.012], kn + [-.026, -.082, -.002]], [.006, .012, .003], 8)]), m, oid)
 @role
 def danil(v=''):
@@ -218,7 +218,7 @@ def hat(a, m, r=.094, brim=.066, h=.095, y=92, tilt=-9, dip=.012, band=None, den
     """a round hat: crown and brim"""
     c, s = _crownpts(a, y, z=-14); q = qa((1, 0, 0), tilt); up = qr(q, [0, 1., 0])
     for pt, mt, o, _ in a.parts: # the hair under a hat stays under the hat
-        if not isinstance(mt, list) and mt[0] == 12: z_ = (pt.m.P - (c + up * .001)) @ up; pt.m.T = i4(pt.m.T[(z_[pt.m.T] < 0).any(1)])
+        if not isinstance(mt, list) and mt[0] == 12: z_ = (pt.m.P - (c - up * .004)) @ up; ok_ = (z_[pt.m.T] < 0).all(1); pt.m.T = i4(pt.m.T[ok_]); pt.m.G = pt.m.G[ok_] if len(np.atleast_1d(pt.m.G)) == len(ok_) else pt.m.G
     L_ = lathe([(0, h), (r * .62, h * .985), (r * .88, h * .90), (r * .985, h * .55), (r, 0), (r * 1.005, -.002), (r + brim * .5, -.004 + curl * .3), (r + brim, -dip + curl), (r + brim, -dip - .004 + curl), (r + brim * .5, -.009 + curl * .3), (r * .98, -.008), (r * .96, h * .5)], 44, 'y'); L_.P = f4(L_.P * [.90 * s, s, 1.12 * s]); X = L_.P
     if dent: t = ss(h * .6 * s, h * s, X[:, 1]); X[:, 1] -= dent * t * np.exp(-(X[:, 0] / (.022 * s)) ** 2) * (X[:, 2] > -.08); X[:, 0] *= 1 - .22 * t * ss(0, .1, X[:, 2])
     L_.N = normals(L_.P, L_.T); L_.A[:, 0] = np.arctan2(X[:, 0], X[:, 2]) * r; a.onhead(place(L_, c, q), m, oid)
@@ -343,16 +343,17 @@ def vecchio(v=''):
 
 # ================================================================ people without a name: always different, always the same for the same number
 SK = ['#e6b898', '#dba684', '#cf9468', '#b57a52', '#8f5d42', '#6f4632', '#e9c4a8', '#c98f68']; HR = ['#2a1f1c', '#4a3324', '#6a4a30', '#8d6a42', '#1c1719', '#8f8a86', '#a8683a', '#c9a868', '#5a4038', '#d0ccc6']
-PALS = dict(doomstadt=['#6f7f95', '#8a7a68', '#a08a6c', '#7a5a52', '#5f6f62', '#8f8a96', '#b9a07a', '#59566a'], helios=['#9a5a3a', '#b98a4a', '#7a4a3a', '#6a6a52', '#a07a5a', '#5a4a4a', '#c0a070', '#84503c'], vrasna=['#a89a72', '#8f8260', '#7d6f5a', '#9a8a7a', '#6f7a62', '#b0a080'], sutura=['#5f6a7a', '#7a6a58', '#8a5a48', '#556a62', '#6a5a72', '#8a8468', '#4f5a68'])
+PALS = dict(doomstadt=['#6f7f95', '#8a7a68', '#a08a6c', '#7a5a52', '#5f6f62', '#8f8a96', '#b9a07a', '#59566a'], helios=['#9a5a3a', '#b98a4a', '#7a4a3a', '#6a6a52', '#a07a5a', '#5a4a4a', '#c0a070', '#84503c'], vrasna=['#a89a72', '#8f8260', '#7d6f5a', '#9a8a7a', '#6f7a62', '#b0a080'], jabari=['#8a5a3a', '#5f4030', '#b98a4a', '#6f4e3c', '#4f5a4a', '#a5623a'], sutura=['#5f6a7a', '#7a6a58', '#8a5a48', '#556a62', '#6a5a72', '#8a8468', '#4f5a68'])
 def folk(v):
     """folk 'helios-12', 'doomstadt-3f', 'vrasna-5k' (k: a child), 'arena-4' (a gladiator)"""
     dom, _, n = v.partition('-'); sx = None; kid = n.endswith('k'); n = n.rstrip('k')
     if n and n[-1] in 'mf': sx = n[-1] == 'm'; n = n[:-1]
     r = np.random.default_rng(9000 + int(n) * 7 + sum(map(ord, dom))); man = bool(r.random() < .5) if sx is None else sx; U = r.uniform; C = lambda q: q[int(r.integers(len(q)))]; age = U(.104, .19) if kid else min(.92, .47 + r.exponential(.14)); old = age > .76; hc = C([5, 9]) if old else C([0, 1, 2, 3, 4, 6, 7, 8]); hc = HR[hc]; si = int(r.integers(len(SK))); fc = ' '.join(f'{q} {U(-.4, .6):.2f}' for q in r.permutation(['head-oval', 'head-round', 'head-square', 'nose-hump', 'nose-scale-vert', 'nose-scale-horiz', 'chin-prominent', 'cheek-volume', 'cheek-bones', 'chin-width'])[:6]); fc = ' '.join(f'{a_} {abs(float(b_)) if a_.startswith("head") else b_}' for a_, b_ in zip(fc.split()[::2], fc.split()[1::2])); fc = (KID if kid else fc)
+    if dom == 'jabari': si = 4 + int(n) % 2; hc = '#1c1719'
     hc = ('#8f8a86', '#b9b4ae', '#6f6a68', '#d8d4cd')[int(n) % 4] if old > .70 else hc
     kinds = [S.short(S.part_at(U(-30, 30), .3, .2), L=U(.03, .05), n=230, w=.0078, height=.010, jitter=.3), S.short(S.back(U(.3, 1.), .15), L=U(.03, .06), n=230, w=.0078, height=.012, jitter=.3), S.short(S.crown((U(-8, 8), 140, -34), .4), L=.045, n=230, w=.008, height=.012, jitter=.4, wander=.3)] if man else [lambda a: longhair(a, U(.22, .36), 330, .0092), S.several(S.short(S.back(.4, .05), L=.07, n=240, w=.0085, height=.010), bun(hc, (0, U(20, 70), -94), .036, 60)), S.short(S.part_at(U(-20, 20), .3, .2), L=.085, n=260, w=.0088, height=.012, cling=1.)]
     do = kinds[int(r.integers(3))]; do = S.several(do, fullbeard(U(.006, .018), 320, .0032)) if man and not kid and r.random() < .45 else do
-    a = person(v, int(man), age, U(.36, .62), U(.35, .75), U(.35, .7), SK[si], hc, C(['#5a4430', '#4a3322', '#6a7a80', '#5a7a5a']), fc, do, head=1.07 if kid else .97, race=(1, 0, 0) if si == 5 else None, lines=dict(naso=U(.1, .6) + .3 * old, bag=U(.1, .5) + .3 * old, fore=U(0, .4) + .4 * old, crow=.7 * old), blush=U(.1, .5), seed=int(n), **({} if man or kid else dict(cup=U(.35, .65)))); P_ = PALS.get(dom, PALS['doomstadt']); c = C(P_); c1 = C(P_); lt = LEATHER(C(['#4a3626', '#3a2c26', '#5a4030']))
+    a = person(v, int(man), age, U(.36, .62), U(.35, .75), U(.35, .7), SK[si], hc, C(['#5a4430', '#4a3322', '#6a7a80', '#5a7a5a']), fc, do, head=1.07 if kid else .97, race=(1, 0, 0) if si == 5 or dom == 'jabari' else None, lines=dict(naso=U(.1, .6) + .3 * old, bag=U(.1, .5) + .3 * old, fore=U(0, .4) + .4 * old, crow=.7 * old), blush=U(.1, .5), seed=int(n), **({} if man or kid else dict(cup=U(.35, .65)))); P_ = PALS.get(dom, PALS['doomstadt']); c = C(P_); c1 = C(P_); lt = LEATHER(C(['#4a3626', '#3a2c26', '#5a4030']))
     if dom == 'arena':
         a = person(v, int(man), U(.5, .66), U(.5, .7), U(.45, .7), U(.85, 1.), SK[si], hc, '#5a4430', fc, do, race=(1, 0, 0) if si == 5 else None, lines=dict(naso=.4, bag=.3, frown=.4), seed=int(n)); pants(a, cloth(C(['#5b4038', '#4a4a44', '#5a4a3a']), fold=1.), .30, 1.6, .012, .009); boots(a, LEATHER('#33261f'), U(1.2, 1.5), .012); belt(a, .23, lt, .032, .008, .016, oid=9, buckle=(.036, .034, FE())); lea = LEATHER(C(['#6f452b', '#5a4a40', '#7a3a2a', '#4a4440']))
         if man and r.random() < .4: anatomy(a, .9)
@@ -368,6 +369,7 @@ def folk(v):
         dress(a, c, None, U(.72, .92) if not kid else U(.34, .44), C([1., 1.9]), C([None, None, '#cfc5b0', '#b8ab98']) if not kid else None, col=C([None, '#ddd6ca']))
         if not kid and r.random() < .35: kerchief(a, cloth(C(['#a94f3a', '#d9d0c0', '#7a6a8a', '#c9a24a']), fold=.6))
         elif not kid and r.random() < .3: shawl(a, cloth(c1, fold=1.), v0=.62, arms=.6)
+    if dom == 'jabari' and not kid: g = shell(a, zone(torso=(.90, 1.3), arms=.22, neck=.02), .024, 14, cover=False); put(a, g, cloth(FURW, FURW2, fold=0), 12); fur(a, g.mesh, FURW, '#fbf6ec', 420, .06, .010, .7, .5, 13, out=.5, height=.018)
     shoes(a, lt); return a
 _cast0 = cast
 def cast(name):

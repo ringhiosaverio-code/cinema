@@ -133,6 +133,7 @@ static void planar(const Px& p, F& u, F& v, M& flat) { F ax = vabs(p.Ng.x), ay =
 
 struct Surf { V c; F tex, gloss, gpow, rim, black, emit, flatn; V glow; V N; F hu, hpw; };
 #define K3(i) V(F(m[i]), F(m[i + 1]), F(m[i + 2]))
+static inline F vatan2(F y, F x) { F ax = vabs(x), ay = vabs(y), mx = vmax(ax, ay), mn = vmin(ax, ay), t = mn / vmax(mx, F(1e-20f)), q = t * t; F r = ((F(-.0464964749f) * q + F(.15931422f)) * q - F(.327622764f)) * q * t + t; r = sel(ay > ax, F(1.57079637f) - r, r); r = sel(x < F(0.f), F(3.14159274f) - r, r); return sel(y < F(0.f), r * F(-1.f), r); }
 static void surface(const Ctx& C, const float* m, Px& p, Surf& s, const float* S) {
   int kind = (int)m[M_KIND]; F pw = p.pw; V c0 = K3(M_C0), c1 = K3(M_C1), c2 = K3(M_C2), c3 = K3(M_C3); const float* q = m + M_P0; F sc(m[M_SCALE]);
   s.c = c0 * V(p.A[4], p.A[5], p.A[6]); s.tex = F(0.f); s.gloss = F(m[M_GLOSS]); s.gpow = F(m[M_GPOW]); s.rim = F(m[M_RIM]); s.black = F(m[M_BLACK]); s.emit = F(m[M_GLOW]); s.glow = V(F(0.f), F(0.f), F(0.f)); s.N = p.N; s.hu = p.A[0]; s.hpw = pw;
@@ -175,6 +176,14 @@ static void surface(const Ctx& C, const float* m, Px& p, Surf& s, const float* S
       F v = p.A[1], u = p.A[0]; V h = norm(p.Vw + V(F(C.lights[1]), F(C.lights[2]), F(C.lights[3]))); F band = F(1.f) - vabs(dot(p.N, h) - F(q[0])) / F(q[1]); F jag = (tri01(v * F(q[2]) + p.A[7] * F(7.f)) - F(.5f)) * F(.5f); s.c = mix(s.c, c1, smooth(F(.48f), F(.56f), band + jag) * F(q[3])); F st = tri01(v * F(q[4]) + p.A[7] * F(3.7f) + (vnoise(V(u * F(9.f), v * F(3.f), p.A[7] * F(13.f))) - F(.5f)) * F(.9f)); F far = smooth(F(.0012f), F(.006f), pw); F gt = smooth(F(.35f), F(.7f), vnoise(V(u * F(6.f), v * F(2.f), p.A[7] * F(31.f)))); s.tex = aline(st, F(.16f) * gt, pw * F(q[5])) * (F(1.f) - far) * F(q[6]); s.c = s.c * (F(1.f) - F(q[7]) * p.A[7]); break; }
     case 13: s.c = c0 * V(p.A[4], p.A[5], p.A[6]); s.glow = s.c * F(m[M_GLOW]); s.emit = F(1.f); s.black = F(-5.f); break;                  // light source
     case 14: { F al; const Tex& T = C.tex[(int)m[M_TEX]]; V t = tex3(T, p.A[0], p.A[1], &al); V b = c0 * V(p.A[4], p.A[5], p.A[6]); s.c = q[0] > .5f ? mix(b, t, al) : b * t; s.hu = (p.R.x + p.R.y + p.R.z) * F(.577f); break; }      // picture
+    case 18: { // a sewn costume: three fields travel with the cloth; where one turns positive another colour begins, with a line at the border. q0 half width of the border line, q1 mode
+      F e = pw * F(.65f); F f1 = p.A[4], f2 = p.A[5], f3 = p.A[6]; F s1 = smooth(e * F(-1.f), e, f1); s.c = mix(c0, c1, s1); F bl(q[0]); F ln = q[0] > 0 ? aline(vabs(f1), bl, pw) : F(0.f); int mode = (int)q[1];
+      if (mode == 0) { F s2 = smooth(e * F(-1.f), e, f2), s3 = smooth(e * F(-1.f), e, f3); s.c = mix(mix(s.c, c2, s2), c3, s3); if (q[0] > 0) ln = vmax(vmax(ln * (F(1.f) - s2), aline(vabs(f2), bl, pw)) * (F(1.f) - s3), aline(vabs(f3), bl, pw)); }
+      else { // 1: a web on the first colour, f2 and f3 count its cells (q2 half width, q3 q4 metres per cell, q5 sag, q6 raised thread in the last colour). 2: the same round a pole: q7.. centre, q10 q11 the pole's tilt, q12 spokes, q13 rings per radian
+        F u = f2, w = f3, mu(q[3]), mw(q[4]); if (mode == 2) { V d = p.R - V(F(q[7]), F(q[8]), F(q[9])); F y = d.y * F(q[10]) - d.z * F(q[11]), z = d.y * F(q[11]) + d.z * F(q[10]); F r = vsqrt(d.x * d.x + y * y + z * z), rh = vsqrt(d.x * d.x + y * y); u = vatan2(d.x, y) * F(q[12] / 6.2831853f); F po = vatan2(rh, z); w = po * F(q[13]); mu = rh * F(6.2831853f / q[12]); mw = r / F(q[13]); s1 = F(1.f); }
+        F fu = fract(u); w = w + fu * (F(1.f) - fu) * F(4.f * q[5]); F fw = fract(w); F far = smooth(F(q[2] * 2.2f), F(q[2] * 9.f), pw); F wd(q[2]); F a = vmax(aline(vmin(fu, F(1.f) - fu) * mu, wd, pw), aline(vmin(fw, F(1.f) - fw) * mw, wd, pw)) * s1 * (F(1.f) - far * F(.55f));
+        if (q[6] > 0) { s.c = mix(s.c, c3, a); F b = vmax(aline(vabs(vmin(fu, F(1.f) - fu) * mu - wd * F(1.6f)), wd * F(.45f), pw), aline(vabs(vmin(fw, F(1.f) - fw) * mw - wd * F(1.6f)), wd * F(.45f), pw)) * s1 * (F(1.f) - far); ln = vmax(ln, b * (F(1.f) - a) * F(.8f)); } else ln = vmax(ln, a); }
+      s.tex = ln; break; }
     case 15: { // cloth with woven or printed bands: q0 spacing along, q1 width, q2 spacing around
       F a = fract(p.A[0] * F(q[0])); s.c = mix(s.c, c1, smooth(F(q[1]) + pw * F(q[0]), F(q[1]) - pw * F(q[0]), vabs(a - F(.5f)))); if (q[2] > 0) { F b = fract(p.A[1] * F(q[2])); s.c = mix(s.c, c2, smooth(F(q[3] + .02f), F(q[3] - .02f), vabs(b - F(.5f)))); } break; }
     case 16: { // mirror: a picture seen by reflection

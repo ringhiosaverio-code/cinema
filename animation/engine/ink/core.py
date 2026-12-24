@@ -20,7 +20,7 @@ def hexc(h):
     h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 # ---------------------------------------------------------------- materials
-KIND = dict(flat=0, skin=1, metal=2, stone=3, rock=4, eye=5, fire=6, sand=7, water=8, wood=9, marble=10, cobble=11, hair=12, light=13, picture=14, bands=15, mirror=16, blades=17,
+KIND = dict(flat=0, skin=1, metal=2, stone=3, rock=4, eye=5, fire=6, sand=7, water=8, wood=9, marble=10, cobble=11, hair=12, light=13, picture=14, bands=15, mirror=16, blades=17, suit=18,
             curtain=100, flame=101, smoke=102, shaft=103, glow=104, energy=105, image=106, ribbon=107, glass=108, veil=109)
 SLOT = dict(line=1, crease=2, part=3, black=16, hatch=17, rim=18, gloss=19, gpow=20, paint=21, glow=22, tex=23, scale=24, fold=41, foldf=42, two=43, nosh=44, dot=45, flat=46, alpha=48, time=49, soft=50, sub=51)
 def mat(kind='flat', c0='#888888', c1=None, c2=None, c3=None, p=(), **k):

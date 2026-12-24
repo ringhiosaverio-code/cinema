@@ -47,29 +47,33 @@ class Actor:
         M = pl['M'][i]; u = {k: float(v[i]) for k, v in pl['u'].items()}; bl = float(pl['bl'][i]); g = {k: v[i] for k, v in pl['g'].items()}; hq = pl['hq'][i]; hx = pl['hx'][i]; oid = pg.newid() if oid is None else oid; s.M = M; s.b.X, s.b.G = pl['X'][i], pl['G'][i]; sm = skin_ or s.skin; dist = float(np.linalg.norm(hx - pg.eye)); px = dist / pg.f * (pg.W / 1920); m = s.body.pose(M); m.N = m.N.copy()
         pg.draw(m, sm, oid=oid, flags=flags); s.P = m.P
         fwd = qr(hq, [0, 0, 1.]); up = qr(hq, [0, 1., 0]); face_on = (pg.eye - hx) @ fwd > -.12
-        if face_on and dist < 60:
-            for k, S in (('l', 'Left'), ('r', 'Right')):
+        blind = getattr(s, 'blind', False)
+        if face_on and dist < 60 and not (blind and s.masked):
+            for k, S in (('l', 'Left'), ('r', 'Right')) if not blind else ():
                 e = s.eyes[k].pose(M); c = e.P.mean(0); r = s.eyer[k]; em = eyemat(k) if eyemat else mat('eye', '#efece6', mul(s.eyec, 1.25), mul(s.eyec, .8), mul(s.eyec, .22), p=(*c, r, *g[k], .40, .40, 1., .10, *up, .45, .55), line=0); pg.draw(e, em, oid=oid, flags=flags)
             if u.get('JawDrop', 0) + u.get('lowerLipDown', 0) + u.get('UpperLipUp', 0) + u.get('JawDropStretched', 0) > .08:
                 for pt, mm in s.mouth: pg.draw(pt.pose(M), mm, oid=oid, flags=flags)
             P_ = m.P; ml = lambda w, k=.5, mx=2.4: np.maximum(w, np.minimum(k * px, mx * np.maximum(w, 1e-5)))
             lp, _ = skin(s.lid[0], s.lid[0], s.lid[1], s.lid[2], M); nU, nL = len(LIDU[0]), len(LIDL[0]); wu = np.array([.35, .5, .7, .95, 1.15, 1.25, 1.3, 1.3, 1.3, 1.35, 1.4, 1.4, 1.3, 1.0 * (.45 + .55 * s.wing), .6 * s.wing, .05]) / 1000 * s.lidw; wl = np.array([.05, .15, .25, .3, .35, .4, .5, .55, .6, .5, .3]) / 1000
             tow = Hr.nz(pg.eye - hx) * .0008
-            pg.stroke(lp[:nU] + tow, ml(wu, .75)); pg.stroke(lp[nU:2 * nU] + tow, ml(wu, .75)); pg.stroke(lp[2 * nU:2 * nU + nL] + tow, wl); pg.stroke(lp[2 * nU + nL:] + tow, wl)
+            if not blind: pg.stroke(lp[:nU] + tow, ml(wu, .75)); pg.stroke(lp[nU:2 * nU] + tow, ml(wu, .75)); pg.stroke(lp[2 * nU:2 * nU + nL] + tow, wl); pg.stroke(lp[2 * nU + nL:] + tow, wl)
             if not s.masked: s.facelines(pg, P_, tow, ml, u, bl)
         for pt, mt, o, k in s.parts: pg.draw(pt.pose(M), mt, oid=oid + o * 1000, flags=flags | k.get('flags', 0), tex=k.get('tex'))
+        s.u, s.shut = u, bl
         for f in s.extra: f(s, pg, M, oid, flags)
         return M
     def facelines(s, pg, P_, tow, ml, u, bl):
         def ln(L_, k=1., a=1., col=None, mn=.0): pg.stroke(L_.on(P_) + tow, ml(L_.w * k, mn) if mn else L_.w * k, col=col, alpha=a)
         for L_ in s.brow: ln(L_, 1, 1, s.browc, .8)
-        W = s.lines; jaw = u.get('JawDrop', 0); smile = max(0, u.get('MouthLeftPullUp', 0) + u.get('MouthRightPullUp', 0)) / 2; frown = max(0, u.get('LeftBrowDown', 0) + u.get('RightBrowDown', 0)) / 2; up_ = max(0, u.get('LeftInnerBrowUp', 0) + u.get('LeftOuterBrowUp', 0) + u.get('RightOuterBrowUp', 0) + u.get('RightInnerBrowUp', 0)) / 4; sad = max(0, u.get('MouthLeftPullDown', 0) + u.get('MouthRightPullDown', 0)) / 2
+        W = s.lines; half = getattr(s, 'half', False)                 # half: a cowl hides everything above the cheeks
+        if half: W = {**W, 'crease': 0, 'under': 0, 'wing': W['wing'] * half.get('wing', 0), 'nostril': W['nostril'] * half.get('wing', 0), 'bag': 0, 'crow': 0, 'fore': 0, 'frown': 0, 'hollow': W.get('hollow', 0) * .6}; u = {k: v for k, v in u.items() if 'Brow' not in k}
+        jaw = u.get('JawDrop', 0); smile = max(0, u.get('MouthLeftPullUp', 0) + u.get('MouthRightPullUp', 0)) / 2; frown = max(0, u.get('LeftBrowDown', 0) + u.get('RightBrowDown', 0)) / 2; up_ = max(0, u.get('LeftInnerBrowUp', 0) + u.get('LeftOuterBrowUp', 0) + u.get('RightOuterBrowUp', 0) + u.get('RightInnerBrowUp', 0)) / 4; sad = max(0, u.get('MouthLeftPullDown', 0) + u.get('MouthRightPullDown', 0)) / 2
         ln(LN['lipu'], 1.1, 1, None, .55); ln(LN['lipl'], .8, min(1., .15 + jaw * 3))
         for L_ in LN['crease']: ln(L_, .9 * W['crease'], .9 * (1 - bl * .5))
         for L_ in LN['wing']: ln(L_, .9 * W['wing'], .95)
         for L_ in LN['nostril']: ln(L_, .85 * W['nostril'], 1)
         ln(LN['under'], .8 * W['under'], .75)
-        for key, amt in (('naso', W.get('naso', 0) + smile * 1.1 + sad * .4 + u.get('NoseWrinkler', 0) * .5), ('frown', W.get('frown', 0) + frown * .95), ('bag', W.get('bag', 0)), ('crow1', W.get('crow', 0) + smile * .5), ('crow2', W.get('crow', 0) + smile * .5), ('crow3', W.get('crow', 0) * .8 + smile * .4), ('hollow', W.get('hollow', 0)), ('corner', W.get('corner', 0) + sad * .6)):
+        for key, amt in (('naso', W.get('naso', 0) + smile * 1.1 + sad * .4 + u.get('NoseWrinkler', 0) * .5), ('frown', W.get('frown', 0) + frown * .95), ('bag', W.get('bag', 0)), ('crow1', W.get('crow', 0) + smile * .5 * (not half)), ('crow2', W.get('crow', 0) + smile * .5 * (not half)), ('crow3', W.get('crow', 0) * .8 + smile * .4 * (not half)), ('hollow', W.get('hollow', 0)), ('corner', W.get('corner', 0) + sad * .6)):
             if amt > .12:
                 for L_ in LN[key]: ln(L_, min(1.35, .35 + amt * .8), min(1., amt * 1.3))
         fo = W.get('fore', 0) + up_ * .9

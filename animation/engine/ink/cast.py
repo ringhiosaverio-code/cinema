@@ -378,3 +378,4 @@ def cast(name):
         if name not in _made: a = folk(name); a.finish(); a.sheets = getattr(a, 'sheets', []); a.role = name; _made[name] = a
         return _made[name]
     return _cast0(name)
+from . import saga  # everybody who arrives after the first episode

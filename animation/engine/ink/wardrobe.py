@@ -84,13 +84,13 @@ GOLD = lambda **k: mat('flat', '#cf9f45', '#8a5f2a', **_kw(dict(gloss=.5, gpow=4
 IRON = lambda c='#59606b', **k: mat('metal', c, '#c9d0d6', '#8a929c', '#23262f', **_kw(dict(p=(.5, .8, .5, 0, 0), rim=.9), k))
 BRONZE = lambda **k: mat('metal', '#6e4a24', '#f0c98a', '#b98445', '#2e1c10', **_kw(dict(p=(.4, .85, .2, 0, 0), rim=.9), k))
 LEATHER = lambda c='#5a3d2b', c1=None, **k: mat('flat', c, c1, **_kw(dict(gloss=.22, gpow=26, fold=.8, foldf=10), k))
-def anatomy(a, k=1., back=True, abs_=1., front=True, skip=None):
+def anatomy(a, k=1., back=True, abs_=1., front=True, skip=None, off=.001):
     """the muscles of a bare torso, inked: collarbones, chest, ribs, belly, shoulder blades, spine"""
-    s = a.b.height / 1.75; f = max(.6, abs(a.b.h[BN['upperarm01.L'], 0]) / .188 / s); _s = globals()['seam']; ok = lambda pts: skip is None or not any(skip[0] < v < skip[1] for _, v in pts); seam = lambda a_, pts, *r: _s(a_, pts, *r) if ok(pts) else None; q = lambda pts, w, side=1: [seam(a, [(g * x * s * f, v) for x, v in pts], w / 1000 * k, .001, None, side) for g in (1, -1)]
+    s = a.b.height / 1.75; f = max(.6, abs(a.b.h[BN['upperarm01.L'], 0]) / .188 / s); _s = globals()['seam']; ok = lambda pts: skip is None or not any(skip[0] < v < skip[1] for _, v in pts); seam = lambda a_, pts, *r: _s(a_, pts, *r) if ok(pts) else None; q = lambda pts, w, side=1: [seam(a, [(g * x * s * f, v) for x, v in pts], w / 1000 * k, off, None, side) for g in (1, -1)]
     if front:
-        q([(.012, .915), (.045, .930), (.085, .945), (.122, .965)], 1.4); q([(.010, .570), (.045, .545), (.085, .548), (.118, .585), (.138, .650)], 2.6); q([(.126, .70), (.146, .77), (.150, .84)], 1.6); seam(a, [(0, .80), (.001, .69), (0, .585)], .0013 * k, .001); seam(a, [(0, .53), (.001, .42), (0, .30)], .0014 * k * abs_, .001); seam(a, [(-.004, .262), (0, .252), (.004, .262)], .0022, .001)
+        q([(.012, .915), (.045, .930), (.085, .945), (.122, .965)], 1.4); q([(.010, .570), (.045, .545), (.085, .548), (.118, .585), (.138, .650)], 2.6); q([(.126, .70), (.146, .77), (.150, .84)], 1.6); seam(a, [(0, .80), (.001, .69), (0, .585)], .0013 * k, off); seam(a, [(0, .53), (.001, .42), (0, .30)], .0014 * k * abs_, off); seam(a, [(-.004, .262), (0, .252), (.004, .262)], .0022, off)
         q([(.014, .515), (.045, .475), (.075, .420), (.098, .360)], 1.7); q([(.120, .20), (.092, .125), (.060, .05)], 1.8)
         for v, w in ((.462, 1.2), (.392, 1.3), (.322, 1.2)): q([(.007, v), (.032, v - .008), (.052, v + .006)], w * abs_)
         q([(.060, .455), (.066, .36), (.062, .26), (.050, .13)], 1.2 * abs_)
         for i in range(3): q([(.112 + .006 * i, .535 - .045 * i), (.098 + .004 * i, .515 - .045 * i), (.104 + .004 * i, .492 - .045 * i)], 1.2)
-    if back: seam(a, [(0, .93), (.001, .6), (0, .3), (0, .10)], .0020 * k, .001, None, -1); q([(.045, .85), (.062, .74), (.085, .645), (.115, .625)], 1.8, -1); q([(.030, .62), (.055, .48), (.085, .36)], 1.3, -1); q([(.03, .30), (.036, .2), (.028, .08)], 1.2, -1)
+    if back: seam(a, [(0, .93), (.001, .6), (0, .3), (0, .10)], .0020 * k, off, None, -1); q([(.045, .85), (.062, .74), (.085, .645), (.115, .625)], 1.8, -1); q([(.030, .62), (.055, .48), (.085, .36)], 1.3, -1); q([(.03, .30), (.036, .2), (.028, .08)], 1.2, -1)

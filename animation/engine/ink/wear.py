@@ -55,10 +55,11 @@ def whole(q, least=10):
     """drop the crumbs: keep only pieces of cloth with enough patches"""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     n = q.max() + 1; m = len(q); g = coo_matrix((np.ones(m * 4), (np.repeat(np.arange(m), 4), q.ravel())), (m, n)).tocsr(); _, l = connected_components(g @ g.T, False); return np.bincount(l)[l] >= least
-def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cover=True, push=None, seed=0, joints=1., shoe=True, cut=None):
+def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cover=True, push=None, seed=0, joints=1., shoe=True, cut=None, pre=None):
     """a garment cut on the body where sel is true. off: distance from the skin (number or function of cut data)"""
     b = a.b; qs = SKQ[sel[SKQ].all(1)]; qs = qs[whole(qs)]; vi = np.unique(qs); mp = np.full(len(SKV), -1); mp[vi] = np.arange(len(vi)); q = mp[qs]; X = b.V[SKV][vi]; T = tri2(q)
     if soft: X = laplace(X, T, soft, .5)
+    if pre is not None: X = pre(X, T, vi)
     ft = np.clip((WZ['foot'][vi] - .35) * 3, 0, 1)
     if ft.max() > 0 and shoe: # toes disappear into a shoe
         lo = X[:, 1].min(); X2 = laplace(X, T, 36, .6, ft); N_ = normals(f4(X2), i4(T)); X = X2 + N_ * (.011 * ft)[:, None]; X[:, 1] = np.where(ft > .3, np.maximum(X[:, 1], lo - .001), X[:, 1])
@@ -67,7 +68,7 @@ def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cove
     if sub: S = Sub(q, len(vi)); Xn = S.smooth(_X[vi]); X = S.smooth(X); W = S.linear(W); fl, bend = (S.linear(x[:, None])[:, 0] for x in (fl, bend)); q = S.Q; src = S.linear(np.stack([ta, tl, VT[vi], aw, lw], 1))
     else: src = np.stack([ta, tl, VT[vi], aw, lw], 1)
     if cut is not None and sub:
-        dd = cut(Xn, src); ok = dd > 1e-5; q2 = q[ok[q].all(1)]; use = np.zeros(len(X), bool); use[q2] = True; e = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]], q[:, [0, 2]], q[:, [1, 3]]]); e = np.concatenate([e, e[:, ::-1]]); e = e[use[e[:, 0]] & ~ok[e[:, 1]]]; dr = (dd[e[:, 0]] - dd[e[:, 1]]) / np.maximum(1e-6, np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1)); o_ = np.argsort(dr); e = e[o_]; best = np.full(len(X), -1); best[e[:, 0]] = np.arange(len(e)); p = np.nonzero(best >= 0)[0]; n_ = e[best[p], 1]; k = np.clip(dd[p] / (dd[p] - dd[n_]), 0, 1)[:, None]; X = X.copy(); X[p] += (X[n_] - X[p]) * k; W[p] += (W[n_] - W[p]) * k; fl[p] += (fl[n_] - fl[p]) * k[:, 0]; v_ = np.nonzero(use)[0]; mp2 = np.full(len(X), -1); mp2[v_] = np.arange(len(v_)); X, W, fl, bend, src, q = X[v_], W[v_], fl[v_], bend[v_], src[v_], mp2[q2]
+        dd = cut(Xn, src); ok = dd > 1e-5; q2 = q[ok[q].all(1)]; use = np.zeros(len(X), bool); use[q2] = True; e = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]], q[:, [0, 2]], q[:, [1, 3]]]); e = np.concatenate([e, e[:, ::-1]]); e = e[use[e[:, 0]] & ~ok[e[:, 1]]]; dr = (dd[e[:, 0]] - dd[e[:, 1]]) / np.maximum(1e-6, np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1)); o_ = np.argsort(dr); e = e[o_]; best = np.full(len(X), -1); best[e[:, 0]] = np.arange(len(e)); p = np.nonzero(best >= 0)[0]; n_ = e[best[p], 1]; k = np.clip(dd[p] / (dd[p] - dd[n_]), 0, 1)[:, None]; X = X.copy(); X[p] += (X[n_] - X[p]) * k; Xn[p] += (Xn[n_] - Xn[p]) * k; src[p] += (src[n_] - src[p]) * k; W[p] += (W[n_] - W[p]) * k; fl[p] += (fl[n_] - fl[p]) * k[:, 0]; v_ = np.nonzero(use)[0]; mp2 = np.full(len(X), -1); mp2[v_] = np.arange(len(v_)); X, W, fl, bend, src, Xn, q = X[v_], W[v_], fl[v_], bend[v_], src[v_], Xn[v_], mp2[q2]
         for l in loops(q):
             if len(l) > 9:
                 for _ in range(4): X[l] = X[l] * .5 + (X[np.roll(l, 1)] + X[np.roll(l, -1)]) * .25
@@ -78,7 +79,7 @@ def shell(a, sel, off=.006, soft=6, folds=0., foldf=1., hem=.004, sub=True, cove
         Xs, Ws, As, Ns, Ts = [X], [W], [A], [N], [T]; c = nv
         for l in lp: Xs.append(X[l] - N[l] * (hem + .004)); Ws.append(W[l]); As.append(A[l] * [1, 1, 1, 1, .55, .55, .6, 1]); Ns.append(-N[l]); k = len(l); i = np.arange(k); j = (i + 1) % k; Ts.append(np.concatenate([np.stack([l[i], c + i, l[j]], 1), np.stack([l[j], c + i, c + j], 1)])[:, ::-1]); c += k
         X, W, A, N, T = np.concatenate(Xs), np.concatenate(Ws), np.concatenate(As), np.concatenate(Ns), np.concatenate(Ts)
-    A[:, 2] = ss(.05, .8, ao(X, N, T, 64, 512, .004)); r = Cut(); r.mesh = Mesh(X, T, N, X, A); r.wi, r.ww = packw(W); r.src = src; r.nv = nv; r.loops = lp; r.sel = sel; r.bend = bend
+    A[:, 2] = ss(.05, .8, ao(X, N, T, 64, 512, .004)); r = Cut(); r.mesh = Mesh(X, T, N, X, A); r.wi, r.ww = packw(W); r.src = src; r.Xn = Xn if sub else _X[vi]; r.nv = nv; r.loops = lp; r.sel = sel; r.bend = bend
     if cover: a.hide |= (fine(inner(sel)) > .5) & (True if cut is None else cut(XNF, SRCF) > .036)
     return r
 def inner(sel, n=1):
@@ -156,7 +157,7 @@ def hullring(q, n=32, c=None):
     """the convex outline of 2D points, sampled by angle"""
     from scipy.spatial import ConvexHull
     h = q[ConvexHull(q).vertices]; c = h.mean(0) if c is None else c; g = np.linspace(0, 2 * np.pi, n, endpoint=False); d = np.stack([np.cos(g), np.sin(g)], 1); a, b = h - c, np.roll(h, -1, 0) - c; e = b - a; den = d[:, :1] * e[None, :, 1] - d[:, 1:] * e[None, :, 0]; t = (a[None, :, 0] * e[None, :, 1] - a[None, :, 1] * e[None, :, 0]) / np.where(np.abs(den) < 1e-12, 1e-12, den); s = (a[None, :, 0] * d[:, 1:] - a[None, :, 1] * d[:, :1]) / np.where(np.abs(den) < 1e-12, 1e-12, den); ok = (t > 0) & (s >= -1e-6) & (s <= 1 + 1e-6); return c + d * np.where(ok, t, 0).max(1)[:, None]
-def shoes(a, m, off=.008, sole='#2a2422', oid=5, heel=.0, toe=.018, top=.045, soleh=.018, n=32):
+def shoes(a, m, off=.008, sole='#2a2422', oid=5, heel=.0, toe=.018, top=.045, soleh=.018, n=32, paint=None):
     """a shoe on a last: hulls of the foot, slice by slice, so that toes are never seen"""
     b = a.b; V_ = b.V[SKV]; s_ = b.height / 1.75; y0 = V_[(WZ['foot'] > .5)][:, 1].min()
     for S, g in (('L', 1), ('R', -1)):
@@ -171,7 +172,7 @@ def shoes(a, m, off=.008, sole='#2a2422', oid=5, heel=.0, toe=.018, top=.045, so
         for _ in range(2): Y[1:-1] = Y[1:-1] * .5 + (Y[:-2] + Y[2:]) * .25
         Y = np.maximum(Y, [-9, y0 - .001]); G = sd * Y[:, :, :1] + ax * T_[:, None, None]; G[:, :, 1] = Y[:, :, 1]; c = G.mean((0, 1)); mm = grid(G, closed_v=True); 
         if ((mm.P - c) * mm.N).sum() < 0: mm = grid(G, closed_v=True, flip=True)
-        cap = Mesh(np.concatenate([G[-1], G[-1].mean(0)[None]]), np.array([[i, (i + 1) % n, n] for i in range(n)])); cap = cap if cap.N[-1] @ ax > 0 else Mesh(cap.P, cap.T[:, ::-1]); mm = join([mm, cap]); wr = near(a, mm.P * [1, 1, 1] + [0, 0, 0], 6); mm.A[:, 0] = f4(mm.P @ ax); a.add(mm, *wr, m, oid)
+        cap = Mesh(np.concatenate([G[-1], G[-1].mean(0)[None]]), np.array([[i, (i + 1) % n, n] for i in range(n)])); cap = cap if cap.N[-1] @ ax > 0 else Mesh(cap.P, cap.T[:, ::-1]); c2 = Mesh(np.concatenate([G[0], G[0].mean(0)[None]]), np.array([[i, (i + 1) % n, n] for i in range(n)])); c2 = c2 if c2.N[-1] @ ax < 0 else Mesh(c2.P, c2.T[:, ::-1]); mm = join([mm, cap, c2]); paint and paint(mm, mm.P @ sd - c @ sd, np.interp(mm.P @ ax, T_, Y[:, :, 1].max(1)) - mm.P[:, 1], mm.P @ ax); wr = near(a, mm.P * [1, 1, 1] + [0, 0, 0], 6); mm.A[:, 0] = f4(mm.P @ ax); a.add(mm, *wr, m, oid)
         h = np.array([[r[:, 0].min(), r[:, 0].max()] for r in Y]); o = np.concatenate([np.stack([h[:, 0] - .004, T_], 1), np.stack([h[:, 1] + .004, T_], 1)[::-1]]); o = np.vstack([o]); q2 = hullring(o, 48); d = nz(q2 - q2.mean(0)); lv = [(y0 + soleh, -.003), (y0 + soleh, .003), (y0 + soleh * .4, .004), (y0 - .003, .001)]; Z = np.stack([sd * (q2[:, :1] + d[:, :1] * o_) + ax * (q2[:, 1:] + d[:, 1:] * o_) + np.array([0, y, 0]) for y, o_ in lv]); r = grid(Z, closed_v=True); r = r if (r.N * (r.P - Z.mean((0, 1)))).sum() > 0 else grid(Z, closed_v=True, flip=True)
         a.add(r, *near(a, np.maximum(r.P, [-9, y0 + .02, -9]), 6), mat('flat', sole, black=.1), oid + 60)
     a.hide |= fine(WZ['foot'] > .6) > .5

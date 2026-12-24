@@ -26,7 +26,7 @@ class Arena(Set):
     suolo, sala = 'sabbia', 'arena'
     H_, B_, C_ = 11.2, 15., 6.3          # pivot, half beam, chains of the plates
     def __init__(s):
-        super().__init__(); s.tilt = lambda t: 0.; s.swing = lambda t: 0.; s.cheer = lambda t: .25; s.blocks = lambda t: (0, 0); s.crane = None; s.rig = None; s.folk = lambda t: (True, True); s.gate = lambda t: 0.; s.look_ = {}; s.lines = None; s.wind = 1.; s.night = 0.; s.fill = .9; s.room = lambda p: np.hypot(p[0], p[2]) < RS - 1.4; s.push = None; s.gente = False; s.folk = None; s.near_ = {}; s.crew = {}; s.baked = {}; s.fila = None; s.sd = (.62, .70, .48); s.arco = None
+        super().__init__(); s.tilt = lambda t: 0.; s.swing = lambda t: 0.; s.cheer = lambda t: .25; s.blocks = lambda t: (0, 0); s.crane = None; s.rig = None; s.folk = lambda t: (True, True); s.gate = lambda t: 0.; s.look_ = {}; s.lines = None; s.wind = 1.; s.night = 0.; s.fill = .9; s.room = lambda p: np.hypot(p[0], p[2]) < RS - 1.4; s.push = None; s.gente = False; s.folk = None; s.near_ = {}; s.crew = {}; s.baked = {}; s.fila = None; s.alza = lambda t: 0.; s.sd = (.62, .70, .48); s.arco = None
     def dopo(s):
         """the day after: three blocks on the plate that sank, the other arm pointing at the sky, the chain tight down to the hammer, three turns round the handle"""
         s.gente = True; s.tilt = lambda t: 25.; s.swing = lambda t: .22 * np.sin(t * .7); s.blocks = lambda t: (3, 0); s.push = lambda side, t: (0, 0, 1.22) if side < 0 else (0, 0, 0); s.crane = lambda t: (-145., 9., False); s.tip = np.array([15.3 * np.cos(np.radians(25)), s.H_ + 15.3 * np.sin(np.radians(25)), 0]); s.rig = lambda t: FX.hang(s.tip, (0, .14, 0), 22.6, .04, 60); s.sd = (.44, .84, .32); s.legata = lambda t: True
@@ -39,6 +39,11 @@ class Arena(Set):
             if r < r0 + n * RUN: return y0 + max(0, np.floor((r - r0) / RUN)) * RISE
         return 30.
     def seat(s, a, row, tier=0): r0, y0, n = s.T_[tier]; r = r0 + (row + .5) * RUN; a = np.radians(a); return np.array([np.cos(a) * r, y0 + row * RISE, np.sin(a) * r]), np.degrees(np.arctan2(-np.cos(a), -np.sin(a)))
+    def gradini(s, a, b, n=14, tier=0):
+        """real steps between two angles, for a camera that stands among the people: whoever stands on row k has its feet .36 above floor()"""
+        r, y, _ = s.T_[tier]; q = [(r, y - .06)]
+        for k in range(n): q += [(r + k * RUN, y + (k + 1) * RISE - .06), (r + (k + 1) * RUN, y + (k + 1) * RISE - .06)]
+        return facet(turned(q[::-1], n=40, a0=a, a1=b))
     def plate(s, side, t): f = np.radians(s.tilt(t)); w = np.radians(s.swing(t)); e = np.array([side * s.B_ * np.cos(f), s.H_ + side * s.B_ * np.sin(f) - .5, 0]); q = np.asarray(s.push(side, t), float) if s.push else 0.; return e, e + s.C_ * np.array([np.sin(w) * .8, -np.cos(w), np.sin(w * 1.3) * .5]) + q
     def ride(s, side): return lambda tt: np.stack([s.plate(side, t)[1] - np.array([side * s.B_, s.H_ - .5 - s.C_, 0]) for t in np.asarray(tt)])
     def folkdish(s, sc, side, L_):
@@ -134,7 +139,7 @@ class Arena(Set):
         zz = s.PR[i] >= s.fila(t) if s.fila else np.zeros(len(i), bool); hi = np.mod(s.PF[i] * 9.1, 1) < ch * 1.15
         for st_k, m in ((1, hi & ~zz), (0, ~hi & ~zz)) + (((2, zz),) if s.fila else ()):
             j = i[m]
-            if len(j): c = copy.copy(s.folk[st_k]); c.X, c.yaw, c.kind, c.phase, c.speed, c.scale, c.tint = s.PX[j], s.PY[j], (s.PF[j] * 997).astype(int) % len(s.FOLK), s.PF[j], np.ones(len(j)), s.PS[j] * .98, s.PT[j]; f_ = C.pg.f / C.pg.W * 1920; c.draw(C, near=(f_ * .5 / 120, f_ * .5 / 52), rate=.62 if st_k else .16, t=t)
+            if len(j): c = copy.copy(s.folk[st_k]); c.X, c.yaw, c.kind, c.phase, c.speed, c.scale, c.tint = s.PX[j] + [0, s.alza(t), 0], s.PY[j], (s.PF[j] * 997).astype(int) % len(s.FOLK), s.PF[j], np.ones(len(j)), s.PS[j] * .98, s.PT[j]; f_ = C.pg.f / C.pg.W * 1920; c.draw(C, near=(f_ * .5 / 120, f_ * .5 / 52), rate=.62 if st_k else .16, t=t)
     def sgombra(s, C, m):
         """nobody of the crowd between the lens and what we look at: libero=((x, y, z), radius) in a cut"""
         q = C.x.get('libero')

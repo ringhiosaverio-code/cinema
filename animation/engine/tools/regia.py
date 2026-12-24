@@ -90,4 +90,6 @@ if __name__ == '__main__':
     if a[0] == 'gira': sys.exit(gira(a[1], int(opt('--w', 1920)), int(opt('--w', 1920)) * 9 // 16, float(opt('--ss', 1.34)), sh, k=int(opt('--k', 4))))
     if a[0] == 'unisci': sys.exit(unisci(a[1]))
     if a[0] == 'dati': sys.exit(dati(a[1]))
+    if a[0] == 'finale': # where the pieces are: joined, named and encoded for whoever watches; the sound comes later
+        import monta; bad = unisci(a[1]); N_ = f'{int(a[1]):02d}'; os.path.exists(f'{WORK}/s{N_}/scena.json') or dati(a[1]); monta.scena(int(a[1]), crf=int(opt('--crf', 21))); print(f'{os.path.getsize(f"{WORK}/finale/{N_}.mp4") / 1e6:.0f} MB'); sys.exit(bad)
     if a[0] == 'quadro': sc = load(a[1]); x = takes(sc, {int(a[2])})[0]; ev = sc.evaluate(x['f0'], x['f1']); cam = aim(sc, x, ev); cl = simulate(sc, x, ev, 16); expose(sc, x, ev, cl, cam); Image.fromarray(frame(sc, x, ev, cl, cam, int((x['f1'] - x['f0'] - 1) * float(a[3])), Page(1920, 1080, 1.34))).save(opt('-o', f'{WORK}/quadro.png'))

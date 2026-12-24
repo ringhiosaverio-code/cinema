@@ -23,7 +23,7 @@
   "mirela": {"scena": 9, "nome": "Mirela", "chi": "Vende arance al mercato", "colore": "#f2c14e", "quando": {"inq": 19, "dt": 0.1, "lato": "sx"}},
   "guardia": {"scena": 9, "nome": "La Guardia dei Nomi", "chi": "Al posto del viso, uno specchio", "colore": "#c9d2dc", "quando": {"inq": 15, "dt": 0.1, "lato": "sx", "dur": 1.7}},
   "cantastorie": {"scena": 11, "nome": "Il Cantastorie", "chi": "Prigioniero nella gabbia accanto", "colore": "#9fb6ff", "quando": {"inq": 7, "dt": 0.4, "lato": "dx"}},
-  "guercia": {"scena": 15, "nome": "La Guercia", "chi": "Gladiatrice di Helios", "colore": "#e4603c", "quando": {"inq": 20, "dt": 0.2, "lato": "sx"}},
+  "guercia": {"scena": 15, "nome": "La Guercia", "chi": "Gladiatrice di Helios", "colore": "#e4603c", "quando": {"battuta": "15.18", "dt": 0.06, "lato": "sx", "dur": 2.5}},
   "vera": {"scena": 17, "nome": "Vera", "chi": "La decima della Bilancia", "colore": "#e4603c", "quando": {"battuta": "17.4", "dt": 1.5, "lato": "sx"}}
  }
 }

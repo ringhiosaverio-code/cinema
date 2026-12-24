@@ -47,5 +47,8 @@
 {"id": "r8", "chi": "6", "fa": "gira 8"},
 {"id": "r12", "chi": "6", "fa": "gira 12"},
 {"id": "r11", "chi": "6", "fa": "gira 11"},
-{"id": "r2", "chi": "6", "fa": "gira 2"}
+{"id": "r2", "chi": "6", "fa": "gira 2"},
+{"id": "r15a", "chi": "3", "fa": "gira 15 --shots 0-66"},
+{"id": "r15b", "chi": "4", "fa": "gira 15 --shots 67-87"},
+{"id": "r15c", "chi": "2", "fa": "gira 15 --shots 88-110"}
 ]}

@@ -54,7 +54,6 @@
 {"id": "r8b", "chi": "6", "fa": "gira 8 --shots 41"},
 {"id": "f8", "chi": "6", "fa": "finale 8 --crf 22"},
 {"id": "f13", "chi": "6", "fa": "finale 13 --crf 22"},
-{"id": "f19", "chi": "3", "fa": "finale 19 --crf 22"},
 {"id": "f16", "chi": "5", "fa": "finale 16 --crf 22"},
 {"id": "f12", "chi": "6", "fa": "finale 12 --crf 22"},
 {"id": "r3b", "chi": "1", "fa": "gira 3 --shots 17,44,88"},

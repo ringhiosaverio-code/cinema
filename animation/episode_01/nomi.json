@@ -20,10 +20,10 @@
   "kristoff": {"scena": 7, "nome": "Kristoff", "chi": "Nove anni, porta l'acqua ai gladiatori", "colore": "#b8664a", "quando": {"inq": 43, "dt": 0.45, "lato": "sx", "dur": 2.7}},
   "ruta": {"scena": 9, "nome": "Ruta", "chi": "Raccoglie rottami lungo il fiume", "colore": "#f2c14e", "quando": {"inq": 2, "dt": 0.4, "lato": "sx"}},
   "osk": {"scena": 9, "nome": "Osk", "chi": "Suo socio. Parla poco", "colore": "#f2c14e", "quando": {"inq": 29, "dt": 0.1, "lato": "sx", "dur": 1.5}},
-  "mirela": {"scena": 9, "nome": "Mirela", "chi": "Vende arance al mercato", "colore": "#f2c14e", "quando": {"inq": 19, "dt": 0.1, "lato": "sx"}},
+  "mirela": {"scena": 9, "nome": "Mirela", "chi": "Vende arance al mercato", "colore": "#f2c14e", "quando": {"inq": 12, "dt": 0.08, "lato": "sx", "dur": 2.4}},
   "guardia": {"scena": 9, "nome": "La Guardia dei Nomi", "chi": "Al posto del viso, uno specchio", "colore": "#c9d2dc", "quando": {"inq": 15, "dt": 0.1, "lato": "sx", "dur": 1.7}},
   "cantastorie": {"scena": 11, "nome": "Il Cantastorie", "chi": "Prigioniero nella gabbia accanto", "colore": "#9fb6ff", "quando": {"inq": 7, "dt": 0.4, "lato": "dx"}},
   "guercia": {"scena": 15, "nome": "La Guercia", "chi": "Gladiatrice di Helios", "colore": "#e4603c", "quando": {"battuta": "15.18", "dt": 0.06, "lato": "sx", "dur": 2.5}},
-  "vera": {"scena": 17, "nome": "Vera", "chi": "La decima della Bilancia", "colore": "#e4603c", "quando": {"battuta": "17.4", "dt": 1.5, "lato": "sx"}}
+  "vera": {"scena": 17, "nome": "Vera", "chi": "La decima della Bilancia", "colore": "#e4603c", "quando": {"battuta": "17.4", "dt": 0.9, "lato": "sx", "dur": 1.95}}
  }
 }

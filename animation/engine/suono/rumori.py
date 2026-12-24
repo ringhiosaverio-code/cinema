@@ -348,3 +348,151 @@ def folla(d, level_, seed=0):
 
 def make(name, d=None, seed=0, **k):
     f, g = G[name]; y = stereo(f(**({'d': d} if d else {}), seed=seed, **k)); return y / (np.abs(y).max() + 1e-9) * db(g)
+
+# ------------------------------------------------------------------ 2 · the flight
+@sound(-8)
+def picchiata(d=1.6, seed=0): d = d or 1.6; e = curve(d, [(0, .05), (d * .62, 1), (d * .8, .7), (d, .08)]); f = curve(d, [(0, 260), (d * .6, 1500), (d, 420)], True); a = swept(d, f, .8, seed) * e; b = np.stack([bp(noise(d, seed + 3 + c), 90, 520) * rough(d, 22, seed + 5 + c) * e for c in range(2)], 1); return pan_(norm(a) * .7, -.7, .6) + norm(b) * .8
+@sound(-9)
+def bestia(d=2.2, seed=0): # something as tall as a tower, that has not been hunted in a long time
+    d = d or 2.2; e = curve(d, [(0, 0), (.16, .8), (d * .55, 1), (d, 0)]); a = groan_(d, 44, 31, seed, 90, 900) * e; b = groan_(d, 128, 76, seed + 1, 260, 2200) * e ** 1.6; c = norm(bp(noise(d, seed + 2), 300, 2600)) * rough(d, 38, seed + 3) * e ** 2; return far(norm(np.tanh(1.8 * (norm(a) + .55 * norm(b) + .32 * c))), 2400, 2.6, -9, .08)
+@sound(-10)
+def ordine(d=0, seed=0): # one shouts, a thousand obey with one foot
+    T = takes('grida', 'c3') or takes('grida'); y = bus(2.4); x = resample(T[seed % len(T)], .90); put(y, stereo(lp(hp(x, 260), 3400), -.2), 0, .55); g = rng(seed + 8)
+    for t in (.52, .98): [put(y, stereo(thump(86 * g.uniform(.9, 1.1), 44, .16, .35, seed + i), g.uniform(-1, 1)), t + abs(g.normal(0, .016)), .20) for i in range(26)]
+    return y + reverb(y, 1.8, -13, .06, 3000)[:len(y)]
+@sound(-6)
+def mille(d=0, seed=0): # a legion that raises its head together
+    y = bus(3.); g = rng(seed + 4); T = takes('grida'); [put(y, stereo(lp(resample(T[int(g.integers(len(T)))], g.uniform(.52, .74)), 1900), g.uniform(-1, 1)), abs(g.normal(0, .07)), g.uniform(.15, .5)) for _ in range(34)] if T else None
+    r = np.stack([groan_(2.2, 58, 40, seed + c, 80, 1200) * bell(2.2, .16, 1.) for c in range(2)], 1); put(y, norm(r), 0, 1.1 * np.abs(y).max()); put(y, thump(62, 28, .7, 0, seed), .02, .8 * np.abs(y).max()); return y + reverb(hp(y, 90), 2.8, -10, .07, 2600)[:len(y)]
+@sound(-15)
+def disco(d=0, seed=0): f = 520 * 2 ** ((seed * 5 % 12) / 12); y = bus(1.5); put(y, stereo(norm(metal(1.3, f, (1, 1.503, 2.01, 2.74), seed, 1.1)) * bell(1.3, .10, .8), rng(seed).uniform(-.8, .8)), 0, .7); put(y, swept(.4, curve(.4, [(0, 700), (.4, 3200)], True), .4, seed) * bell(.4, .7), 0, .25); return y + reverb(y, 2.6, -10, .06, 5200)[:len(y)]
+@sound(-40)
+def folla_arena(d=8., seed=0): return lp(stereo(noise(d, seed)), 300) # the real one is made by cheers
+
+# ------------------------------------------------------------------ 9 · the market in the seam
+@sound(-14)
+def bocca(d=0, seed=0): # a brass mouth that clears its throat before speaking
+    y = np.zeros(n(.9)); [y.__setitem__(slice(n(a), n(a) + n(.03)), y[n(a):n(a) + n(.03)] + tick(f, .03, seed + i) * g) for i, (a, f, g) in enumerate(((0, 1500, .9), (.07, 900, .5)))]; c = bp(noise(.7, seed), 420, 2100) * bell(.7, .2, 1.1); y[n(.12):n(.12) + len(c)] += norm(c) * .5; return norm(modes(y, [(370, .12, 1), (740, .10, .8), (1180, .08, .6), (1890, .06, .4)])) + .35 * y
+@sound(-12)
+def cassa(d=0, seed=0): y = bus(.9); [put(y, stereo(knock_(f, seed + i, .3), p), a, g) for i, (a, f, g, p) in enumerate(((0, .62, 1, -.1), (.09, .8, .5, .15), (.17, 1.1, .25, .3)))]; put(y, thump(104, 58, .2, .2, seed), 0, .8); put(y, norm(grains(.35, 900, 700, 5200, seed) * bell(.35, .2)), .05, .25); return y
+@sound(-17)
+def filo(d=0, seed=0): # a thread that goes tight, high up, for an instant
+    f = curve(.55, [(0, 1500), (.07, 3100), (.55, 2850)], True); y = bus(1.2); put(y, stereo(tone(.55, f, .16) * .6 + tone(.55, f * 1.503, .10) * .3, .3), 0); put(y, stereo(norm(hp(noise(.09, seed), 3800)) * bell(.09, .25), .25), 0, .5); return y + reverb(y, 1.6, -11, .04, 6800)[:len(y)]
+def passi_(d, gap, floor, seed, who=1, jit=.02, force=1., cut=9000):
+    y = bus(d + 1.); g = rng(seed + 21); [put(y, lp(stereo(step(floor, force * g.uniform(.7, 1.1), seed + 13 * w + i), g.uniform(-.8, .8)), cut), max(0, i * gap + g.normal(0, jit) + w * .013), 1 / who ** .5) for w in range(who) for i in range(int(d / gap))]; return y
+@sound(-12)
+def marcia(d=2.4, seed=0): d = d or 2.4; y = passi_(d, .56, 'pietra', seed, 9, .010, 1.3); [put(y, stereo(norm(metal(.12, 3100, (1, 1.6), seed + i)), .2), i * .56 + .02, .10) for i in range(int(d / .56))]; return y + reverb(y, 1.3, -13, .03, 3600)[:len(y)]
+@sound(-12)
+def sacco(d=0, seed=0): y = bus(.9); a = norm(swept(.34, curve(.34, [(0, 420), (.17, 1500), (.34, 500)]), .7, seed) * bell(.34, .4)); put(y, pan_(a, -.5, .3), 0, .6); put(y, norm(bp(noise(.22, seed + 1), 180, 1900) * bell(.22, .12)), .27, .8); put(y, thump(118, 70, .16, .1, seed), .28, .6); return y
+@sound(-16)
+def scarpa(d=0, seed=0): y = bus(.6); put(y, norm(grains(.28, 3000, 600, 4200, seed) * bell(.28, .3)), 0, .7); put(y, thump(140, 86, .09, .3, seed), .20, .6); return y
+@sound(-11)
+def strappo_su(d=0, seed=0): # somebody is taken away upwards, all at once
+    y = bus(1.4); put(y, norm(hp(noise(.05, seed), 1800)) * bell(.05, .1), 0, .5); a = swept(.55, curve(.55, [(0, 380), (.10, 1300), (.55, 4200)], True), .55, seed) * bell(.55, .22, 1.2); put(y, norm(a), .02, .8); put(y, norm(rustle(bell(.5, .2), 0, .5 / n(.5) if False else 1 / SR, seed + 2)), .02, .5); f = curve(.4, [(0, 1700), (.4, 3900)], True); put(y, tone(.4, f, .14), .02, .16); T = takes('fiato'); T and put(y, resample(T[seed % len(T)], 1.25), .05, .22); return y + reverb(y, 1.4, -14, .03, 5200)[:len(y)]
+@sound(-14)
+def vernice(d=1.8, seed=0): # the ball in the can, then the colour
+    d = d or 1.8; y = bus(d + .4); [put(y, tick(2100 + 500 * (i % 3), .02, seed + i), .02 + i * .085, .6) for i in range(5)]; e = np.zeros(n(d - .5)); u = tt(d - .5); e = np.clip(np.sin(2 * np.pi * 1.35 * u) * 4 + 1.5, 0, 1); put(y, norm(bp(noise(d - .5, seed), 3200, 11000) * lp(e, 30)), .5, .55); return y
+@sound(-18)
+def vetro_neve(d=0, seed=0): g = rng(seed); y = bus(1.6); [put(y, stereo(tone(.35, g.uniform(2900, 6400), g.uniform(.05, .16)), g.uniform(-.4, .4)), .02 + .9 * i / 22 + g.uniform(0, .03), g.uniform(.1, .5)) for i in range(22)]; put(y, norm(modes(np.r_[noise(.003, seed), np.zeros(n(.6))], [(2210, .22, 1), (3480, .16, .6), (5120, .1, .4)])), 0, .5); return y + reverb(y, 1.2, -13, .02, 8000)[:len(y)]
+
+# ------------------------------------------------------------------ 11 · 12 · 13 · 14 · night, the seam above, a study, noon
+@sound(-15)
+def ferro_stretto(d=0, seed=0): y = bus(1.5); put(y, norm(modes(np.r_[grains(.30, 260, 300, 2600, seed) * bell(.30, .3), np.zeros(n(1.))], [(f * .7, t, g) for f, t, g in IRON])), 0, .8); put(y, B.grab(seed=seed), 0, .5); return y
+@sound(-13)
+def lucchetto(d=0, seed=0): y = bus(.9); [put(y, stereo(norm(modes(np.r_[noise(.002, seed + i), np.zeros(n(.35))], [(f, .10, 1), (f * 1.71, .07, .7), (f * 2.9, .04, .4)])), .1), a, g) for i, (a, f, g) in enumerate(((0, 1450, .5), (.16, 1880, .4), (.42, 980, 1), (.455, 2300, .5)))]; return y
+@sound(-12)
+def risata_cena(d=0, seed=0): g = rng(seed + 3); T = takes('risa'); y = bus(3.4); [put(y, stereo(resample(T[int(g.integers(len(T)))], g.uniform(.9, 1.12)), g.uniform(-.9, .9)), g.uniform(0, .5), g.uniform(.3, 1)) for _ in range(11)] if T else None; [put(y, stereo(tone(.5, g.uniform(2400, 4200), .10), g.uniform(-.6, .6)), g.uniform(.1, 1.6), .05 * np.abs(y).max()) for _ in range(5)]; return lp(y, 5200) + reverb(y, 1.1, -13, .02, 4200)[:len(y)]
+@sound(-14)
+def torcia(d=1.6, seed=0): d = d or 1.6; e = np.interp(tt(d), [0, .08, .5, d], [0, 1, .6, .35]); return (norm(swept(d, curve(d, [(0, 260), (.2, 900), (d, 420)], True), .8, seed) * e) * .7)[:, None] + fuoco_(d, seed, 1.6)[:n(d)] * e[:, None] * .5
+@sound(-25)
+def notte(d=8., seed=0): # an empty courtyard at night: air, one cricket that gives up, stone that cools
+    y = B.wind(d, seed=seed + 2) * .5; y = stereo(y)[:n(d)]; g = rng(seed); t = .6
+    while t < d - .5:
+        for j in range(int(g.integers(2, 5))): c = tone(.045, 4350 * g.uniform(.995, 1.005)) * bell(.045, .4); put(y, stereo(np.r_[c, np.zeros(n(.012)), c * .8, np.zeros(n(.012)), c * .6], .55), t + j * .19, .055)
+        t += g.uniform(2.2, 4.6)
+    return y
+@sound(-14)
+def veglia(d=4., seed=0): # a curtain of light: almost a choir, almost a wind
+    d = d or 4.; e = bell(d, .35, 1.1); y = np.stack([sum(tone(d, f * (1 + .0016 * (c * 2 - 1) * (1 + .3 * np.sin(2 * np.pi * (.21 + .07 * i) * tt(d))))) * a * (.6 + .4 * slow(d, seed + i + 9 * c, .7)) for i, (f, a) in enumerate(((146.8, 1), (220, .8), (293.7, .55), (440, .35), (659, .16)))) for c in range(2)], 1); w = np.stack([swept(d, 900 + 1300 * slow(d, seed + 30 + c, .5), .5, seed + c) for c in range(2)], 1); return (norm(y) * .7 + norm(w) * .22) * e[:, None]
+@sound(-17)
+def candela(d=0, seed=0): y = bus(1.2); put(y, norm(bp(noise(.22, seed), 500, 3200) * bell(.22, .25)), 0, 1); put(y, norm(hp(noise(.7, seed + 1), 5200) * np.exp(-tt(.7) * 6) * rough(.7, 46, seed)), .20, .22); return y
+@sound(-20)
+def legno_pollice(d=.9, seed=0): d = d or .9; e = bell(d, .4, 1.2); return norm(grains(d, 420, 500, 3400, seed) * e) + .4 * norm(bp(noise(d, seed), 300, 1500) * e * rough(d, 30, seed))
+@sound(-17)
+def passo_nudo(d=0, seed=0): y = np.zeros(n(.5)); q = thump(150, 92, .10, .02, seed); y[:len(q)] += q; s = norm(bp(noise(.07, seed), 400, 2300) * bell(.07, .2)); y[n(.02):n(.02) + len(s)] += s * .35; k = groan_(.25, 210, 260, seed, 300, 1500) * bell(.25, .4); y[n(.16):n(.16) + len(k)] += norm(k) * .14; return y
+@sound(-7)
+def eco_doom(d=0, seed=0): # a silence falls over the arena from above, with a weight
+    y = bus(4.2); put(y, thump(58, 26, 1.5, .1, seed), 0, 1); a = np.stack([lp(noise(3.2, seed + c), 210) * np.exp(-tt(3.2) * 1.3) for c in range(2)], 1); put(y, norm(a), 0, .5); put(y, norm(sum(tone(3.4, f, 1.1) * g for f, g in ((73.4, 1), (77.8, .7), (146.8, .3)))), .02, .55); return y + lp(reverb(y, 3.2, -9, .09, 2800), 1800)[:len(y)]
+@sound(-20)
+def sussurri(d=3., seed=0): d = d or 3.; g = rng(seed + 5); T = takes('strada'); y = bus(d + .5); [put(y, stereo(norm(np.abs(np.interp(np.arange(len(x)), np.arange(0, len(x), 200), [np.abs(x[i:i + 200]).max() for i in range(0, len(x), 200)])) * bp(noise(len(x) / SR + .001, seed + k)[:len(x)], 1400, 6800)), g.uniform(-1, 1)), g.uniform(0, max(.1, d - .8)), g.uniform(.3, 1)) for k in range(22) for x in (T[int(g.integers(len(T)))][:n(1.4)],)] if T else None; return y
+
+# ------------------------------------------------------------------ 15 · the escape
+@sound(-10)
+def anello(d=0, seed=0): x = np.zeros(n(1.6)); c = noise(.004, seed); x[:len(c)] = c; f = .52 * rng(seed).uniform(.92, 1.1); y = norm(modes(x, [(a * f, t * .8, g) for a, t, g in IRON])); q = thump(130, 70, .12, .3, seed); y[:len(q)] += q * .5; return y
+@sound(-4)
+def battente(d=0, seed=0): y = bus(3.); put(y, np.tanh(2. * thump(70, 30, .7, .4, seed)), 0, 1); x = np.zeros(n(2.6)); c = noise(.008, seed); x[:len(c)] = c; put(y, norm(modes(x, [(104, 1.4, 1), (167, 1.1, .8), (281, .8, .6), (463, .5, .5), (790, .35, .35)])), 0, .8); put(y, norm(grains(.8, 1500, 300, 4200, seed) * np.exp(-tt(.8) * 5)), .03, .3); return y + reverb(y, 2.6, -11, .05, 2800)[:len(y)]
+@sound(-13)
+def cinturone(d=0, seed=0): y = bus(.8); put(y, norm(bp(noise(.05, seed), 900, 5200) * np.exp(-tt(.05) * 60)), 0, .9); put(y, norm(metal(.3, 2400, (1, 1.47, 2.2), seed)), .015, .45); put(y, norm(swept(.3, curve(.3, [(0, 1500), (.3, 500)], True), .6, seed) * bell(.3, .15)), .03, .5); return y
+@sound(-9)
+def cisterna(d=3., seed=0): d = d or 3.; e = bell(d, .4, 1.); a = np.stack([lp(noise(d, seed + c), 240) * (.5 + .5 * slow(d, seed + 2 + c, 3)) for c in range(2)], 1); b = np.stack([bp(noise(d, seed + 5 + c), 420, 2600) * (.3 + .7 * slow(d, seed + 7 + c, 6)) for c in range(2)], 1); y = (norm(a) + .5 * norm(b)) * e[:, None]; g = rng(seed); [put(y, stereo(tone(.16, curve(.16, [(0, f), (.16, f * 1.8)]), .10), g.uniform(-.7, .7)), g.uniform(0, d - .2), .10) for f in g.uniform(110, 420, 26)]; return y
+def rovina_(d, f0, seed, gr=3200, lo=160, hi=4200, k=2.2): y = bus(d + .6); put(y, np.tanh(2 * thump(f0, f0 * .45, min(1.2, d), .5, seed)), 0, 1); e = np.exp(-tt(d) * k); [put(y, stereo(norm(grains(d, gr, lo, hi, seed + c, dec=.007) * e), 2 * c - 1), 0, .55) for c in range(2)]; put(y, norm(lp(noise(d, seed + 4), 170) * e), 0, .6); return y
+@sound(-3)
+def colonna(d=0, seed=0): y = rovina_(2.4, 74, seed); [put(y, stereo(np.tanh(1.6 * thump(110 - 8 * i, 50, .26, .5, seed + i)), (-1) ** i * .5), .28 + .23 * i, .55 - .08 * i) for i in range(5)]; put(y, norm(modes(np.r_[noise(.01, seed), np.zeros(n(.8))], [(640, .10, 1), (1240, .07, .7), (2300, .04, .5)])), 0, .5); return y + reverb(y, 2.4, -12, .05, 3000)[:len(y)]
+@sound(-9)
+def corsa_folla(d=4., seed=0): d = d or 4.; e = bell(d, .5, .7); y = passi_(d, .30, 'terra', seed, 34, .07, 1.1, 4200)[:n(d)] * e[:, None]; k = loop_(babble_('grida', 9, seed=6, cut=(260, 3400)), d, seed) * e[:, None]; return norm(y) + .30 * k / (np.abs(k).max() + 1e-9)
+@sound(-9)
+def crepa(d=0, seed=0): g = rng(seed); y = bus(1.3); t = 0; [put(y, stereo(norm(modes(np.r_[noise(.003, seed + i), np.zeros(n(.10))], [(g.uniform(700, 1500), .05, 1), (g.uniform(1900, 3600), .03, .8)])), g.uniform(-.5, .5)), .75 * (i / 13) ** 1.7, g.uniform(.3, 1)) for i in range(14)]; put(y, norm(grains(1., 500, 900, 5200, seed) * bell(1., .5)), .05, .3); put(y, thump(84, 44, .3, 0, seed), .02, .5); return y
+@sound(-2)
+def crollo(d=5.5, seed=0): # a vault comes down, and keeps coming down
+    d = d or 5.5; y = bus(d + 1.); g = rng(seed); a = np.stack([lp(noise(d, seed + c), 130) for c in range(2)], 1); put(y, norm(a) * curve(d, [(0, .2), (.4, 1), (d * .6, .7), (d, 0)])[:, None], 0, 1); T_ = np.sort(g.uniform(0, 1, 30) ** 1.5 * (d - 1)); [put(y, stereo(np.tanh(1.8 * thump(g.uniform(56, 130), 34, g.uniform(.2, .6), .5, seed + i)), g.uniform(-1, 1)), t_, g.uniform(.3, 1) * (1 - .5 * t_ / d)) for i, t_ in enumerate(T_)]
+    [put(y, stereo(norm(grains(d, 4200, 200, 4800, seed + 9 + c, dec=.008) * curve(d, [(0, .3), (.5, 1), (d * .6, .45), (d, 0)])), 2 * c - 1), 0, .5) for c in range(2)]; return y + lp(reverb(y, 3., -11, .06, 2800), 2400)[:len(y)]
+@sound(-11)
+def leva(d=1.4, seed=0): d = d or 1.4; e = bell(d, .55, .8); y = bus(d + .8); put(y, groan_(d, 70, 118, seed, 240, 2600) * e, 0, .7); put(y, norm(modes(grains(d, 60, 300, 3000, seed) * e, [(a * .8, t, g) for a, t, g in IRON])), 0, .5); return y
+@sound(-12)
+def passi_corsa(d=1.8, seed=0): d = d or 1.8; return passi_(d, .27, 'terra', seed, 4, .03, 1.25)
+@sound(-4)
+def passo_gigante(d=0, seed=0): y = bus(1.4); put(y, np.tanh(2 * thump(66, 30, .5, .5, seed)), 0, 1); put(y, norm(grains(.6, 2600, 240, 3200, seed) * np.exp(-tt(.6) * 7)), .01, .4); put(y, norm(modes(np.r_[noise(.008, seed), np.zeros(n(.5))], [(230, .10, 1), (415, .07, .6), (900, .04, .4)])), 0, .4); return y
+@sound(-3)
+def perno(d=0, seed=0): x = np.zeros(n(2.2)); c = noise(.010, seed); x[:len(c)] = c; y = bus(2.4); put(y, np.tanh(2 * norm(modes(x, [(188, 1.2, 1), (431, 1., .8), (873, .8, .7), (1490, .6, .5), (2710, .4, .4)]))), 0, .9); put(y, tick(3600, .03, seed), 0, .9); put(y, thump(96, 40, .4, .5, seed), 0, .8); put(y, norm(swept(.7, curve(.7, [(0, 3600), (.7, 1100)], True), .15, seed) * np.exp(-tt(.7) * 5)), .05, .3); return y + reverb(y, 2.4, -12, .04, 4200)[:len(y)]
+@sound(-6)
+def porta_bronzo(d=3.4, seed=0): d = d or 3.4; e = curve(d, [(0, 0), (.2, 1), (d * .8, .9), (d, 0)]); a = groan_(d, 34, 47, seed, 70, 700) * e; b = norm(modes(grains(d, 46, 200, 2400, seed) * e, [(132, 1.6, 1), (211, 1.2, .8), (357, .9, .6), (604, .6, .4)])); c = norm(grains(d, 1500, 200, 2600, seed + 3) * e) ; y = stereo(norm(a) + .7 * b + .3 * c); return y + reverb(y, 3., -12, .05, 2600)[:len(y)]
+@sound(-.5)
+def porta_cade(d=0, seed=0): # nine tons of bronze meet the ground
+    y = bus(7.); put(y, np.tanh(2.6 * thump(52, 21, 1.6, .4, seed)), 0, 1.2); x = np.zeros(n(6.)); c = noise(.014, seed); x[:len(c)] = c; [put(y, stereo(norm(modes(x, [(f * (1 + .003 * k), t, g) for f, t, g in ((98, 3.8, 1), (163, 3.2, .8), (262, 2.6, .7), (411, 2., .5), (655, 1.4, .4), (1130, .9, .3))])), 2 * k - 1), 0, .7) for k in range(2)]; put(y, rovina_(2.6, 60, seed + 2), .02, .7); put(y, np.tanh(2 * thump(60, 26, .8, .3, seed + 5)), .52, .5); return y + reverb(y, 3.6, -10, .08, 2600)[:len(y)]
+@sound(-11)
+def rintocco(d=0, seed=0): x = np.zeros(n(4.2)); c = noise(.006, seed); x[:len(c)] = c; y = norm(modes(x, [(98, 3.4, 1), (163, 2.8, .7), (262, 2.2, .5), (411, 1.5, .3)])); return far(y, 2200, 2.6, -9, .06)
+@sound(-3)
+def scudo_rompe(d=0, seed=0): y = bus(1.8); put(y, np.tanh(2 * thump(120, 54, .28, .7, seed)), 0, 1); [put(y, stereo(knock_(f, seed + i, .25), p), a, g) for i, (a, f, g, p) in enumerate(((0, .9, 1, 0), (.02, 1.35, .7, .4), (.055, 1.8, .5, -.5), (.12, 2.3, .4, .6), (.31, 1.6, .3, -.3), (.46, 2.1, .2, .5)))]; put(y, norm(grains(.5, 900, 900, 7000, seed) * np.exp(-tt(.5) * 7)), 0, .5); return y
+@sound(-9)
+def statua(d=2.2, seed=0): d = d or 2.2; e = bell(d, .7, .8); y = bus(d + .8); put(y, groan_(d, 30, 52, seed, 90, 1100) * e, 0, .7); [put(y, stereo(norm(grains(d, 1700, 240, 3000, seed + c) * e), 2 * c - 1), 0, .5) for c in range(2)]; return y
+@sound(-10)
+def taglio_pietra(d=1.6, seed=0): d = d or 1.6; e = np.interp(tt(d), [0, .1, d - .2, d], [0, 1, .9, 0]); y = bus(d + .4); put(y, norm(hp(noise(d, seed), 2300) * rough(d, 60, seed) * e), 0, .5); put(y, norm(tone(d, curve(d, [(0, 2900), (d, 3300)])) * e * rough(d, 44, seed + 2)), 0, .22); [put(y, stereo(norm(grains(d, 1600, 700, 5200, seed + c) * e), 2 * c - 1), 0, .5) for c in range(2)]; return y
+@sound(-6)
+def trave(d=0, seed=0): y = bus(2.); put(y, groan_(.7, 48, 90, seed, 160, 1500) * bell(.7, .8), 0, .5); put(y, np.tanh(1.8 * thump(92, 44, .4, .7, seed)), .62, 1); [put(y, stereo(knock_(f, seed + i, .3), (-1) ** i * .4), .62 + a, g) for i, (a, f, g) in enumerate(((0, .55, 1), (.03, .8, .7), (.09, 1.2, .5), (.17, .9, .4)))]; put(y, norm(grains(.6, 700, 600, 6200, seed) * np.exp(-tt(.6) * 6)), .62, .5); return y
+@sound(-9)
+def vapore(d=2.6, seed=0): d = d or 2.6; e = np.interp(tt(d), [0, .04, d * .5, d], [0, 1, .7, 0]); return np.stack([norm(hp(noise(d, seed + c), 1300) * (.7 + .3 * slow(d, seed + 3 + c, 5)) * e) for c in range(2)], 1) + .4 * norm(swept(d, curve(d, [(0, 1200), (.3, 3400), (d, 1700)], True), .3, seed) * e)[:, None]
+@sound(-6)
+def vetri(d=0, seed=0): g = rng(seed); y = bus(2.6); put(y, norm(hp(noise(.22, seed), 2600) * np.exp(-tt(.22) * 22)), 0, .9); [put(y, stereo(tone(.45, g.uniform(2300, 7800), g.uniform(.04, .18)), g.uniform(-1, 1)), .02 + 1.7 * g.random() ** 2.2, g.uniform(.05, .35)) for i in range(70)]; return y + reverb(y, 1.6, -13, .03, 8000)[:len(y)]
+@sound(-14)
+def calca(d=8., seed=0): return norm(loop_(babble_('grida', 14, seed=6, cut=(220, 3200)), d, seed)) + .8 * norm(passi_(d, .33, 'pietra', seed, 20, .09, 1., 3200)[:n(d)])
+
+# ------------------------------------------------------------------ 16 · the door without a handle
+@sound(-24)
+def acqua_filo(d=14., seed=0): d = d or 14.; y = np.stack([bp(noise(d, seed + c), 700, 4200) * (.3 + .7 * slow(d, seed + 3 + c, 5)) for c in range(2)], 1); y = norm(y); g = rng(seed); [put(y, stereo(tone(.05, curve(.05, [(0, f), (.05, f * 1.6)]), .05), g.uniform(-.7, .7)), g.uniform(0, d - .1), .5) for f in g.uniform(420, 1300, int(d * 9))]; return fade(y, .3, .6)
+@sound(-11)
+def acqua_via(d=3.6, seed=0): d = d or 3.6; e = curve(d, [(0, .1), (.35, 1), (d * .5, .6), (d, 0)]); y = np.stack([(bp(noise(d, seed + c), 240, 3000) * (.4 + .6 * slow(d, seed + 2 + c, 7)) + .8 * lp(noise(d, seed + 5 + c), 220)) * e for c in range(2)], 1); return norm(y)
+@sound(-6)
+def porta_scorre(d=2.4, seed=0): d = d or 2.4; e = np.interp(tt(d), [0, .1, d - .25, d], [0, 1, .8, 0]); y = bus(d + 1.); a = norm(lp(noise(d, seed), 190) * e); b = norm(tone(d, curve(d, [(0, 46), (.4, 62), (d, 58)])) * e); put(y, stereo(a + .6 * b), 0, .8); [put(y, stereo(norm(grains(d, 900, 300, 2600, seed + c) * e), 2 * c - 1), 0, .3) for c in range(2)]; put(y, tick(700, .05, seed), 0, .5); put(y, np.tanh(1.8 * thump(74, 36, .5, .3, seed)), d - .1, .9); return y + reverb(y, 2.4, -13, .04, 2800)[:len(y)]
+@sound(-15)
+def risata_amara(d=0, seed=0): T = takes('fiato', 'tony') or takes('fiato'); y = bus(1.3); [put(y, stereo(T[(seed + i) % len(T)][:n(.32)] * np.linspace(1, 0, len(T[(seed + i) % len(T)][:n(.32)])) ** .7), a, g) for i, (a, g) in enumerate(((0, 1), (.21, .75), (.40, .5)))]; return y
+@sound(-3)
+def schianto(d=0, seed=0): # it comes from behind, from the way they came
+    return far(rovina_(3., 58, seed), 1900, 3.2, -6, .10)
+@sound(-10)
+def scintilla(d=0, seed=0): g = rng(seed); y = bus(.7); [put(y, stereo(norm(hp(noise(.012, seed + i), 2600) * np.exp(-tt(.012) * 260)), g.uniform(-.3, .3)), abs(g.normal(0, .07)), g.uniform(.3, 1)) for i in range(16)]; put(y, norm(tone(.25, 118) * np.sign(tone(.25, 100)) * np.exp(-tt(.25) * 14)), 0, .35); return y
+@sound(-7)
+def serratura(d=0, seed=0): y = bus(2.); [put(y, stereo(norm(modes(np.r_[noise(.004, seed + i), np.zeros(n(.5))], [(f, .22, 1), (f * 1.62, .16, .7), (f * 2.7, .10, .4)])), p), a, g) for i, (a, f, g, p) in enumerate(((0, 420, .7, -.3), (.24, 360, .8, .3), (.52, 210, 1, 0)))]; put(y, thump(88, 46, .3, .2, seed), .52, .9); return y + reverb(y, 1.9, -13, .03, 3200)[:len(y)]
+@sound(-14)
+def strappo_filo(d=0, seed=0): y = bus(.5); put(y, tick(4200, .012, seed), 0, 1); put(y, norm(hp(noise(.10, seed), 1700) * np.exp(-tt(.10) * 40)), 0, .6); put(y, norm(metal(.2, 3200, (1, 1.5), seed)), .01, .15); return y
+@sound(-24)
+def galleria(d=8., seed=0): y = np.stack([lp(noise(d, seed + c), 210) * (.7 + .3 * slow(d, seed + 2 + c, .5)) for c in range(2)], 1); y = norm(y); g = rng(seed); w = bus(d + 1.); [put(w, goccia(seed=seed + i), g.uniform(0, d - .5), g.uniform(.15, .5)) for i in range(int(d * .45))]; return y + (w + reverb(w, 3.2, -4, .06, 4200)[:len(w)])[:len(y)]

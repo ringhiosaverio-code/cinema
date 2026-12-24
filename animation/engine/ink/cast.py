@@ -93,14 +93,14 @@ def tony(v=''):
 def sack(a, up=False, oid=26):
     """a potato sack over the head; rolled up it becomes a cap"""
     if not up: a.parts = [q for q in a.parts if q[1][0] != KIND['hair']]; a.blind = True; a.brow = []; a.lines = dict(crease=0, wing=0, nostril=0, under=0) # hair and beard stay under the cloth
-    h, k = headframe(a); y0, y1 = (62, 176) if up else (-112, 172); n = 48; prof = []
+    h, k = headframe(a); y0, y1 = (62, 178) if up else (-112, 172); n = 48; prof = []
     for i, t in enumerate(np.linspace(0, 1, 17)): y = y0 + (y1 - y0) * t; r = (92 if up else 98) * np.clip(1 - max(0, (y - 70) / 108) ** 2.6, 0, 1) ** .5 * (1 if y > -70 else .80 + .2 * (y + 112) / 42); prof.append((max(2, r), y))
     g = np.linspace(0, 2 * np.pi, n, endpoint=False); X = np.zeros((17, n, 3))
-    for i, (r, y) in enumerate(prof): w = 1 + .045 * np.sin(g * 5 + y * .03) + .03 * np.sin(g * 9 - y * .05) * (1 if y < 60 else .5); X[i] = np.stack([np.sin(g) * r * .86 * w, np.full(n, y) + 3 * np.sin(g * 4 + 1), np.cos(g) * r * 1.02 * w + 12], 1)
+    for i, (r, y) in enumerate(prof): w = 1 + .045 * np.sin(g * 5 + y * .03) + .03 * np.sin(g * 9 - y * .05) * (1 if y < 60 else .5); X[i] = np.stack([np.sin(g) * r * .86 * w, np.full(n, y) + 3 * np.sin(g * 4 + 1) * (min(1, r / 46) ** 2 if up else 1), np.cos(g) * r * 1.02 * w + 12], 1)
     X = h + X / 1000 * k; m0 = grid(X, closed_v=True); S_ = Sub(m0.q, len(m0.P)); Y = S_.smooth(m0.P); full, _ = solid(Y, S_.Q if ((normals(f4(Y), i4(tri2(S_.Q))) * (Y - h - [0, .03, 0])).sum() > 0) else S_.Q[:, ::-1], .003); full.A[:, 7] = .9; full.A[:, 0] = f4((full.P[:, 1] - h[1])); full.A[:, 2] = 1; m = cloth('#a98d62', '#6f5a40', fold=1., foldf=12, tex=.5); a.onhead(full, m, oid)
     if up: P_ = h + np.stack([np.sin(g) * 92 * .86, 62 + 3 * np.sin(g * 4 + 1), np.cos(g) * 92 * 1.02 + 12], 1) / 1000 * k; P_ = np.vstack([P_, P_[:1]]); r = tube(P_, .013 * k * (1 + .2 * np.sin(np.linspace(0, 40, n + 1))), 10); a.onhead(r, m, oid + 1)
     else: P_ = h + np.stack([np.sin(g) * 70, -86 + 0 * g, np.cos(g) * 78 + 8], 1) / 1000 * k; P_ = np.vstack([P_, P_[:1]]); a.onhead(tube(P_, .006 * k, 8), cloth('#c7b48c'), oid + 1); a.masked = True; a.hide |= (ISHEAD > .5) & (MAP[:, 1] > -70)
-    if up: a.hide |= (HAIRM > 12) & (MAP[:, 1] > 75); a.parts = [p for p in a.parts if p[2] != 1 or p[1][0] != KIND['hair']] if False else a.parts
+    if up: a.hide |= (ISHEAD > .5) & (MAP[:, 1] > 71); a.parts = [p for p in a.parts if p[2] != 1 or p[1][0] != KIND['hair']] if False else a.parts
 
 @role
 def zemo(v=''):

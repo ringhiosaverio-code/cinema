@@ -30,6 +30,7 @@ SLOT = dict(line=1, crease=2, part=3, black=16, hatch=17, rim=18, gloss=19, gpow
 def mat(kind='flat', c0='#888888', c1=None, c2=None, c3=None, p=(), **k):
     m = np.zeros(64, 'f4'); m[0] = KIND[kind]; m[1] = 1; m[18] = 1; m[20] = 40; m[21] = -1; m[23] = -1; m[24] = 1; m[42] = 9; m[48] = 1
     a = hexc(c0); b = hexc(c1) if c1 else a; c = hexc(c2) if c2 else b; d = hexc(c3) if c3 else c; m[4:7] = a; m[7:10] = b; m[10:13] = c; m[13:16] = d; m[25:25 + len(p)] = p
+    if kind == 'glass': m[SLOT['alpha']] = .08 # one sees through it, unless told otherwise
     for q, v in k.items(): m[SLOT[q]] = v
     return m
 
@@ -77,6 +78,7 @@ class Page:
     def draw(s, m, mt, oid=None, flags=0, xf=None, tint=None, tex=None):
         """m: Mesh; mt: material or list of materials (one per triangle group)"""
         if oid is None: oid = s.newid()
+        if not isinstance(mt, (list, tuple)) and mt[0] == KIND['glass']: flags |= 8 | 2 # one sees through glass, and it throws no shadow
         def one(q):
             if tex is not None or (q[23] < 0 and getattr(m, 'tex', None) is not None and q[0] in (14, 106)): q = q.copy(); q[23] = s.picture(tex if tex is not None else m.tex)
             return s.m(q)

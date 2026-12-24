@@ -135,9 +135,14 @@ class Arena(Set):
         for st_k, m in ((1, hi & ~zz), (0, ~hi & ~zz)) + (((2, zz),) if s.fila else ()):
             j = i[m]
             if len(j): c = copy.copy(s.folk[st_k]); c.X, c.yaw, c.kind, c.phase, c.speed, c.scale, c.tint = s.PX[j], s.PY[j], (s.PF[j] * 997).astype(int) % len(s.FOLK), s.PF[j], np.ones(len(j)), s.PS[j] * .98, s.PT[j]; f_ = C.pg.f / C.pg.W * 1920; c.draw(C, near=(f_ * .5 / 120, f_ * .5 / 52), rate=.62 if st_k else .16, t=t)
+    def sgombra(s, C, m):
+        """nobody of the crowd between the lens and what we look at: libero=((x, y, z), radius) in a cut"""
+        q = C.x.get('libero')
+        if q is None or not len(m): return m
+        P_, r = np.asarray(q[0], float), q[1]; D = P_ - C.pg.eye; X = s.PX[m] + [0, .65, 0] - C.pg.eye; u = np.clip(X @ D / (D @ D), 0, 1.); return m[np.linalg.norm(X - u[:, None] * D, axis=1) > r]
     def crowd(s, C, near=26.):
         t = C.tt; ch = float(s.cheer(t)); pg = C.pg; v = s.PX + [0, .4, 0] - pg.eye; d = np.linalg.norm(v, axis=1); f = pg.Rc[2]; z = v @ f; hx = pg.W * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); hy = pg.H * .5 / pg.f * 1.06 + 2.2 / np.maximum(z, 1); sx, sy = pg.shift; big = (d <= 15.) | (d < pg.f / pg.W * 1920 * .5 / 27.); ok = (z > .4) & (~big if s.folk else True) & (np.abs(v @ pg.Rc[0] / np.maximum(z, .1) + sx * pg.W / pg.f) < hx) & (np.abs(v @ pg.Rc[1] / np.maximum(z, .1) + sy * pg.H / pg.f) < hy); i = np.nonzero(ok)[0]
-        if s.folk: m_ = np.nonzero(big & (z > .2) & (np.abs(v @ pg.Rc[0]) < z * (pg.W * .5 / pg.f) * 1.08 + 1.2) & (np.abs(v @ pg.Rc[1]) < z * (pg.H * .5 / pg.f) * 1.08 + 1.4))[0]; s.real(C, m_, t, ch) if len(m_) else None
+        if s.folk: m_ = np.nonzero(big & (z > .2) & (np.abs(v @ pg.Rc[0]) < z * (pg.W * .5 / pg.f) * 1.08 + 1.2) & (np.abs(v @ pg.Rc[1]) < z * (pg.H * .5 / pg.f) * 1.08 + 1.4))[0]; m_ = s.sgombra(C, m_); s.real(C, m_, t, ch) if len(m_) else None
         ph = s.PF[i] * 6.28; up = (np.sin(t * (6.5 + 2 * s.PF[i]) + ph * 3) * .5 + .5) * ch; arms = (up > .42) & (np.mod(s.PF[i] * 7.3, 1) < ch * 1.1); a = np.radians(s.PY[i] + np.sin(t * .7 + ph) * 8); c, s_ = np.cos(a) * s.PS[i], np.sin(a) * s.PS[i]; M = np.zeros((len(i), 3, 4), 'f4'); M[:, 0, 0] = c; M[:, 0, 2] = s_; M[:, 1, 1] = s.PS[i] * (1 + .35 * (ch > .6) * (np.mod(s.PF[i] * 3.7, 1) < ch - .3)); M[:, 2, 0] = -s_; M[:, 2, 2] = c; M[:, :, 3] = s.PX[i]; M[:, 1, 3] += up * .12
         if s.fila: # whoever the ring has touched sits down against the neighbour, and does not move any more
             zz = s.PR[i] >= s.fila(t); arms &= ~zz; th = np.radians(np.where(np.mod(s.PF[i] * 13.3, 1) < .5, -1, 1) * (13 + 13 * np.mod(s.PF[i] * 5.7, 1))); a = np.radians(s.PY[i]); c, s_, C_, S_, h_ = np.cos(a), np.sin(a), np.cos(th), np.sin(th), s.PS[i]; Z = np.zeros_like(M); Z[:, 0, 0] = c * C_ * h_; Z[:, 1, 0] = S_ * h_; Z[:, 2, 0] = -s_ * C_ * h_; Z[:, 0, 1] = -c * S_ * h_; Z[:, 1, 1] = C_ * h_ * .93; Z[:, 2, 1] = s_ * S_ * h_; Z[:, 0, 2] = s_ * h_; Z[:, 2, 2] = c * h_; Z[:, :, 3] = s.PX[i]; M[zz] = Z[zz]

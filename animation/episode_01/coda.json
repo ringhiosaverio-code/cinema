@@ -1,3 +1,14 @@
 {"fine": false, "lavori": [
-{"id": "12a", "chi": "1", "fa": "gira 12 --shots 0-22"}
+{"id": "12a", "chi": "1", "fa": "gira 12 --shots 0-22"},
+{"id": "11a", "chi": "1", "fa": "gira 11"},
+{"id": "9t", "chi": "1", "fa": "tavole 9 --w 384 --k 2 --cols 5"},
+{"id": "13t", "chi": "1", "fa": "tavole 13 --w 384 --k 2 --cols 5"},
+{"id": "14t", "chi": "2", "fa": "tavole 14 --w 384 --k 2 --cols 5"},
+{"id": "16t", "chi": "2", "fa": "tavole 16 --w 384 --k 2 --cols 5"},
+{"id": "7b", "chi": "2", "fa": "gira 7"},
+{"id": "8b", "chi": "2", "fa": "gira 8"},
+{"id": "3t", "chi": "3", "fa": "tavole 3 --w 384 --k 2 --cols 5"},
+{"id": "10f", "chi": "3", "fa": "fisica 10 12 15"},
+{"id": "10a", "chi": "3", "fa": "gira 10"},
+{"id": "1b", "chi": "3", "fa": "gira 1"}
 ]}

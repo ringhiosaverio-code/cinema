@@ -87,9 +87,9 @@ def pads(a, m, r=.082, sq=(1.05, .75, 1.0), up=.028, out=.02, oid=22, n=1, sides
     for g in sides:
         for i in range(n):
             c = b.h[BN['upperarm01.L']] * [g, 1, 1] + np.array([g * (out + i * step * .55), up - i * step, 0]) * k; q = ball((0, 0, 0), r * k * (1 - .06 * i), 12, sq); keep = (q.P[:, 1] > -.018 * k)[q.T].all(1); s = Mesh(q.P, q.T[keep], q.N, q.R, q.A); s = place(s, c, qa((0, 0, 1), -g * (18 + 16 * i))); w = np.zeros((len(s.P), 3), 'f4'); bi = np.zeros((len(s.P), 3), 'i4'); bi[:] = [BN['shoulder01.L' if g > 0 else 'shoulder01.R'], BN['upperarm01.L' if g > 0 else 'upperarm01.R'], BN['clavicle.L' if g > 0 else 'clavicle.R']]; w[:] = [.45, .55 - .2 * (i == 0), .2 * (i == 0)]; a.add(s, bi, w, m, oid + i)
-def scarf(a, m, r=.072, th=.024, y=.035, turns=2, oid=25, seed=3, n=72):
+def scarf(a, m, r=.072, th=.024, y=.035, turns=2, oid=25, seed=3, n=72, giu=.012):
     b = a.b; k = b.height / 1.75; c = b.h[BN['neck01']] + np.array([0, y, .012]) * k; rg = np.random.default_rng(seed); ms = []
-    for i in range(turns): g = np.linspace(0, 2 * np.pi, n, endpoint=False); ph = rg.uniform(0, 6, 4); rr = (r + .012 * (turns - 1 - i)) * (1 + .05 * np.sin(g * 3 + ph[0])) * k; P_ = c + np.stack([np.sin(g) * rr, (.004 * np.sin(g * 2 + ph[1]) + .008 * np.sin(g + ph[2]) + i * th * .95 - .012 * np.cos(g)) * 1. * k, np.cos(g) * rr * 1.02], 1); P_ = np.vstack([P_, P_[:1]]); t = tube(P_, th * .62 * k * (1 + .16 * np.sin(np.linspace(0, 6.283 * 9, n + 1) + ph[3])), 10); ms.append(t)
+    for i in range(turns): g = np.linspace(0, 2 * np.pi, n, endpoint=False); ph = rg.uniform(0, 6, 4); rr = (r + .012 * (turns - 1 - i)) * (1 + .05 * np.sin(g * 3 + ph[0])) * k; P_ = c + np.stack([np.sin(g) * rr, (.004 * np.sin(g * 2 + ph[1]) + .008 * np.sin(g + ph[2]) + i * th * .95 - giu * np.cos(g)) * 1. * k, np.cos(g) * rr * 1.02], 1); P_ = np.vstack([P_, P_[:1]]); t = tube(P_, th * .62 * k * (1 + .16 * np.sin(np.linspace(0, 6.283 * 9, n + 1) + ph[3])), 10); ms.append(t)
     q = join(ms); bi = np.zeros((len(q.P), 3), 'i4'); bi[:] = [BN['neck01'], BN['spine01'], BN['neck02']]; bw = np.zeros((len(q.P), 3), 'f4'); bw[:] = [.5, .3, .2]; q.A[:, 7] = .8; a.add(q, bi, bw, m, oid)
 def fullbeard(L=.016, n=560, w=.0031, col=None, dark=.62, paint=1., moust=True, mask=None, sideburns=True, **k):
     """a grown beard: the skin under it is painted like a scalp"""

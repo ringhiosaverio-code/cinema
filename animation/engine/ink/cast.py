@@ -111,7 +111,7 @@ def zemo(v=''):
     if v == 'scalzo': top(a, cloth('#d8cfc2', '#9b8f92', fold=1.), -.05, 1.9, .014, .010, vee=(.70, .045)); return a
     boots(a, dk, 1.05, .012, '#161214'); top(a, vio, .02, .1, .010, .002, oid=2, neck=(1.04, .06)); buttons(a, 0, .34, .84, 6, g, off=.016); j = top(a, pl, .04, 1.90, .020, .008, oid=3, open=(.092, .078, .060), soft=9)
     for q in (1, -1): seam(a, [(q * .062, .98), (q * .078, .6), (q * .092, .2)], .0022, .024, col=(.75, .55, .22)); strap(a, [(q * .083, .93), (q * .088, .55), (q * .096, .16)], g, .004, .003, .024, oid=6)
-    limb(a, vio, 1.82, .040, .018, .006, oid=22); limb(a, g, 1.66, .005, .020, .006, oid=23); belt(a, .19, dk, .020, .006, .024, oid=9, buckle=(.022, .024, g)); scarf(a, cloth('#d9cfc4', fold=.6), .058, .013, -.004, 2, oid=24)
+    limb(a, vio, 1.82, .040, .018, .006, oid=22); limb(a, g, 1.66, .005, .020, .006, oid=23); belt(a, .19, dk, .020, .006, .024, oid=9, buckle=(.022, .024, g)); scarf(a, cloth('#d9cfc4', fold=.6), .058, .013, -.016, 2, oid=24, giu=.034)
     a.sheets = [skirt(a, cloth('#5a3350', '#35203a', fold=0), cloth('#8a6a44', fold=0), v=.17, L=.66, arc=(24, 336), nv=50, flare=1.45, off=.020, oid=10, pleats=9, depth=.014)]
     s = shell(a, zone(torso=(.84, 1.3), arms=.10, neck=.035), .026, 12, cover=False); s2 = s.mesh; f = notch(np.ones(len(_X), bool), .05, .0, 2.); put(a, s, cloth('#6e5642', fold=0), 12); fur(a, s2, '#7a5d44', '#c9a883', 1300, .055, .0075, .7, .3, 13, out=.6)
     c = P_ = path_on(a, [(.115, .17), (.115, .15)], None, .046)[0][0]; keys(a, c); return a

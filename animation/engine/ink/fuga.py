@@ -81,7 +81,9 @@ class Fuga(Arena):
     def look(s, C):
         pg, t, tw = C.pg, C.t, C.tt; v = float(np.clip(s.vapore(tw), 0, 1)); s.look_ = dict(s.look0) if hasattr(s, 'look0') else {}; e = pg.eye
         if v > 0: s.look_.update(fog0=60 * (1 - v) + 3.2 * v, fog1=float(np.exp(np.log(2400) * (1 - v) + np.log(40) * v)), fog=mix('#e9b9a0', WHITE, min(1, v * 1.6)), fogmax=.75 + .20 * v, vig=.22 * (1 - .5 * v), hk=.95 - .25 * v)
-        out = super().look(C); far = np.hypot(e[0], e[2]) > RS + 1
+        g_ = s.gate
+        if s.ante is not None and t >= s.ante: s.gate = lambda t: 2. # down in the street, not on its hinges
+        out = super().look(C); s.gate = g_; far = np.hypot(e[0], e[2]) > RS + 1
         s.porticato(C); s.bocche(C); s.anello(C); s.muta(C) if s.bimbi(t) else None; s.pezzi(C); s.folla_(C) if s.calca else None
         lv = float(s.liv(tw))
         if lv > -.3: m = s.wat; q = m.copy(); fr = float(s.fr(tw)); q.P = q.P.copy(); q.P[:, 1] = np.where(s.wr > fr, lv + .05 * np.exp(-np.abs(s.wr - fr) * .7) * (fr > .5), -.4); pg.draw(q, s.wm)
@@ -125,7 +127,9 @@ class Fuga(Arena):
     def folla_(s, C): # those who run, or press: s.calca = [(crowd, fn(t) -> X, yaw | None, rate)]
         for cr, fn, rate in s.calca:
             q = fn(C.t)
-            if q is not None: X, yw, keep = q; cr.draw(C, X=X, yaw=yw, near=15., rate=rate, keep=keep if keep is None else keep & (((X - C.eye) @ C.pg.Rc[2]) > -3))
+            if q is not None:
+                X, yw, keep = q; v = np.asarray(C.at, float) - C.eye; L = np.hypot(v[0], v[2]); D = (X - C.eye) @ (v * [1, 0, 1] / L); lib = ~((D > -.6) & (D < L * .93) & (np.linalg.norm((X - C.eye)[:, [0, 2]] - D[:, None] * (v[[0, 2]] / L), axis=1) < .55 + .30 * np.clip(D, 0, 3))) if L < 9 else np.linalg.norm((X - C.eye)[:, [0, 2]], axis=1) > .9; keep = lib if keep is None else keep & lib # nobody of the crowd stands between us and the scene
+                cr.draw(C, X=X, yaw=yw, near=15., rate=rate, keep=keep if keep is None else keep & (((X - C.eye) @ C.pg.Rc[2]) > -3))
     def pezzi(s, C):
         pg, t = C.pg, C.tt
         for i, y in enumerate((2.15, 4.05, 6.05)): # the column on the right of the Gate, until a fist takes it away

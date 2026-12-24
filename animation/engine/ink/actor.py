@@ -1,0 +1,75 @@
+"""An actor: body, skin, face, hair and clothes that move together."""
+import numpy as np
+from scipy.spatial import cKDTree
+from .core import *; from .body import *; from .rig import *; from . import face as Fc, hair as Hr
+from .face import MAP, SKQ, SKV, SUB, FT_, ISHEAD, LIPS, HAIRM, BEARD, LN, LIDU, LIDL, units, blend, MOOD, ss
+_W = packw(SUB.linear(unpackw(D['wi'][SKV], D['ww'][SKV]))); _E = {k: np.unique(quads(f'helper-{k}-eye')) for k in 'lr'}
+HEADONLY = lambda p, k=BN['head']: (np.full((len(p), 1), k, 'i4'), np.ones((len(p), 1), 'f4'))
+def lum(c): return .3 * c[0] + .59 * c[1] + .11 * c[2]
+def mul(c, k): return tuple(min(1, x * k) for x in c)
+def mixc(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+class Actor:
+    def __init__(s, name, body, skin='#d9a184', lips=None, eyes='#5a7f9c', hair='#4a3526', brow=1., browc=None, stubble=0., wear=None, hairdo=None, lines=None, soft=.45, scars=(), browp=None, lidw=1., scalp=True, detail=True, seed=1, blush=.35, masked=False):
+        s.name = name; s.b = b = body if isinstance(body, Body) else Body(**body); s.rng = np.random.default_rng(seed); sk = hexc(skin); s.skinc = sk; hc = hexc(hair) if hair else None; s.hairc = hc
+        X = SUB.smooth(b.V[SKV]); T = FT_; N = normals(f4(X), i4(T)); N2 = normals(f4(laplace(X, T, 10, .5)), i4(T)); hw = (soft * (ISHEAD > .3) + soft * .5 * (ISHEAD <= .3)) * (1 - .55 * np.exp(-((MAP[:, 0] / 17) ** 2 + ((MAP[:, 1] + 1) / 15) ** 2)) * (ISHEAD > .5)); N = Hr.nz(N * (1 - hw[:, None]) + N2 * hw[:, None]); s.X, s.N = X, N; cv = cavity(X, N, T, 2)
+        A = np.zeros((len(X), 8), 'f4'); A[:, 0] = SUB.linear(flow(b, SKV)[:, None])[:, 0]; a = ao(X, N, T, 80, 640, .003); s.ao = a; A[:, 2] = ss(.05, .75, a); A[:, 3] = ss(.10, .34, cv) * .6 * (ISHEAD < .4); A[:, 4:7] = 1; A[:, 7] = LIPS
+        # blood under the skin: cheeks, nose, ears, knuckles
+        cheek = np.exp(-(((np.abs(MAP[:, 0]) - 42) / 15) ** 2 + ((MAP[:, 1] - 6) / 12) ** 2)) * (MAP[:, 2] > 40) + .8 * np.exp(-((MAP[:, 0] / 11) ** 2 + ((MAP[:, 1] + 3) / 10) ** 2)) * (MAP[:, 2] > 90); A[:, 7] = np.maximum(A[:, 7], cheek * blush * (ISHEAD > .5))
+        if hc and scalp: m = ss(-3, 3, HAIRM)[:, None]; A[:, 4:7] = A[:, 4:7] * (1 - m) + np.array([h / max(.05, c) for h, c in zip(mul(hc, .55), sk)]) * m; s.hairmask = m[:, 0]
+        if stubble: m = ss(0, 7, BEARD) * stubble * (1 - LIPS); A[:, 7] = np.where(m > .02, -m, A[:, 7])
+        man = (body if isinstance(body, dict) else {}).get('sex', 1) > .5; s.wing = .25 if man else 1.; s.lipc = hexc(lips) if lips else mixc(sk, (.72 * sk[0] + .06, .36 * sk[1] + .02, .36 * sk[2] + .03), .30 if man else .55); s.skin = mat('skin', sk, s.lipc, mixc(sk, mul(hc or (.25, .2, .2), .8), .62), gloss=0.)
+        s.hide = np.zeros(len(X), bool); s.parts = []; s.hairparts = []; s.stk = []; s.eyec = hexc(eyes); s.seed = seed; s.wear_ = wear; s.extra = []
+        br = Fc.BROWP.copy() if browp is None else np.asarray(browp, float); s.brow = Fc.both(br, Fc.BROWW * brow); s.browc = hexc(browc) if browc else mul(hc or (.2, .15, .12), .42); s.lines = {'crease': 1, 'wing': 1, 'nostril': 1, 'under': 1, **(lines or {})}; s.lidw = lidw; s.masked = masked; s.scars = [Fc.Line(*c[:2]) if not isinstance(c, Fc.Line) else c for c in scars]
+        s.eyes = {k: Part(Mesh(b.V[v], tri2(np.searchsorted(v, quads(f'helper-{k}-eye')))), D['wi'][v], D['ww'][v]) for k, v in _E.items()}; s.eyec0 = {k: b.V[v].mean(0) for k, v in _E.items()}; s.eyer = {k: float(np.linalg.norm(b.V[v] - s.eyec0[k], axis=1).mean()) for k, v in _E.items()}
+        s.mouth = [(Part(Mesh(b.V[v], tri2(np.searchsorted(v, quads(g)))), D['wi'][v], D['ww'][v]), m) for g, m in (('helper-upper-teeth', mat('flat', '#efe9dc', black=-3, line=.5)), ('helper-lower-teeth', mat('flat', '#e2dacb', black=-3, line=.5)), ('helper-tongue', mat('flat', '#a8484a', black=-1, line=.6))) for v in [np.unique(quads(g))]]
+        hd = np.concatenate([b.V[LIDU[0]], b.V[LIDU[1]], b.V[LIDL[0]], b.V[LIDL[1]]]); ids = np.array(LIDU[0] + LIDU[1] + LIDL[0] + LIDL[1]); s.lid = (f4(hd), i4(D['wi'][ids]), f4(D['ww'][ids])); s.surf = (cKDTree(X[ISHEAD > .2]), X[ISHEAD > .2], N[ISHEAD > .2]); s.hatN = N; s.A = A
+        if hairdo: hairdo(s)
+        if wear: wear(s)
+        s.finish()
+        # inside of the mouth: anything seen between the lips is dark
+        s.fing = {}
+    def finish(s): keep = ~s.hide[FT_].all(1); s.body = Part(Mesh(s.X, FT_[keep], s.N, s.X, s.A), *_W); return s
+    def add(s, mesh, wi, ww, m, oid=0, **k): s.parts.append((Part(mesh, wi, ww), m, oid, k)); return s
+    def onhead(s, mesh, m, oid=1, bone='head'): s.parts.append((Part(mesh, *HEADONLY(mesh.P, BN[bone])), m, oid, {})); return s
+    # ---- one drawing
+    def draw(s, pg, q, p, face=None, gaze=None, blink=0., fingers=None, oid=None, flags=0, lod=0, visc=1., eyemat=None):
+        """face: units {name: amount}; gaze: world point or None; oid: base number for outlines"""
+        b = s.b; u = dict(face or {}); G, X = fk(np.asarray(q, float), np.asarray(p, float), b.off); hq = G[I['head']]; g = {}; pit = 0.
+        for k in 'lr':
+            c = X[I['head']] + qr(hq, s.eyec0[k] - b.h[BN['head']]); d = qr(qc(hq), Hr.nz(np.asarray(gaze, float) - c)) if gaze is not None else np.array([0, 0, 1.]); d = d * [1, 1, 1]; d[2] = max(d[2], .35); d[0] = np.clip(d[0] / d[2], -.62, .62) ; d[1] = np.clip(d[1] / d[2], -.42, .38); d[2] = 1; pit += d[1] / 2; d[1] -= .10; g[k] = qr(hq, Hr.nz(d)); s.eyeX = c
+        if pit < 0: u = blend((u, 1), (Fc.LR('UpperLidClosed', min(.55, -pit * 1.3)), 1))
+        else: u = blend((u, 1), (Fc.LR('UpperLidOpen', min(.6, pit * 1.2)), 1))
+        bl = float(np.clip(blink, 0, 1)); cl = [u.get(f'{S}UpperLidClosed', 0) for S in ('Left', 'Right')]
+        for S in ('Left', 'Right'): c = u.get(f'{S}UpperLidClosed', 0); u[f'{S}UpperLidClosed'] = c + (1.12 - c) * bl; u[f'{S}UpperLidOpen'] = u.get(f'{S}UpperLidOpen', 0) * (1 - bl)
+        M = b.bones(q, p, units(u), fingers or s.fing); oid = pg.newid() if oid is None else oid; s.M = M; sm = s.skin; dist = float(np.linalg.norm(b.X[I['head']] - pg.eye)); px = dist / pg.f * (pg.W / 1920); m = s.body.pose(M); m.N = m.N.copy()
+        pg.draw(m, sm, oid=oid, flags=flags); s.P = m.P
+        fwd = qr(hq, [0, 0, 1.]); up = qr(hq, [0, 1., 0]); face_on = (pg.eye - b.X[I['head']]) @ fwd > -.12
+        if face_on and dist < 60:
+            for k, S in (('l', 'Left'), ('r', 'Right')):
+                e = s.eyes[k].pose(M); c = e.P.mean(0); r = s.eyer[k]; em = eyemat(k) if eyemat else mat('eye', '#efece6', mul(s.eyec, 1.25), mul(s.eyec, .8), mul(s.eyec, .22), p=(*c, r, *g[k], .40, .40, 1., .10, *up, .45, .55), line=0); pg.draw(e, em, oid=oid, flags=flags)
+            if u.get('JawDrop', 0) + u.get('lowerLipDown', 0) + u.get('UpperLipUp', 0) + u.get('JawDropStretched', 0) > .08:
+                for pt, mm in s.mouth: pg.draw(pt.pose(M), mm, oid=oid, flags=flags)
+            P_ = m.P; ml = lambda w, k=.5, mx=2.4: np.maximum(w, np.minimum(k * px, mx * np.maximum(w, 1e-5)))
+            lp, _ = skin(s.lid[0], s.lid[0], s.lid[1], s.lid[2], M); nU, nL = len(LIDU[0]), len(LIDL[0]); wu = np.array([.35, .5, .7, .95, 1.15, 1.25, 1.3, 1.3, 1.3, 1.35, 1.4, 1.4, 1.3, 1.0 * (.45 + .55 * s.wing), .6 * s.wing, .05]) / 1000 * s.lidw; wl = np.array([.05, .15, .25, .3, .35, .4, .5, .55, .6, .5, .3]) / 1000
+            tow = Hr.nz(pg.eye - b.X[I['head']]) * .0008
+            pg.stroke(lp[:nU] + tow, ml(wu, .75)); pg.stroke(lp[nU:2 * nU] + tow, ml(wu, .75)); pg.stroke(lp[2 * nU:2 * nU + nL] + tow, wl); pg.stroke(lp[2 * nU + nL:] + tow, wl)
+            if not s.masked: s.facelines(pg, P_, tow, ml, u, bl)
+        for pt, mt, o, k in s.parts: pg.draw(pt.pose(M), mt, oid=oid + o * 1000, flags=flags | k.get('flags', 0), tex=k.get('tex'))
+        for f in s.extra: f(s, pg, M, oid, flags)
+        return M
+    def facelines(s, pg, P_, tow, ml, u, bl):
+        def ln(L_, k=1., a=1., col=None, mn=.0): pg.stroke(L_.on(P_) + tow, ml(L_.w * k, mn) if mn else L_.w * k, col=col, alpha=a)
+        for L_ in s.brow: ln(L_, 1, 1, s.browc, .8)
+        W = s.lines; jaw = u.get('JawDrop', 0); smile = max(0, u.get('MouthLeftPullUp', 0) + u.get('MouthRightPullUp', 0)) / 2; frown = max(0, u.get('LeftBrowDown', 0) + u.get('RightBrowDown', 0)) / 2; up_ = max(0, u.get('LeftInnerBrowUp', 0) + u.get('LeftOuterBrowUp', 0) + u.get('RightOuterBrowUp', 0) + u.get('RightInnerBrowUp', 0)) / 4; sad = max(0, u.get('MouthLeftPullDown', 0) + u.get('MouthRightPullDown', 0)) / 2
+        ln(LN['lipu'], 1.1, 1, None, .55); ln(LN['lipl'], .8, min(1., .15 + jaw * 3))
+        for L_ in LN['crease']: ln(L_, .9 * W['crease'], .9 * (1 - bl * .5))
+        for L_ in LN['wing']: ln(L_, .9 * W['wing'], .95)
+        for L_ in LN['nostril']: ln(L_, .85 * W['nostril'], 1)
+        ln(LN['under'], .8 * W['under'], .75)
+        for key, amt in (('naso', W.get('naso', 0) + smile * 1.1 + sad * .4 + u.get('NoseWrinkler', 0) * .5), ('frown', W.get('frown', 0) + frown * .95), ('bag', W.get('bag', 0)), ('crow1', W.get('crow', 0) + smile * .5), ('crow2', W.get('crow', 0) + smile * .5), ('crow3', W.get('crow', 0) * .8 + smile * .4), ('hollow', W.get('hollow', 0)), ('corner', W.get('corner', 0) + sad * .6)):
+            if amt > .12:
+                for L_ in LN[key]: ln(L_, min(1.35, .35 + amt * .8), min(1., amt * 1.3))
+        fo = W.get('fore', 0) + up_ * .9
+        if fo > .2: ln(LN['fore1'], min(1.2, .3 + fo * .7), min(1., fo)); ln(LN['fore2'], min(1.2, .3 + fo * .6), min(1., fo * .9)); ln(LN['fore3'], min(1.2, .2 + fo * .5), min(1., fo * .7))
+        for L_ in s.scars: ln(L_, 1, 1)

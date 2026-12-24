@@ -42,6 +42,13 @@ def clock(f0, f1, i, twos=True):
     i = np.asarray(i); o = f0 / FPS; t = o + (np.floor(i / 2) / 12 if twos else i / FPS)
     if not twos: t = np.where(i >= 0, t + .035 * np.clip(1 - i / 14, 0, 1), t); return np.where(i >= 0, np.minimum(t, max(o + .035, f1 / FPS - .046)), t) # the shift melts away: no drawing is held at a cut
     return np.where(i >= 0, np.clip(t, o + .035, max(o + .035, f1 / FPS - .105)), t)
+LIVELLO = {**dict.fromkeys('fermo attesa forte fiero solenne fianchi giunte dama signora parla1 parla2 parla3 parla4 parla5 cammina svelto marcia corsetta corsa lento bimbo seduto siede spavento porta esulta esulta2 timoroso'.split(), 1.), 'zoppo': .8, 'vecchio': .7, 'boxe': .7, 'freddo': .6, 'affanno': .5, 'ferito': .5, 'seduto2': .6} # clips in which nobody has a reason to look at the ground
+_TESTA = {}
+def testa_di(c):
+    """how the person who was recorded carried the head: median pitch, yaw and lean on the chest, in degrees"""
+    if c not in _TESTA:
+        q = np.asarray(clip(c).q); G, _ = fk(q, np.zeros((len(q), 3)), np.zeros((NJ, 3))); h = qm(qc(G[:, I['chest']]), G[:, I['head']]); f, u = qr(h, V3(0, 0, 1)), qr(h, V3(0, 1, 0)); y = np.arctan2(f[:, 0], f[:, 2]); _TESTA[c] = tuple(float(np.median(np.degrees(x))) for x in (np.arcsin(np.clip(f[:, 1], -1, 1)), y, np.arcsin(np.clip(u[:, 0] * np.cos(y) - u[:, 2] * np.sin(y), -1, 1))))
+    return _TESTA[c]
 class Scene:
     def __init__(s, num, stage=None, seed=0):
         if stage is not None and not stage.made: stage.build(); stage.made = True
@@ -143,11 +150,12 @@ class Scene:
         tt = np.arange(f0 - pad, f1 + pad) / FPS; ev = {}; cut = slice(pad, len(tt) - pad); tm = (f0 + f1) / 2 / FPS
         for n, r in s.roles.items():
             if not (r.on(f0 / FPS) or r.on(f1 / FPS) or any(f0 / FPS <= a <= f1 / FPS for a, _ in r.on_)): continue
-            T = clock(f0, f1, np.arange(-pad, f1 - f0 + pad), r.twos and s.twos); lb = max([b['t'] + b['fade'] for b in r.base if tt[0] < b['t'] <= f0 / FPS + .035 and b['fade'] < .06], default=-1e9); T = np.maximum(T, min(lb, f0 / FPS + .035)); q, p, G, X = r.play(T); ev[n] = dict(r=r, q=q, p=p, G=G, X=X, a=cast(r.costume_at(f0 / FPS + .02)), tt=tt, tq=T)
+            T = clock(f0, f1, np.arange(-pad, f1 - f0 + pad), r.twos and s.twos); lb = max([b['t'] + b['fade'] for b in r.base if tt[0] < b['t'] <= f0 / FPS + .035 and b['fade'] < .06], default=-1e9); T = np.maximum(T, min(lb, f0 / FPS + .035)); r._cut_ = f0 / FPS; q, p, G, X = r.play(T); ev[n] = dict(r=r, q=q, p=p, G=G, X=X, a=cast(r.costume_at(f0 / FPS + .02)), tt=tt, tq=T)
         for n, e in ev.items(): s._porta(e, ev)
         for n, e in ev.items(): b = e['r'].b; e['eye'] = e['X'][:, I['head']] + qr(e['G'][:, I['head']], V3(0, .040, .085) * b.height / 1.75); e['fw'] = qr(e['G'][:, I['head']], V3(0, 0, 1))
         for n, e in ev.items(): s._gaze(e, ev, e['tq'])
         for n, e in ev.items(): s._reach(e, ev, e['tq'])
+        for n, e in ev.items(): s._collo(e, pad, f1 - f0)
         for n, e in ev.items():
             r = e['r']; u, bl, fg = s._face(r, tt); pl = e['a'].plan(e['q'], e['p'], u, e['gz'], bl, fg); [stira(e['a'].b, pl['M'], tt, *q) for q in getattr(r, 'gomma', ())]; e['pl'] = {k: (v[cut] if isinstance(v, np.ndarray) and len(v) == len(tt) else {a: b[cut] for a, b in v.items()} if isinstance(v, dict) else v) for k, v in pl.items()}
             for k in ('q', 'p', 'G', 'X', 'eye', 'fw', 'gz'): e[k] = e[k][cut]
@@ -172,21 +180,55 @@ class Scene:
             if n in ('cam', 'avanti'): return 'cam'
             return np.tile(s.point(n), (len(tt), 1)) if n in s.roles else None
         w = np.asarray(w, float); w = w if len(w) == 3 else V3(w[0], 1.4, w[1]); return np.tile(w, (len(tt), 1))
+    def _collo(s, e, pad, N):
+        """a head has weight, and an ear that keeps it level: it does not take the jolts of the trunk, it lags and smooths them. Then the neck, once more, within what a neck can do"""
+        G, _ = fk(e['q'], e['p'], e['r'].b.off); H = G[:, I['head']].copy(); H[1:] *= np.cumprod(np.where((H[1:] * H[:-1]).sum(1) < 0, -1., 1.))[:, None]; tq = e['tq']; f0 = pad; f1 = pad + N; a = [0] + [i for i in range(1, f1) if np.linalg.norm(e['p'][i] - e['p'][i - 1]) > .30 or any(g['fade'] < .03 and tq[i - 1] < g['t'] - 1e-6 <= tq[i] for g in e['r'].base)] + [f1]; out = H.copy()
+        def liscia(z, sg):
+            k = int(3 * sg) + 1; w = np.exp(-.5 * (np.arange(-k, k + 1) / sg) ** 2); w /= w.sum(); y = np.pad(z, ((k, k), (0, 0)), mode='edge'); o = np.stack([np.convolve(y[:, c], w, 'valid') for c in range(4)], 1); return o / np.linalg.norm(o, axis=1, keepdims=True)
+        for i, j in zip(a[:-1], a[1:]):
+            if j - i < 4: continue
+            z = H[i:j]; v = np.degrees(2 * np.arccos(np.clip(np.abs((z[1:] * z[:-1]).sum(1)), 0, 1))) * FPS; v = np.r_[v[:1], np.maximum(v[1:], v[:-1]), v[-1:]]; v = np.max(np.stack([np.pad(v, 4, mode='edge')[k:k + len(v)] for k in range(9)]), 0); w = np.convolve(np.pad(st((v - 170) / 260), 3, mode='edge'), np.ones(7) / 7, 'valid')[:, None]; a1, a2 = liscia(z, 1.1), liscia(z, 2.9); o = a1 * (1 - w) + a2 * w; out[i:j] = o / np.linalg.norm(o, axis=1, keepdims=True)
+        d = qm(out, qc(H)); d = d * np.where(d[:, :1] < 0, -1, 1); half = d + np.array([1., 0, 0, 0]); half /= np.linalg.norm(half, axis=1, keepdims=True); G[:, I['neck']] = qm(half, G[:, I['neck']]); G[:, I['head']] = out; s._limiti(G); e['q'] = tolocal(G); e['G'], e['X'] = fk(e['q'], e['p'], e['r'].b.off)
+    def _livello(s, r, G, gc, y0, p0, tt):
+        """who was recorded had a head of his own: bowed by forty degrees in one take, turned in another. That is his, not our character's: standing people carry the head level, and only what moves is kept.
+        -> yaw and pitch (in the chest) a glance starts from; the same for whoever looks at nothing; the lean to take away; how much of all this"""
+        n = len(tt); w, mp, my, mr = (np.zeros(n) for _ in range(4)); B = sorted(r.base, key=lambda g: g['t'])
+        for i, g in enumerate(B):
+            if g['t'] > tt[-1] or (i + 1 < len(B) and B[i + 1]['t'] + B[i + 1]['fade'] < tt[0]): continue
+            c = str(g.get('c', 'fermo')); a, b_, d = testa_di(c); k = ramp(tt, g['t'], g['fade']) if g['fade'] else (tt >= g['t']).astype(float); k = k if g['t'] > -1e8 else 1 + 0 * tt; v = LIVELLO.get(c.rstrip('~'), 0.); w, mp, my, mr = (o * (1 - k) + q * k for o, q in ((w, v), (mp, a), (my, b_), (mr, d)))
+        molle = lambda x, L: L * np.tanh(x / L); cf, cu = qr(gc, V3(0, 0, 1)), qr(gc, V3(0, 1, 0)); ci = np.degrees(np.arcsin(np.clip(cf[:, 1], -1, 1))); u = qr(qc(gc), qr(G[:, I['head']], V3(0, 1, 0))); r0 = np.degrees(np.arcsin(np.clip(u[:, 0] * np.cos(y0) - u[:, 2] * np.sin(y0), -1, 1))); up = st((cu[:, 1] - .52) / .26)
+        e = np.radians(np.clip(-4 + .35 * np.minimum(0, ci + 9), -24, 0) + molle(np.degrees(p0) - mp, 8.)); f = np.arctan2(cf[:, 0], cf[:, 2]) + np.radians(molle(np.degrees(y0) - my, 10.) + .15 * my); v = qr(qc(gc), np.stack([np.sin(f) * np.cos(e), np.sin(e), np.cos(f) * np.cos(e)], 1)); yn, pn = np.arctan2(v[:, 0], v[:, 2]), np.arcsin(np.clip(v[:, 1], -1, 1)); w = w * up; mix = lambda a, b, k: a * (1 - k) + b * k
+        return mix(y0, yn, up), mix(p0, pn, up), mix(y0, yn, w), mix(p0, pn, w), (r0 - molle(r0 - mr, 5.)) * .85 * up, w
+    def _limiti(s, G):
+        """how far a neck goes: free up to the knee of the curve, then softer and softer, never beyond the last figure"""
+        def molle(x, a, L): z = np.abs(x); return np.where(z <= a, x, np.sign(x) * (a + (L - a) * (1 - np.exp(-(z - a) / (L - a)))))
+        gc = G[:, I['chest']]; rel = qm(qc(gc), G[:, I['head']]); f, u = qr(rel, V3(0, 0, 1)), qr(rel, V3(0, 1, 0)); y = np.degrees(np.arctan2(f[:, 0], f[:, 2])); p = np.degrees(np.arcsin(np.clip(f[:, 1], -1, 1))); c, n = np.cos(np.radians(y)), np.sin(np.radians(y)); l = -np.degrees(np.arcsin(np.clip(u[:, 0] * c - u[:, 2] * n, -1, 1)))
+        y1, p1, l1 = molle(y, 52, 70), np.where(p < 0, molle(p, 38, 54), molle(p, 34, 48)), molle(l, 21, 34); m = (np.abs(y1 - y) + np.abs(p1 - p) + np.abs(l1 - l)) > .05
+        if not m.any(): return
+        new = qm(qa((0, 1, 0), y1), qm(qa((1, 0, 0), -p1), qa((0, 0, 1), l1))); d = qm(new, qc(rel)); d = d * np.where(d[:, :1] < 0, -1, 1); half = d + np.array([1., 0, 0, 0]); half /= np.linalg.norm(half, axis=1, keepdims=True); G[m, I['neck']] = qm(gc, qm(half, qm(qc(gc), G[:, I['neck']])))[m]; G[m, I['head']] = qm(gc, new)[m]
     def _gaze(s, e, ev, tt):
-        r = e['r']; G, X, b = e['G'], e['X'], r.b; eye = e['eye']; gc = G[:, I['chest']]; f0 = qr(qc(gc), qr(G[:, I['head']], V3(0, 0, 1))); y0, p0 = np.arctan2(f0[:, 0], f0[:, 2]), np.arcsin(np.clip(f0[:, 1], -1, 1)); Y, P_ = y0.copy(), p0.copy(); gz = eye + qr(G[:, I['head']], V3(0, -.02, 1)) * 4; E = sorted(r.gaze, key=lambda x: x[0]); E = [x for i, x in enumerate(E) if x[0] <= tt[-1] and not (i + 1 < len(E) and E[i + 1][0] + 2.5 < tt[0])]; first = True
+        r = e['r']; G, X, b = e['G'], e['X'], r.b; eye = e['eye']; gc = G[:, I['chest']]; f0 = qr(qc(gc), qr(G[:, I['head']], V3(0, 0, 1))); y0, p0 = np.arctan2(f0[:, 0], f0[:, 2]), np.arcsin(np.clip(f0[:, 1], -1, 1)); Y, P_ = y0.copy(), p0.copy(); yb, pb, yz, pz, dr, wl = s._livello(r, G, gc, y0, p0, tt); Y, P_ = yz.copy(), pz.copy(); wr = wl.copy(); gz = eye + qr(G[:, I['head']], V3(0, -.02, 1)) * 4; TB = np.zeros(len(tt)); arco = np.zeros(len(tt)); E = sorted(r.gaze, key=lambda x: x[0]); E = [x for i, x in enumerate(E) if x[0] <= tt[-1] and not (i + 1 < len(E) and E[i + 1][0] + 2.5 < tt[0])]; first = True
         for t, w, hd, dt in E:
-            tg = s._target(w, e, ev, tt); k = ramp(tt, t + .04, dt + .12); ke = ramp(tt, t, .09)
-            if isinstance(tg, str) or tg is None: ty, tp, g2 = y0, p0, eye + qr(G[:, I['head']], V3(0, -.02, 1)) * 4; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + g2 * ke[:, None]; continue
-            v = qr(qc(gc), nz(tg - eye)); ty = np.arctan2(v[:, 0], v[:, 2]); tp = np.arcsin(np.clip(v[:, 1], -1, 1)); wy = st((2.95 - np.abs(ty)) / 1.0); wz = st((np.hypot(v[:, 0], v[:, 2]) - .12) / .5); ty = np.clip(ty, -1.25, 1.25) * wy * wz; tp = tp * np.maximum(wy, 1 - wz); tp = np.clip(tp, -.75, .6); ty = y0 + (ty - y0) * hd; tp = p0 + (tp - p0) * hd * .85; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + tg * ke[:, None]
+            tg = s._target(w, e, ev, tt); ke = ramp(tt, t, .09); i0 = int(np.clip(np.searchsorted(tt, t), 0, len(tt) - 1))
+            def passo(ty, tp): # the further it has to go, the longer it takes; the head dips a little on its way, and the shoulders come after it
+                dA = np.degrees(np.hypot(ty[i0] - Y[i0], tp[i0] - P_[i0])); T_ = max(dt + .12, .20 + .0050 * dA); k = ramp(tt, t + .04, T_); return k, ramp(tt, t + .10, T_ + .28), np.sin(np.pi * k) * min(5., .075 * abs(np.degrees(ty[i0] - Y[i0])))
+            if isinstance(tg, str) or tg is None: k, kb, a_ = passo(yz, pz); TB = TB * (1 - kb); arco += a_; wr = wr * (1 - k) + wl * k; ty, tp, g2 = yz, pz, eye + qr(G[:, I['head']], V3(0, -.02, 1)) * 4; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + g2 * ke[:, None]; continue
+            v = qr(qc(gc), nz(tg - eye)); ty = np.arctan2(v[:, 0], v[:, 2]); tp = np.arcsin(np.clip(v[:, 1], -1, 1)); wy = st((2.95 - np.abs(ty)) / 1.0); wz = st((np.hypot(v[:, 0], v[:, 2]) - .12) / .5); ty = np.clip(ty, -1.25, 1.25) * wy * wz; tp = tp * np.maximum(wy, 1 - wz); tp = np.clip(tp, -.75, .6); dg = np.degrees(ty); bt = np.sign(dg) * np.clip(np.abs(dg) - 16, 0, 56) * .30 * min(1., hd / .6); ty = yb + (ty - yb) * hd; tp = pb + (tp - pb) * min(1., hd * 1.05); k, kb, a_ = passo(ty, tp); wr = wr * (1 - k) + k; TB = TB * (1 - kb) + bt * kb; arco += a_; Y = Y * (1 - k) + ty * k; P_ = P_ * (1 - k) + tp * k; gz = gz * (1 - ke[:, None]) + tg * ke[:, None]
         nx = np.zeros(len(tt)); ny = np.zeros(len(tt)); nz_ = np.zeros(len(tt))
+        nz_ += dr * wr
         for t, ax, k, n, dt in r.heads:
             u = (tt - t) / dt; m = (u > 0) & (u < n)
             if ax == 'z': nz_ += k * st((tt - t) / .3) * st((t + dt - tt) / .35)
             else: w = np.where(m, np.sin(np.clip(u, 0, n) * 2 * np.pi - (np.pi / 2 if ax == 'x' else 0)) + (1 if ax == 'x' else 0), 0) * k * (.5 if ax == 'x' else 1); nx, ny = (nx + w, ny) if ax == 'x' else (nx, ny + w)
         for l in s.lines: # the head marks the stresses of what it says
-            if l['who'] == r.name and l['t1'] > tt[0] and l['t0'] < tt[-1]: env = np.asarray(l['env'], float); e_ = np.interp(tt, l['t0'] + np.arange(len(env)) / 24, env, 0, 0); e_ = smooth(e_[:, None], 3)[:, 0]; rr = np.random.default_rng(hash_(l['id'])); on = st((tt - l['t0']) / .2) * st((l['t1'] - tt) / .2); nx += e_ * 5.5 * (1 if r.talk[1] > .1 else .35); ny += on * np.sin(tt * rr.uniform(1.6, 2.6) + rr.uniform(0, 6)) * 2.2 * (r.talk[1] > .1); nz_ += on * np.sin(tt * rr.uniform(1., 1.9) + rr.uniform(0, 6)) * 1.8 * (r.talk[1] > .1)
-        dY, dP = np.degrees(Y - y0) + ny, np.degrees(P_ - p0) - nx; yy0 = qa((0, 1, 0), np.degrees(y0)); half = qm(qm(yy0, qa((1, 0, 0), -dP * .4)), qc(yy0)); full = qm(qm(yy0, qa((1, 0, 0), -dP)), qc(yy0)); R1 = qm(qa((0, 1, 0), dY * .42), half); R2 = qm(qa((0, 1, 0), dY), full); rl = qa((0, 0, 1), nz_); G = G.copy()
-        G[:, I['neck']] = qm(gc, qm(R1, qm(qc(gc), G[:, I['neck']]))); G[:, I['head']] = qm(gc, qm(R2, qm(qc(gc), qm(G[:, I['head']], rl)))); e['q'] = tolocal(G); e['G'], e['X'] = fk(e['q'], e['p'], b.off)
+            if l['who'] == r.name and l['t1'] > tt[0] and l['t0'] < tt[-1]: env = np.asarray(l['env'], float); e_ = np.interp(tt, l['t0'] + np.arange(len(env)) / 24, env, 0, 0); frase = smooth(e_[:, None], 19)[:, 0]; e_ = frase * .62 + .22 * np.clip(smooth(e_[:, None], 7)[:, 0] - frase, 0, 1); rr = np.random.default_rng(hash_(l['id'])); on = st((tt - l['t0']) / .2) * st((l['t1'] - tt) / .2); nx += e_ * 5.5 * (1 if r.talk[1] > .1 else .35); ny += on * np.sin(tt * rr.uniform(1.6, 2.6) + rr.uniform(0, 6)) * 2.2 * (r.talk[1] > .1); nz_ += on * np.sin(tt * rr.uniform(1., 1.9) + rr.uniform(0, 6)) * 1.8 * (r.talk[1] > .1)
+        upr = st((qr(gc, V3(0, 1, 0))[:, 1] - .62) / .22); TB = TB * upr
+        if np.abs(TB).max() > .3 and not r.fermo_busto: # the trunk follows the head: low, mid, chest, and everything that hangs from it
+            G = G.copy()
+            for j, w_ in [('low', .35), ('mid', .70)] + [(j, 1.) for j in ('chest', 'neck', 'head') + tuple(a + S for S in 'LR' for a in ('clav', 'arm', 'fore', 'hand'))]: G[:, I[j]] = qm(qa((0, 1, 0), TB * w_), G[:, I[j]])
+            gc = G[:, I['chest']]; Y = Y - np.radians(TB)
+        dY, dP = np.degrees(Y - y0) + ny, np.degrees(P_ - p0) - nx - arco; yy0 = qa((0, 1, 0), np.degrees(y0)); half = qm(qm(yy0, qa((1, 0, 0), -dP * .4)), qc(yy0)); full = qm(qm(yy0, qa((1, 0, 0), -dP)), qc(yy0)); R1 = qm(qa((0, 1, 0), dY * .42), half); R2 = qm(qa((0, 1, 0), dY), full); rl = qa((0, 0, 1), nz_); G = G.copy()
+        G[:, I['neck']] = qm(gc, qm(R1, qm(qc(gc), G[:, I['neck']]))); G[:, I['head']] = qm(gc, qm(R2, qm(qc(gc), qm(G[:, I['head']], rl)))); s._limiti(G); e['q'] = tolocal(G); e['G'], e['X'] = fk(e['q'], e['p'], b.off)
         rg = np.random.default_rng(hash_(r.name)); k = np.floor(tt * 1.7 + rg.uniform(0, 1)).astype(int); js = np.array([np.random.default_rng((abs(int(a)) + 17) * 131 + hash_(r.name) % 1000).normal(0, 1, 3) for a in k]); d = np.linalg.norm(gz - eye, axis=1, keepdims=True); e['gz'] = gz + js * d * .010
     def _reach(s, e, ev, tt):
         """hands really arrive: if arm and trunk are not enough, whoever reaches stands a little closer for the whole shot"""

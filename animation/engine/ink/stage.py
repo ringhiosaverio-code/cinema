@@ -112,6 +112,7 @@ class Role:
     def ang(s, who, t=None): p = s.sc.point(who); return np.degrees(np.arctan2(p[0] - s.pos[0], p[2] - s.pos[2]))
     def face(s, who, t=None, fade=.7): return s.turn(s.ang(who), t, fade)
     def arms(s, name=None, w=1., fade=.4, t=None, flip=False, side=None, spine=.0): s.over.append(dict(t=s._t(t), n=name, w=w, fade=fade, flip=flip, side=side, spine=spine)); return s
+    fermo_busto = False
     def look(s, who, t=None, head=.75, dt=.28): s.gaze.append((s._t(t), who, head, dt)); return s
     def mood(s, n, k=1., fade=.3, t=None): s.moods.append((s._t(t), n, k, fade)); return s
     def hands(s, L=None, R=None, fade=.25, t=None): s.hand.append((s._t(t), L, R, fade)); return s
@@ -156,7 +157,9 @@ class Role:
         for i, g in enumerate(B):
             a = g['t']; e = B[i + 1]['t'] + B[i + 1]['fade'] if i + 1 < len(B) else 1e9; m = (tt >= a) & (tt <= e + .1)
             if not m.any(): continue
-            qq, pp = s._seg(g, tt[m]); w = ramp(tt[m], a, g['fade']) if g['fade'] else np.ones(m.sum()); q[m] = slerp(q[m], qq, w[:, None].repeat(NJ, 1)) if g['fade'] else qq; p[m] = p[m] * (1 - w[:, None]) + pp * w[:, None]
+            qq, pp = s._seg(g, tt[m]); w = ramp(tt[m], a, g['fade']) if g['fade'] else np.ones(m.sum())
+            if i and g['fade'] >= .12 and g['k'] in ('do', 'go') and B[i - 1]['k'] in ('do', 'go') and tt[m][0] <= a + g['fade']: s._girata(q, qq, m, tt[m], a, g['fade'])
+            q[m] = slerp(q[m], qq, w[:, None].repeat(NJ, 1)) if g['fade'] else qq; p[m] = p[m] * (1 - w[:, None]) + pp * w[:, None]
         fl = s.sc.floor if not getattr(s, 'air', False) else None
         if fl: p[:, 1] += smooth(np.array([fl(x, z) for x, z in p[:, [0, 2]]])[:, None], 2)[:, 0]
         q = s._overlays(q, tt); q = s._lean(q, p, tt)
@@ -169,6 +172,14 @@ class Role:
         for t0, fn in s.lift: # off the ground, from t0 until told otherwise
             nx = min([u for u, _ in s.lift if u > t0 + 1e-6] or [1e9]); m = (tt >= t0 - 1e-6) & (tt < nx - 1e-6); d = np.where(m, np.asarray(fn(tt), float), 0.); p[:, 1] += d; X[:, :, 1] += d[:, None]
         return q, p, G, X
+    def _girata(s, q, qq, m, tm, a, fade):
+        """nobody spins on the spot: a wide turn takes the time a body takes (about 250 degrees a second), whatever the gait does meanwhile. A turn that starts at a cut has already been made"""
+        up = lambda z: qr(z[:, 0], V3(0, 1, 0))[:, 1]; k = np.nonzero(tm <= a + fade)[0]
+        if not len(k) or min(up(q[m][k]).min(), up(qq[k]).min()) < .6: return
+        y0, y1 = np.unwrap(yaw_of(q[m][:, 0])), np.unwrap(yaw_of(qq[:, 0])); d0 = float((y0[k[0]] - y1[k[0]] + np.pi) % (2 * np.pi) - np.pi)
+        if abs(d0) < np.radians(55): return
+        c = s._cut_; W = np.ones(len(tm)) if c is not None and c - .42 < a < c + .036 else ramp(tm, a, float(np.clip(abs(np.degrees(d0)) / 235, fade, .95))); h = y1 + d0 * (1 - W); z = q[m]; z[:, 0] = qm(qy(h - y0), z[:, 0]); q[m] = z; qq[:, 0] = qm(qy(h - y1), qq[:, 0])
+    _cut_ = None
     def _spalle(s, q, G, X):
         """the collarbone follows the arm: it sinks when the arm hangs, rises when the arm goes up. A bent arm keeps its hand where it was"""
         ch = I['chest']; off = s.b.off

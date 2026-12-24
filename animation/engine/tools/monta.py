@@ -11,6 +11,8 @@ WORK = os.environ.get('INK_WORK', os.path.join(tempfile.gettempdir(), 'inchiostr
 INK, PAPER = (14, 11, 17), (246, 236, 214); font = lambda f, s: ImageFont.truetype(os.path.join(CA, f), s)
 V709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 X264 = lambda crf, pre='medium': ['-c:v', 'libx264', '-preset', pre, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-x264-params', 'keyint=48:min-keyint=24:open-gop=0', '-video_track_timescale', '12288'] + V709
+X265 = lambda crf, pre='fast': ['-c:v', 'libx265', '-preset', pre, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-tag:v', 'hvc1', '-x265-params', 'log-level=error:keyint=48:min-keyint=24:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited:aq-mode=3', '-video_track_timescale', '12288'] + V709
+HEVC = os.environ.get('MONTA_CODEC', 'hevc') == 'hevc'; COD = lambda crf: X265(crf) if HEVC else X264(crf) # what everybody watches: H.265, or H.264 on request
 hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 ease = lambda x: 1 - (1 - np.clip(x, 0, 1)) ** 3
 def piece(nome, chi, col):
@@ -49,15 +51,15 @@ def quando(n, sc):
         out.append([t, v['nome'], v['chi'], v['colore'], a.get('lato', 'sx'), a.get('dur') or durata(v['nome'], v['chi']), a.get('su', 0)])
     return sorted(out)
 def run(c): subprocess.run(c, check=True)
-def scena(n, invio=None, crf=17):
+def scena(n, invio=None, crf=21):
     os.makedirs(FIN, exist_ok=True); N = f'{n:02d}'; sc = json.load(open(f'{WORK}/s{N}/scena.json')); T = tempfile.mkdtemp(dir=WORK); film = f'{WORK}/scena_{N}.mp4'; Q = quando(n, sc); I_ = ['-i', film]; f = '[0:v]scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=tv:out_range=tv,setsar=1[v0]'; last = 'v0'
     for i, (t, nome, chi, col, lato, dur, su) in enumerate(Q):
         F = frames(nome, chi, col, lato, dur, su); p = f'{T}/{i}.mov'; q = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{BAND}', '-r', str(FPS), '-i', '-', '-c:v', 'png', '-pred', 'mixed', p], stdin=subprocess.PIPE); q.stdin.write(F.tobytes()); q.stdin.close(); q.wait()
         k = round(t * FPS); I_ += ['-i', p]; f += f';[{i + 1}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p,setpts=PTS-STARTPTS+{k}/{FPS}/TB[c{i}];[{last}][c{i}]overlay=0:{HH - BAND}:eof_action=pass:repeatlast=0:format=yuv420[v{i + 1}]'; last = f'v{i + 1}'
-    wav = f'{WORK}/suono/scena_{N}.wav'; has = os.path.exists(wav); a = len(Q) + 1; d = sc['shots'][-1][2] / FPS
-    c = ['ffmpeg', '-y', '-v', 'error'] + I_ + (['-i', wav] if has else []) + ['-filter_complex', f + (f';[{last}]split=2[x][y]' if invio else f';[{last}]null[x]'), '-map', '[x]', '-r', str(FPS)] + X264(crf) + ['-an', f'{FIN}/{N}.mp4']
-    if invio: c += ['-map', '[y]'] + (['-map', f'{a}:a', '-af', f'volume=4dB,alimiter=limit=0.89:level=false,afade=t=out:st={d - .12:.3f}:d=0.12', '-c:a', 'aac', '-b:a', '192k'] if has else []) + ['-t', f'{d:.4f}', '-r', str(FPS)] + X264(22) + ['-movflags', '+faststart', invio]
-    run(c); [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); print(f'scena {n}: {d:.1f} s, {len(Q)} nomi' + ('' if has else ', senza suono'))
+    wav = f'{WORK}/suono/scena_{N}.wav'; has = os.path.exists(wav); d = sc['shots'][-1][2] / FPS
+    run(['ffmpeg', '-y', '-v', 'error'] + I_ + ['-filter_complex', f + f';[{last}]null[x]', '-map', '[x]', '-r', str(FPS)] + COD(crf) + ['-an', f'{FIN}/{N}.tmp.mp4']); os.replace(f'{FIN}/{N}.tmp.mp4', f'{FIN}/{N}.mp4')
+    if invio: run(['ffmpeg', '-y', '-v', 'error', '-i', f'{FIN}/{N}.mp4'] + (['-i', wav, '-map', '0:v', '-map', '1:a', '-af', f'volume=4dB,alimiter=limit=0.89:level=false,afade=t=out:st={d - .12:.3f}:d=0.12', '-c:a', 'aac', '-b:a', '192k'] if has else []) + ['-t', f'{d:.4f}', '-c:v', 'copy'] + (['-tag:v', 'hvc1'] if HEVC else []) + ['-movflags', '+faststart', invio])
+    [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); print(f'scena {n}: {d:.1f} s, {len(Q)} nomi' + ('' if has else ', senza suono'))
 def prova(n, out, w=960):
     """one still for every name, one second after it has come up; and what is on screen when it goes"""
     N = f'{n:02d}'; sc = json.load(open(f'{WORK}/s{N}/scena.json')); R = []
@@ -70,7 +72,7 @@ def prova(n, out, w=960):
     if not R: print('nessun nome'); return
     c = 4; R += [np.zeros_like(R[0])] * (-len(R) % c); Image.fromarray(np.vstack([np.hstack(R[i:i + c]) for i in range(0, len(R), c)])).save(out, quality=86); print(out, len(R))
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('cosa'); ap.add_argument('n'); ap.add_argument('file', nargs='?'); ap.add_argument('--invio'); ap.add_argument('--crf', type=int, default=17); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('cosa'); ap.add_argument('n'); ap.add_argument('file', nargs='?'); ap.add_argument('--invio'); ap.add_argument('--crf', type=int, default=21); a = ap.parse_args()
     if a.cosa == 'scena': scena(int(a.n), a.invio, a.crf)
     elif a.cosa == 'prova': prova(int(a.n), a.file)
     else: from episodio import episodio; episodio(a.n)

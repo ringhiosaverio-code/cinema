@@ -42,7 +42,8 @@ class Scene:
         if stage is not None and not stage.made: stage.build(); stage.made = True
         s.num = num; s.t = 0.; s.roles = {}; s.lines = []; s.shots = []; s.cues = []; s.props = []; s.stage = stage; s.floor = getattr(stage, 'floor', None); s.side = 1; s.cover_ = None; s.last = None; s.marks = {}; s.fx = []; s.music = []; s.beds = []; s.wind = (0, 0, 0); s.gust = .25; s.twos = True; s.fades = None
     def role(s, name, *a, **k): return Role(s, name, *a, **k)
-    def wait(s, d): s.t += d; return s
+    ritmo = 1. # how much of every pause survives in the cutting room
+    def wait(s, d): s.t += d * (s.ritmo if d > .5 else 1); return s
     def mark(s, n): s.marks[n] = s.t; return s.t
     def fade(s, a, b, dur=1., t=None, col=(0, 0, 0)): t = s.t if t is None else t; s.fades = (s.fades or []) + [(t, a, col), (t + dur, b, col)]; return s
     def sfx(s, name, gain=1., t=None, dt=0., **k): s.cues.append(dict(t=(s.t if t is None else t) + dt, name=name, gain=gain, **k)); return s

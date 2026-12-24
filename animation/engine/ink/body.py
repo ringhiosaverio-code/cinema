@@ -70,8 +70,13 @@ DRV = _drive(); D1 = np.array([I[DRV[b][0]] for b in range(NB)]); FACEB = [b for
 ANCH = dict(hips='root', low='spine04', mid='spine03', chest='spine02', neck='neck01', head='head', clavL='clavicle.L', armL='upperarm01.L', foreL='lowerarm01.L', handL='wrist.L', clavR='clavicle.R', armR='upperarm01.R', foreR='lowerarm01.R', handR='wrist.R', legL='upperleg01.L', shinL='lowerleg01.L', footL='foot.L', toeL='toe1-1.L', legR='upperleg01.R', shinR='lowerleg01.R', footR='foot.R', toeR='toe1-1.R')
 def fr(a, b): a = a / np.linalg.norm(a); b = b - a * (a @ b); b = b / np.linalg.norm(b); return np.stack([a, b, np.cross(a, b)], 1)
 
+def relief(V, k, sex):
+    """what the chisel does: every muscle stands out from its neighbours and the limb keeps its size"""
+    q = quads('body'); vi = np.unique(q); mp = np.full(len(V), -1); mp[vi] = np.arange(len(vi)); T = tris(mp[q]); X = V[vi]; r = np.ones(NB); r[[b for b in range(NB) if DRV[b][0].startswith(('head', 'neck', 'hand', 'foot', 'toe'))]] = 0
+    if sex < .5: r[[BN[n] for n in BN if n.startswith('breast')]] = -3
+    w = np.clip((r[D['wi'][vi]] * D['ww'][vi]).sum(1), 0, 1); w = laplace(w[:, None], T, 6, .5)[:, 0]; N = np.asarray(normals(f4(X), i4(T)), float); d = ((X - laplace(X, T, 26, .5)) * N).sum(1); d = np.clip(d - laplace(d[:, None], T, 90, .5)[:, 0], -.0075, .0095); V = V.copy(); V[vi] = X + N * (k * d * w)[:, None]; return V
 class Body:
-    def __init__(s, sex=1., age=.5, muscle=.5, weight=.5, height=.5, ideal=.5, race=(0, 0, 1), cup=.5, morphs=None, head=1., hands=1., scale=1., neck=1., legs=1., shoulders=0.):
+    def __init__(s, sex=1., age=.5, muscle=.5, weight=.5, height=.5, ideal=.5, race=(0, 0, 1), cup=.5, morphs=None, head=1., hands=1., scale=1., neck=1., legs=1., shoulders=0., sculpt=0.):
         V = D['V'].astype(float) + morph({**macro(sex, age, muscle, weight, height, ideal, race, cup), **(morphs or {})}); wi, ww = D['wi'], D['ww']; HB = np.zeros(NB); HB[[b for b in range(NB) if DRV[b][0] == 'head']] = 1; HB[BN['neck03']] = .55; HB[BN['neck02']] = .2
         def region(names, k, about):
             r = np.zeros(NB); r[names] = 1; w = (r[wi] * ww).sum(1)[:, None]; return w * (k - 1) * (V - about)
@@ -84,6 +89,7 @@ class Body:
             for S, g in (('L', 1), ('R', -1)): r = np.zeros(NB); r[[b for b in range(NB) if DRV[b][0] in ('arm' + S, 'fore' + S, 'hand' + S)]] = 1; r[BN['shoulder01.' + S]] = .9; r[BN['clavicle.' + S]] = .4; V = V + (r[wi] * ww).sum(1)[:, None] * np.array([g * shoulders, 0, 0])
         if legs != 1:
             hy = joints(V)[D['head'][BN['upperleg01.L']], 1]; w = np.clip((hy + .02 - V[:, 1]) / .12, 0, 1); V[:, 1] = np.where(V[:, 1] < hy, hy + (V[:, 1] - hy) * legs, V[:, 1])
+        if sculpt: V = relief(V, sculpt, sex)
         V *= scale; bv = np.unique(quads('body')); V[:, 1] -= V[bv, 1].min(); V[:, 2] -= joints(V)[D['head'][BN['root']], 2]; s.V = V; s.J = joints(V); s.h = s.J[D['head']]; s.t = s.J[D['tail']]; s.height = V[bv, 1].max(); s._align()
     def _align(s):
         h = s.h; g = lambda n: h[BN[n]]; A = {j: ID for j in J}

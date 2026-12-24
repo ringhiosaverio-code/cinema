@@ -16,6 +16,7 @@ def mf(t):
     for n, k in zip(w[::2], map(float, w[1::2])):
         for s in (('l-' + n, 'r-' + n) if any(q.split('/')[-1].startswith('l-' + n) for q in MN) else (n,)): f = [q for q in MN if q.split('/')[-1] in ((s,) if any(z.split('/')[-1] == s for z in MN) else (s + ('-incr' if k > 0 else '-decr'),))]; assert f, n; r.update({q: abs(k) for q in f})
     return r
+from . import volti as _v; _v.load(mf); _v.BUILD.update({k_: (b_[0], mf(b_[1])) for k_, b_ in _v.BUILD.items()}); from . import actor as _act; _act.DEFM.update(mf('eyebrows-trans-backward .28 eye-scale .18 cheek-inner .22 chin-triangle -.25'))
 IVORY, IVORY2 = '#ece6d8', '#c9c3bd'
 @role
 def doom(v=''):
@@ -98,7 +99,7 @@ def sack(a, up=False, oid=26):
 @role
 def zemo(v=''):
     a = Actor('zemo', dict(sex=1, age=.69, muscle=.55, weight=.46, height=.54, ideal=.7, head=.95, morphs=mf('head-rectangular .4 chin-prominent .2 nose-hump .5 nose-scale-depth .3 nose-point-width -.3 cheek-volume -.5 cheek-bones .4 mouth-scale-vert -.3 forehead-scale-vert .4')), skin='#d8ab8c', eyes='#6b6f5a', hair='#3d3130', browc='#2c2120', brow=1., lines=dict(naso=.55, bag=.45, fore=.35, hollow=.65, crow=.35, frown=.3), blush=.18, lidw=.9,
-              browp=[(10, 45.6), (15, 48.4), (22, 51), (30, 52.8), (38, 51), (45, 47), (50.5, 42.6)], hairdo=S.several(S.short(S.back(.30, .05), L=.052, n=300, w=.0074, height=.008, cling=1.2, hi='#8b8486'), fullbeard(.010, 200, .0024, mask=np.where((MAP[:, 2] > 70) & (np.abs(MAP[:, 0]) < 13), np.minimum(np.minimum(-45 - MAP[:, 1], 11 - np.abs(MAP[:, 0])), MAP[:, 1] + 74), -9), moust=True, dark=.75)))
+              browp=[(10, 45.6), (15, 48.4), (22, 51), (30, 52.8), (38, 51), (45, 47), (50.5, 42.6)], stubble=.35, hairdo=S.short(S.part_at(24, .25, .45), L=.044, n=300, w=.0072, height=.008, cling=1.3, hi='#8b8486'))
     pl = cloth('#5a3350', '#35203a', fold=.8); vio = cloth('#7a4a68', '#4a2b45', fold=.5); g = GOLD(); dk = LEATHER('#2c2226')
     pants(a, cloth('#3a2f38', fold=.8), .30, 1.7, .010, .007)
     if v == 'scalzo': top(a, cloth('#d8cfc2', '#9b8f92', fold=1.), -.05, 1.9, .014, .010, vee=(.70, .045)); return a
@@ -137,7 +138,7 @@ def emerald(v=''):
 @role
 def reed(v=''):
     hw = '#d9d6d2'; a = Actor('reed', dict(sex=1, age=.64, muscle=.55, weight=.36, height=.56, ideal=.7, head=.95, legs=1.02, morphs=mf('head-rectangular .4 head-oval .2 chin-height .3 nose-scale-vert .3 nose-hump .3 nose-scale-horiz -.2 cheek-volume -.45 forehead-scale-vert .35')), skin='#dcb091', eyes='#6c5a44', hair='#4b382c', brow=.95, lines=dict(naso=.45, bag=.4, fore=.45, hollow=.4, crow=.35), blush=.15,
-              hairdo=S.several(S.short(S.part_at(26, .3, .45), L=.046, n=260, w=.0076, height=.012, mask=np.where((np.abs(MAP[:, 0]) > 54) & (MAP[:, 1] < 78) & (MAP[:, 2] > -45), -9, HAIRM)), lambda a: S.locks(a, S.back(.1, .02), 130, .036, .0066, height=.008, cling=1., mask=np.where((np.abs(MAP[:, 0]) > 50) & (MAP[:, 1] < 84) & (MAP[:, 2] > -52), HAIRM, -9), col=hw, hi='#ffffff', seed=3)))
+              hairdo=S.several(S.short(S.part_at(26, .3, .45), L=.046, n=260, w=.0076, height=.012, mask=np.where((np.abs(MAP[:, 0]) > 54) & (MAP[:, 1] < 78) & (MAP[:, 2] > -45), -9, HAIRM)), lambda a: S.locks(a, S.back(.1, .02), 130, .036, .0066, height=.008, cling=1., mask=np.where((np.abs(MAP[:, 0]) > 50) & (MAP[:, 1] < 84) & (MAP[:, 2] > -52), HAIRM, -9), col=hw, hi='#ffffff', seed=3), lambda a: S.beard(L=.0060, n=300, w=.0019, mask=np.full(len(MAP), -9.))(a)), stubble=.42)
     p = cloth('#aeb4bd', '#737a8c', fold=.8); p0 = cloth('#aeb4bd', '#737a8c', fold=0); n = cloth('#27324e', '#151b33', fold=0, rim=.9); sil = FE('#c3c8cf')
     top(a, p, .0, 1.92, .012, .007); collar(a, cloth('#27324e', '#151b33'), .050, .02, 10, 0, off=.010, flare=.004, stand=True, v=1.02); buttons(a, 0, .34, .92, 8, sil, .006, .016); belt(a, .27, LEATHER('#2b2c3a'), .017, .005, .016, oid=9, buckle=(.018, .019, sil)); limb(a, cloth('#27324e', '#151b33'), 1.82, .034, .014, .005, oid=22)
     a.sheets = [skirt(a, p0, None, v=.24, L=.98, nv=60, flare=1.55, off=.013, oid=10, pleats=9, depth=.018), cape(a, n, cloth('#4a5570', fold=0), L=1.36, flare=1.35, spread=138 if v != 'storto' else 142, depth=.020, thick=.022, fat=1.2, over=True)]; boots(a, LEATHER('#22232e'), 1.5, .010, '#14141b')
@@ -163,9 +164,11 @@ def ben(v=''):
 @role
 def johnny(v=''):
     """the boy: seen for a few seconds, bare arms, freezing"""
-    a = Actor('johnny', dict(sex=1, age=.475, muscle=.72, weight=.40, height=.56, ideal=1., head=.96, morphs=mf('head-oval .3 chin-prominent .3 chin-cleft .5 nose-point-up .2 cheek-bones .3')), skin='#e3b08c', eyes='#4f8fc8', hair='#c99a52', browc='#6e4e26', brow=1.15, blush=.4 if v != 'fuoco' else 0, hairdo=S.short(S.back(1.1, .15), L=.046, n=260, w=.0072, height=.020, jitter=.4, hi='#ffe2a0') if v != 'fuoco' else None, scalp=v != 'fuoco')
+    a = Actor('johnny', dict(sex=1, age=.475, muscle=.72, weight=.40, height=.56, ideal=1., head=.96, morphs=mf('head-oval .3 chin-prominent .3 chin-cleft .5 nose-point-up .2 cheek-bones .3')), skin='#e3b08c', eyes='#4f8fc8', hair='#c99a52', browc='#6e4e26', brow=1.15, blush=.4 if v != 'fuoco' else 0, hairdo=S.short(S.part_at(-14, .9, .5), L=.066, n=230, w=.0088, height=.026, jitter=.45, curl=.008, freq=1.3, wander=.25, hi='#ffe2a0') if v not in ('fuoco', 'blu') else None, scalp=v not in ('fuoco', 'blu'))
     if v == 'fuoco': return flameon(a)
-    m = cloth('#4a5f86', '#2b3658', fold=.7); top(a, m, -.05, .42, .007, .004, neck=(1.03, .08)); pants(a, m, .3, 2.02, .008, .005); shoes(a, LEATHER('#2a2f42'), .006); belt(a, .27, LEATHER('#2a2f42'), .014, .004, .010, oid=9); anatomy(a, .7, front=False, back=False); return a
+    if v == 'blu': flameon(a); a.skin = mat('fire', '#eaf6ff', '#7fc4ff', '#2f6fd8', '#142a6a', p=(1., .35, .5, .5), line=0, glow=.35); return a
+    m = cloth('#4a5f86', '#2b3658', fold=.7); top(a, m, -.05, .42, .007, .004, neck=(1.03, .08)); pants(a, m, .3, 2.02, .008, .005); shoes(a, LEATHER('#2a2f42'), .006); belt(a, .27, LEATHER('#2a2f42'), .014, .004, .010, oid=9); anatomy(a, .7, front=False, back=False); giubba(a) if v == 'giacca' else None; return a
+def giubba(a): j = top(a, cloth('#8f4030', '#5a2320', fold=1.), .06, 1.86, .034, .012, oid=3, open=(.085, .070, .058), soft=9, cover=False, band=cloth('#6d2f26')); collar(a, cloth('#6d2f26'), .034, .052, 24, .030, off=.034, oid=20)
 def flameon(a):
     a.skin = mat('fire', '#fff2c4', '#ffc23a', '#f0701a', '#8a1c0c', p=(1., .35, .5, .8), line=0, glow=.4); a.fire = True; a.eyec = hexc('#fffbe8'); a.browc = hexc('#7a1c0c'); a.lines = dict(crease=.8, wing=.8, nostril=.8, under=.6); return a
 

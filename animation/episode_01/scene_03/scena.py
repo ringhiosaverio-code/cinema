@@ -4,7 +4,7 @@ from ink.film import *; from ink.helios import *; from ink.props import *; from 
 PALE = '#ffe6b4'; AX, SUN = np.array([-.61, .79]), np.array([.79, .61]); BOX = dict(shade=(.86, .66, .76), tb=-.42, cast=.10)
 def rot(v, a): a = np.radians(a); return np.array([v[0] * np.cos(a) + v[1] * np.sin(a), -v[0] * np.sin(a) + v[1] * np.cos(a)])
 def scene():
-    st = Arena(); st.gente = True; sc = Scene('03', st); e = lambda t, a, d: float(st_((t - a) / d)); F0 = np.array([0., 14.])
+    st = Arena(); st.gente = True; sc = Scene('03', st); sc.ritmo = .88; e = lambda t, a, d: float(st_((t - a) / d)); F0 = np.array([0., 14.])
     s = sc.role('steve', at=(-3.5, 15), yaw=52, do='affanno', gait='svelto', talk=(('parla3', 'parla2'), .22)); m = sc.role('mbaku', at=(-19.6, -36.6), yaw=17, gait='fiero', talk=(('parla4', 'parla1', 'parla5'), .5)); m.leave(-1); s.mood('dubbio', t=-1); m.mood('mezzo', t=-1); m.hands(None, 'presa', t=-1); cl = club()
     st.folkdish(sc, -1, [('vera', 'vera', 70, 'giunte'), ('helios-21m', 'a1', 106, 'spavento'), ('helios-22f', 'a2', 34, 'freddo'), ('helios-23m', 'a3', 142, 'attesa'), ('helios-24f', 'a4', 178, 'giunte'), ('helios-25m', 'a5', 214, 'spavento'), ('helios-26f', 'a6', 250, 'freddo'), ('helios-27m', 'a7', 286, 'attesa'), ('helios-28f', 'a8', 322, 'giunte'), ('helios-29m', 'a9', 358, 'spavento')])
     st.folkdish(sc, 1, [('nandi', 'nandi', 110, 'attesa'), ('jabari-3m', 'banele', 146, 'fermo'), ('jabari-6m', 'sipho', 74, 'forte'), ('jabari-12m', 'themba', 182, 'curvo'), ('jabari-4f', 'b4', 38, 'dama'), ('jabari-5f', 'b5', 2, 'attesa'), ('jabari-8m', 'b6', 218, 'forte'), ('jabari-9f', 'b7', 254, 'giunte'), ('jabari-10m', 'b8', 290, 'fermo'), ('jabari-11f', 'b9', 326, 'attesa')]); N = sc.roles['nandi']; V = sc.roles['vera']

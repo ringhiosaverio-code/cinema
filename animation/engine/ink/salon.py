@@ -1,4 +1,5 @@
 """Hairdressing: every head of the series is styled here."""
+from scipy.spatial import cKDTree
 import numpy as np
 from .core import *; from .body import BN, NB; from .rig import *; from .hair import *; from .face import MAP, FT_, ISHEAD, HAIRM, BEARD, hairline, ss
 from .hair import nz
@@ -35,11 +36,14 @@ def toward(q, k=1.):
 
 def locks(a, comb, n=260, L=.05, w=.0075, th=.42, mask=None, lift=.45, height=.012, grav=.05, curl=0., freq=2, seg=7, sides=6, col=None, hi=None, cling=.6, tip=1.6, gap=.75, jitter=.25, seed=0, wander=.12, bone='head', oid=1, soft=.55, m=None, back_bone=None, wfun=None, hfun=None, reach=None, **mk):
     """cover part of the head. L, w, height may be functions of the map position"""
-    rng = np.random.default_rng(a.seed * 100 + seed); W = HAIRM if mask is None else mask; P_, N, t, B = seeds(a.X, a.hatN, FT_, W, n, rng, gap); mp = (MAP[t] * B[:, :, None]).sum(1); g = lambda v: np.array([v(q) for q in mp]) if callable(v) else np.full(len(P_), float(v)); r = 1 + rng.uniform(-jitter, jitter, len(P_)); LL = g(L) * r; hh = g(height) * (1 + rng.uniform(-.35, .35, len(P_)))
-    reach = (.118 * a.b.height / 1.75 if back_bone == 'spine01' and grav > .5 else None) if reach is None else reach; C, O = grow(P_, N, field_of(a, comb), LL, a.surf, seg, lift, cling, hh, grav, curl, freq, rng, wander, reach=reach); ms = tubes(C, O, g(w) * (1 + rng.uniform(-.25, .3, len(P_))), th, sides, tip, rid=rng.random(len(P_)), soft=soft); mt = m if m is not None else hairmat(col or a.hairc, hi, **mk); bi = np.full((len(ms.P), 2), BN[bone], 'i4'); bw = np.zeros((len(ms.P), 2), 'f4'); bw[:, 0] = 1
+    rng = np.random.default_rng(a.seed * 100 + seed); W = np.where((np.hypot(MAP[:, 0], MAP[:, 2] - 5) < 38) & (MAP[:, 1] < 25) & (MAP[:, 1] > -72) & (ISHEAD > .1), -9, HAIRM if mask is None else mask); P_, N, t, B = seeds(a.X, a.hatN, FT_, W, n, rng, gap); mp = (MAP[t] * B[:, :, None]).sum(1); g = lambda v: np.array([v(q) for q in mp]) if callable(v) else np.full(len(P_), float(v)); r = 1 + rng.uniform(-jitter, jitter, len(P_)); LL = g(L) * r; hh = g(height) * (1 + rng.uniform(-.35, .35, len(P_)))
+    reach = (.118 * a.b.height / 1.75 if back_bone == 'spine01' and grav > .5 else None) if reach is None else reach; C, O = grow(P_, N, field_of(a, comb), LL, a.surf, seg, lift, cling, hh, grav, curl, freq, rng, wander, reach=reach); C = surfaced(a, C) if back_bone else C; ms = tubes(C, O, g(w) * (1 + rng.uniform(-.25, .3, len(P_))), th, sides, tip, rid=rng.random(len(P_)), soft=soft); mt = m if m is not None else hairmat(col or a.hairc, hi, **mk); bi = np.full((len(ms.P), 2), BN[bone], 'i4'); bw = np.zeros((len(ms.P), 2), 'f4'); bw[:, 0] = 1
     if back_bone: # long hair leans on the neck and shoulders
         y = ms.P[:, 1] - a.b.h[BN['head'], 1]; k = ss(-.02, -.20, y) * .85; bi[:, 1] = BN[back_bone]; bw[:, 0] = 1 - k; bw[:, 1] = k
     a.parts.append((Part_(ms, bi, bw), mt, oid, {})); return ms
+def surfaced(a, C):
+    """a lock that would sink into the shoulder ends there, and does not come out again at the throat"""
+    d, i = cKDTree(a.X).query(C); bad = (((C - a.X[i]) * a.N[i]).sum(2) < -.0035) & (d < .06); bad[:, :3] = False; n, k = bad.shape; hit = bad.any(1); last = np.where(hit, np.argmax(bad, 1) - .4, k - 1); x = np.linspace(0, 1, k)[None] * last[:, None]; i0 = np.minimum(x.astype(int), k - 2); f = (x - i0)[..., None]; r = np.arange(n)[:, None]; return C[r, i0] * (1 - f) + C[r, i0 + 1] * f
 def Part_(m, bi, bw): from .body import Part; return Part(m, bi, bw)
 
 # ---- the cuts

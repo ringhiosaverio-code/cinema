@@ -100,7 +100,26 @@ GOLD = lambda **k: mat('flat', '#cf9f45', '#8a5f2a', **_kw(dict(gloss=.5, gpow=4
 IRON = lambda c='#59606b', **k: mat('metal', c, '#c9d0d6', '#8a929c', '#23262f', **_kw(dict(p=(.5, .8, .5, 0, 0), rim=.9), k))
 BRONZE = lambda **k: mat('metal', '#6e4a24', '#f0c98a', '#b98445', '#2e1c10', **_kw(dict(p=(.4, .85, .2, 0, 0), rim=.9), k))
 LEATHER = lambda c='#5a3d2b', c1=None, **k: mat('flat', c, c1, **_kw(dict(gloss=.22, gpow=26, fold=.8, foldf=10), k))
-def anatomy(a, k=1., back=True, abs_=1., front=True, skip=None, off=.001):
+_AXA = (('upperarm01', 'lowerarm01'), ('lowerarm01', 'wrist')); _AXL = (('upperleg01', 'lowerleg01'), ('lowerleg01', 'foot'))
+def limbseam(a, pts, w, off, leg=False, col=None):
+    """an ink line on both arms or both legs: points (how far down, angle: 0 front, 90 outside, 180 back, -90 inside)"""
+    from .wear import TARMF, TLEGF, ARMF, LEGF
+    b = a.b; t_, m_ = (TLEGF, LEGF) if leg else (TARMF, ARMF); p = catmull(np.array(pts, float), 6)
+    for g, S in ((1, '.L'), (-1, '.R')):
+        ok = np.nonzero((m_ > .6) & (a.X[:, 0] * g > 0))[0]; P_ = a.X[ok] * [g, 1, 1]; t = t_[ok]; ph = np.zeros(len(ok)); rad = np.zeros(len(ok))
+        for j, (p0, p1) in enumerate(_AXL if leg else _AXA):
+            A, B = b.h[BN[p0 + S]] * [g, 1, 1], b.h[BN[p1 + S]] * [g, 1, 1]; u = nz(B - A); fz = nz(np.array([0, 0, 1.]) - u * u[2]); o = np.cross(fz, u); s_ = (t < 1) if j == 0 else (t >= 1); d = P_[s_] - A; ph[s_] = np.arctan2(d @ o, d @ fz); rad[s_] = np.hypot(d @ o, d @ fz)
+        L = .42 if leg else .26; q = np.radians(p[:, 1]); D_ = np.hypot((p[:, None, 0] - t[None]) * L, rad[None] * np.abs(np.angle(np.exp(1j * (q[:, None] - ph[None]))))); i = np.argsort(D_, 1)[:, :7]; ww = 1 / (np.take_along_axis(D_, i, 1) + 3e-3) ** 2; ww /= ww.sum(1, keepdims=True); Pt = (a.X[ok][i] * ww[..., None]).sum(1); Nn = nz((a.N[ok][i] * ww[..., None]).sum(1))
+        for _ in range(3): Pt[1:-1] = Pt[1:-1] * .5 + (Pt[2:] + Pt[:-2]) * .25
+        Pt = Pt + Nn * off; bi, bw = near(a, Pt); k = np.sin(np.linspace(.2, 2.95, len(Pt))) * w
+        def f(s, pg, M, oid, flags, P1=f4(Pt), N1=f4(Nn), bi=bi, bw=bw, k=k): X, n_ = skin(P1, N1, bi, bw, M); vis = ((pg.eye - X) * n_).sum(1) > -.05; pg.stroke(X + n_ * .0015, k * vis, col=col)
+        a.extra.append(f)
+def limbs(a, k=1., off=.001):
+    """shoulder cap, the two heads of the arm, forearm cords; thigh, the drop above the knee, calf"""
+    w = .0013 * k
+    for pts, m in (([(.06, 5), (.24, 38), (.40, 72), (.45, 92)], 1.5), ([(.45, 92), (.32, 128), (.12, 160)], 1.4), ([(.50, 84), (.72, 82), (.95, 66)], 1.2), ([(.70, -22), (.86, -2), (.95, 22)], 1.), ([(.48, 178), (.70, 162), (.80, 132)], 1.), ([(.98, 72), (1.22, 52), (1.62, 26)], 1.2), ([(1.06, 118), (1.34, 104), (1.66, 98)], .9)): limbseam(a, pts, w * m, off)
+    for pts, m in (([(.12, 52), (.42, 58), (.78, 44)], 1.2), ([(.56, -8), (.76, -34), (.92, -44), (.965, -20)], 1.4), ([(.66, 18), (.84, 34), (.94, 26)], 1.1), ([(.10, 22), (.34, -20), (.62, -66)], 1.1), ([(1.03, 26), (1.08, 0), (1.03, -26)], .9), ([(1.10, 62), (1.34, 58), (1.62, 40)], 1.1), ([(1.12, -58), (1.34, -72), (1.56, -58)], 1.1), ([(1.14, 180), (1.32, 180), (1.46, 178)], 1.1), ([(1.36, 118), (1.50, 146), (1.44, 176)], 1.2), ([(1.40, -118), (1.55, -148), (1.46, -178)], 1.2), ([(.40, 150), (.70, 160), (.95, 140)], 1.)): limbseam(a, pts, w * m, off, True)
+def anatomy(a, k=1., back=True, abs_=1., front=True, skip=None, off=.001, limb=None):
     """the muscles of a bare torso, inked: collarbones, chest, ribs, belly, shoulder blades, spine"""
     s = a.b.height / 1.75; f = max(.6, abs(a.b.h[BN['upperarm01.L'], 0]) / .188 / s); _s = globals()['seam']; ok = lambda pts: skip is None or not any(skip[0] < v < skip[1] for _, v in pts); seam = lambda a_, pts, *r: _s(a_, pts, *r) if ok(pts) else None; q = lambda pts, w, side=1: [seam(a, [(g * x * s * f, v) for x, v in pts], w / 1000 * k, off, None, side) for g in (1, -1)]
     if front:
@@ -109,4 +128,5 @@ def anatomy(a, k=1., back=True, abs_=1., front=True, skip=None, off=.001):
         for v, w in ((.462, 1.2), (.392, 1.3), (.322, 1.2)): q([(.007, v), (.032, v - .008), (.052, v + .006)], w * abs_)
         q([(.060, .455), (.066, .36), (.062, .26), (.050, .13)], 1.2 * abs_)
         for i in range(3): q([(.112 + .006 * i, .535 - .045 * i), (.098 + .004 * i, .515 - .045 * i), (.104 + .004 * i, .492 - .045 * i)], 1.2)
+    if getattr(a, 'sculpt', 0) if limb is None else limb: limbs(a, k * min(1.2, .55 + .45 * a.sculpt), off)
     if back: seam(a, [(0, .93), (.001, .6), (0, .3), (0, .10)], .0020 * k, off, None, -1); q([(.045, .85), (.062, .74), (.085, .645), (.115, .625)], 1.8, -1); q([(.030, .62), (.055, .48), (.085, .36)], 1.3, -1); q([(.03, .30), (.036, .2), (.028, .08)], 1.2, -1)

@@ -1,7 +1,7 @@
 """Scena 1 — Doomstadt, città bassa, alba. Nessuna cenere nel forno: è il primo mattino del mondo, e non lo sa nessuno."""
 from ink.film import *; from ink import sets as S; from ink.props import *
 def scene():
-    st = S.LowerTown(); sc = Scene('01', st); hearth = 1.022
+    st = S.LowerTown(); sc = Scene('01', st); sc.ritmo = .80; hearth = 1.022
     z = sc.role('zora', at=(.10, -5.18), yaw=180, gait='signora', talk=(('parla2', 'parla4'), .35)); d = sc.role('danil', at=(1.45, -1.2), yaw=0, gait='cammina', talk=(('parla3',), .25)); d.leave(-1)
     z.lean(x=14, t=-1); z.look((.02, 1.03, -7.0), t=-1); z.mood('calmo', t=-1); z.hands('presa', 'presa', t=-1); sc.fade(0, 0, 1.5, t=0); sc.fade(0, 1, .5, t=1.55)
     # the iron shovel: two strokes, then it stops

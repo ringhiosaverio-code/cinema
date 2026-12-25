@@ -21,6 +21,15 @@ def scrive(d=1.2, seed=0):
 def gessetto(d=.45, seed=0): return scrive(d or .45, seed=seed + 3) # a short line of chalk
 @sound(-20)
 def corpo(d=0, seed=0): return G['colpo_corpo'][0](seed=seed)
+@sound(-20)
+def vagito(d=2.4, seed=0):
+    """the first cry: short, high, rough, and a breath, and again"""
+    d = d or 2.4; out = np.zeros(n(d)); g = rng(seed + 11); t = .05; k = 0
+    while t < d - .45:
+        L = min(d - t - .05, g.uniform(.35, .6)); u = np.arange(n(L)) / SR; f = 470 * (1 + .13 * np.sin(np.pi * np.clip(u / L, 0, 1)) - .10 * np.clip(u / L - .7, 0, 1)) * (1 + .02 * np.sin(2 * np.pi * 7 * u + k)); ph = 2 * np.pi * np.cumsum(f) / SR
+        x = sum(np.sin(h * ph) * a for h, a in ((1, .5), (2, .8), (3, 1.), (4, .55), (5, .3), (6, .18))) * (.75 + .25 * np.sin(2 * np.pi * 34 * u)) * np.clip(u / .04, 0, 1) * np.clip((L - u) / .12, 0, 1)
+        _put(out, x, t, 1. if k % 2 == 0 else .7); t += L + g.uniform(.14, .26); k += 1
+    return bp(out, 350, 4200)
 @sound(-22)
 def metallo_vibra(d=1.6, seed=0): t = tt(d); e = np.clip(t / .15, 0, 1) * np.clip((d - t) / .5, 0, 1); x = noise(d, seed) * e * (.55 + .45 * np.sin(2 * np.pi * 31 * t)); return modes(x * .02, [(212, .3, 1), (431, .4, .8), (977, .5, .5), (1716, .4, .25)])
 @sound(-17)

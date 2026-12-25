@@ -17,6 +17,10 @@ def scrive(d=1.2, seed=0):
     g = rng(seed + 5); y = np.zeros(n(d)); t = .02
     while t < d - .06: L = min(d - t - .02, g.uniform(.05, .20)); q = bp(noise(L, int(g.integers(1e6))), 3200, 9000) * np.sin(np.pi * np.linspace(0, 1, n(L))) ** .7; _put(y, q, t, g.uniform(.4, 1)); t += L + g.uniform(.01, .07)
     return y
+@sound(-31)
+def gessetto(d=.45, seed=0): return scrive(d or .45, seed=seed + 3) # a short line of chalk
+@sound(-20)
+def corpo(d=0, seed=0): return G['colpo_corpo'][0](seed=seed)
 @sound(-22)
 def metallo_vibra(d=1.6, seed=0): t = tt(d); e = np.clip(t / .15, 0, 1) * np.clip((d - t) / .5, 0, 1); x = noise(d, seed) * e * (.55 + .45 * np.sin(2 * np.pi * 31 * t)); return modes(x * .02, [(212, .3, 1), (431, .4, .8), (977, .5, .5), (1716, .4, .25)])
 @sound(-17)

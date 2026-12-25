@@ -64,5 +64,47 @@
 "titolo": "Nove nomi",
 "luogo": "LA VOLTA — SENZA ORA",
 "file": "S01.txt"
+},
+{
+"n": 201,
+"titolo": "Fuori orario",
+"luogo": "LA VOLTA — SENZA ORA",
+"file": "S02.txt"
+},
+{
+"n": 202,
+"titolo": "Li ho già letti",
+"luogo": "DOOMSTADT, IL ROGO DEI LIBRI — NOTTE",
+"file": "S02.txt"
+},
+{
+"n": 203,
+"titolo": "Fattura anticipata",
+"luogo": "LE SUTURE, IL MONASTERO — SERA",
+"file": "S02.txt"
+},
+{
+"n": 204,
+"titolo": "Il miele",
+"luogo": "UNA VALLE TRA DUE SUTURE — MATTINA",
+"file": "S02.txt"
+},
+{
+"n": 205,
+"titolo": "Uno alla volta",
+"luogo": "LE CINQUE STRADE, L'UFFICIO DEL SINDACO — SERA",
+"file": "S02.txt"
+},
+{
+"n": 206,
+"titolo": "Un secondo",
+"luogo": "LE CINQUE STRADE, I TETTI — SERA",
+"file": "S02.txt"
+},
+{
+"n": 207,
+"titolo": "Quattro sedie",
+"luogo": "LE CINQUE STRADE, UNA CUCINA — SERA",
+"file": "S02.txt"
 }
 ]

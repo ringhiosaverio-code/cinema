@@ -102,7 +102,7 @@ class Cresta(Luogo):
         v = s.velo(t) if s.velo is not None else 0.
         if v > .01: # the Veil, seen from the desert: late, in jerks, paler than yesterday
             n = 90; u = np.linspace(-1, 1, n)
-            for j, (z0, y0, h, a, sd) in enumerate(((640, 150, 330, .50, 0.), (780, 230, 420, .38, 40.), (520, 96, 230, .30, 90.))): x = u * 900 * (1 - .10 * j); FX.curtain(C, np.stack([x, y0 + 46 * np.sin(x * .0045 + sd + t * .10) - .05 * np.abs(x), z0 + 60 * np.sin(x * .009 + sd + t * .16) + 26 * np.sin(x * .023 - t * .24 + sd)], 1), h * min(1, v * 1.35) * (1 - .55 * np.abs(u) ** 3), FX.CURTAIN(t + sd, '#1c7a4c', '#6fe6a0', '#f2fff6', a * min(1, v * 1.2), .35), sd)
+            for j, (z0, y0, h, a, sd) in enumerate(((640, 150, 330, .50, 0.), (780, 230, 420, .38, 40.), (520, 96, 230, .30, 90.))): x = u * 900 * (1 - .10 * j); FX.curtain(C, np.stack([x, y0 + 46 * np.sin(x * .0045 + sd + t * .10) - .05 * np.abs(x), z0 + 60 * np.sin(x * .009 + sd + t * .16) + 26 * np.sin(x * .023 - t * .24 + sd)], 1), h * min(1, v * 1.35) * np.clip(1 - np.abs(u) ** 2.4, 0, 1) ** .8, FX.CURTAIN(t + sd, '#1c7a4c', '#6fe6a0', '#f2fff6', a * min(1, v * 1.2), .35), sd)
         for f in s.lumi: f(C)
     def passo(s, T):
         """the row on the move at the moment T: where each one is, and who has already set off"""

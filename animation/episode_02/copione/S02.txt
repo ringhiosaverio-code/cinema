@@ -1,0 +1,324 @@
+@ Segmento 2 · Quattro sedie · quinto e sesto giorno
+# 201 | Fuori orario | LA VOLTA — SENZA ORA
+~ Un palmo di vetro. Di qua BEN GRIMM, pietra nera. Di là due occhi aperti: LOGAN.
+ben>logan:c Nove. Hai detto nove nomi.
+logan>ben:s Gente che non ho riportato a casa.
+ben>logan:t Io ne ho uno solo. Franklin. [.6] E non so chi è.
+logan>ben:k Allora va' a cercarlo.
+ben>logan:c Non posso. Sorveglio la porta.
+logan>ben:k Spostati.
+~ Tre punte fanno il giro del vetro, senza fretta. Il tondo cade dritto e resta in piedi, a dondolare. Logan esce, e le gambe non lo tengono: loro hanno dormito davvero.
+wade>logan:j Finalmente! Cinque giorni che ti guardo fingere di dormire. Reciti malissimo!
+~ Due vetri più in là: una maschera rossa schiacciata contro la lastra. WADE WILSON.
+logan:k No.
+wade>logan:w Ciao anche a te, raggio di sole.
+~ Logan si rialza, passa oltre. Wade bussa sul vetro con un dito solo, come un cameriere educato. Logan si ferma. Torna indietro. Taglia.
+wade>logan:w Lo vedi? Sotto sotto mi vuoi bene.
+logan>wade:k Sotto. Molto.
+~ Wade si fruga addosso. Tira fuori una fotografia piegata in quattro: nove persone e una torta. Le conta col dito.
+wade:s/piano …sette, otto, nove. Ci siamo tutti.
+ben>wade:t Nove. Anche tu.
+wade>ben:w I miei respirano, sasso. È per questo che ho fretta.
+~ Una mano di pietra, larga come una porta, sbarra la corsia.
+ben>wade:c Voi dovete dormire.
+logan>ben:k Chi l'ha detto?
+ben>logan:c A me hanno detto: sorveglia la porta.
+wade>ben:y E noi siamo una porta?
+~ Ben li guarda. Prima uno, poi l'altro. Ci mette tutto il tempo che serve.
+ben>wade:t …No.
+~ La mano si abbassa.
+wade>logan:j Adoro gli ordini scritti male!
+ben>wade:t Tu parli molto. Sai chi è Franklin?
+~ Wade apre la bocca. La richiude. Guarda un punto sopra la spalla di Ben, dove non c'è nessuno. Ci siamo noi.
+wade>ben:s Sì. [.6] Ma se te lo dico io, non vale.
+~ Passi. Tanti, tutti uguali. In fondo alla corsia si accendono sei specchi.
+guardia>logan:k Nome.
+wade>guardia:j Wade Wilson! Con due doppie vu. Lui non te lo dice, è timido.
+guardia>wade:k Un nome. Un volto.
+logan>guardia:k Nessuno dei due.
+~ COMBATTIMENTO. Logan parte per primo e si ferma a un palmo dallo specchio: dentro c'è la sua faccia. L'asta lo prende in pieno. Wade para col tondo di vetro. Una lama gli passa la spalla.
+wade>logan:t Ahi! [.4] Non si richiude. Perché non si richiude?
+logan>wade:k Dormi da cinque giorni. Dorme anche lei.
+wade>logan:f Allora oggi possiamo morire?
+logan>wade:k Oggi sì.
+~ Logan chiude gli occhi. Colpisce lo specchio senza guardarlo. Uno. Due.
+~ L'ultimo specchio, il sesto, è appannato. Alza la lancia. Mira alla fronte di Logan, ferma, da tre metri: non si può sbagliare. Tira. La lancia gli passa accanto all'orecchio e spacca il tubo dietro di lui. Vapore. In un secondo gli specchi non riflettono più niente.
+~ Logan annusa.
+logan>wade:t Quello respira.
+~ Nel bianco, una mano guantata indica un corridoio.
+~ Corrono tra i vetri. Facce addormentate, a decine. Un uomo enorme, con la barba, muove le labbra nel sonno: ALEXEI.
+alexei:s/piano Una figlia. [.5] Due figlie. [.6] …Due?
+wade>alexei:w Auguri, papà.
+~ Logan rallenta. Guarda le file. Non finiscono.
+logan>wade:t Sono ancora tutti qui.
+~ Appoggia le punte al vetro. Un ginocchio gli cede. Wade lo tiene su per la cintura.
+wade>logan:s Non oggi. [.4] Tu non stai in piedi, e io ho un buco che non si chiude.
+logan>alexei:k Torno.
+wade>logan:c L'hai detto a un vetro.
+logan>wade:k L'ho detto.
+~ Una cella è aperta. Vuota. Sulla targa c'è un nome: CAROL DANVERS. Logan ci appoggia la mano e la toglie di scatto.
+wade>logan:c È vuota.
+logan>wade:t È calda.
+~ Due porte. Wade apre quella sbagliata. Dietro c'è una strada di villette, un prato annaffiato, un cielo azzurro. Due bambini in bicicletta fanno a gara. Da una finestra una donna lo guarda, e fa di no con la testa. Piano, come quando c'è qualcuno che dorme.
+~ Wade richiude. Resta con la mano sulla maniglia.
+logan>wade:k Allora?
+~ Wade non risponde. È la prima volta da cinque giorni.
+logan>wade:t Wade.
+wade>logan:s Casa sbagliata.
+~ La corsia, il vapore che si alza. BEN è di nuovo seduto davanti alla sua porta. Cinque specchi rigati lo circondano.
+guardia>ben:k Dove sono andati?
+ben>guardia:c Io sorveglio la porta.
+~ È la verità. Il passero gli torna in mano.
+
+# 202 | Li ho già letti | DOOMSTADT, IL ROGO DEI LIBRI — NOTTE
+~ Un cortile senza finestre, un forno alto come una casa, un carro. WONG, il Censore, legge in piedi l'ultima pagina di un libro. Poi lo chiude e lo mette nel fuoco come si mette a letto qualcuno.
+~ Due uomini rotolano fuori da uno scivolo, in un mucchio di volumi.
+wong>wade:c Siete seduti su Omero.
+wade>wong:t Bruci i libri. Di solito non è un bel segno.
+wong>wade:c Li ho già letti.
+wade>wong:y Tutti?
+wong>wade:c Quelli che brucio. Gli altri non ne valgono la pena.
+~ Prende il successivo. Logan non si è ancora alzato: guarda una copertina che si arriccia.
+logan>wong:s Come finiva?
+~ Wong si ferma. Cinque giorni che aspetta quella domanda. Risponde senza cercare le parole.
+wong>logan:s «E quando il ponte fu finito, videro che dall'altra parte non c'era nessuno. [.7] Allora ci andarono loro.»
+logan>wong:s Chi l'ha scritto?
+wong>logan:c Adesso? [.4] Nessuno.
+~ Passi oltre il muro. Wong guarda il carro della cenere. Poi loro. Poi il carro.
+wade>wong:y No.
+wong>wade:k Sotto.
+~ Il cancello. Una GUARDIA dei Nomi, da sola. Il suo specchio è appannato.
+guardia>wong:k Che cosa trasporta?
+wong>guardia:c Cenere.
+~ Dalla cenere, uno starnuto.
+~ Un momento lunghissimo.
+guardia>wong:k …Cenere.
+~ Il cancello si apre. Wong le passa accanto senza guardarla.
+wong>guardia:c Il suo specchio si appanna.
+guardia>wong:k Fa freddo.
+wong>guardia:c Sì. [.5] Ci stia attenta.
+
+# 203 | Fattura anticipata | LE SUTURE, IL MONASTERO — SERA
+~ Un monastero aggrappato dove due mondi si toccano: metà cortile è in autunno, l'altra metà sotto la neve. Un albero è cresciuto proprio in mezzo, e ha le foglie da un lato solo. La gente entra in fila. In testa, con una lanterna, REMY LEBEAU, detto GAMBIT.
+gambit>steve:y Duemila passeggeri e quattrocento capre. Le capre pagano doppio.
+steve>gambit:c Non abbiamo soldi.
+gambit>steve:y Lo so. Per questo è una fattura anticipata.
+tony>gambit:y Come si paga in anticipo, se non si paga?
+gambit>tony:w Si resta in debito, mon ami. Chi ti deve qualcosa si ricorda di te.
+~ Gira una carta tra le dita. È una regina. Non ha la faccia.
+gambit>tony:s C'era una che mi chiamava zucchero. [.6] Non mi ricordo come la chiamavo io.
+~ Sui gradini un uomo lava ciotole in un secchio. SHANG-CHI. Guarda la fila, che non finisce.
+shangchi>steve:c Quanti siete?
+steve>shangchi:c Duemila.
+shangchi>steve:c Abbiamo quaranta ciotole.
+~ Ci pensa.
+shangchi>steve:w Si mangia in cinquanta turni.
+steve>shangchi:w Lei è il priore?
+shangchi>steve:y Io lavo i piatti.
+~ Steve si rimbocca le maniche e prende uno strofinaccio.
+~ Zemo sale i gradini a piedi nudi, con CARL in braccio che dorme. Shang-Chi, senza dire niente, gli posa davanti un paio di sandali di paglia.
+zemo>shangchi:c Quanto le devo?
+shangchi>zemo:w Un paio di scarpe. Quando ne avrà due.
+~ Notte. Cinquanta turni dopo. TONY mangia pane e miele su un gradino.
+tony>gambit:c È buono. Dove lo prendi?
+gambit>tony:y Da un tale, qui sotto, nella valle. Quaranta arnie e un braccio di ferro.
+~ Lo strofinaccio di Steve si ferma.
+steve>gambit:t Quale braccio?
+gambit>steve:c Il sinistro.
+~ Prima che qualcuno parli, qualcosa suona. Sotto l'albero, su una rastrelliera di legno, dieci anelli si sono accesi. Vibrano da soli.
+shangchi>tony:c Tutte le notti. Da quando ho memoria.
+~ Tony si avvicina. Smette di masticare. Con un dito batte il tempo sul legno.
+tony:t Non è musica. Si ripete. Poi smette, sempre allo stesso punto. [.5] È un segnale.
+steve>tony:t E dove smette, che cosa c'è?
+tony>steve:c Il posto per la risposta.
+~ Gli anelli tacciono. Ascoltano tutti. Da qualche parte, altissima, dietro il cielo, una nota.
+shangchi>tony:s Mio padre li ha portati per mille anni. Non mi ha mai detto chi c'era dall'altra parte.
+shangchi>tony:t La prima notte, in quella pausa, riuscivo a dire una preghiera intera. [.6] Adesso solo il nome.
+~ Tony toglie il dito dal legno.
+tony>steve:f Allora non lo stanno chiamando. [.5] Stanno misurando quanto è lontano.
+~ Mattino. M'BAKU è piantato in mezzo al cortile, un piede nelle foglie e uno nella neve.
+mbaku>steve:j Io resto. Duemila bocche, quaranta ciotole e un uomo che lava i piatti: ho visto eserciti messi peggio, e avevano le trombe!
+steve>mbaku:w Il bambino col secchio. Se canta…
+mbaku>steve:w Se canta, canterò più forte io. Così sbaglieremo in due.
+carl>tony:c Dove si mettono i piedi?
+tony>carl:w Dove li ha già messi un altro.
+~ Tony si cala il cappuccio. Tra le dita ha un pezzo di filo bianco, sottile, che non si spezza.
+tony>steve:c Dal tetto di quel mercato è scesa questa roba. Si fa in cucina: colla, genio e aspirina. Tanta aspirina.
+gambit>tony:y Alle Cinque Strade c'è una casa che ne vuole quaranta alla settimana. [.4] Gliele vendo io.
+steve>gambit:c Quanto?
+gambit>steve:w Siete già in debito.
+
+# 204 | Il miele | UNA VALLE TRA DUE SUTURE — MATTINA
+~ Una valle verde, un cancello, quaranta arnie in fila. Un uomo con le maniche arrotolate, un guanto solo: sull'altra mano, quella di metallo, le api camminano tranquille. BUCKY BARNES. Un cane.
+~ Steve e Tony sono fermi al cancello da un po'.
+tony>steve:c È lui?
+steve>tony:s Sì.
+tony>steve:t E se gli dici chi è, che cosa si ricorda?
+steve>tony:c Tutto.
+tony>steve:c Tutto è tanto.
+steve>tony:s Settant'anni con qualcuno che gli diceva a chi sparare. [.6] E poi me.
+~ Steve apre il cancello. Il cane gli corre addosso, lo annusa, si siede.
+bucky>steve:c Di solito morde.
+steve>bucky:w Di solito anch'io.
+~ Bucky ride. È una risata riposata.
+bucky>steve:w Miele, o hai perso la strada?
+steve>bucky:c Un vasetto.
+bucky>steve:c Due monete. O un'ora di lavoro: c'è un'arnia da spostare, e il cane non ha le mani.
+steve>bucky:w Un'ora.
+~ La sollevano insieme. Un passo, l'altro. Nessuno dei due conta, e vanno a tempo. Girano dalla stessa parte nello stesso momento.
+bucky>steve:t Hai già fatto questo lavoro?
+steve>bucky:c No.
+bucky>steve:y E come lo sapevi, che giravo a sinistra?
+~ Steve ci mette un momento di troppo.
+steve>bucky:s Con quel braccio, giri a sinistra.
+bucky>steve:c Una mietitrebbia. Così mi hanno detto: io non mi ricordo niente. Il dottore dice che è una fortuna.
+steve>bucky:s E tu che dici?
+bucky>steve:w Io dormo. Otto ore. Mi sveglio, penso: oggi che cosa devo fare? E devo fare il miele. [.7] Tu dormi?
+steve>bucky:c Poco.
+~ Un'ape cammina sulle dita di metallo. Bucky sta immobile e aspetta che voli via da sola. Steve guarda quella mano. L'ha vista fare tutt'altro.
+~ Basterebbe un nome.
+steve>bucky:s Ba…
+~ Le api. Il cane alza la testa.
+bucky>steve:t Come?
+~ Steve lo guarda. La faccia riposata. Le quaranta arnie. Il sole.
+steve>bucky:s Basta così. [.5] È un'ora.
+bucky>steve:w Sono venti minuti. Ma va bene.
+~ Gli dà il vasetto. Steve tende la mano. Bucky gli dà quella di metallo, senza pensarci, e la stretta dura un attimo più del necessario. Non sa perché.
+bucky>steve:c Il vetro me lo riporti. Quando è vuoto.
+steve>bucky:w Quando è vuoto.
+~ Steve se ne va. È già al cancello.
+bucky>steve:t Ehi! Non mi hai detto come ti chiami!
+~ Steve si ferma. Non si volta.
+steve>bucky:s Passavo di qui.
+~ Fuori. Tony guarda il vasetto.
+tony>steve:c Ci serviva, uno come lui.
+steve>tony:s Lo so. [.7] Dorme otto ore.
+~ Tony prende il miele e lo sistema nella borsa, accanto al cilindro, con la cura che si usa per le cose che esplodono. Si incamminano.
+~ Nella valle, Bucky si china per sollevare la prossima arnia. Si ferma. Guarda l'altro manico, dove non c'è nessuno.
+
+# 205 | Uno alla volta | LE CINQUE STRADE, L'UFFICIO DEL SINDACO — SERA
+~ Un ufficio di vetro in cima alla città. Sulla scrivania di WILSON FISK, sindaco, c'è una scatola di legno piena di schede. Davanti, in piedi, NORMAN OSBORN, capo della Vigilanza.
+osborn>fisk:k Ti ho chiesto l'elenco.
+fisk>osborn:w E io ti vendo un nome. Domani, un altro nome. Un elenco si vende una volta sola, Norman.
+osborn>fisk:y Sei malato.
+fisk>osborn:y Ho una scatola. È diverso.
+~ Le dita di Fisk passano sulle schede come su una tastiera.
+fisk>osborn:c Doppi. Uno si sveglia, scende in cucina, e a tavola c'è già lui. [.5] Sai che cosa fanno? Aggiungono una sedia.
+osborn>fisk:k È contro la legge.
+fisk>osborn:c È commovente. Per questo rende.
+~ Ne sfila una. La tiene in aria.
+fisk>osborn:c Il prezzo è il solito.
+osborn>fisk:k Una via.
+fisk>osborn:w Quella col forno.
+~ Osborn firma. Fisk gli lascia la scheda. Osborn legge.
+osborn:c Parker.
+~ La sua mano si chiude da sola. Il bicchiere che teneva si spacca. Osborn guarda il sangue con curiosità, come se fosse di un altro.
+fisk>osborn:t Lo conosci?
+osborn>fisk:t No. [.7] La mano sì.
+~ Sulla scheda, di solito, ci sono due fotografie. Qui i riquadri sono tre.
+osborn>fisk:c Hai sbagliato. Un Doppio sono due.
+fisk>osborn:t Lo so contare, Norman.
+
+# 206 | Un secondo | LE CINQUE STRADE, I TETTI — SERA
+~ Dentro una cisterna vuota, in cima a un palazzo. Brandine, una lampada appesa. Due vecchi identici giocano a carte. Due bambine identiche si battono le mani a tempo. Dal coperchio, a testa in giù, si cala il FILO con un sacchetto di arance: rosso, blu, occhi grandi.
+filo>vecchio:j Servizio in camera!
+vecchio>filo:a Questo bara!
+vecchio2>vecchio:a Bari tu!
+filo>vecchio:y Siete la stessa persona.
+vecchio>filo:k Appunto. Lo conosco.
+~ MIRELA, scialle giallo, una scarpa sola. Sbuccia un'arancia e la divide a metà, per abitudine. Una metà le resta in mano.
+filo>mirela:y La stanza com'è?
+mirela>filo:w Umida.
+filo>mirela:y È una cisterna.
+~ Lei quasi ride. Lui alza la testa. La lampada dondola, e non c'è vento.
+filo:t Tutti nel tubo. Adesso.
+~ I vecchi, le bambine, giù uno dietro l'altro. Le assi esplodono: tre uomini della VIGILANZA, su alianti verdi. La botola crolla. Mirela è rimasta dalla parte sbagliata, sul tetto. Corre. Una mano si allunga sullo scialle. Un secondo prima arriva un filo bianco.
+filo>mirela:j Cambio di stanza!
+~ La porta sottobraccio, appeso al niente, sopra sei piani di strada.
+mirela>filo:f Mi avevi detto che qui era sicuro!
+filo>mirela:y Era sicuro! Fino alle otto!
+~ Gli alianti virano. Una rete gli passa sotto i piedi. Lui corre su un muro.
+filo>mirela:y Che numero porta?
+mirela>filo:f Che cosa?!
+filo>mirela:y Di scarpe!
+mirela>filo:f Trentotto!
+~ Un paio di scarpe rosse, legate per i lacci, pende da un cavo della luce. Lui le stacca al volo.
+filo>mirela:y Quarantadue! Crescerà!
+~ Il primo della Vigilanza finisce in un lenzuolo. Il secondo finisce nel primo. Il terzo spara un cavo: prende il filo, non lui. Lo taglia.
+~ Mirela cade.
+~ Il Filo ha già il braccio teso, il polso piegato. Potrebbe lanciare. Non lancia. Si butta.
+~ La raggiunge a metà. Le si chiude intorno, gira, mette la schiena dove doveva arrivare lei. Una tettoia, una scala, un mucchio di cassette. Fermi.
+mirela>filo:t …Sono viva. Mi puoi lasciare.
+filo>mirela:s Sì. [.8] Un secondo.
+~ Non la lascia. Ne passano due. Tre.
+~ Un vicolo. Mirela si allaccia le scarpe rosse, enormi.
+mirela>filo:w L'altra me ha la mia scarpa. L'avrà messa via, dritta: so come fa. [.5] Quando mi riporti da lei?
+filo>mirela:y Appena il traffico…
+~ Si ferma a metà.
+filo>mirela:s Ci sono tornato ieri. [.7] C'è un deserto. Ho chiesto in giro. Dicono che c'è sempre stato.
+~ Lei non piange. Si toglie l'unica scarpa rimasta e la mette contro il muro, dritta, come quando qualcuno deve tornare a prenderla.
+mirela>filo:s Come faccio a dire che c'era? Non mi crederà nessuno.
+filo>mirela:w Come si chiamava?
+mirela>filo:s Mirela Anton.
+filo>mirela:c E lei?
+~ Mirela capisce. Alza il mento, come davanti a uno specchio.
+mirela>filo:k Mirela Anton. [.5] Due.
+~ A terra, nel casco di uno della Vigilanza, gracchia una voce.
+osborn:k/bocca A tutte le squadre. Il nome di stanotte è Parker.
+~ Il Filo si gira. Sotto la maschera si vede che sorride.
+filo:y …Presente?
+osborn:k/bocca Terza strada, numero venti, quarto piano. Un ragazzo e una zia.
+~ Il sorriso non c'è più.
+filo:s Io non ce l'ho più, una zia.
+
+# 207 | Quattro sedie | LE CINQUE STRADE, UNA CUCINA — SERA
+~ Una cucina gialla, piccola. Un tavolo. Quattro sedie, tutte occupate: PETER PARKER, la zia MAY, MJ, NED.
+ned>may:j Signora May, il polpettone stasera è… croccante!
+may>ned:y È bruciato, Ned.
+ned>may:w Croccante fuori.
+mj>parker:y Peter ne ha presi due pezzi. O ti vuole bene, o ha perso il gusto.
+may:c È già buio. Ieri a quest'ora stendevo ancora i panni.
+ned>may:c È l'inverno.
+mj>ned:y Ned, ieri era aprile.
+~ Peter ride. Poi smette. Gli si sono alzati i peli sulle braccia. Si porta due dita alla tempia.
+may>parker:t Ancora?
+parker>may:c È un'emicrania. Passa. Grazie. È solo un'emicrania.
+mj>parker:t Da quanto?
+parker>mj:y Da sempre! No? Da sempre.
+~ Lui è già in piedi, davanti alla porta. Solo dopo, bussano.
+~ Sul pianerottolo ci sono due uomini. Uno ha la barba. L'altro tiene il cappuccio sugli occhi.
+steve>parker:c Scusa l'ora. Cerchiamo chi compra quaranta aspirine alla settimana.
+parker>steve:t Io! Cioè, per l'emicrania. Grazie. No, perché grazie? Scusi. Buonasera.
+steve>parker:c Da quanto ce l'hai?
+parker>steve:t Da cinque giorni. [.4] Cioè, da sempre.
+~ Steve non dice niente. Guarda in alto. Sul soffitto del pianerottolo ci sono impronte di scarpe.
+tony>parker:c Ragazzo.
+~ Peter non sente la parola. Sente la voce. Per un momento non respira.
+parker>tony:s Noi… [.8] ci siamo già visti?
+~ Il cappuccio si abbassa di un dito.
+tony>parker:s No. [.5] No, non credo.
+parker>tony:t È che lei ha una voce… Niente. È l'emicrania.
+steve>parker:w Là dentro stai bene?
+~ Dietro di lui si sentono piatti, una risata, May che dice «Ned, basta».
+parker>steve:w Ci sono tutti.
+steve>parker:w Allora non ti ho chiesto niente.
+parker>steve:s Per favore. Non bussate più.
+~ Chiude, piano. Resta con la fronte contro il legno. Vuole togliere la mano dalla porta. La mano non viene.
+may>parker:c Chi era?
+parker>may:y Nessuno! Vendevano aspirine.
+~ Tira. La mano si stacca con un rumore di carta. Sulla porta resta un palmo di legno nudo: la vernice ce l'ha addosso. Se la mette in tasca.
+~ MJ sta tirando fuori dallo sgabuzzino una sedia pieghevole.
+mj>parker:c Se è qualcuno, si fa posto. Una sedia si trova.
+parker>mj:s No. [.6] Quattro vanno bene.
+~ Si siede. May guarda la porta. Guarda la tasca. Gli mette un altro pezzo di polpettone nel piatto e non chiede niente.
+~ Le scale. Due uomini scendono.
+tony>steve:t Mi ha guardato come se dovessi dirgli qualcosa.
+steve>tony:c Uno con la tua voce, una volta, gli ha voluto bene.
+tony>steve:t E poi?
+~ Steve scende un gradino. Un altro.
+tony:s Ho capito.
+~ Dall'alto, a testa in giù, scende un filo bianco. In fondo al filo c'è uno.
+filo>steve:t Scusate. Cerco un certo Parker.
+steve>filo:c Quale?
+filo>steve:t …In che senso, quale?
+~ Lontano, sopra i tetti, si accendono sei luci verdi.

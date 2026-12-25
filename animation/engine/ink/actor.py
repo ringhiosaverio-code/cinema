@@ -17,9 +17,9 @@ class Actor:
         F_ = FACES.get(name); s.rest = F_['rest'] if F_ else None
         if F_: face_ = lambda q: q.split('/')[-1].replace('l-', '', 1).replace('r-', '', 1).split('-')[0] in ('head', 'forehead', 'eye', 'eyebrows', 'cheek', 'chin', 'mouth', 'nose') and 'neck' not in q; body = dict(body, morphs={**{q: v for q, v in (body.get('morphs') or {}).items() if not face_(q)}, **F_['morphs']}); browp = F_['browp'] if browp is None or name in ('tony', 'stark') else browp; brow = F_['brow'] if brow else brow
         pt_ = (F_ or {}).get('paint') or {}; blush = pt_.get('blush', blush); lips = pt_.get('lips') or lips; lidw = pt_.get('lidw', lidw)
-        s.sculpt = 0; s.old = 1.
+        s.sculpt = 0; s.old = 1.; s.kid = False
         if isinstance(body, dict):
-            s.old = float(np.clip((body.get('age', .5) - .5) / .14, 0, 1)) * .65 + .35
+            s.old = float(np.clip((body.get('age', .5) - .5) / .14, 0, 1)) * .65 + .35; s.kid = body.get('age', .5) < .30
             if name in WHO: B_ = BUILD[WHO[name]]; m0 = body.get('morphs') or {}; s.sculpt = B_[0]['sculpt']; body = dict({k_: v_ for k_, v_ in body.items() if k_ not in ('shoulders',)}, **B_[0], morphs={**B_[1], **{q: v for q, v in m0.items() if OPP(q) not in B_[1] or q in B_[1]}})
         if isinstance(body, dict): m0 = body.get('morphs') or {}; body = dict(body, morphs={**{q: v for q, v in DEFM.items() if q not in m0 and OPP(q) not in m0}, **m0})
         s.name = name; s.b = b = body if isinstance(body, Body) else Body(**body); s.rng = np.random.default_rng(seed); sk = hexc(skin); s.skinc = sk; hc = hexc(hair) if hair else None; s.hairc = hc
@@ -31,12 +31,14 @@ class Actor:
         cheek = np.exp(-(((np.abs(MAP[:, 0]) - 42) / 15) ** 2 + ((MAP[:, 1] - 6) / 12) ** 2)) * (MAP[:, 2] > 40) + .8 * np.exp(-((MAP[:, 0] / 11) ** 2 + ((MAP[:, 1] + 3) / 10) ** 2)) * (MAP[:, 2] > 90); A[:, 7] = np.maximum(A[:, 7], cheek * blush * (ISHEAD > .5))
         if hc and scalp: m = ss(-3, 3, HAIRM)[:, None]; A[:, 4:7] = A[:, 4:7] * (1 - m) + np.array([h / max(.05, c) for h, c in zip(mul(hc, .55), sk)]) * m; s.hairmask = m[:, 0]
         if stubble: m = ss(0, 7, BEARD) * stubble * (1 - LIPS); A[:, 7] = np.where(m > .02, -m, A[:, 7])
-        man = (body if isinstance(body, dict) else {}).get('sex', 1) > .5; s.wing = pt_.get('wing', .2 if man else .45); s.lipc = hexc(lips) if lips else mixc(sk, (.72 * sk[0] + .06, .36 * sk[1] + .02, .36 * sk[2] + .03), .30 if man else .55); s.skin = mat('skin', sk, s.lipc, mixc(sk, mul(hc or (.25, .2, .2), .8), .62), gloss=0.)
+        man = (body if isinstance(body, dict) else {}).get('sex', 1) > .5; s.wing = pt_.get('wing', .2 if man else .45); s.lipc = hexc(lips) if lips else mixc(sk, (.72 * sk[0] + .06, .36 * sk[1] + .02, .36 * sk[2] + .03), .30 if man else .55); s.skin = mat('skin', sk, s.lipc, mixc(sk, mul(hc or (.25, .2, .2), .8), .62), gloss=0., **(dict(black=-.55) if s.kid else {})) # a child's face is drawn with less ink
         s.hide = np.zeros(len(X), bool); s.parts = []; s.hairparts = []; s.stk = []; s.eyec = hexc(eyes); s.seed = seed; s.wear_ = wear; s.extra = []
         br = Fc.BROWP.copy() if browp is None else np.asarray(browp, float); s.brow = Fc.both(br, Fc.BROWW * brow); s.browc = hexc(browc) if browc else mul(hc or (.2, .15, .12), .42); yb = float(np.dot(s.browc, (.3, .59, .11))); s.browc = mul(s.browc, .165 / yb) if .165 < yb < .52 else s.browc; # a drawn line is not lit: a fair brow has to be darker than the skin in shadow
         s.lines = {'crease': 1, 'wing': 1, 'nostril': 1, 'under': 1, **(lines or {})}; s.lidw = lidw; s.masked = masked; s.scars = [Fc.Line(*c[:2]) if not isinstance(c, Fc.Line) else c for c in scars]
         s.eyes = {k: Part(Mesh(b.V[v], tri2(np.searchsorted(v, quads(f'helper-{k}-eye')))), D['wi'][v], D['ww'][v]) for k, v in _E.items()}; s.eyec0 = {k: b.V[v].mean(0) for k, v in _E.items()}; s.eyer = {k: float(np.linalg.norm(b.V[v] - s.eyec0[k], axis=1).mean()) for k, v in _E.items()}
         s.mouth = [(Part(Mesh(b.V[v], tri2(np.searchsorted(v, quads(g)))), D['wi'][v], D['ww'][v]), m) for g, m in (('helper-upper-teeth', mat('flat', '#efe9dc', black=-3, line=.5)), ('helper-lower-teeth', mat('flat', '#e2dacb', black=-3, line=.5)), ('helper-tongue', mat('flat', '#a8484a', black=-1, line=.6))) for v in [np.unique(quads(g))]]
+        if s.kid: # milk teeth: smaller and further in, or they come out through the lower lip when a child laughs
+            for (pt, _), (k, dz, dy) in zip(s.mouth, ((.90, -.0025, .0010), (.80, -.0075, -.0010), (.90, -.0040, 0.))): P0 = np.asarray(pt.m.P, float); c = P0.mean(0); pt.m.P = f4(c + (P0 - c) * k + [0, dy, dz])
         hd = np.concatenate([b.V[LIDU[0]], b.V[LIDU[1]], b.V[LIDL[0]], b.V[LIDL[1]]]); ids = np.array(LIDU[0] + LIDU[1] + LIDL[0] + LIDL[1]); s.lid = (f4(hd), i4(D['wi'][ids]), f4(D['ww'][ids])); s.surf = (cKDTree(X[ISHEAD > .2]), X[ISHEAD > .2], N[ISHEAD > .2]); s.hatN = N; s.A = A
         if hairdo: hairdo(s)
         if wear: wear(s)
@@ -97,9 +99,9 @@ class Actor:
         for L_ in LN['wing']: ln(L_, .9 * W['wing'], .95)
         for L_ in LN['nostril']: ln(L_, .85 * W['nostril'], 1)
         ln(LN['under'], .8 * W['under'], .75)
-        for key, amt in (('naso', (W.get('naso', 0) + smile * 1.1 + sad * .4) * s.old + u.get('NoseWrinkler', 0) * .5), ('frown', W.get('frown', 0) + frown * .95), ('bag', W.get('bag', 0)), ('crow1', W.get('crow', 0) + smile * .5 * (not half)), ('crow2', W.get('crow', 0) + smile * .5 * (not half)), ('crow3', W.get('crow', 0) * .8 + smile * .4 * (not half)), ('hollow', W.get('hollow', 0)), ('corner', W.get('corner', 0) + sad * .6)):
+        for key, amt in (('naso', (W.get('naso', 0) + smile * 1.1 * (.2 if s.kid else 1) + sad * .4) * s.old + u.get('NoseWrinkler', 0) * .5), ('frown', W.get('frown', 0) + frown * .95), ('bag', W.get('bag', 0)), ('crow1', W.get('crow', 0) + smile * .5 * (not half) * (not s.kid)), ('crow2', W.get('crow', 0) + smile * .5 * (not half) * (not s.kid)), ('crow3', W.get('crow', 0) * .8 + smile * .4 * (not half) * (not s.kid)), ('hollow', W.get('hollow', 0)), ('corner', W.get('corner', 0) + sad * .6)):
             if amt > .12:
                 for L_ in LN[key]: ln(L_, min(1.35, .35 + amt * .8), min(1., amt * 1.3))
-        fo = W.get('fore', 0) + up_ * .9
+        fo = W.get('fore', 0) + up_ * (.15 if s.kid else .9)
         if fo > .2: ln(LN['fore1'], min(1.2, .3 + fo * .7), min(1., fo)); ln(LN['fore2'], min(1.2, .3 + fo * .6), min(1., fo * .9)); ln(LN['fore3'], min(1.2, .2 + fo * .5), min(1., fo * .7))
         for L_ in s.scars: ln(L_, 1, 1)

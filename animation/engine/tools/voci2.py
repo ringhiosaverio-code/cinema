@@ -12,6 +12,7 @@ D.V.update({
   'gambit': ({M1: .4, M3: .6}, -.3, 0, 1., ''), 'shangchi': ({M3: .7, M4: .3}, .3, 0, .96, ''), 'storm': ({F5: .6, F3: .4}, -1.5, 1, .92, ''), 'jean': ({F3: .7, F2: .3}, .1, 0, .96, ''), 'ciclope': ({M1: .5, M5: .5}, -.8, 0, 1., ''), 'nightcrawler': ({M4: .5, M3: .5}, .8, 0, .98, ''), 'yelena': ({F1: .5, F5: .5}, -.6, 0, 1.07, ''), 'natasha': ({F5: .7, F1: .3}, -.9, 0, .98, ''),
   'cassie': ({F2: .5, F1: .5}, 1., 0, 1.07, ''), 'kamala': ({F2: .6, F4: .4}, 1.4, 0, 1.1, ''), 'kate': ({F1: .6, F3: .4}, .5, 0, 1.08, ''), 'hope': ({F3: .5, F5: .5}, -.2, 0, 1.02, ''), 'james': ({F2: .6, F4: .4}, 3.9, 1, .92, ''), 'peggy': ({F5: .5, F3: .5}, -.5, 0, .99, ''), 'carol': ({F5: .7, F1: .3}, -1.2, 0, .96, ''), 'thor': ({M2: .7, M5: .3}, -2.4, 1, .92, LOW), 'wanda': ({F3: .4, F5: .6}, -.3, 0, .92, ''),
   'banner': ({M3: .4, M4: .6}, -.5, 0, .94, ''), 'hulk': ({M2: 1}, -5.2, 1, .86, LOW), 'alexei': ({M2: 1}, -2.6, 1, 1., LOW), 'walker': ({M1: .7, M2: .3}, -.8, 0, 1.03, ''), 'ava': ({F1: .5, F3: .5}, .2, 0, .94, ''), 'mystica': ({F5: .6, F1: .4}, -1.1, 0, .93, ''), 'shalla': ({F3: .6, F1: .4}, .3, 0, .87, ''), 'ramonda': ({F4: .6, F5: .4}, -1.3, 1, .94, ''), 'scott': ({M4: .5, M1: .5}, .1, 0, 1.06, '')})
+D.V['vecchio2'] = D.V['vecchio'] # the same man, twice
 if __name__ == '__main__':
     a = sys.argv[1:]; out = a[0]; K = os.path.join(out, 'k'); os.makedirs(K, exist_ok=True); C = json.load(open(f'{AN}/episode_02/copione.json', encoding='utf8')); opt = lambda k, d: a[a.index(k) + 1] if k in a else d
     if '--tempi' in a:

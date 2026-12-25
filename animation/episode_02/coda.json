@@ -7,5 +7,9 @@
 {"id": "S1n", "chi": "3", "fa": "gira 106 --hevc 26"},
 {"id": "S1h", "chi": "4", "fa": "gira 108 --hevc 26"},
 {"id": "S1i", "chi": "4", "fa": "gira 109 --hevc 26"},
-{"id": "S1d", "chi": "4", "fa": "gira 111 --hevc 26"}
+{"id": "S1d", "chi": "4", "fa": "gira 111 --hevc 26"},
+{"id": "S1ra", "chi": "1", "fa": "gira 106 --shots 1,2,3,5,7,9,11,13 --hevc 26"},
+{"id": "S1rb", "chi": "2", "fa": "gira 106 --shots 14,16,19,21,22,26 --hevc 26"},
+{"id": "S1rc", "chi": "3", "fa": "gira 105 --shots 9,10,12,15,17 --hevc 26"},
+{"id": "S1rd", "chi": "4", "fa": "gira 107 --shots 1,2,6,8,9 --hevc 26"}
 ]}

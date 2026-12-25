@@ -3,7 +3,8 @@
 from episodio import *
 import glob
 OUT = os.environ.get('CONSEGNA', f'{WORK}/../consegna'); LIM = 400 * 1024 * 1024; C2 = f'{AN}/episode_02'
-def scene(s): return sorted(int(os.path.basename(p)[:-3]) for p in glob.glob(f'{C2}/scene/{s}[0-9][0-9].py'))
+PARTI = {1: (1,), 2: (2,), 3: (3,), 4: (4, 5), 5: (6, 7), 6: (8, 9), 7: (10, 11)} # seven deliveries, eleven segments
+def scene(s): return sorted(int(os.path.basename(p)[:-3]) for q in PARTI[s] for p in glob.glob(f'{C2}/scene/{q}[0-9][0-9].py'))
 def titoli_scene(s): return {int(m[1]): m[2].strip() for m in re.finditer(r'^# (\d+) \| ([^|\n]+)', open(f'{C2}/copione/S{s:02d}.txt', encoding='utf8').read(), re.M)}
 def firma(p): return subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=codec_tag_string,width,height,extradata_hash', '-show_data_hash', 'md5', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout.strip()
 def pts(p): return np.sort(np.array([int(v.strip(',')) for v in subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'packet=pts', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout.split() if v.strip(',') not in ('', 'N/A')]))
@@ -19,7 +20,7 @@ def segmento(s, crf, solo=None):
     if s == 1 and not solo:
         for nome, gen in (('avviso2', avviso), ('cartello2', lambda: cartello(ep='EPISODIO 2', nome=''))): carta(nome, gen(), int(crf) if crf == int(crf) else crf, lambda c: UNA(c) + ['-chroma_sample_location', 'left'])
         L = [('avviso', f'{FIN}/avviso2.mp4', None, None), L[0], ('cartello', f'{FIN}/cartello2.mp4', 90, 'Titolo')] + L[1:]; fi |= {firma(f'{FIN}/avviso2.mp4'), firma(f'{FIN}/cartello2.mp4')}
-    assert len(fi) == 1, fi; F = [lungo(p) for _, p, *_ in L]; X, g = mescola(L, F); o = f'{OUT}/Secret_Wars_E02_parte_{s:02d}.mp4' if not solo else f'{OUT}/prova_{s}.mp4'; chiudi(o, L, F, X, f'Secret Wars — Episodio 2, parte {s} di 11', 256); return controlla(o, sum(F), g)
+    assert len(fi) == 1, fi; F = [lungo(p) for _, p, *_ in L]; X, g = mescola(L, F); o = f'{OUT}/Secret_Wars_E02_parte_{s:02d}.mp4' if not solo else f'{OUT}/prova_{s}.mp4'; chiudi(o, L, F, X, f'Secret Wars — Episodio 2, parte {s} di 7', 256); return controlla(o, sum(F), g)
 def controlla(o, n, g=0.):
     """what can be measured is measured: every frame decoded, one after the other at the right moment, sound as long as the pictures"""
     p = pts(o); d = np.diff(p); r = subprocess.run(['ffmpeg', '-v', 'error', '-i', o, '-map', '0:v', '-map', '0:a', '-f', 'null', '-'], capture_output=True, text=True); j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_name,codec_tag_string,width,height,r_frame_rate,duration,sample_rate,channels,bit_rate', '-of', 'json', o], capture_output=True, text=True).stdout)['streams']

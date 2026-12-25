@@ -116,3 +116,10 @@ def lago(d=8., seed=0):
     d = d or 8.; out = bus(d + 3); g = rng(seed + 5); t = -.4
     while t < d: put(out, stereo(_onda(g.uniform(1.9, 3.1), int(g.integers(1, 9999))), g.uniform(-.7, .7)), max(0, t), g.uniform(.35, 1.)); t += g.uniform(1.5, 2.9)
     return out[:n(d)]
+@sound(-20)
+def pianto_bimbo(d=9., seed=0):
+    """a child who cries somewhere far below: the real voice of ours, slow, with the breath between one sob and the next; it comes from inside"""
+    out = np.zeros(int(SR * d)); q = np.random.default_rng(5); t = .1; k = 0
+    while t < d - 1.2:
+        x = bimbo_([(74 - k % 2, .34), (71, .30), (67 - k % 3, .75)], .40, k, vow='a'); x = x if x.ndim == 1 else x.mean(1); n = len(x); u = np.arange(n) / SR; x = x * (.72 + .28 * np.sin(2 * np.pi * 5.8 * u + k)) * np.minimum(1, u / .08) * np.minimum(1, (n / SR - u) / .25); i = int(t * SR); m = min(n, len(out) - i); out[i:i + m] += x[:m] * (.75 + .25 * q.random()); t += n / SR + q.uniform(.28, .62); k += 1
+    out = lp(out, 2600); return fade(out / (np.abs(out).max() + 1e-9) * .5, .05, .8)

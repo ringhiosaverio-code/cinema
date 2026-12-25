@@ -223,6 +223,27 @@ def neonata():
         for q in (-1, 1): C.pg.draw(occhio, mat('flat', '#5a342c', '#3a201c', line=0), xf=X4(h + q * .020 * l, yw))
     return draw
 
+def ultimo_giorno(sc, st, luce=1.):
+    """the terrace on the last day, as in 1101: night sky torn from side to side, stones that nobody holds, and one man burning above. Call it on a Terrazza"""
+    st.sty = dict(st.sty, shade=(.22, .20, .36), mid=(.50, .42, .52), light=(1.04, .80, .60), rim='#ffb050', fog='#140c14'); st.colsole = (.90, .56, .30); st.sole = (.25, .75, .60); st.fill = .34
+    st.cielo = dict(zenith='#020108', horizon='#1a0c18', ground='#08060c', clouds=0., clight='#000000', cshade='#000000'); st.luci = lambda C: [((0, 3.4, 1.4), (1.05 * luce, .55 * luce, .18 * luce), 10.)]
+    q = np.random.default_rng(31); SASSI = []
+    for i in range(46):
+        a = q.uniform(0, 2 * np.pi); r = q.uniform(2.6, 6.4); SASSI.append((np.array([r * np.sin(a), 0, r * np.cos(a)]), q.uniform(.05, .26), q.uniform(.25, 3.6), q.uniform(0, 3.), q.uniform(0, 360), i))
+    SASSO = [rock(1., 40 + k, (0, 0, 0), (1.2, .7, 1.), k=.3, cut=6) for k in range(4)]
+    g = np.random.default_rng(12); FERITA = [np.array([420 * u + 14 * g.uniform(-1, 1), 215 - 180 * u * u + 16 * g.uniform(-1, 1), 330 * u + 25 + 14 * g.uniform(-1, 1)]) for u in np.linspace(-1, 1, 46)]
+    RAMI = [[FERITA[i], FERITA[i] + g.uniform(-30, 30, 3) + [0, -18, 30], FERITA[i] + g.uniform(-50, 50, 3) + [0, -34, 55]] for i in range(3, 44, 4)]
+    def draw(C):
+        if C.sc.stage is not st: return
+        for p, s_, h, ritardo, a, i in SASSI:
+            u = float(st_((C.tt + 14. - ritardo) / 9.)); C.pg.draw(SASSO[i % 4], mat('stone', '#aeb4c8', '#8c92aa', '#c8cede', p=(.4, .5, .02, .7, .3, 0, 0, 0)), xf=X4(p + [0, h * u + .03 * np.sin(C.tt * .9 + i) * u + s_ * .4, 0], a + C.tt * 6 * u * ((i % 3) - 1), s=s_))
+        C.pg.draw(once('ferita', lambda: join([rope(FERITA, 3.4, 5)] + [rope(r, 1.1, 4) for r in RAMI])), mat('light', '#f4f6ff', glow=.5, line=0))
+        FX.cards(C, np.array(FERITA[::2]), 70., 46., FX.GLOW('#c8d4ff', '#6070c0', .16, .9))
+        p = np.array([.3 * np.sin(C.tt * .7), 4.0 + .15 * np.sin(C.tt * 1.3), 1.4]); n_ = 60; rg = np.random.default_rng(5); k = np.mod(rg.random(n_) + C.tt * 1.6, 1.); P_ = p + rg.normal(0, .12, (n_, 3)) * [1, 2.2, 1] + np.c_[0 * k, .6 * k, 0 * k]
+        FX.cards(C, P_, .42 * (1 - .6 * k), .75 * (1 - .5 * k), FX.FLAME(C.tt * 1.4, c1='#ffd850', c2='#ff7a1a', c3='#b82808', a=.9), seed=rg.uniform(0, 9, n_), base=True)
+        FX.cards(C, p[None], 3.4, 3.4, FX.GLOW('#ffe4a0', '#ff7a18', .42 * luce, .65)); FX.cards(C, p[None], .7, 1.0, FX.GLOW('#ffffff', '#ffc848', .9, .4))
+    sc.draw(draw)
+
 class Studio(Luogo):
     """a bare room at night: a blackboard against the wall at z = -3.6, two candles on iron stands, a cot far off at x = 14"""
     suolo, sala, hmax, viso = 'marmo', 'stanza', 8, .45; colsole = (.30, .30, .48); sole = (.3, .7, .6)

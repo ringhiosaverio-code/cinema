@@ -46,6 +46,12 @@ def applauso(d=0, seed=0):
     for i in range(5):
         x = bp(noise(.09, seed + i), 700, 3400) * np.exp(-tt(.09) * 48); _put(out, x / max(np.abs(x).max(), 1e-6), .05 + 1.0 * i, g.uniform(.85, 1.))
     return out
+@sound(-13)
+def risata_doom(d=0, seed=0):
+    """short, young, surprised: the only time"""
+    T = takes('risa', 'c6') or takes('risa')
+    if not T: return noise(.1) * 0
+    x = resample(T[seed % len(T)], .93); k = min(len(x), n(2.2)); y = x[:k].copy(); f = min(n(.25), k); y[-f:] *= np.linspace(1, 0, f); return y
 @sound(-22)
 def metallo_vibra(d=1.6, seed=0): t = tt(d); e = np.clip(t / .15, 0, 1) * np.clip((d - t) / .5, 0, 1); x = noise(d, seed) * e * (.55 + .45 * np.sin(2 * np.pi * 31 * t)); return modes(x * .02, [(212, .3, 1), (431, .4, .8), (977, .5, .5), (1716, .4, .25)])
 @sound(-17)

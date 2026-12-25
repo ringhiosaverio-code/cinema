@@ -41,7 +41,7 @@ def doom(v=''):
     cowl(a, white, oid=8, folds=.006, r0=.070, r1=.118, drop=.035, y=.012, iron=14); hood(a, white, inn, front=90, wide=1.04, up=1.02, peak=1.)
     if v != 'nudo':
         doom_mask(a, steel, half=v == 'faccia'); a.A[(a.X[:, 1] > a.b.h[BN['neck01']][1] - .07) & (ISHEAD <= .5), 4:7] = .06 # no skin between the mask and the collar
-        st = cloth(IVORY2, fold=.3); X = a.sheets[2].X0.reshape(30, 66, 3)
+    st = cloth(IVORY2, fold=.3); X = a.sheets[2].X0.reshape(30, 66, 3)
     for g in (1, -1): strap(a, [(g * .070, .90), (g * .062, .75), (g * .050, .5), (g * .046, .31)], st, .026, .004, .021)
     for j in (3, 62): c = X[3, j]; n = nz(np.array([c[0] * 1.2, .45, .16])); d = place(lathe([(0, .012), (.018, .012), (.022, .008), (.033, .008), (.037, .003), (.037, -.004), (0, -.004)], 28, 'z'), c + n * .012, qmq(n)); a.add(d, *near(a, np.repeat(c[None], len(d.P), 0)), gold, 24)
     return a

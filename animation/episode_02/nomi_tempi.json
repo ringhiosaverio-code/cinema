@@ -6,5 +6,12 @@
 "105": [[5.412, "Tony Stark", "Ingegnere, da un altro mondo", "#8fb8d8", "dx", 2.925, 0], [10.412, "M'Baku", "Guerriero jabari", "#e4603c", "sx", 2.3, 0], [16.87, "Helmut Zemo", "Barone di Helios, finché Helios è esistita", "#e4603c", "sx", 3.9, 0], [37.828, "Steve Rogers", "Un tempo Captain America", "#e4603c", "sx", 3.045, 0]],
 "106": [[13.287, "Franklin", "Il bambino della Torre", "#9fc8e8", "dx", 1.8, 0]],
 "107": [[3.703, "Sam Wilson", "Capitano delle Ali Bianche", "#9fc8e8", "dx", 1.55, 0], [17.328, "Joaquin Torres", "Il suo secondo", "#9fc8e8", "dx", 2.624, 0]],
-"111": [[5.703, "Ben Grimm", "Il Guardiano della porta", "#f4f1ea", "sx", 2.425, 0]]
+"111": [[5.703, "Ben Grimm", "Il Guardiano della porta", "#f4f1ea", "sx", 2.425, 0]],
+"201": [[2.62, "Logan", "Prigioniero della Volta", "#e4603c", "dx", 1.8, 0], [20.912, "Wade Wilson", "Mercenario chiacchierone", "#e4603c", "dx", 2.05, 0], [95.162, "Alexei Shostakov", "Dorme nella Volta", "#9fc8e8", "dx", 2.8, 0]],
+"202": [[14.37, "Wong", "Brucia i libri della Corte", "#7fa8e0", "sx", 2.729, 0]],
+"203": [[9.078, "Remy LeBeau", "Gambit, traghettatore", "#c05a9a", "sx", 2.175, 0], [32.203, "Shang-Chi", "Custode del monastero", "#e0b04a", "dx", 1.675, 0]],
+"204": [[26.787, "Bucky Barnes", "Apicoltore", "#e0b04a", "sx", 2.5, 0]],
+"205": [[7.453, "Norman Osborn", "Comandante della Vigilanza", "#7fc070", "dx", 1.425, 0]],
+"206": [[1.87, "Il Filo", "Porta via i Doppi dai tetti", "#e4603c", "sx", 1.675, 0], [10.162, "Mirela", "Una Doppia", "#e4603c", "sx", 1.425, 0]],
+"207": [[2.62, "Ned", "Il migliore amico di Peter", "#f0c050", "sx", 1.925, 0], [6.87, "MJ", "La ragazza di Peter", "#f0c050", "sx", 2.3, 0], [9.453, "Peter Parker", "Un ragazzo delle Cinque Strade", "#f0c050", "sx", 1.675, 0], [11.453, "May Parker", "La zia di Peter", "#f0c050", "dx", 1.425, 0]]
 }

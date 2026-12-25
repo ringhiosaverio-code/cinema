@@ -185,7 +185,7 @@ class Volta(Luogo):
     def prepare(s, sc=None):
         q = np.random.default_rng(8); nm = ['helios-34f', 'vrasna-41m', 'doomstadt-29f', 'helios-52m', 'vrasna-37f', 'doomstadt-45m', 'helios-26f', 'arena-3']; P_ = np.array([(sg * (s.X_ + .62), .12, z) for sg in (1, -1) for z in s.zc]); s.dor = Crowd(nm, do=['dorme_in_piedi' if False else 'fermo'], n=4, cells=(.018, .05)).place(P_, np.where(P_[:, 0] > 0, 270, 90), kind=np.r_[np.arange(26) % 8, (np.arange(26) * 3 + 2) % 8], seed=2)
     @property
-    def luci(s): return lambda C: list(s.lampade) + [(tuple(p + [-.35 * np.sign(p[0]), -.12, 0]), '#8fd0ff', 3.4) for p in s.ly[np.argsort(np.linalg.norm(s.ly - np.asarray(C.at, float), axis=1))[:7 - len(s.lampade)]]]
+    def luci(s): return lambda C: list(s.lampade) + [(tuple(p + [-.35 * np.sign(p[0]), -.12, 0]), C.x.get('lampade', '#8fd0ff'), 3.4) for p in s.ly[np.argsort(np.linalg.norm(s.ly - np.asarray(C.at, float), axis=1))[:7 - len(s.lampade)]]]
     def anim(s, C):
         if not hasattr(s, 'dor'): s.prepare()
         t = C.tt; e = np.asarray(C.pg.eye, float); keep = np.ones(len(s.dor.X), bool)

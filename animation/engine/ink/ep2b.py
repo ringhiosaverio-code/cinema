@@ -420,7 +420,7 @@ class Fuori(Volta):
     @property
     def luci(s):
         def f(C):
-            L = [(p, c, r) for a, b, p, c, r in s.lam if a <= C.t < b]; k = float(np.clip(s.apre(C.t) / 60, 0, 1)); L = ([((1.19, 1.35, s.ZP + .45), np.array([.98, 1.02, .92]) * k, 3.8)] if k > .02 else []) + L; q = s.ly[np.argsort(np.linalg.norm(s.ly - np.asarray(C.at, float), axis=1))[:max(1, 7 - len(L))]]; return L + [(tuple(p + [-.35 * np.sign(p[0]), -.12, 0]), '#8fd0ff', 3.4) for p in q]
+            q_ = C.x.get('lam', 1.); L = [(p, c if q_ == 1 else np.array(hexc(c) if isinstance(c, str) else c, float) * q_, r) for a, b, p, c, r in s.lam if a <= C.t < b]; k = float(np.clip(s.apre(C.t) / 60, 0, 1)); L = ([((1.19, 1.35, s.ZP + .45), np.array([.98, 1.02, .92]) * k, 3.8)] if k > .02 else []) + L; q = s.ly[np.argsort(np.linalg.norm(s.ly - np.asarray(C.at, float), axis=1))[:max(1, 7 - len(L))]]; return L + [(tuple(p + [-.35 * np.sign(p[0]), -.12, 0]), '#8fd0ff', 3.4) for p in q]
         return f
     def build(s):
         super().build(); W_ = PIETRA('#5a6478', '#475066', '#7c88a0', (1.2, 1.2)); FE_ = mat('metal', '#5c6474', '#d0dae4', '#8c98a8', '#1b1f2a', p=(.3, .8, .3, 0, 0)); X = s.X_; zp = float(s.zc[15]); s.PASS = np.array([-X, 0, zp])

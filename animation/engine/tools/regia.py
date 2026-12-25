@@ -62,7 +62,7 @@ def unisci(n, sc=None, d=None, chunk=60):
         N = x['f1'] - x['f0']; c = max(1, round(N / chunk)); o = [f'{d}/{x["n"]:03d}_{i:02d}.mp4' for i in range(c)]; k = [int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', q], capture_output=True, text=True).stdout.strip() or 0) if os.path.exists(q) else 0 for q in o]; A += o; sum(k) != N and no.append(f'{x["n"]}({sum(k)}/{N})')
     if no: print('mancano:', *no); return 1
     l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{o}'\n" for o in A)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True); print(f'scena {n}: {sum(x["f1"] - x["f0"] for x in takes(sc)) / 24:.1f} s montati'); return 0
-def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=60, k=4):
+def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=60, k=4, hevc=None):
     """a shot is thought once, then drawn in pieces by whoever is free: k at work at any time"""
     import multiprocessing as mp; sc = load(n); S = takes(sc, shots); warm(sc); d = os.path.join(WORK, f's{int(n):02d}'); os.makedirs(d, exist_ok=True); sem = mp.Semaphore(k); t = time.time(); names = []
     def cut(x): N = x['f1'] - x['f0']; c = max(1, round(N / chunk)); e = np.linspace(0, N // 2, c + 1).astype(int) * 2; e[-1] = N; return [(int(a), int(b), f'{d}/{x["n"]:03d}_{i:02d}.mp4') for i, (a, b) in enumerate(zip(e[:-1], e[1:]))]
@@ -79,15 +79,18 @@ def gira(n, w=1920, h=1080, ss=1.34, shots=None, crf=15, chunk=60, k=4):
                 finally: sem.release(); os._exit(r)
             kids.append(pid)
         if any(os.waitpid(p, 0)[1] for p in kids): raise RuntimeError(f'inquadratura {x["n"]}')
+        if hevc: # episode 2: the shot is dressed and encoded once, here, as it will be watched
+            import monta
+            with sem: monta.abito(int(n), x['f0'], x['f1'] - x['f0'], [o for _, _, o in cut(x)], f'{d}/{x["n"]:03d}.mp4', hevc)
     bad = par(sorted(S, key=lambda x: x['f0'] - x['f1']), one, k + 2)
     A_ = [o for x in takes(sc) for _, _, o in cut(x)] # some shots can be redone alone: the others stay as they are
-    if not bad and all(os.path.exists(o) for o in A_):
+    if not hevc and not bad and all(os.path.exists(o) for o in A_):
         l = f'{d}/lista.txt'; open(l, 'w').write(''.join(f"file '{o}'\n" for o in A_)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-c', 'copy', f'{WORK}/scena_{int(n):02d}.mp4'], check=True)
     print(f'scena {n}: {sum(x["f1"] - x["f0"] for x in S) / 24:.1f} s girati in {(time.time() - t) / 60:.1f} min, errori {bad}'); return bad
 if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda k, d: a[a.index(k) + 1] if k in a else d; sh = opt('--shots', None); sh = None if sh is None else {int(v) for s in sh.split(',') for v in (range(int(s.split('-')[0]), int(s.split('-')[-1]) + 1))}; os.makedirs(WORK, exist_ok=True)
     if a[0] == 'tavole': sys.exit(tavole(a[1], int(opt('--w', 480)), sh, int(opt('--k', 3)), int(opt('--cols', 2)), only='--impagina' in a))
-    if a[0] == 'gira': sys.exit(gira(a[1], int(opt('--w', 1920)), int(opt('--w', 1920)) * 9 // 16, float(opt('--ss', 1.34)), sh, k=int(opt('--k', 4))))
+    if a[0] == 'gira': sys.exit(gira(a[1], int(opt('--w', 1920)), int(opt('--w', 1920)) * 9 // 16, float(opt('--ss', 1.34)), sh, k=int(opt('--k', 4)), hevc=float(opt('--hevc', 0)) or None))
     if a[0] == 'unisci': sys.exit(unisci(a[1]))
     if a[0] == 'dati': sys.exit(dati(a[1]))
     if a[0] == 'finale': # where the pieces are: joined, named and encoded for whoever watches; the sound comes later

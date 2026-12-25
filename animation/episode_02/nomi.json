@@ -10,7 +10,7 @@
   {"scena": 102, "ruolo": "namor", "nome": "Namor", "chi": "Regge le Due Acque con Shuri", "colore": "#4fb8b0"},
   {"scena": 102, "ruolo": "doom", "nome": "Victor von Doom", "chi": "Dio di questo mondo", "colore": "#f4f1ea"},
   {"scena": 103, "ruolo": "strange", "nome": "Doctor Strange", "chi": "Censore e medico della Torre", "colore": "#7fa8e0"},
-  {"scena": 103, "ruolo": "sue", "nome": "Sue Storm", "chi": "La Lama", "colore": "#f4f1ea"},
+  {"scena": 103, "ruolo": "sue", "nome": "Sue Storm", "breve": 1.15, "chi": "La Lama", "colore": "#f4f1ea"},
   {"scena": 103, "ruolo": "emerald", "nome": "Emerald", "chi": "Strega di Latveria", "colore": "#8fd0a0"},
   {"scena": 104, "ruolo": "rogue", "nome": "Rogue", "chi": "La Mano: toglie i ricordi", "colore": "#7fc070"},
   {"scena": 105, "ruolo": "tony", "nome": "Tony Stark", "chi": "Ingegnere, da un altro mondo", "colore": "#8fb8d8"},

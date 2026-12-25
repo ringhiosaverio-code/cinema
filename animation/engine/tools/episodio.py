@@ -25,17 +25,17 @@ def testo(rows, im=None):
         w = sum(d.textlength(c, font=F) + sp for c in t) - sp; x0 = x - (w / 2 if a[0] == 'm' else 0)
         for c in t: d.text((x0, y), c, font=F, fill=255, anchor='l' + a[1]); x0 += d.textlength(c, font=F) + sp
     return np.asarray(im, 'f4') / 255
-def scrivi(path, gen, crf):
-    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{HH}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1', '-r', str(FPS)] + COD(crf) + ['-an', path], stdin=subprocess.PIPE); n = 0
+def scrivi(path, gen, crf, cod=None):
+    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{HH}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1', '-r', str(FPS)] + (cod or COD)(crf) + ['-an', path], stdin=subprocess.PIPE); n = 0
     for f in gen: p.stdin.write(np.clip(f + .5, 0, 255).astype('u1').tobytes()); n += 1
     p.stdin.close(); assert p.wait() == 0; return n
 P_, K_ = np.array(PAPER, 'f4'), np.array(INK, 'f4') * .45
 def avviso(dur=4.2):
     M = testo([('Opera amatoriale non ufficiale, senza scopo di lucro.', 'Inter-SemiBold.otf', 40, W / 2, 496, 'mm', 0), ('I personaggi appartengono a Marvel. Trama, scene e dialoghi sono originali.', 'Inter-Medium.otf', 32, W / 2, 560, 'mm', 0), ('Contiene spoiler su Avengers: Doomsday.', 'Inter-MediumItalic.otf', 28, W / 2, 640, 'mm', 0)])[..., None]; N = round(dur * FPS)
     for i in range(N): a = st(i / 14) * st((N - 1 - i) / 14); yield K_ * a + M * a * (P_ - K_)
-def cartello(dur=5.5):
+def cartello(dur=5.5, ep='EPISODIO 1', nome='IL GIORNO DOPO LA FINE'):
     """the title is printed, dot by dot, from left to right; the ink of the ground is the red of one city and the green of whoever rules it"""
-    d0 = ImageDraw.Draw(Image.new('L', (8, 8))); s = 100; s = int(s * 1500 / d0.textlength('SECRET WARS', font=font('InterDisplay-Black.otf', s))); A = testo([('SECRET WARS', 'InterDisplay-Black.otf', s, W / 2, 500, 'mm', 0)]); B = testo([('EPISODIO 1', 'Inter-SemiBold.otf', 34, W / 2, 500 - s * .62, 'mm', 14)]); C = testo([('IL GIORNO DOPO LA FINE', 'Inter-SemiBold.otf', 50, W / 2, 500 + s * .66, 'mm', 9)]); g, cx, cy = griglia(26.); g2, cx2, cy2 = griglia(9.); N = round(dur * FPS); red, gr = np.array((188, 58, 36), 'f4'), np.array((28, 112, 74), 'f4'); mx = st((cx - W * .15) / (W * .7))[..., None]; col = red * (1 - mx) + gr * mx; yy = np.abs(cy - 500) / 540
+    d0 = ImageDraw.Draw(Image.new('L', (8, 8))); s = 100; s = int(s * 1500 / d0.textlength('SECRET WARS', font=font('InterDisplay-Black.otf', s))); A = testo([('SECRET WARS', 'InterDisplay-Black.otf', s, W / 2, 500, 'mm', 0)]); B = testo([(ep, 'Inter-SemiBold.otf', 34, W / 2, 500 - s * .62, 'mm', 14)]); C = testo([(nome, 'Inter-SemiBold.otf', 50, W / 2, 500 + s * .66, 'mm', 9)]); g, cx, cy = griglia(26.); g2, cx2, cy2 = griglia(9.); N = round(dur * FPS); red, gr = np.array((188, 58, 36), 'f4'), np.array((28, 112, 74), 'f4'); mx = st((cx - W * .15) / (W * .7))[..., None]; col = red * (1 - mx) + gr * mx; yy = np.abs(cy - 500) / 540
     for i in range(N):
         t = i / FPS; o = st((dur - .08 - t) / .55); u = np.clip((t * 1900 - cx * .55) / 520, 0, 1); w = .5 + .5 * np.sin(cx * .0042 - t * .9 + cy * .0035); r = 13.5 * u * (.18 + .70 * np.clip(1.15 - 1.25 * np.abs(yy - .62 - .10 * w), 0, 1) ** 1.5) * o; k = np.clip(r - g + .5, 0, 1)[..., None] * .92; im = K_ * (1 - k) + col * k
         q = np.clip((t - .30) * 2.6 - cx2 / W * 1.1, 0, 1) * o; a = A * np.clip(q * 8.2 - g2 + .5, 0, 1); sh = np.roll(a, (9, 9), (0, 1))[..., None] * .75; im = im * (1 - sh) + K_ * sh; im = im * (1 - a[..., None]) + P_ * a[..., None]
@@ -53,8 +53,8 @@ def titoli(dur=26.):
         for m, a, b in zip(M, T[:-1], T[1:]):
             if a - .1 < t < b + .1: q = (m * st((t - a) / .45) * st((b - t) / .40) * (o if b >= dur - .01 else 1))[..., None]; im = im * (1 - q) + P_ * q
         yield im
-def carta(nome, gen, crf):
-    p = f'{FIN}/{nome}.mp4'; n = scrivi(p, gen, crf); print(nome, n, 'fotogrammi', flush=True); return n
+def carta(nome, gen, crf, cod=None):
+    p = f'{FIN}/{nome}.mp4'; n = scrivi(p, gen, crf, cod); print(nome, n, 'fotogrammi', flush=True); return n
 def lungo(p): return int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', p], stdout=subprocess.PIPE, text=True).stdout.strip().strip(','))
 def suono(n):
     """the sound of a scene with its tail, 44.1 kHz stereo, as it was made; it becomes 48 kHz only once, at the end"""

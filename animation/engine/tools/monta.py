@@ -12,6 +12,7 @@ INK, PAPER = (14, 11, 17), (246, 236, 214); font = lambda f, s: ImageFont.truety
 V709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 X264 = lambda crf, pre='medium': ['-c:v', 'libx264', '-preset', pre, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-x264-params', 'keyint=48:min-keyint=24:open-gop=0', '-video_track_timescale', '12288'] + V709
 X265 = lambda crf, pre='fast': ['-c:v', 'libx265', '-preset', pre if crf < 26 else 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-tag:v', 'hvc1', '-x265-params', f'log-level=error:keyint={48 if crf < 26 else 240}:min-keyint=24:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited:aq-mode=3', '-video_track_timescale', '12288'] + V709
+UNA = lambda crf: ['-c:v', 'libx265', '-preset', 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-tag:v', 'hvc1', '-x265-params', 'log-level=error:keyint=240:min-keyint=24:open-gop=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=limited:aq-mode=3:frame-threads=1:pools=2', '-video_track_timescale', '12288'] + V709 # episode 2: every shot is encoded once, always with these words
 HEVC = os.environ.get('MONTA_CODEC', 'hevc') == 'hevc'; COD = lambda crf: X265(crf) if HEVC else X264(crf) # what everybody watches: H.265, or H.264 on request
 hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 ease = lambda x: 1 - (1 - np.clip(x, 0, 1)) ** 3
@@ -52,8 +53,8 @@ def presenta(n, sc):
             a = max(a, round(v.get('dopo', 0) * FPS)); others = [o for o in sc['volti'] if o[0] != v['ruolo'] and o[1] < b and o[2] > a and o[4] > s * .8]; T = (b - a) / FPS
             for t0 in [a / FPS + .12] + [e + .1 for e in (o[0] + o[5] for o in out) if a / FPS < e < b / FPS]: # one name at a time
                 d = b / FPS - t0 - .08; busy = any(t0 < o[0] + o[5] and t0 + 1.4 > o[0] for o in out)
-                if d < 1.35 or busy: continue
-                p = min(d, 2.6) * 1. + min(s, .4) * 3 - .9 * bool(others) - .05 * t0 + (.8 if any(l['t0'] - .3 < t0 < l['t1'] for l in L) else 0)
+                if d < v.get('breve', 1.35) or busy: continue
+                p = min(d, 2.6) * 1. + min(s, .4) * 3 - .9 * bool(others) - .10 * t0 + (.6 if any(l['t0'] - .3 < t0 < l['t1'] for l in L) else 0)
                 if best is None or p > best[0]: best = (p, t0, min(durata(v['nome'], v['chi']), d), 'sx' if x > -.02 else 'dx')
         if best: out.append([best[1], v['nome'], v['chi'], v['colore'], v.get('lato', best[3]), best[2], v.get('su', 0)])
         else: print(f"  NOME SENZA POSTO: {v['nome']} nella {n}")
@@ -68,13 +69,27 @@ def quando(n, sc):
         out.append([t, v['nome'], v['chi'], v['colore'], a.get('lato', 'sx'), a.get('dur') or durata(v['nome'], v['chi']), a.get('su', 0)])
     return sorted(out)
 def run(c): subprocess.run(c, check=True)
-def scena(n, invio=None, crf=21):
-    os.makedirs(FIN, exist_ok=True); N = f'{n:02d}'; sc = json.load(open(f'{WORK}/s{N}/scena.json')); T = tempfile.mkdtemp(dir=WORK); film = f'{WORK}/scena_{N}.mp4'; Q = quando(n, sc); I_ = ['-i', film]; f = '[0:v]scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=tv:out_range=tv,setsar=1[v0]'; last = 'v0'
+def cuci(Q, T, zero=0):
+    """the names over the pictures: more inputs and the filter that lays them down"""
+    I_ = []; f = '[0:v]scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=tv:out_range=tv,setsar=1[v0]'; last = 'v0'
     for i, (t, nome, chi, col, lato, dur, su) in enumerate(Q):
         F = frames(nome, chi, col, lato, dur, su); p = f'{T}/{i}.mov'; q = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{BAND}', '-r', str(FPS), '-i', '-', '-c:v', 'png', '-pred', 'mixed', p], stdin=subprocess.PIPE); q.stdin.write(F.tobytes()); q.stdin.close(); q.wait()
-        k = round(t * FPS); I_ += ['-i', p]; f += f';[{i + 1}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p,setpts=PTS-STARTPTS+{k}/{FPS}/TB[c{i}];[{last}][c{i}]overlay=0:{HH - BAND}:eof_action=pass:repeatlast=0:format=yuv420[v{i + 1}]'; last = f'v{i + 1}'
+        k = round(t * FPS) - zero; I_ += ['-i', p]; f += f';[{i + 1}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p,setpts=PTS-STARTPTS+{k}/{FPS}/TB[c{i}];[{last}][c{i}]overlay=0:{HH - BAND}:eof_action=pass:repeatlast=0:format=yuv420[v{i + 1}]'; last = f'v{i + 1}'
+    return I_, f + f';[{last}]null[x]'
+TEMPI = f'{AN}/episode_02/nomi_tempi.json'
+def nomi(N):
+    """where the names of these scenes go, written once: whoever draws a shot also writes the names that belong to it"""
+    J = json.load(open(TEMPI)) if os.path.exists(TEMPI) else {}
+    for n in N: J[str(n)] = quando(n, json.load(open(f'{WORK}/s{n}/scena.json')))
+    open(TEMPI, 'w', encoding='utf8').write('{\n' + ',\n'.join(f'"{k}": {json.dumps([[round(q[0], 3), *q[1:5], round(q[5], 3), q[6]] for q in v], ensure_ascii=False)}' for k, v in sorted(J.items(), key=lambda a: int(a[0]))) + '\n}\n'); [print(n, *(f'{q[0]:.1f}s {q[1]} ({q[4]}, {q[5]:.1f})' for q in J[str(n)]), sep=' | ') for n in N]
+def abito(n, a, N, P, out, crf):
+    """one shot as it will be watched: its pieces, its names, H.265 once and for all"""
+    T = tempfile.mkdtemp(dir=WORK); open(f'{T}/l.txt', 'w').write(''.join(f"file '{p}'\n" for p in P)); Q = [q for q in json.load(open(TEMPI)).get(str(n), []) if a <= round(q[0] * FPS) < a + N] if os.path.exists(TEMPI) else []; I_, f = cuci(Q, T, a)
+    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{T}/l.txt'] + I_ + ['-filter_complex', f, '-map', '[x]', '-r', str(FPS), '-frames:v', str(N)] + UNA(crf) + ['-an', out + '.tmp.mp4']); os.replace(out + '.tmp.mp4', out); [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); return len(Q)
+def scena(n, invio=None, crf=21):
+    os.makedirs(FIN, exist_ok=True); N = f'{n:02d}'; sc = json.load(open(f'{WORK}/s{N}/scena.json')); T = tempfile.mkdtemp(dir=WORK); film = f'{WORK}/scena_{N}.mp4'; Q = quando(n, sc); J_, f = cuci(Q, T); I_ = ['-i', film] + J_
     wav = f'{WORK}/suono/scena_{N}.wav'; has = os.path.exists(wav); d = sc['shots'][-1][2] / FPS
-    run(['ffmpeg', '-y', '-v', 'error'] + I_ + ['-filter_complex', f + f';[{last}]null[x]', '-map', '[x]', '-r', str(FPS)] + COD(crf) + ['-an', f'{FIN}/{N}.tmp.mp4']); os.replace(f'{FIN}/{N}.tmp.mp4', f'{FIN}/{N}.mp4')
+    run(['ffmpeg', '-y', '-v', 'error'] + I_ + ['-filter_complex', f, '-map', '[x]', '-r', str(FPS)] + COD(crf) + ['-an', f'{FIN}/{N}.tmp.mp4']); os.replace(f'{FIN}/{N}.tmp.mp4', f'{FIN}/{N}.mp4')
     if invio: run(['ffmpeg', '-y', '-v', 'error', '-i', f'{FIN}/{N}.mp4'] + (['-i', wav, '-map', '0:v', '-map', '1:a', '-af', f'volume=4dB,alimiter=limit=0.89:level=false,afade=t=out:st={d - .12:.3f}:d=0.12', '-c:a', 'aac', '-b:a', '192k'] if has else []) + ['-t', f'{d:.4f}', '-c:v', 'copy'] + (['-tag:v', 'hvc1'] if HEVC else []) + ['-movflags', '+faststart', invio])
     [os.remove(f'{T}/{x}') for x in os.listdir(T)]; os.rmdir(T); print(f'scena {n}: {d:.1f} s, {len(Q)} nomi' + ('' if has else ', senza suono'))
 def prova(n, out, w=960):
@@ -89,7 +104,8 @@ def prova(n, out, w=960):
     if not R: print('nessun nome'); return
     c = 4; R += [np.zeros_like(R[0])] * (-len(R) % c); Image.fromarray(np.vstack([np.hstack(R[i:i + c]) for i in range(0, len(R), c)])).save(out, quality=86); print(out, len(R))
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('cosa'); ap.add_argument('n'); ap.add_argument('file', nargs='?'); ap.add_argument('--invio'); ap.add_argument('--crf', type=int, default=21); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('cosa'); ap.add_argument('n'); ap.add_argument('file', nargs='*'); ap.add_argument('--invio'); ap.add_argument('--crf', type=int, default=21); a = ap.parse_args()
     if a.cosa == 'scena': scena(int(a.n), a.invio, a.crf)
-    elif a.cosa == 'prova': prova(int(a.n), a.file)
+    elif a.cosa == 'prova': prova(int(a.n), a.file[0])
+    elif a.cosa == 'nomi': nomi([int(x) for x in [a.n, *a.file]])
     else: from episodio import episodio; episodio(a.n)

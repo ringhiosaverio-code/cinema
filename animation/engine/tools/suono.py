@@ -66,6 +66,7 @@ def mix(num, voci, font, senza=(), out=None):
     with ProcessPoolExecutor(4) as po:
         jm, jw, jn, ja = po.submit(orchestra, (d, font)), po.submit(words, (d, raw, copy)), po.submit(noises, (d, voci)), po.submit(air, (d, voci)); M = jm.result().astype(float); V, W, say = jw.result(); F, S = jn.result(); A = ja.result().astype(float)
     V, W, F, S, A = (np.asarray(x, float)[:N] for x in (V, W, F, S, A)); M = np.pad(M, ((0, max(0, N - len(M))), (0, 0)))[:N]
+    if num > 99 and np.abs(M).max() > 1e-6: import musica2 as M2; q = [M2.FORTE.get(m['name'], -30) for m in d.get('music') or []] or [-30]; g_ = float(np.clip(max(q) - lufs(M), -8, 18)); M = M * db(g_) # how loud a piece is heard is decided in one place
     for k in senza: M, F, S, A, V, W = [x * (k != q) for q, x in (('musica', M), ('effetti', F), ('passi', S), ('ambienti', A), ('voci', V), ('voci', W))]
     q = lambda x: round(float(lufs(x)), 1); rep = dict(voci=q(V), musica=q(M), effetti=q(F), passi=q(S), ambienti=q(A)); M = level(M, -17.5); F = level(F, -15.5, 2.2) + S; e = env(np.abs(V).max(1), .03, .42); e = np.clip((20 * np.log10(e + 1e-6) + 44) / 20, 0, 1); k = n(.09); e = np.concatenate([e[k:], np.zeros(k)]); dk = lambda x, a: x * db(-a * e)[:, None]; M, F, A = dk(M, 8.5), dk(F, 4), dk(A, 5.5); ride = np.zeros(N); low = []
     for i_, a, dd in say:

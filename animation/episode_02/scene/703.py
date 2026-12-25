@@ -39,14 +39,14 @@ def scene():
         if u < 1: FX.cards(C, o[None], .28 * u + .05, .28 * u + .05, FX.GLOW('#fff4d0', '#ffb040', .9 * (1 - u), .8))
     sc.draw(graffio); sc.wait(1.5); do.look('logan', t=sc.t)
     do.look('logan', t=sc.t - .2, head=.5); sc.cut('cu', 'doom', az=196, fov=26, push=.05, hide=('logan',)); sc.wait(1.3)
-    R.dice(3, (0, 'logan', -26, 'cu', D(push=.04)), look=False, dopo=.2)
+    R.dice(3, (0, 'logan', -26, 'cu', D(push=.04, hide=('doom',))), look=False, dopo=.2)
     R.dice(4, (0, 'free', D(eye=(-.75, 1.74, 4.55), at=(0, 1.74, 6.4), eye2=(-.68, 1.73, 4.75), fov=30)), look=False, dopo=.45)
     # ------------------------------------------------ one finger
     t = sc.t; M['dito'] = t + 1.15; do.arms(None, t=t, fade=.3); do.reach('R', (-.42, 1.52, 5.60), t=t + .2, dur=1.6, fade=.45, point=(-.15, .1, -1), palm=(0, -1, 0)); do.hands('presa', None, t=t) if False else None
     sc.cut('free', t=t, eye=(-.85, 1.85, 9.0), at=(.2, 3.4, -20.), eye2=(-.8, 1.85, 8.7), fov=46); st.duna = lambda t_: t_ < T('dito'); sc.sfx('scudo_urta', t=M['dito'], gain=.55); sc.sfx('vento_alto', t=M['dito'], gain=.5, dur=3.)
     sc.draw(lambda C: 0 <= C.t - T('dito') < 3.2 and [FX.dust(C, T('dito') + .02 * (k % 5), st.cresta[k] * [1, .35 + .65 * (k % 3) / 2, 1], size=3.6, n=6, spread=1.2, dur=2.9, seed=k, up=.5) for k in range(0, 26, 2)]); sc.wait(4.2)
     sc.cut('free', eye=(1.5, 1.6, 8.6), at=(0, 1.35, 4.8), eye2=(1.4, 1.58, 8.3), fov=38); sc.wait(1.6)
-    R.dice(5, (0, 'logan', 20, 'cu', D(push=.04)), look=False, dopo=.35)
+    R.dice(5, (0, 'logan', 20, 'cu', D(push=.04, hide=('doom',))), look=False, dopo=.35)
     do.look('logan', t=sc.t); R.dice(6, (0, 'free', D(eye=(.75, 1.74, 4.5), at=(0, 1.74, 6.4), eye2=(.68, 1.73, 4.75), fov=30)), look=False, dopo=.6)
     # ------------------------------------------------ the sky changes colour
     t = sc.t; M['cielo'] = t + .5; st.libero = lambda t_: float(np.clip((t_ - T('cielo')) / 6.5, 0, 1)); sc.sfx('vento_alto', t=t + .4, gain=.45, dur=6.)

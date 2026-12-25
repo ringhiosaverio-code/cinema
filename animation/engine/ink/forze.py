@@ -41,13 +41,18 @@ def ned(v=''):
     a = person('ned', 1, .43, .42, .82, .4, '#c8946c', '#1d1718', '#35231a', YOUNG + ' head-round .5 cheek-volume .5', S.short(S.part_at(20, .6, .1), L=.062, n=330, w=.0078, height=.016, jitter=.2, wander=.2, hi='#4a4048'), race=(0, 1, 0), blush=.25); c = cloth('#2f6a78', '#183b49', fold=1.); t = top(a, c, -.02, 1.92, .017, .012, oid=3, neck=(1.02, .06), soft=8); hoodie(a, c, '#e2dccf', src=t, off=.022); sd = S_or(S_and(S_oval((0, 0), 26, 26), S_not(S_oval((0, 0), 20, 20))), S_line([(-15, 0), (15, 0)], 2.6, 2.6)); decal(a, t, sd, mat('flat', '#e2dccf', line=.7), at=(0, .72), box_=30, off=.002, oid=50); pants(a, cloth('#6b5c48', '#3d342c', fold=1.), .3, 1.98, .012, .010); shoes(a, cloth('#33343c', fold=0), .009, '#e2dcd0'); return a
 # ================================================================ the enemies
 RED = '#a83c30'
-@role
-def ross(v=''):
-    """the Red Marshal: he wants a real war"""
-    M_ = np.where((np.abs(MAP[:, 0]) < 38) & (MAP[:, 2] > 50), np.minimum(MAP[:, 1] + 30 + np.maximum(0, np.abs(MAP[:, 0]) - 18) * .7, -9 - np.abs(MAP[:, 0]) * .22 - MAP[:, 1]), -9); a = giant('ross', RED, '#b8b2aa', '#e2b23c', '#7d7670', sc=1.17, h=.78, age=.80, lips='#7a2a24', morphs='head-rectangular .3 nose-hump .3 cheek-volume -.2', lines=dict(naso=.9, bag=.7, crow=.6, corner=.4), hairdo=S.several(crop(S.back(.4, .05), L=.040, side=.012, n=230, hi='#e8e4dc', height=.012), lambda a: S.locks(a, lambda p, s_: np.stack([np.sign(p[:, 0]) * (.7 + np.abs(p[:, 0]) * .03), -.75 + 0 * p[:, 0], .25 + 0 * p[:, 0]], 1), 240, .026, .0042, mask=M_, lift=.4, height=.008, grav=.2, cling=.4, seg=5, sides=5, seed=6, col='#b8b2aa', hi='#e8e4dc', wander=.2)))
+def divisa(a):
     top(a, cloth('#3a332b', '#211c1a', fold=.7), .0, 1.95, .010, .007, oid=2, neck=(1.06, .03)); g = GOLD(); j, m = longcoat(a, '#4b4a38', '#26271f', L=.62, sl=1.92, op=(.080, .070, .055), arc=22, flare=1.35, off=.022); collar(a, m, .050, .060, 24, .030, off=.022, flare=.020, v=1.0); belt(a, .255, LEATHER('#3a2a20'), .030, .008, .026, oid=9, buckle=(.034, .030, g)); [buttons(a, x, .36, .84, 4, g, .010, .027, src=j) for x in (.088, -.088)]
     pads(a, g, .080, (1.05, .30, 1.0), .034, .010, oid=22, n=1); [limb(a, g, t, .008, .026, .004, oid=31) for t in (1.80, 1.86)]; [strap(a, [(.075 + .034 * (i % 3), .79 - .075 * (i // 3)), (.075 + .034 * (i % 3), .755 - .075 * (i // 3))], cloth(c_, fold=0), .011, .003, .008, src=j, oid=40) for i, c_ in enumerate(('#8f2f3a', '#3f5a86', '#c2a044', '#4a6a4a', '#d8d2c4', '#8f2f3a'))]; [disc(a, (.075 + .034 * (i % 3), .748 - .075 * (i // 3)), g, .011, .004, off=.010, src=j, oid=41) for i in range(6)]
     pants(a, cloth('#3f3d30', '#22221c', fold=.9), .3, 1.6, .012, .008); boots(a, LEATHER('#2a201c'), 1.10, .013, '#120d0b', joints=.4); return a
+@role
+def ross(v=''):
+    """the Red Marshal: he wants a real war. 'gonfio': the second dose; 'uomo': what is left when the red comes off, an old man in the same uniform"""
+    if v == 'uomo':
+        a = Actor('ross', dict(sex=1, age=.90, muscle=.42, weight=.50, height=.52, ideal=.6, head=.98, morphs=mf('head-rectangular .3 nose-hump .3 cheek-volume -.45 eye-bag .5 chin-prominent .2')), skin='#d8a890', eyes='#7d7670', hair='#b8b2aa', browc='#c8c4bc', brow=1.3, lines=dict(naso=1., bag=.9, crow=.8, fore=.7, corner=.6, hollow=.4), hairdo=crop(S.back(.4, .05), L=.030, side=.010, n=200, hi='#e8e4dc', height=.008))
+        return divisa(a)
+    M_ = np.where((np.abs(MAP[:, 0]) < 38) & (MAP[:, 2] > 50), np.minimum(MAP[:, 1] + 30 + np.maximum(0, np.abs(MAP[:, 0]) - 18) * .7, -9 - np.abs(MAP[:, 0]) * .22 - MAP[:, 1]), -9); a = giant('ross', RED, '#b8b2aa', '#e2b23c', '#7d7670', sc=1.38 if v == 'gonfio' else 1.17, h=.78, age=.80, lips='#7a2a24', morphs='head-rectangular .3 nose-hump .3 cheek-volume -.2', lines=dict(naso=.9, bag=.7, crow=.6, corner=.4), hairdo=S.several(crop(S.back(.4, .05), L=.040, side=.012, n=230, hi='#e8e4dc', height=.012), lambda a: S.locks(a, lambda p, s_: np.stack([np.sign(p[:, 0]) * (.7 + np.abs(p[:, 0]) * .03), -.75 + 0 * p[:, 0], .25 + 0 * p[:, 0]], 1), 240, .026, .0042, mask=M_, lift=.4, height=.008, grav=.2, cling=.4, seg=5, sides=5, seed=6, col='#b8b2aa', hi='#e8e4dc', wander=.2)))
+    return divisa(a)
 @role
 def legionario(v=''):
     """one of the thousand"""

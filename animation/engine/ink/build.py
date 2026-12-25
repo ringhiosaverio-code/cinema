@@ -17,6 +17,7 @@ def RY(a): c, s = np.cos(np.radians(a)), np.sin(np.radians(a)); return np.array(
 def RX(a): c, s = np.cos(np.radians(a)), np.sin(np.radians(a)); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
 def RZ(a): c, s = np.cos(np.radians(a)), np.sin(np.radians(a)); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 def X4(at=(0, 0, 0), yaw=0, r=None, s=1.): m = np.eye(4); m[:3, :3] = (RY(yaw) if r is None else r) * np.asarray(s, float); m[:3, 3] = at; return m
+def Y4(at=(0, 0, 0), yaw=0, r=None, s=1.): return X4(at, 0, RY(yaw) if r is None else RY(yaw) @ r, s) # first turned by r, then by yaw (X4 with r forgets the yaw)
 def move(m, at=(0, 0, 0), yaw=0, r=None, s=1., rest=True):
     q = m.xf(X4(at, yaw, r, s))
     if rest: q.R = q.P.copy()

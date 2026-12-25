@@ -42,8 +42,25 @@ def frames(nome, chi, col, lato, dur, su=0):
             im.alpha_composite(Image.fromarray(m), (int(np.clip(x + sg * (46 * (1 - q) + 30 * g), 0, W - w)), y))
         out.append(np.asarray(im))
     return np.stack(out)
+def presenta(n, sc):
+    """episode 2: the names place themselves. The first good moment of each face: big enough, long enough, turned to us; on the side where it is not"""
+    out = []
+    for v in json.load(open(f'{AN}/episode_02/nomi.json'))['cartigli']:
+        if v['scena'] != n: continue
+        L = [l for l in sc['lines'] if l['who'] == v['ruolo']]; C = [q for q in sc['volti'] if q[0] == v['ruolo'] and q[2] / FPS > v.get('dopo', 0) and q[4] > v.get('min', .12)]; best = None
+        for _, a, b, x, s in C:
+            a = max(a, round(v.get('dopo', 0) * FPS)); others = [o for o in sc['volti'] if o[0] != v['ruolo'] and o[1] < b and o[2] > a and o[4] > s * .8]; T = (b - a) / FPS
+            for t0 in [a / FPS + .12] + [e + .1 for e in (o[0] + o[5] for o in out) if a / FPS < e < b / FPS]: # one name at a time
+                d = b / FPS - t0 - .08; busy = any(t0 < o[0] + o[5] and t0 + 1.4 > o[0] for o in out)
+                if d < 1.35 or busy: continue
+                p = min(d, 2.6) * 1. + min(s, .4) * 3 - .9 * bool(others) - .05 * t0 + (.8 if any(l['t0'] - .3 < t0 < l['t1'] for l in L) else 0)
+                if best is None or p > best[0]: best = (p, t0, min(durata(v['nome'], v['chi']), d), 'sx' if x > -.02 else 'dx')
+        if best: out.append([best[1], v['nome'], v['chi'], v['colore'], v.get('lato', best[3]), best[2], v.get('su', 0)])
+        else: print(f"  NOME SENZA POSTO: {v['nome']} nella {n}")
+    return sorted(out)
 def quando(n, sc):
     """when every name of the scene comes up: [t, name, who, colour, side, seconds, lift]"""
+    if n > 99: return presenta(n, sc)
     J = json.load(open(f'{EP}/nomi.json')); out = []
     for k, v in J['cartigli'].items():
         if v['scena'] != n: continue

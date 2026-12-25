@@ -13,7 +13,7 @@ def misura(b, m):
     return _mis[k]
 SUONO = dict(corpo='colpo_corpo', osso='colpo_osso', ferro='colpo_ferro', scudo='scudo_urta', legno='legno_spacca')
 class Lotta:
-    def __init__(s, R, forza=1.): s.R, s.sc, s.k = R, R.sc, forza; s.n = 0; s.colpi = []; s.sc.draw(s.segni)
+    def __init__(s, R, forza=1., pol=1.): s.R, s.sc, s.k, s.pol = R, R.sc, forza, pol; s.n = 0; s.colpi = []; s.sc.draw(s.segni)
     def loc(s, b, v): y = np.radians(s.sc.roles[b].yaw); f = np.array([np.sin(y), 0, np.cos(y)]); return (float(v @ np.array([f[2], 0, -f[0]])), float(v[1]), float(v @ f)) # in the frame of a joint: left, up, ahead
     def dir(s, a, b): d = (s.sc.roles[b].pos - s.sc.roles[a].pos) * [1, 0, 1]; n = np.linalg.norm(d); return d / max(n, 1e-6), n
     def colpo(s, a, b, m='pugno', t=None, a_='testa', esito='incassa', forza=1., d=None, scatto=True, suono='corpo', fine='forte', passo=None, piega=None, yaw=None):
@@ -61,7 +61,7 @@ class Lotta:
                     FX.grit(C, T, tuple(p - (u if u is not None else 0) * .08), int(10 + 12 * k), 3.2 + 2 * k, .5, seed=i)
             elif b is None:
                 p = np.asarray(J, float) if isinstance(J, tuple) else C.ev[a]['X'][C.i][I['hips']] if a in C.ev else None
-                if p is not None: p = np.array([p[0], (C.sc.floor(p[0], p[2]) if C.sc.floor else 0.) + .05, p[2]]); FX.dust(C, T, tuple(p), .9 * k, 11, 1.5, 1.6, seed=i); FX.grit(C, T, tuple(p), 20, 4., seed=i)
+                if p is not None: p = np.array([p[0], (C.sc.floor(p[0], p[2]) if C.sc.floor else 0.) + .05, p[2]]); FX.dust(C, T, tuple(p), .9 * k * s.pol, 11, 1.5, 1.6, seed=i); FX.grit(C, T, tuple(p), 20, 4., seed=i)
     def rialza(s, a, t=None, fine='forte', yaw=None):
         """up again, from the back"""
         A = s.sc.roles[a]; t = s.sc.t if t is None else t; A.do('rialza2', t=t, fade=.35, sp=1.5, yaw=A.yaw if yaw is None else yaw); A.then(fine); return t + A._len if hasattr(A, '_len') else t + 2.6

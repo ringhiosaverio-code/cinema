@@ -4,7 +4,7 @@ from ink.regista import *
 _s = importlib.util.spec_from_file_location('s102_', os.path.join(os.path.dirname(os.path.abspath(__file__)), '102.py')); _m = importlib.util.module_from_spec(_s); _s.loader.exec_module(_m)
 CUOIO = mat('flat', '#4a2f28', '#24171a', gloss=.3, gpow=24); ACC = mat('metal', '#8d9aa8', '#f4f8fb', '#c7d1db', '#414b5a', p=(.3, .8, .3, 0, 0))
 def scene():
-    st = Lu.Sala(); st.sty = dict(st.sty, mid=(.80, .83, .90), light=(.93, .94, .96)); R = Regia(103, st, 'navata', ['mare .35'], None, dentro=.4, side=1, far=2.6); sc, M = R.sc, R.M; _m.consiglio(R, dopo=True)
+    st = Lu.Sala(); st.sty = dict(st.sty, mid=(.80, .83, .90), light=(.93, .94, .96)); R = Regia(103, st, 'navata', ['mare .35'], 'cura', dentro=.4, side=1, far=2.6); sc, M = R.sc, R.M; _m.consiglio(R, dopo=True)
     F = -81.5; ro = lambda x, z: (float(x * np.cos(np.radians(F)) + z * np.sin(np.radians(F))), float(-x * np.sin(np.radians(F)) + z * np.cos(np.radians(F)))); pt = lambda x, y, z: (ro(x, z)[0], y, ro(x, z)[1]); P = lambda n, x, z, y: f'{n} {ro(x, z)[0]:.3f} {ro(x, z)[1]:.3f} {y + F}' # all of it on the side of the hall where the sun comes and the chairs do not
     d, x, s, e = R.cast(';'.join((P('doom', 1.2, 10.6, -62), P('strange', -.25, 11.15, 112), P('sue', 5.9, 11.6, -96), 'emerald -2.5 13.2 -100'))); d.arms(None, t=-1); borsa = join([box(.42, .20, .20, (0, 0, 0)), box(.44, .03, .22, (0, .20, 0), g=1), rope([(-.10, .21, 0), (-.06, .30, 0), (.06, .30, 0), (.10, .21, 0)], .010, 6, g=1)]); Cosa(R, borsa, [CUOIO, ACC], at=pt(.15, .07, 11.75), yaw=20 + F)
     # a wrist lent as one lends a tool

@@ -1,0 +1,14 @@
+{"fine": false, "lavori": [
+{"id": "S1a", "chi": "1", "fa": "gira 102 --shots 0-63"},
+{"id": "S1b", "chi": "2", "fa": "gira 102 --shots 64-105"},
+{"id": "S1c", "chi": "2", "fa": "gira 101"},
+{"id": "S1d", "chi": "2", "fa": "gira 111"},
+{"id": "S1e", "chi": "3", "fa": "gira 105"},
+{"id": "S1f", "chi": "4", "fa": "gira 110"},
+{"id": "S1g", "chi": "4", "fa": "gira 107"},
+{"id": "S1h", "chi": "5", "fa": "gira 108"},
+{"id": "S1i", "chi": "5", "fa": "gira 109"},
+{"id": "S1l", "chi": "6", "fa": "gira 104"},
+{"id": "S1m", "chi": "6", "fa": "gira 103"},
+{"id": "S1n", "chi": "6", "fa": "gira 106"}
+]}

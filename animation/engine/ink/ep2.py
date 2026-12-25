@@ -39,7 +39,7 @@ class Marcia(Luogo):
         for i, (x, z) in enumerate(s.car):
             x = x + h; z = z + 1.6 * np.sin(.021 * x)
             if np.hypot(x - e[0], z - e[2]) < 2.2: continue
-            Y = X4((x, float(s.floor(x, z)), z), 90 + 2 * np.sin(x * .3)); pg.draw(CA, [WOODP, TIN], xf=Y); pg.draw(SK, mat('flat', '#b39668', '#7a6248', fold=.5, rim=0), xf=Y); [pg.draw(WH, WOODP, xf=Y @ X4((sg * .70, .56, -.1), 90, RZ(-np.degrees(x / .56)))) for sg in (1, -1)]
+            Y = X4((x, float(s.floor(x, z)), z), 90 + 2 * np.sin(x * .3)); pg.draw(CA, [WOODP, TIN], xf=Y); pg.draw(SK, mat('flat', '#b39668', '#7a6248', fold=.5, rim=0), xf=Y); [pg.draw(WH, WOODP, xf=Y @ Y4((sg * .70, .56, -.1), 90, RZ(-np.degrees(x / .56)))) for sg in (1, -1)]
         i = np.arange(0, len(G), 5); u = np.mod(t * .35 + i * .37, 1); FX.cards(C, G[i] + np.stack([-.3 - .9 * u, .10 + .55 * u, .3 * np.sin(i)], 1), .55 + .9 * u, .40 + .6 * u, FX.SMOKE(t * .5, '#f0c898', '#d09a70', '#a87050', a=.26, ink=0, soft=.9), seed=i * 1.)
 class Testa: # the seven who walk in front: where each one is, in the moving frame
     def __init__(s, R, **q): s.R = R; [R.sc.roles[n].go((x + 400, z), t=-1, speed=Marcia.V, yaw=90) for n, (x, z) in q.items()]
@@ -147,8 +147,6 @@ class Gola(Luogo):
     def anim(s, C):
         if not hasattr(s, 'cw'): s.prepare()
         t, T, pg = C.tt, C.t, C.pg
-        for n, fn in s.ali.items():
-            if n in C.ev and hasattr(C.ev[n]['a'], 'wingk'): C.ev[n]['a'].wingk, C.ev[n]['a'].flap = fn(T)
         ch = s.chiusa(T)
         if ch: pg.draw(s.tappo, ROSSA())
         else:
@@ -166,17 +164,17 @@ class Gola(Luogo):
             if not al[i]: continue
             y_ = np.radians(yw[i]); p = X[i] + np.array([np.cos(y_), 0, -np.sin(y_)]) * (.62 if j % 2 else -.62) - np.array([np.sin(y_), 0, np.cos(y_)]) * .45
             if np.linalg.norm(p - e) < 1.1: continue
-            u = T * (8.2 if go[i] else 1.1) + j * 1.7; p[1] = s.floor(p[0], p[2]) + (.018 * abs(np.sin(u)) if go[i] else 0); Y = X4(p, yw[i] + (3 * np.sin(u * .5) if go[i] else 14 * np.sin(j * 2.1)), RX(2.2 * np.sin(u)) if go[i] else None, s=.92 + .1 * np.sin(j * 3)); m = [mat('flat', *CO[j], rim=0, hatch=.6), mat('flat', '#3a2c28', rim=0)]; pg.draw(G_[0], m, xf=Y); pg.draw(G_[1], m, xf=Y @ X4(G_[2], 9 * np.sin(u * .37 + j), RX(7 * np.sin(u * .9) + (0 if go[i] or j % 2 else 38))))
+            u = T * (8.2 if go[i] else 1.1) + j * 1.7; p[1] = s.floor(p[0], p[2]) + (.018 * abs(np.sin(u)) if go[i] else 0); Y = Y4(p, yw[i] + (3 * np.sin(u * .5) if go[i] else 14 * np.sin(j * 2.1)), RX(2.2 * np.sin(u)) if go[i] else None, s=.92 + .1 * np.sin(j * 3)); m = [mat('flat', *CO[j], rim=0, hatch=.6), mat('flat', '#3a2c28', rim=0)]; pg.draw(G_[0], m, xf=Y); pg.draw(G_[1], m, xf=Y @ Y4(G_[2], 9 * np.sin(u * .37 + j), RX(7 * np.sin(u * .9) + (0 if go[i] or j % 2 else 38))))
         i = len(X) - 1; W, L = s.RT[i]; u = ((T - s.via - s.FILA * i) * s.PASSO if s.via is not None else 0.) - 1.95 # it follows who pulls it
         if u < L[-1] - 1.4:
             z0 = W[0, 1]; f_ = lambda q: np.array([np.interp(q, L, W[:, 0]), np.interp(q, L, W[:, 1]) - min(0., max(q, -1.95))]); a, b = f_(max(u, -1.95) - .35), f_(max(u, -1.95) + .35); c = (a + b) / 2; d = b - a; Y = X4((c[0], s.floor(c[0], c[1]), c[1]), float(np.degrees(np.arctan2(d[0], d[1]))))
-            if np.hypot(c[0] - e[0], c[1] - e[2]) > 2.: TIN = mat('metal', '#6f7680', '#d8dde2', '#a0a8b2', '#2b2f38', p=(.3, .7, .4, 0, 0)); pg.draw(once('carro_', town.cart), [WOODP, TIN], xf=Y); pg.draw(once('sacchi_', lambda: join([town.sack((.0, .74, -.55), .8, 0, 1), town.sack((-.3, .74, .0), .75, 0, 2), town.sack((.3, .74, -.05), .7, 0, 3)])), mat('flat', '#b39668', '#7a6248', fold=.5, rim=0), xf=Y); [pg.draw(once('ruota_', lambda: town.wheel(.56, 10, .075)), WOODP, xf=Y @ X4((sg * .70, .56, -.1), 90, RZ(-np.degrees(max(u, -1.95) / .56)))) for sg in (1, -1)]
+            if np.hypot(c[0] - e[0], c[1] - e[2]) > 2.: TIN = mat('metal', '#6f7680', '#d8dde2', '#a0a8b2', '#2b2f38', p=(.3, .7, .4, 0, 0)); pg.draw(once('carro_', town.cart), [WOODP, TIN], xf=Y); pg.draw(once('sacchi_', lambda: join([town.sack((.0, .74, -.55), .8, 0, 1), town.sack((-.3, .74, .0), .75, 0, 2), town.sack((.3, .74, -.05), .7, 0, 3)])), mat('flat', '#b39668', '#7a6248', fold=.5, rim=0), xf=Y); [pg.draw(once('ruota_', lambda: town.wheel(.56, 10, .075)), WOODP, xf=Y @ Y4((sg * .70, .56, -.1), 90, RZ(-np.degrees(max(u, -1.95) / .56)))) for sg in (1, -1)]
 # ================================================================ 111 · the Vault: glass, as far as there is light
 class Volta(Luogo):
     """an aisle towards -z; the bronze door is behind, at z = 6; behind every pane somebody who sleeps standing"""
     suolo, sala, hmax, viso, X_, DZ = 'pietra', 'grotta', 9, .34, 2.6, 2.4; colsole = (.34, .46, .66); sole = (.15, .92, .35)
     sty = dict(line=1.7, hb=.58, hbk=.84, tb=-.04, fw=.42, dot=.42, dotpx=6.5, shade=(.16, .24, .46), mid=(.46, .62, .86), light=(.98, 1., 1.02), rim='#8fd8ff', rimdir=(.2, .6, -.7), rimthr=.55, fog0=9, fog1=62, fog='#0d1a30', fogmax=.96, vig=.42, sat=1.05, con=1.10, grain=.05); cielo = dict(zenith='#060a16', horizon='#0d1a30', ground='#0a1020')
-    def __init__(s): super().__init__(); s.fill = .34; s.room = lambda p: abs(p[0]) < s.X_ - .15 and p[2] < 5.7 and p[1] < 4.2; s.sveglio = None
+    def __init__(s): super().__init__(); s.fill = .34; s.room = lambda p: abs(p[0]) < s.X_ - .15 and p[2] < 5.7 and p[1] < 4.2; s.sveglio = None; s.lampade = []
     def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
     def build(s):
         W_ = PIETRA('#5a6478', '#475066', '#7c88a0', (1.2, 1.2)); s.zc = 3.4 - s.DZ * np.arange(26); X = s.X_; FE_ = mat('metal', '#5c6474', '#d0dae4', '#8c98a8', '#1b1f2a', p=(.3, .8, .3, 0, 0)); BR = mat('metal', '#7a5a34', '#f0cf90', '#b08a50', '#2a1c14', p=(.35, .8, .3, 0, 0))
@@ -187,7 +185,7 @@ class Volta(Luogo):
     def prepare(s, sc=None):
         q = np.random.default_rng(8); nm = ['helios-34f', 'vrasna-41m', 'doomstadt-29f', 'helios-52m', 'vrasna-37f', 'doomstadt-45m', 'helios-26f', 'arena-3']; P_ = np.array([(sg * (s.X_ + .62), .12, z) for sg in (1, -1) for z in s.zc]); s.dor = Crowd(nm, do=['dorme_in_piedi' if False else 'fermo'], n=4, cells=(.018, .05)).place(P_, np.where(P_[:, 0] > 0, 270, 90), kind=np.r_[np.arange(26) % 8, (np.arange(26) * 3 + 2) % 8], seed=2)
     @property
-    def luci(s): return lambda C: [(tuple(p + [-.35 * np.sign(p[0]), -.12, 0]), '#8fd0ff', 3.4) for p in s.ly[np.argsort(np.linalg.norm(s.ly - np.asarray(C.at, float), axis=1))[:7]]]
+    def luci(s): return lambda C: list(s.lampade) + [(tuple(p + [-.35 * np.sign(p[0]), -.12, 0]), '#8fd0ff', 3.4) for p in s.ly[np.argsort(np.linalg.norm(s.ly - np.asarray(C.at, float), axis=1))[:7 - len(s.lampade)]]]
     def anim(s, C):
         if not hasattr(s, 'dor'): s.prepare()
         t = C.tt; e = np.asarray(C.pg.eye, float); keep = np.ones(len(s.dor.X), bool)
@@ -196,4 +194,5 @@ class Volta(Luogo):
         z = s.zc; n = len(z)
         for sg in (1, -1): # breath on the glass, higher or lower with the breath
             u = .5 + .5 * np.sin(t * 1.1 + np.arange(n) * 1.9 + sg); P_ = np.stack([np.full(n, sg * (s.X_ - .01)), 1.62 + .02 * np.sin(np.arange(n)), z], 1); FX.cards(C, P_, .34 + .10 * u, .24 + .08 * u, FX.SMOKE(t * .05, '#dff2ff', '#a8c8e8', '#6f94c0', a=.42, ink=0, soft=1.), seed=np.arange(n) * 1.3 + 40 * sg)
+        if s.sveglio is not None: i = s.sveglio; sg = 1 if i < n else -1; u = .5 + .5 * np.sin(t * .9); FX.cards(C, np.array([[sg * (s.X_ - .02), 1.50, z[i % n]], [sg * (s.X_ - .02), 1.12, z[i % n] + .16], [sg * (s.X_ - .02), 1.80, z[i % n] - .14]]), .66 + .06 * u, .56 + .05 * u, FX.SMOKE(t * .04, '#dff2ff', '#a8c8e8', '#6f94c0', a=.46 * C.x.get('nebbia', 1.), ink=0, soft=1.), seed=np.arange(3) * 2.1) # this one breathes harder
         q = np.random.default_rng(5); FX.cards(C, np.c_[q.uniform(-2, 2, 40), q.uniform(.2, 3.4, 40), q.uniform(-26, 5, 40)] + np.stack([.2 * np.sin(t * .3 + np.arange(40)), .15 * np.sin(t * .2 + np.arange(40) * 2), 0 * np.arange(40)], 1), .014, .014, FX.GLOW('#dff4ff', '#8fc8f0', .5, .8))

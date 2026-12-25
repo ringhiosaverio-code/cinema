@@ -1,7 +1,7 @@
 """101 — il terzo mattino. Chi conta il pane se ne accorge: ieri erano di più"""
 from ink.regista import *; from ink import sets as S
 def scene():
-    R = Regia(101, S.LowerTown(), 'bottega', ['strada .18'], 'veglia', dentro=.8, kk=dict(zora=dict(pitch=2)), far=3.2); sc, M, st = R.sc, R.M, R.st; st.door = lambda t: 1.; st.sunturn = lambda t: 12.; st.room = lambda p: abs(p[0]) < 2.75 and -5.6 < p[2] < -.25 and p[1] < 2.9
+    R = Regia(101, S.LowerTown(), 'bottega', ['strada .18'], 'pane', dentro=.8, kk=dict(zora=dict(pitch=2)), far=3.2); sc, M, st = R.sc, R.M, R.st; st.door = lambda t: 1.; st.sunturn = lambda t: 12.; st.room = lambda p: abs(p[0]) < 2.75 and -5.6 < p[2] < -.25 and p[1] < 2.9
     z, d = R.cast('zora -1.12 -2.55 -90 :calmo; danil .55 -1.95 -60 :calmo'); X0, Y0 = -1.86, .885
     P = [(X0 + dx, zz) for zz in (-2.98, -2.70, -2.42, -2.14) for dx in (.20, -.10)]; q = np.random.default_rng(5); L = [(loaf((0, 0, 0), .27, .075, 90 + q.uniform(-9, 9)), X4((x, Y0, k))) for x, k in P[:-1]]; ult = loaf((0, 0, 0), .27, .075, 84); M['ultimo'] = 1e9
     sc.draw(lambda C: [C.pg.draw(m, BREADP, xf=X) for m, X in L]); pane = Cosa(R, ult, BREADP)

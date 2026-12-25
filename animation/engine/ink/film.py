@@ -346,10 +346,12 @@ def simulate(sc, x, ev, warm=26):
     return out
 def frame(sc, x, ev, cl, cam, i, pg):
     f = x['f0'] + i; x['cam_'] = cam; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=max(f / 24, x['f0'] / 24 + .022), f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=float(clock(x['f0'], x['f1'], i)), u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ()); pg.fig = 128
+    al = getattr(sc.stage, 'ali', None) or {}
     for n, e in ev.items():
         r = e['r']
         if n in hide or not r.on(C.t): continue
         o = pg.newid(); C.oid = o; e['oid'] = o
+        if n in al and hasattr(e['a'], 'wingk'): e['a'].wingk, e['a'].flap = al[n](C.t) # the wings open before they are drawn, not after
         if not x.get('noact'):
             e['a'].ink(pg, e['pl'], i, oid=o, eyemat=r.eyemat)
             if n in cl:

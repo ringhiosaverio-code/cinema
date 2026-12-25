@@ -246,7 +246,8 @@ def titoli(s, w, t0):
 
 PIECES = dict(alba=alba, bilancia=bilancia, volo=volo, veglia=veglia, veglia2=veglia2, mezzogiorno=mezzogiorno, voce=voce, cresta=cresta, direzione=direzione, titolo=titolo, titoli=titoli, fuga=fuga)
 def compose(d):
-    s = Score(); w = When(d)
+    s = Score(); w = When(d); import musica2; P_ = {**PIECES, **musica2.PIECES2}
     for m in d.get('music') or []:
-        if m['name'] in PIECES: PIECES[m['name']](s, w, m['t'])
+        if m['name'] in P_: P_[m['name']](s, w, m['t'])
+        else: print('  MUSICA CHE MANCA:', m['name'], flush=True)
     return s

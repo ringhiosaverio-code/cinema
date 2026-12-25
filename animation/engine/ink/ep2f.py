@@ -41,10 +41,15 @@ class CasaMuta(Luogo):
         for x, z in ((-.48, .02), (.48, .02), (0, -.24)):
             s.put(turned([(0, .006), (.07, .006), (.11, .018), (.12, .016), (.08, .0), (0, .0)], (x, .78, z), 40), BI)
             s.put(join([cyl(.03, .09, (x + .19, .78, z - .1), 16, r2=.036)]), mat('glass', '#dce8f0', '#ffffff', p=(6., .2, .4, .1), alpha=.2))
+        s.put(box(3.4, 3.2, .1, (0, -.2, 3.75)), mat('light', '#9a9692', glow=.02, line=0)); s.put(box(3.4, .12, .9, (0, -.12, 3.4)), PIETRA('#77726e', '#5c5856', '#8a8480', (.6, .4))) # outside: smoke and a stone step
         # the portrait of a woman who laughs, on the far wall
-        Z = -2.885; s.put(box(.96, 1.16, .04, (-1.25, 1.12, Z - .02)), WOOD('#a8843c', '#6c5426')); s.put(_f([(-1.67, 1.18), (-.83, 1.18), (-.83, 2.22), (-1.67, 2.22)], Z + .004), mat('flat', '#7c96a0', rim=0))
+        Z = -2.885; s.put(box(.96, 1.16, .04, (-1.25, 1.12, Z - .02)), WOOD('#a8843c', '#6c5426')); s.put(_f([(-1.67, 1.18), (-.83, 1.18), (-.83, 2.22), (-1.67, 2.22)], Z + .004), mat('flat', '#7c96a0', rim=0)); s.put(_disco(-1.12, 1.86, .40, .34, Z + .005), mat('flat', '#98acb0', rim=0, line=0))
+        s.put(_f([(-1.32, 1.46), (-1.18, 1.46), (-1.19, 1.62), (-1.31, 1.62)], Z + .009), mat('flat', '#d8a888', rim=0, line=0))
         s.put(_disco(-1.25, 1.78, .27, .30, Z + .006), mat('flat', '#8a5030', rim=0)); s.put(_f([(-1.50, 1.18), (-1.00, 1.18), (-1.06, 1.46), (-1.20, 1.54), (-1.30, 1.54), (-1.44, 1.46)], Z + .008), mat('flat', '#c87868', rim=0))
         s.put(_disco(-1.25, 1.74, .17, .22, Z + .010), mat('flat', '#ecc4a4', rim=0)); s.put(_disco(-1.25, 1.92, .18, .09, Z + .012, 0, 180), mat('flat', '#8a5030', rim=0))
+        s.put(_disco(-1.165, 1.72, .07, .17, Z + .0105, -90, 90), mat('flat', '#dcaa8a', rim=0, line=0)); s.put(join([_disco(-1.25 + g * .095, 1.70, .033, .022, Z + .011) for g in (1, -1)]), mat('flat', '#e29c8c', rim=0, line=0))
+        s.put(join([_tratto([(-1.25 + g * (.035 + .085 * u), 1.838 + .020 * np.sin(np.pi * u)) for u in np.linspace(0, 1, 7)], Z + .0145, .005) for g in (1, -1)] + [_tratto([(-1.24, 1.79), (-1.228, 1.725), (-1.258, 1.718)], Z + .0145, .0028)]), mat('flat', '#7a4830', rim=0))
+        s.put(join([_tratto([(-1.25 + g * (.20 + .03 * np.sin(5 * u)), 1.96 - .42 * u) for u in np.linspace(0, 1, 12)], Z + .0118, .006) for g in (1, -1)] + [_tratto([(-1.40 + .30 * u, 1.99 + .045 * np.sin(np.pi * u)) for u in np.linspace(0, 1, 10)], Z + .0128, .006)]), mat('flat', '#b47048', rim=0, line=0))
         s.put(join([_tratto([(-1.34 + g * .15 + .045 * u, 1.785 + .022 * (1 - u * u)) for u in np.linspace(-1, 1, 7)], Z + .015) for g in (0, 1.2)]), NERO)
         s.put(_disco(-1.25, 1.66, .075, .055, Z + .013, 180, 360), mat('flat', '#7a2c30', rim=0)); s.put(_f([(-1.315, 1.66), (-1.185, 1.66), (-1.20, 1.643), (-1.30, 1.643)], Z + .015), BI)
         # ------------------------------------------------ a child's room, and a drawing
@@ -100,5 +105,9 @@ class CasaMuta(Luogo):
         a = float(np.clip(s.acqua(C.t), 0, 1))
         if a > .02:
             C.pg.draw(box(7.9, .012, 6.9, (XL, .004, 0)), mat('water', '#3c6478', '#9cc8d8', '#24445c', p=(1.4, 3., .7, .3), rim=0))
-            t = C.tt; n = 90; r = s.q[:n]; side = (np.arange(n) % 3); P_ = np.c_[np.where(side == 0, XL + r[:, 0] * 3.9, XL + np.where(side == 1, -3.9, 3.9)), .2 + (r[:, 1] * .5 + .5) * 2.6 * a, np.where(side == 0, -3.4, r[:, 2] * 3.3)]; P_[:, 1] += .12 * np.sin(2.2 * t + 9 * r[:, 2])
+            t = C.tt
+            for q_ in range(6):
+                u = (t * .42 + q_ / 6.) % 1.; c_ = (XL + s.q[100 + q_, 0] * 2.6, s.q[100 + q_, 2] * 2.4)
+                if u > .04: C.pg.draw(rope([(c_[0] + (.08 + .75 * u) * np.cos(v), .014, c_[1] + (.08 + .75 * u) * np.sin(v)) for v in np.linspace(0, 2 * np.pi, 33)], .018 * (1 - u) * a, 5), mat('light', '#c8ecf4', glow=.15, line=0))
+            n = 90; r = s.q[:n]; side = (np.arange(n) % 3); P_ = np.c_[np.where(side == 0, XL + r[:, 0] * 3.9, XL + np.where(side == 1, -3.9, 3.9)), .2 + (r[:, 1] * .5 + .5) * 2.6 * a, np.where(side == 0, -3.4, r[:, 2] * 3.3)]; P_[:, 1] += .12 * np.sin(2.2 * t + 9 * r[:, 2])
             W_ = (.7 + .5 * r[:, 0] ** 2) * a; FX.cards(C, P_, W_, W_ * .8, FX.SMOKE(t * .5, '#e8ecec', '#aab4b8', '#6c767c', a=.55, e=.3, ink=.0, l=(.5, .8)), seed=np.arange(n))

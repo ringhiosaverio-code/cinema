@@ -16,12 +16,12 @@ def scene():
     ca.acqua = lambda q: float(S_(M['acqua'] + .35, M['acqua'] + 2.0, q) * (1 - S_(M.get('giu', 1e8), M.get('giu', 1e8) + 1.5, q)))
     dm.reach('R', (31.5, 1.55, .0), t=t + .1, dur=9, fade=.6, point=(-1, .2, 0), palm=(-.3, -1, 0)); sc.sfx('acqua_via', t=t + .5, gain=.7); sc.sfx('mari', t=t + .6, gain=.4)
     sc.cut('free', t=t, eye=(27.4, 2.6, 2.9), at=(30.6, .7, -.3), eye2=(27.7, 2.45, 2.65), fov=56); sc.wait(2.7); ow.shake(3, t=sc.t, n=6)
-    R.dice(4, (0, 'owen', 118, 'cu', D(push=.05)), look=False, dopo=.25); ow.shake(3, t=sc.t, n=4); R.dice(5, (0, 'doom', 238, 'cu', D(push=.05)), look=False, dopo=.25); ow.shake(3, t=sc.t, n=4); R.dice(6, (0, 'owen', 116, 'cu', D(push=.07)), look=False, dopo=.5)
-    t = sc.t; M['giu'] = t; dm.release(t=t + .4, fade=1.1); sc.cut('free', t=t, eye=(32.6, 1.55, 1.75), at=(31.3, 1.25, .1), eye2=(32.5, 1.50, 1.6), fov=42); sc.wait(2.4)
-    R.dice(7, (0, 'owen', 108, 'cu', D(push=.04)), look=False, dopo=.35)
+    R.dice(4, (0, 'owen', 118, 'cu', D(push=.05, style=D(hk=0.))), look=False, dopo=.25); ow.shake(3, t=sc.t, n=4); R.dice(5, (0, 'doom', 238, 'cu', D(push=.05)), look=False, dopo=.25); ow.shake(3, t=sc.t, n=4); R.dice(6, (0, 'owen', 116, 'cu', D(push=.07, style=D(hk=0.))), look=False, dopo=.5)
+    t = sc.t; M['giu'] = t; dm.release(t=t + .4, fade=1.1); sc.cut('free', t=t, eye=(30.35, 1.60, -2.15), at=(31.55, 1.28, .05), eye2=(30.5, 1.55, -1.95), fov=46); sc.wait(2.4)
+    R.dice(7, (0, 'owen', 108, 'cu', D(push=.04, style=D(hk=0.))), look=False, dopo=.35)
     # ---------------------------------------------- he goes
     t = sc.t; ow.release(t=t, fade=.3); ow.go((29.75, .95), t=t, speed=.6, yaw=250, end='fermo'); st.look('owen', t=t); sc.cut('free', t=t, eye=(30.9, 1.9, 3.0), at=(29.3, 1.05, .6), eye2=(30.7, 1.82, 2.8), fov=46, hide=('natasha',)); sc.wait(2.4)
-    P_(ow, 29.75, .95, 262, sc.t); ow.look('steve', t=sc.t); ow.mood('triste', .6, t=sc.t); R.dice(8, (0, 'owen', 228, 'cu', D(push=.06, hide=('doom',))), look=False, dopo=.55)
+    P_(ow, 29.75, .95, 262, sc.t); ow.look('steve', t=sc.t); ow.mood('triste', .6, t=sc.t); R.dice(8, (0, 'owen', 228, 'cu', D(push=.06, hide=('doom',), style=D(hk=0.))), look=False, dopo=.55)
     t = sc.t; ow.leave(t); dm.leave(t); sc.sfx('vuoto', t=t, gain=.6); G_ = [r.look((29.7, 1.5, .95), t=t) for r in tutti]; sc.cut('free', t=t, eye=(32.9, 2.5, 3.0), at=(28.9, .8, -.4), eye2=(33.1, 2.6, 3.15), fov=60); sc.wait(3.0)
     # ---------------------------------------------- the thread, and who holds it
     P_(st, 29.3, -.2, 40, sc.t); P_(sh, 28.4, .5, 60, sc.t); P_(to, 30.3, .9, 300, sc.t); sh.look('steve', t=sc.t); st.look((26.3, 1.0, -.4), t=sc.t); st.mood('serio', .6, t=sc.t)

@@ -496,3 +496,9 @@ def serratura(d=0, seed=0): y = bus(2.); [put(y, stereo(norm(modes(np.r_[noise(.
 def strappo_filo(d=0, seed=0): y = bus(.5); put(y, tick(4200, .012, seed), 0, 1); put(y, norm(hp(noise(.10, seed), 1700) * np.exp(-tt(.10) * 40)), 0, .6); put(y, norm(metal(.2, 3200, (1, 1.5), seed)), .01, .15); return y
 @sound(-24)
 def galleria(d=8., seed=0): y = np.stack([lp(noise(d, seed + c), 210) * (.7 + .3 * slow(d, seed + 2 + c, .5)) for c in range(2)], 1); y = norm(y); g = rng(seed); w = bus(d + 1.); [put(w, goccia(seed=seed + i), g.uniform(0, d - .5), g.uniform(.15, .5)) for i in range(int(d * .45))]; return y + (w + reverb(w, 3.2, -4, .06, 4200)[:len(w)])[:len(y)]
+@sound(-24)
+def fischietta(d=0, seed=0): # a man who whistles to himself while he sews
+    y = bus(4.4); t = 0.
+    for f, L in ((1320, .34), (1480, .24), (1760, .52), (1480, .28), (1320, .30), (1175, .62), (1320, .80)):
+        c = curve(L, [(0, f * .965), (L * .18, f), (L * .8, f * 1.006), (L, f * .99)], True); e = np.interp(tt(L), [0, .05, L - .09, L], [0, 1, .8, 0]); put(y, stereo((tone(L, c) + .09 * hp(noise(L, seed + int(f)), 2500)) * e * .3, .15), t); t += L + .07
+    return far(y, 5200, .6, -16, .02)

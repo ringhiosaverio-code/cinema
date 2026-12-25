@@ -20,6 +20,9 @@ def segmento(s, crf, solo=None):
     if s == 1 and not solo:
         for nome, gen in (('avviso2', avviso), ('cartello2', lambda: cartello(ep='EPISODIO 2', nome=''))): carta(nome, gen(), int(crf) if crf == int(crf) else crf, lambda c: UNA(c) + ['-chroma_sample_location', 'left'])
         L = [('avviso', f'{FIN}/avviso2.mp4', None, None), L[0], ('cartello', f'{FIN}/cartello2.mp4', 90, 'Titolo')] + L[1:]; fi |= {firma(f'{FIN}/avviso2.mp4'), firma(f'{FIN}/cartello2.mp4')}
+    if s == 7 and not solo: # the end credits of the episode, then the scene that comes after them
+        carta('titoli2', lambda: titoli(sotto='Episodio 2', fine='Fine dell’episodio 2'), int(crf) if crf == int(crf) else crf, lambda c: UNA(c) + ['-chroma_sample_location', 'left'])
+        i = next(i for i, x in enumerate(L) if x[0] == '1107'); L.insert(i, ('titoli', f'{FIN}/titoli2.mp4', 91, 'Titoli di coda')); fi |= {firma(f'{FIN}/titoli2.mp4')}
     assert len(fi) == 1, fi; F = [lungo(p) for _, p, *_ in L]; X, g = mescola(L, F); o = f'{OUT}/Secret_Wars_E02_parte_{s:02d}.mp4' if not solo else f'{OUT}/prova_{s}.mp4'; chiudi(o, L, F, X, f'Secret Wars — Episodio 2, parte {s} di 7', 256); return controlla(o, sum(F), g)
 def controlla(o, n, g=0.):
     """what can be measured is measured: every frame decoded, one after the other at the right moment, sound as long as the pictures"""

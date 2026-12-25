@@ -63,5 +63,9 @@
 {"id": "S4c", "chi": "2", "fa": "gira 402 --shots 0-9 --hevc 26"},
 {"id": "S4d", "chi": "3", "fa": "gira 402 --shots 10-36 --hevc 26"},
 {"id": "S4e", "chi": "4", "fa": "gira 402 --shots 37-53 --hevc 26"},
-{"id": "S4f", "chi": "4", "fa": "gira 403 --shots 0-2 --hevc 26"}
+{"id": "S4f", "chi": "4", "fa": "gira 403 --shots 0-2 --hevc 26"},
+{"id": "S4g", "chi": "1", "fa": "gira 501 --shots 0-8 --hevc 26"},
+{"id": "S4h", "chi": "2", "fa": "gira 501 --shots 9-17 --hevc 26"},
+{"id": "S4i", "chi": "3", "fa": "gira 501 --shots 18-25 --hevc 26"},
+{"id": "S4j", "chi": "4", "fa": "gira 501 --shots 26-33 --hevc 26"}
 ]}

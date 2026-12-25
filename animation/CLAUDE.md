@@ -13,3 +13,6 @@ Leggere per primi: `STATO_PRODUZIONE.md` (a che punto siamo), poi solo ciò che 
 - I filmati non vanno nel repository: qui stanno il codice, i testi e i dati per rifarli.
 - Disegni ispirati ai tratti dei personaggi, non ritratti di attori; voci che non imitano nessuno; niente marchi ufficiali. Dicitura: «Opera amatoriale non ufficiale, senza scopo di lucro. I personaggi appartengono a Marvel».
 - Musiche e voci di altri progetti non si riusano.
+
+- Sottotitoli: traccia attivabile con il nome di chi parla (`engine/tools/chi.py`); prima di montare una parte controllare che nessun nome anticipi qualcosa.
+- Musica: nelle scene nuove riusare i brani già composti; comporne di nuovi solo nei momenti chiave.

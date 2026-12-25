@@ -82,6 +82,7 @@ def spezza(t, w=78):
             Q.append(c)
         P = Q
     return P
+from chi import nome as parla
 def righe(t, w=42):
     """two rows of about the same length"""
     if len(t) <= w: return t
@@ -95,7 +96,7 @@ def sottotitoli(L, F):
                 t = ' '.join((l.get('text') or '').split())
                 if l.get('mute') or not l.get('gain', 1) or not re.search(r'\w', t): continue # lips that move without a voice
                 P = spezza(t); c = np.r_[0, np.cumsum([len(x) for x in P])] / sum(len(x) for x in P); d = max(l['t1'] - l['t0'], .8)
-                for x, u, v in zip(P, c, c[1:]): O.append([a / FPS + l['t0'] + u * d, a / FPS + l['t0'] + v * d, righe(x)])
+                for i, (x, u, v) in enumerate(zip(P, c, c[1:])): O.append([a / FPS + l['t0'] + u * d, a / FPS + l['t0'] + v * d, righe(x if i else f"{parla(l['who'])}: {x}")])
         a += k
     O.sort(key=lambda o: o[:2]); Q = []
     for o in O: # two people at once share the same subtitle

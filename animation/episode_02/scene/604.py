@@ -14,7 +14,7 @@ def scene():
     R.dice(1, (0, 'free', D(eye=(1.05, 1.95, 1.0), at=(.30, 1.60, -2.0), eye2=(.95, 1.92, .7), fov=36)), look=False, dopo=.35)
     ba.look('hulk', t=sc.t - .3); ba.mood('serio', .5, t=sc.t); R.dice(2, (0, 'free', D(eye=(.35, 1.72, 4.8), at=(0, 1.60, 6.8), eye2=(.3, 1.70, 5.1), fov=32)), look=False, dopo=.5)
     # he thinks about it. He moves along by a metre
-    hu.look((-.3, .6, -4), t=sc.t); hu.mood('dubbio', .7, t=sc.t); sc.cut('cu', 'hulk', az=62, fov=30, push=.05); sc.wait(2.2)
+    hu.look((-.3, .6, -4), t=sc.t); hu.mood('dubbio', .7, t=sc.t); hu.look((-.6, 1.2, 1.5), t=sc.t + 1.0); sc.cut('cu', 'hulk', az=142, fov=30, push=.05, luce=.35); sc.wait(2.2)
     t = sc.t; M['sposta'] = t; hu.turn(180, t=t, fade=.5)
     for k in range(1, 29): u = k / 28.; hu.at(.35 - 1.0 * u * u * (3 - 2 * u), -2.0, 180, t=t + .5 + k / 24., do='seduto', y=.46 - h)
     sc.sfx('trave', t=t + .55, gain=.35); ba.go((.55, 2.0), (1.15, -1.0), t=t + .4, speed=1.5, end='fermo')

@@ -47,5 +47,7 @@
   {"scena": 401, "ruolo": "jean", "nome": "Jean Grey", "chi": "Sente i pensieri degli altri", "colore": "#c05a78"},
   {"scena": 404, "ruolo": "shalla", "nome": "Shalla-Bal", "chi": "Canta alla montagna", "colore": "#8fb4e8"},
   {"scena": 501, "ruolo": "hope", "nome": "Hope Van Dyne", "chi": "Alta un centimetro", "colore": "#e8c060"},
-  {"scena": 502, "ruolo": "owen", "nome": "Owen", "chi": "Era a Helios", "colore": "#d0a848"}
+  {"scena": 502, "ruolo": "owen", "nome": "Owen", "chi": "Era a Helios", "colore": "#d0a848"},
+  {"scena": 601, "ruolo": "banner", "nome": "Bruce Banner", "chi": "Medico", "colore": "#7fc070"},
+  {"scena": 604, "ruolo": "hulk", "nome": "Hulk", "chi": "Nella Volta", "colore": "#7fc070", "min": 0.04, "breve": 1.0}
  ]}

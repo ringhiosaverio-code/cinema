@@ -26,7 +26,7 @@ from . import volti as _v; _v.load(mf); _v.BUILD.update({k_: (b_[0], mf(b_[1])) 
 IVORY, IVORY2 = '#ece6d8', '#c9c3bd'
 @role
 def doom(v=''):
-    if v == 'faccia': # half the mask has fallen: the face underneath is Tony's
+    if v in ('faccia', 'nudo'): # half the mask has fallen, or all of it: the face underneath is Tony's
         a = Actor('tony', dict(sex=1, age=.665, muscle=.92, weight=.62, height=.70, ideal=1., head=.93, shoulders=.022, scale=1.0, morphs=mf('head-oval .3 chin-prominent .2 nose-hump .35 nose-scale-vert .25 cheek-volume -.35 eye-bag .3 forehead-temple .2')), skin='#d19a78', eyes='#5b3d26', hair='#33241d', browc='#241812', brow=1.25, lidw=.95, stubble=.75, lines=dict(naso=.5, bag=.6, fore=.45, frown=.25, crow=.55, hollow=.35), browp=[(10.5, 46.5), (15, 48.8), (22, 50.8), (30, 52.6), (38, 51.8), (45, 48.0), (50.5, 43.6)], scars=[([(31, 58), (33.5, 52), (35.5, 46.5)], [.2, 1.1, .3])], hairdo=saga.goatee(.008, 420, .0017), scalp=False)
     else: a = Actor('doom', dict(sex=1, age=.55, muscle=.92, weight=.62, height=.70, ideal=1., head=.93, shoulders=.022, scale=1.0), skin='#b98a72', eyes='#8a6844', hair='#2a211d', brow=.7, scalp=False); shade_eyes(a, .32)
     white = cloth(IVORY, fold=.95, foldf=8, rim=.8); inn = cloth('#8f8a96', fold=.5); steel = STEEL(); wsteel = mat('metal', '#7b8090', '#fbf8f0', '#d9d9dc', '#4a4c5a', p=(.25, .8, 0, 26., .55), rim=1.1); gold = GOLD()
@@ -38,8 +38,10 @@ def doom(v=''):
     for t in (.42, 1.0, 1.86): limb(a, steel, t, .020, .017, .008, oid=21)
     limb(a, steel, 1.05, .024, .022, .008, leg=True, oid=22); belt(a, .30, gold, .030, .010, .026, oid=23, buckle=(.045, .036, FE()), davanti=.42)
     sh = cloth(IVORY, fold=0, rim=.8); a.sheets = [skirt(a, sh, inn, v=.27, L=.72, arc=(-44, 44), nv=26, flare=1.3, off=.026, oid=10, pleats=5), skirt(a, sh, inn, v=.27, L=.62, arc=(56, 304), nv=44, flare=1.1, off=.024, oid=11, pleats=9), cape(a, sh, inn, L=1.42, flare=1.38, depth=.022, spread=146, thick=.022, fat=1.40, bend=.6, over=True)]
-    cowl(a, white, oid=8, folds=.006, r0=.070, r1=.118, drop=.035, y=.012, iron=14); hood(a, white, inn, front=90, wide=1.04, up=1.02, peak=1.); doom_mask(a, steel, half=v == 'faccia'); a.A[(a.X[:, 1] > a.b.h[BN['neck01']][1] - .07) & (ISHEAD <= .5), 4:7] = .06 # no skin between the mask and the collar
-    st = cloth(IVORY2, fold=.3); X = a.sheets[2].X0.reshape(30, 66, 3)
+    cowl(a, white, oid=8, folds=.006, r0=.070, r1=.118, drop=.035, y=.012, iron=14); hood(a, white, inn, front=90, wide=1.04, up=1.02, peak=1.)
+    if v != 'nudo':
+        doom_mask(a, steel, half=v == 'faccia'); a.A[(a.X[:, 1] > a.b.h[BN['neck01']][1] - .07) & (ISHEAD <= .5), 4:7] = .06 # no skin between the mask and the collar
+        st = cloth(IVORY2, fold=.3); X = a.sheets[2].X0.reshape(30, 66, 3)
     for g in (1, -1): strap(a, [(g * .070, .90), (g * .062, .75), (g * .050, .5), (g * .046, .31)], st, .026, .004, .021)
     for j in (3, 62): c = X[3, j]; n = nz(np.array([c[0] * 1.2, .45, .16])); d = place(lathe([(0, .012), (.018, .012), (.022, .008), (.033, .008), (.037, .003), (.037, -.004), (0, -.004)], 28, 'z'), c + n * .012, qmq(n)); a.add(d, *near(a, np.repeat(c[None], len(d.P), 0)), gold, 24)
     return a

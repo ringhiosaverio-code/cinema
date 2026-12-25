@@ -212,6 +212,17 @@ class Telaio(Luogo):
     def build(s): s.put(cyl(16, .2, (0, -.2, 0), 64), mat('stone', '#1c2030', '#141724', '#262b40', p=(1.6, .5, .010, .8, .3, 0, 0, 0), rim=0), flags=2)
     def luci(s, C): return [((0, 2.2, 1.2), (.55, .66, .95), 4.5), ((-2.6, 1.8, -1.0), (.30, .38, .62), 4.)]
 
+def neonata():
+    """the child of 1002: a bundle, a head, two closed eyes; returns draw(C, who) that puts her in the arms of whoever holds her"""
+    fascia = turned([(.0, -.17), (.055, -.14), (.085, -.05), (.088, .05), (.07, .12), (.045, .15), (.0, .16)], (0, 0, 0), 20, rot=RZ(90)); testa = turned([(0, -.058), (.040, -.043), (.057, 0), (.050, .036), (0, .060)], (0, 0, 0), 18); occhio = rope([(-.010, .004, .056), (0, -.001, .058), (.010, .004, .056)], .0016, 4)
+    def draw(C, who):
+        if not C.on(who): return
+        a, b = np.asarray(C.hand(who, 'R'), float)[:3, 3], np.asarray(C.hand(who, 'L'), float)[:3, 3]; p = (a + b) / 2 + [0, .06, 0]; e = np.asarray(C.pg.eye, float) - p; yw = float(np.degrees(np.arctan2(e[0], e[2]))); l = np.array([np.cos(np.radians(yw)), 0, -np.sin(np.radians(yw))])
+        C.pg.draw(fascia, mat('flat', '#f4dcd2', '#c0a098', rim=.8), xf=X4(p, yw)); h = p + [.0, .045, 0] - l * .13
+        C.pg.draw(testa, mat('flat', '#e8b098', '#b87864', rim=.8), xf=X4(h, yw))
+        for q in (-1, 1): C.pg.draw(occhio, mat('flat', '#5a342c', '#3a201c', line=0), xf=X4(h + q * .020 * l, yw))
+    return draw
+
 class Studio(Luogo):
     """a bare room at night: a blackboard against the wall at z = -3.6, two candles on iron stands, a cot far off at x = 14"""
     suolo, sala, hmax, viso = 'marmo', 'stanza', 8, .45; colsole = (.30, .30, .48); sole = (.3, .7, .6)

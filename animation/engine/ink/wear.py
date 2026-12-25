@@ -225,10 +225,10 @@ def hullring(q, n=32, c=None):
     """the convex outline of 2D points, sampled by angle"""
     from scipy.spatial import ConvexHull
     h = q[ConvexHull(q).vertices]; c = h.mean(0) if c is None else c; g = np.linspace(0, 2 * np.pi, n, endpoint=False); d = np.stack([np.cos(g), np.sin(g)], 1); a, b = h - c, np.roll(h, -1, 0) - c; e = b - a; den = d[:, :1] * e[None, :, 1] - d[:, 1:] * e[None, :, 0]; t = (a[None, :, 0] * e[None, :, 1] - a[None, :, 1] * e[None, :, 0]) / np.where(np.abs(den) < 1e-12, 1e-12, den); s = (a[None, :, 0] * d[:, 1:] - a[None, :, 1] * d[:, :1]) / np.where(np.abs(den) < 1e-12, 1e-12, den); ok = (t > 0) & (s >= -1e-6) & (s <= 1 + 1e-6); return c + d * np.where(ok, t, 0).max(1)[:, None]
-def shoes(a, m, off=.008, sole='#2a2422', oid=5, heel=.0, toe=.018, top=.045, soleh=.018, n=32, paint=None):
+def shoes(a, m, off=.008, sole='#2a2422', oid=5, heel=.0, toe=.018, top=.045, soleh=.018, n=32, paint=None, solo='LR'):
     """a shoe on a last: hulls of the foot, slice by slice, so that toes are never seen"""
     b = a.b; V_ = b.V[SKV]; s_ = b.height / 1.75; y0 = V_[(WZ['foot'] > .5)][:, 1].min()
-    for S, g in (('L', 1), ('R', -1)):
+    for S, g in [q for q in (('L', 1), ('R', -1)) if q[0] in solo]:
         f = (WZ['foot'] > .3) & (_X[:, 0] * g > 0) & (V_[:, 1] < b.h[BN[f'foot.{S}'], 1] + top * s_); X = V_[f]; ax = b.h[BN[f'toe2-1.{S}']] - b.h[BN[f'foot.{S}']]; ax[1] = 0; ax /= np.linalg.norm(ax); sd = np.cross([0, 1, 0], ax); L_ = np.stack([X @ sd, X[:, 1]], 1); t = X @ ax; t0, t1 = t.min(), t.max(); R = []
         for u in np.linspace(.03, .985, 15):
             tt = t0 + (t1 - t0) * u; k = np.abs(t - tt) < .016 * s_; k = k if k.sum() > 6 else np.abs(t - tt) < .03 * s_; q = L_[k]; q = np.concatenate([q, q * [1, 0] + [0, y0]]); c = np.array([(q[:, 0].min() + q[:, 0].max()) / 2, y0 + (q[:, 1].max() - y0) * .42]); r = hullring(q, n, c); d = nz(r - c); r = r + d * off; r[:, 1] = np.maximum(r[:, 1], y0 - .001); R.append((tt, c, r))
@@ -243,7 +243,7 @@ def shoes(a, m, off=.008, sole='#2a2422', oid=5, heel=.0, toe=.018, top=.045, so
         cap = Mesh(np.concatenate([G[-1], G[-1].mean(0)[None]]), np.array([[i, (i + 1) % n, n] for i in range(n)])); cap = cap if cap.N[-1] @ ax > 0 else Mesh(cap.P, cap.T[:, ::-1]); c2 = Mesh(np.concatenate([G[0], G[0].mean(0)[None]]), np.array([[i, (i + 1) % n, n] for i in range(n)])); c2 = c2 if c2.N[-1] @ ax < 0 else Mesh(c2.P, c2.T[:, ::-1]); mm = join([mm, cap, c2]); paint and paint(mm, mm.P @ sd - c @ sd, np.interp(mm.P @ ax, T_, Y[:, :, 1].max(1)) - mm.P[:, 1], mm.P @ ax); wr = near(a, mm.P * [1, 1, 1] + [0, 0, 0], 6); mm.A[:, 0] = f4(mm.P @ ax); a.add(mm, *wr, m, oid)
         h = np.array([[r[:, 0].min(), r[:, 0].max()] for r in Y]); o = np.concatenate([np.stack([h[:, 0] - .004, T_], 1), np.stack([h[:, 1] + .004, T_], 1)[::-1]]); o = np.vstack([o]); q2 = hullring(o, 48); d = nz(q2 - q2.mean(0)); lv = [(y0 + soleh, -.003), (y0 + soleh, .003), (y0 + soleh * .4, .004), (y0 - .003, .001)]; Z = np.stack([sd * (q2[:, :1] + d[:, :1] * o_) + ax * (q2[:, 1:] + d[:, 1:] * o_) + np.array([0, y, 0]) for y, o_ in lv]); r = grid(Z, closed_v=True); r = r if (r.N * (r.P - Z.mean((0, 1)))).sum() > 0 else grid(Z, closed_v=True, flip=True)
         a.add(r, *near(a, np.maximum(r.P, [-9, y0 + .02, -9]), 6), mat('flat', sole, black=.1), oid + 60)
-    a.hide |= fine(WZ['foot'] > .6) > .5
+    a.hide |= fine((WZ['foot'] > .6) & (((_X[:, 0] > 0) & ('L' in solo)) | ((_X[:, 0] < 0) & ('R' in solo)))) > .5
 def boots(a, m, top=1.35, off=.010, sole='#2a2422', oid=5, soft=4, joints=.5, m2=None, **k):
     c = put(a, shell(a, zone(legs=2.14, leg0=top - .15, feet=True), off, soft, joints=joints, shoe=False, cut=trim(leg=2.05, leg0=top)), m, oid); shoes(a, m2 or m, off * .8, sole, oid, **k); return c
 def laplace_ring(h, n):

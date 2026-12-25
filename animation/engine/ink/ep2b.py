@@ -241,7 +241,7 @@ class Vetro(Luogo):
         s.put(box(10.4, .3, 9.4, (0, -.3, .3)), mat('stone', '#2a2c3c', '#232534', '#363a4e', p=(1.3, 1.3, .006, .4, .1, 0, 0, 0), rim=0, black=-3, gloss=.8), flags=2); s.put(box(5.6, .012, 4.0, (0, 0, -.6)), mat('flat', '#5c2430', '#401a28', rim=0), flags=2); s.put(box(10.4, .3, 9.4, (0, 3.45, .3)), mat('flat', '#3a3850', '#28273c', rim=0)); T_ = mat('metal', '#23242e', '#7c88a8', '#4a5068', '#101118', p=(.3, .8, .3, 0, 0))
         s.put(join([box(.07, 3.45, .12, (x, 0, -4.35)) for x in np.linspace(-5.1, 5.1, 7)] + [box(.12, 3.45, .07, (g * 5.15, 0, z)) for g in (1, -1) for z in np.linspace(-4.3, 4.9, 6)] + [box(10.3, .10, .14, (0, y, -4.35)) for y in (.0, 3.36)] + [box(.14, .10, 9.3, (g * 5.15, y, .3)) for g in (1, -1) for y in (.0, 3.36)] + [box(10.3, .05, .06, (0, 1.02, -4.35))]), T_); s.put(join([wall((5.2, 5.0), (-5.2, 5.0), 3.5, .2, [(4.3, 6.1, 0, 2.7)])]).xf(X4((0, 0, 0))), mat('wood', '#5a3c34', '#3e2a2c', p=(.6, 1, .9, .004), rim=0)); s.put(box(1.8, 2.7, .1, (0, 0, 5.05)), WOOD('#3c2a2c', '#2a1e24'))
         LE = mat('wood', '#6a3c2c', '#472826', p=(.24, 0, .9, .004), rim=.3, gloss=.5); s.put(join([box(2.5, .07, 1.10, (0, .74, -1.45)), box(.62, .74, .96, (-.88, 0, -1.45)), box(.62, .74, .96, (.88, 0, -1.45)), box(1.2, .52, .04, (0, .20, -1.02))]), LE); s.put(join([box(2.56, .02, 1.16, (0, .805, -1.45))]), mat('flat', '#2c3a34', '#1e2826', gloss=.5, rim=0)); s.put(join([cyl(.09, .02, (.86, .825, -1.62), 14), cyl(.012, .30, (.86, .84, -1.62), 8), turned([(.16, 0), (.10, .12), (.03, .15)], (.86, 1.10, -1.62), 16)]), mat('metal', '#a8803c', '#ffe8a0', '#d8b060', '#3a2a1c', p=(.3, .9, .3, 0, 0))); s.put(turned([(.0, 0), (.15, 0)], (.86, 1.102, -1.62), 16), WARML)
-        s.put(join([box(1.05, .16, .85, (0, .40, -2.85)), box(1.05, 1.0, .18, (0, .55, -3.28), r=RX(-6)), box(.16, .28, .80, (.52, .50, -2.85)), box(.16, .28, .80, (-.52, .50, -2.85)), box(.7, .40, .6, (0, 0, -2.9))]), mat('flat', '#3c2630', '#281a24', gloss=.4, rim=.3))
+        s.put(join([box(1.05, .16, .85, (0, .40, -2.85)), box(1.05, 1.0, .18, (0, .55, -3.28), r=RX(-6)), box(.16, .28, .80, (.52, .50, -2.85)), box(.16, .28, .80, (-.52, .50, -2.85)), box(.7, .40, .6, (0, 0, -2.9))]), mat('flat', '#3c2630', '#281a24', rim=.3))
         s.sc_ = join([box(.46, .012, .26, (0, 0, 0)), box(.46, .13, .012, (0, 0, .125)), box(.46, .13, .012, (0, 0, -.125)), box(.012, .13, .26, (.225, 0, 0)), box(.012, .13, .26, (-.225, 0, 0))]); q = np.random.default_rng(2); s.schede = join([box(.0022, .125 + .010 * (i % 7 == 0) + q.uniform(-.002, .003), .225, (-.205 + .0052 * i, .012, q.uniform(-.004, .004)), g=int(i % 7 == 0), r=RZ(q.uniform(-7, -3)), base=False) for i in range(78)]); s.SP = np.array([-.34, .826, -1.36])
         # the city, lit; five streets that meet under the window
         B, W_ = [], []; k = 0
@@ -296,7 +296,7 @@ class Tetti(Luogo):
     """z is the street, six floors below (y = 0); the roof with the tank is on the left (x < -4.2, y = 19), a taller wall on the right (x > 4.2). An alley opens at z = -42"""
     suolo, sala, hmax, viso, Y = 'pietra', 'aperto', 26, .5, 19.; sole = (-.62, .26, -.52); colsole = (1.24, .74, .66); sty = CITTA['sty']; cielo = CITTA['cielo']
     CAVO = np.array([0., 11.4, -27.]) # where the red shoes hang
-    def __init__(s): super().__init__(); s.fill = 1.02; s.intera = lambda t: True; s.scarpe = lambda t: True; s.panni = {}; s.lum = ()
+    def __init__(s): super().__init__(); s.fill = 1.02; s.intera = lambda t: True; s.scarpe = lambda t: True; s.panni = {}; s.lum = (); s.strappo = lambda t: 0.; s.TK = np.array([-9.4, s.Y, -1.5])
     luci = property(lambda s: s.lum)
     def floor(s, x, z): X, Z = np.asarray(x, float), np.asarray(z, float); y = np.where((X < -4.2) & (Z > -14) & (Z < 12), s.Y, 0.); return y if np.ndim(x) or np.ndim(z) else float(y)
     def build(s):
@@ -321,8 +321,8 @@ class Tetti(Luogo):
             a, b = np.array(a), np.array(b); u = .14
             while u < .84: w = q.uniform(.9, 1.7); h = w * q.uniform(.75, 1.1); s.lenz.append((a, b, u, w / 8.4, h, int(q.integers(5)), q.uniform(0, 6))); u += w / 8.4 + .03
         s.TT = np.array([-2.9, 5.6, -44.2]); s.put(join([box(.06, 7.2, 1.2, (-4.1, 0, z)) for z in ()] + [box(1.6, .05, 5.4, (-5.2, y, -42.7)) for y in (3.4, 6.45)] + [rope([(-4.45, y + h, -45.2), (-4.45, y + h, -40.2)], .018, 5) for y in (3.4, 6.45) for h in (.5, .95)] + [box(.05, 1.0, .05, (-4.45, y, z)) for y in (3.4, 6.45) for z in (-45.2, -42.7, -40.2)] + [rope([(-4.6, 3.45, -44.6), (-4.6, 6.45, -41.4)], .03, 5), rope([(-5.3, 3.45, -44.6), (-5.3, 6.45, -41.4)], .03, 5)] + [box(.7, .03, .16, (-4.95, 3.45 + .30 * i, -44.6 + .32 * i)) for i in range(10)]), FERRO('#4a4458', '#b0a0b8'))
-        s.put(sheet([(-1.0, 3.3, -45.2), (1.6, 3.3, -45.2), (1.6, 2.7, -43.2), (-1.0, 2.7, -43.2)], (10, 6), bulge=-.10), mat('flat', '#c8543c', '#8a343a', two=1, rim=0)); s.put(join([cyl(.03, 3.2, (x, 0, z), 7) for x, z in ((-1.0, -43.2), (1.6, -43.2), (-1.0, -45.2), (1.6, -45.2))]), FERRO('#4a4458')); s.put(join([crate_((x, y, z), yw, .62) for x, y, z, yw in ((2.6, 0, -42.6, 10), (3.2, 0, -43.5, -14), (2.5, 0, -44.0, 30), (2.8, .56, -43.2, 48), (1.9, 0, -43.3, -20))]), WOOD('#a87a4c', '#7a5438'))
-        for i, (x, z, w, d, h) in enumerate([(sg * q.uniform(34, 60), z, q.uniform(14, 20), q.uniform(14, 20), q.uniform(18, 48)) for z in np.arange(-150, 60, 25) for sg in (1, -1)] + [(x, -170 - 14 * abs(i_ - 2), 18, 18, h) for i_, (x, h) in enumerate(((-44, 44), (-21, 60), (0, 78), (22, 56), (45, 42)))]): b, w_ = palazzo(x, z, w, d, h, 50 + i, .36, 0, 2.6, 3.4); s.put(b, mat('stone', *(('#6a4a78', '#54385f', '#84608f') if i % 2 else ('#54487c', '#403664', '#6c6094')), p=(2.6, 3.4, .06, .5, .1, 0, 0, 0), rim=0, black=-3)); w_ and s.put(luci_(w_), mat('light', '#ffc878', glow=.7, line=0))
+        s.put(join([cyl(.03, 3.2, (x, 0, z), 7) for x, z in ((-1.0, -43.2), (1.6, -43.2), (-1.0, -45.2), (1.6, -45.2))]), FERRO('#4a4458')); s.put(join([crate_((x, y, z), yw, .62) for x, y, z, yw in ((2.6, 0, -42.6, 10), (3.2, 0, -43.5, -14), (2.5, 0, -44.0, 30), (2.8, .56, -43.2, 48), (1.9, 0, -43.3, -20))]), WOOD('#a87a4c', '#7a5438'))
+        for i, (x, z, w, d, h) in enumerate([(sg * q.uniform(34, 60), z, q.uniform(14, 20), q.uniform(14, 20), q.uniform(18, 48)) for z in np.arange(-150, 60, 25) for sg in (1, -1)] + [(x, z_ + (14 if z_ > 0 else -14) * abs(i_ - 2), 18, 18, h * (1 if z_ < 0 else .72)) for z_ in (-170, 74) for i_, (x, h) in enumerate(((-44, 44), (-21, 60), (0, 78), (22, 56), (45, 42)))]): b, w_ = palazzo(x, z, w, d, h, 50 + i, .36, 0, 2.6, 3.4); s.put(b, mat('stone', *(('#6a4a78', '#54385f', '#84608f') if i % 2 else ('#54487c', '#403664', '#6c6094')), p=(2.6, 3.4, .06, .5, .1, 0, 0, 0), rim=0, black=-3)); w_ and s.put(luci_(w_), mat('light', '#ffc878', glow=.7, line=0))
         s.scar = scarpa(); s.lac = 1
     def paio(s, C, X, k=1., cala=.34, dondola=0.): # two shoes tied by their laces, hanging from X (4x4)
         for g in (1, -1): a = np.radians(dondola + g * 7); p = np.array([g * .05 + cala * np.sin(a), -cala, 0]); C.pg.draw(rope([(0, 0, 0), tuple(p * .5 + [g * .02, 0, 0]), tuple(p)], .005, 5), mat('flat', '#fbf6ea', '#c4bcc4', rim=0), xf=X); C.pg.draw(s.scar, ROSSE(), xf=X @ X4(p + [0, -.10, .0], 18 * g, RX(62), s=k * 1.12))
@@ -334,6 +334,11 @@ class Tetti(Luogo):
             if g is None: continue
             n = 7; U = np.linspace(u, u + w, n); top = a + (b - a) * U[:, None]; top[:, 1] -= .055 * 8.4 * 4 * U * (1 - U); V = np.linspace(0, 1, 6); X = np.stack([top - [0, 1, 0] * np.array(v * h) + np.array([0, 0, 1.]) * (v ** 1.5 * (.16 * np.sin(1.6 * tt + f + 3 * U) + g))[:, None] for v in V]); m = ground_(X[..., 0], X[..., 1], X[..., 2]); c, d = s.STO[k]; pg.draw(m, mat('flat', c, d, two=1, rim=0))
         if s.scarpe(t): s.paio(C, X4(s.CAVO + [0, .74, 0]), 1., .34, 6 * np.sin(1.3 * tt))
+        k = float(s.strappo(t)); TE = mat('flat', '#c8543c', '#8a343a', two=1, rim=0)
+        if k <= 0: pg.draw(once('tettoia_', lambda: sheet([(-1.0, 3.3, -45.2), (1.6, 3.3, -45.2), (1.6, 2.7, -43.2), (-1.0, 2.7, -43.2)], (10, 6), bulge=-.10)), TE)
+        else: # torn down the middle: two halves that whip down and hang from their own poles
+            for g, x0 in ((1, -1.0), (-1, 1.6)):
+                u = np.linspace(0, 1, 9); W = np.linspace(0, 1, 7); X = np.stack([np.stack([x0 + g * 1.25 * u * (1 - .80 * k * u) + .05 * np.sin(9 * w + 4 * u) * k, 3.3 - .6 * w - .10 * np.sin(np.pi * w) - 1.15 * k * u ** 1.2 * (1 + .18 * np.sin(11 * w + 2)) + .05 * np.sin(5 * tt + 6 * u) * u * np.exp(-k * 2), -45.2 + 2.0 * w + .10 * np.sin(7 * u + 3 * w) * k * u], -1) for w in W]); pg.draw(ground_(X[..., 0], X[..., 1], X[..., 2]), TE)
 
 # ================================================================ 207 · a yellow kitchen, four chairs
 class Cucina(Luogo):
@@ -457,14 +462,17 @@ def bovindo(x, z, yaw=90): # a bay window with a room behind it: somebody can st
     b = flat([(-w, 1.0, d), (w, 1.0, d), (w, 2.32, d), (-w, 2.32, d)], [(0, 1, 2, 3)]); return lambda C: ([C.pg.draw(m, k, xf=T_) for m, k in a], C.pg.draw(b, VE, xf=T_))
 
 def taglio(R, chi, osso, dire, da, punti=((-.045, .055), (-.010, .012), (.020, -.040)), off=.013, r=.0055, col='#e0303c'):
-    """a cut on the cloth: it stays with the skin of that bone. dire: from the joint outwards; punti: (across, up) on the surface"""
+    """a cut on the cloth: it stays with the skin of that bone. dire: from the joint outwards; punti: (across, up) on the surface. dire = 'palmo:L': on the palm of that hand, punti = (towards the fingers, towards the thumb)"""
     from .film import bone
     o = {}
     def f(C):
         if C.t < da or not C.on(chi): return
         e = C.ev[chi]; a = e['a']
         if id(a) not in o:
-            J = a.b.h[BN[osso]]; n = nz(np.array(dire, float)); up = nz(V3(0, 1, 0) - n * n[1]); lt = np.cross(up, n); D = a.X - J; k = np.linalg.norm(D, axis=1) < .20; Q = []
+            J = a.b.h[BN[osso]]
+            if isinstance(dire, str): B_ = bone(e, C.i, osso)[:3, :3].T; H_ = C.hand(chi, dire[-1])[:3, :3]; n, up, lt = nz(B_ @ -H_[:, 1]), nz(B_ @ H_[:, 2]), nz(B_ @ H_[:, 0]) * (1 if dire[-1] == 'L' else -1)
+            else: n = nz(np.array(dire, float)); up = nz(V3(0, 1, 0) - n * n[1]); lt = np.cross(up, n)
+            D = a.X - J; k = np.linalg.norm(D, axis=1) < .20; Q = []
             for x, y in punti: q = lt * x + up * y; w = D[k] - q; h = w @ n; m = np.linalg.norm(w - h[:, None] * n, axis=1) + .02 * (h < 0); g = np.argsort(m)[:6]; Q.append(J + q + n * (h[g].max() + off))
             o[id(a)] = join([rope([tuple(p) for p in Q], r, 6), rope([tuple(Q[1]), tuple(Q[1] * .5 + Q[2] * .5 + lt * .012)], r * .7, 5)])
         C.pg.draw(o[id(a)], mat('flat', col, '#8c1420', rim=0, gloss=.5, gpow=30), xf=bone(e, C.i, osso))
@@ -500,8 +508,36 @@ def scheda(nome='PARKER', riga='TERZA STRADA, 20 - 4o PIANO', n=3): # a card fro
     from PIL import Image, ImageDraw, ImageFont
     w, h = 900, 600; im = Image.new('RGB', (w, h), (238, 226, 198)); d = ImageDraw.Draw(im); f = lambda z: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', z); d.rectangle((14, 14, w - 14, h - 14), outline=(120, 96, 84), width=5); d.rectangle((14, 14, w - 14, 74), fill=(150, 52, 48)); d.text((40, 100), nome, font=f(84), fill=(38, 32, 40)); d.line((40, 208, w - 40, 208), fill=(120, 96, 84), width=5); d.text((40, 222), riga, font=f(34), fill=(70, 60, 66)); L_ = 236; g = 34; x0 = (w - n * L_ - (n - 1) * g) / 2
     for i in range(n): x = x0 + i * (L_ + g); d.rectangle((x, 290, x + L_, 566), fill=((176, 186, 200), (200, 184, 170), (178, 196, 180))[i % 3], outline=(60, 52, 60), width=6); d.ellipse((x + 58, 408 - 72, x + L_ - 58, 408 + 74), fill=(74, 66, 80)); d.pieslice((x + 14, 470, x + L_ - 14, 720), 180, 360, fill=(74, 66, 80)); d.rectangle((x + 3, 566, x + L_ - 3, 582), fill=(238, 226, 198))
-    d.line((14, h - 14, w - 14, h - 14), fill=(120, 96, 84), width=5); return picture(im, .150, .100, (0, 0, 0))
+    d.line((14, h - 14, w - 14, h - 14), fill=(120, 96, 84), width=5); return picture(tx(np.dstack([np.asarray(im, float), np.full((h, w), 255.)])), .150, .100, (0, 0, 0))
+def scheda_(C, X): # the same card, with a back of plain cardboard
+    C.pg.draw(once('sch205', scheda), PIC, xf=X); C.pg.draw(once('sch205r', lambda: box(.150, .100, .0008, (0, -.05, -.0026))), mat('flat', '#e6d8b8', '#b8a488', rim=0, two=1), xf=X)
 def bicchiere(pieno=.5): # a heavy tumbler. Returns fn(C, X); X at the middle of its base, y up
     v = turned([(0, .004), (.034, .004), (.039, .012), (.041, .092), (.038, .092), (.035, .016), (0, .014)], (0, 0, 0), 20); li = join([cyl(.0345, .001 + .070 * pieno, (0, .016, 0), 20)]); bo = rope([(.0395 * np.cos(a), .092, .0395 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 25)], .0014, 5)
     return lambda C, X: (C.pg.draw(li, mat('flat', '#c87a2c', '#8c4a1c', rim=.3, gloss=.5), xf=X), C.pg.draw(v, mat('glass', '#dcecff', '#9fc0e8', p=(1., .3, .8, .5), alpha=.16), xf=X), C.pg.draw(bo, mat('flat', '#f2f8ff', '#b8cce4', rim=0, line=.5), xf=X))
 def _goccia(): return turned([(0, -.005), (.004, -.003), (.0045, .0), (.0025, .005), (0, .011)], (0, 0, 0), 9)
+# ================================================================ 206 · things that fly
+def assi(C, T, p, n=22, v=(0, 0, 0), sp=2.4, box_=(.5, 1.2, .9), L=(.45, 1.5), seed=0, y0=0., dur=6., mats=None):
+    """the staves of a tank, all at once: they leave, turn in the air, clatter down and lie there"""
+    u = C.t - T
+    if not 0 <= u < dur: return
+    q = np.random.default_rng(seed); M = mat('wood', '#a8745a', '#74504a', p=(.09, 1, .9, .006), rim=.6, black=-3) if mats is None else mats
+    for i in range(n):
+        l = q.uniform(*L); m = once(('asse_', round(l, 1)), lambda: box(.17, .034, round(l, 1), (0, -.017, 0))); P0 = np.asarray(p, float) + q.uniform(-1, 1, 3) * box_; V = np.asarray(v, float) * q.uniform(.55, 1.25) + q.normal(0, sp, 3) * [1, .7, 1]; h = max(0., P0[1] - y0 - .03); tf = (V[1] + np.sqrt(max(0., V[1] ** 2 + 19.6 * h))) / 9.8; k = min(u, tf); P_ = P0 + V * k; P_[1] -= 4.9 * k * k; sl = min(max(0., u - tf), .4); P_[[0, 2]] += V[[0, 2]] * (sl * (1 - sl / .8)) * .30; z = float(np.clip(1 - (u - tf) / .14, 0, 1)); w = q.normal(0, 460, 2); C.pg.draw(m, M, xf=X4(tuple(P_), q.uniform(0, 360) + w[0] * .35 * k, RX(q.uniform(-60, 60) * z + w[0] * k * z) @ RZ(w[1] * k * z)))
+def arancia(k=0): # 0 whole 1 half, its flesh up
+    if k == 0: return join([_B((0, 0, 0), .040, (1, .94, 1), 0), cyl(.005, .006, (0, .036, 0), 7, g=2)])
+    m = turned([(0, -.038), (.018, -.034), (.031, -.023), (.039, -.008), (.040, 0), (.036, .0008), (0, .001)], (0, 0, 0), 20); c = m.P[m.T].mean(1); m.G[:] = np.where(c[:, 1] > -.0006, np.where(np.hypot(c[:, 0], c[:, 2]) > .032, 3, 1), 0); return join([m] + [box(.0016, .0012, .033, (.0165 * np.sin(a), .0008, .0165 * np.cos(a)), float(np.degrees(a)), g=3) for a in np.arange(8) * np.pi / 4])
+ARA = lambda: [mat('flat', '#f0902c', '#c0601c', rim=.4), mat('flat', '#ffb450', '#e08a30', rim=0, gloss=.5), mat('flat', '#5a7a3c', '#3c5a2c', rim=0), mat('flat', '#fff0d0', '#dcc4a0', rim=0, line=.5)]
+def sacchetto(): # a paper bag full of oranges, held by its neck: origin where the hand is
+    m = turned([(.0, -.30), (.075, -.298), (.100, -.27), (.108, -.20), (.092, -.12), (.050, -.05), (.028, .0), (.045, .045), (.052, .05)], (0, 0, 0), 15, g=0); q = np.random.default_rng(3); m.P = (m.P * (1 + .10 * np.sin(5 * np.arctan2(m.P[:, 2], m.P[:, 0]) + 30 * m.P[:, 1])[:, None] * [1, 0, 1])).astype('f4'); m.R = m.P.copy(); return m
+def ventaglio(n=5): # a hand of cards, from their lower corner
+    P_ = []
+    for i in range(n): a = (i - (n - 1) / 2) * 15; m = move(join([box(.052, .080, .0006, (0, .0, 0)), box(.040, .066, .0010, (0, .007, 0), g=1)]), (0, .012, .0012 * i)).xf(X4((0, 0, 0), 0, RZ(-a))[:3]); P_.append(m)
+    return join(P_)
+CARTE = lambda: [mat('flat', '#f6eedc', '#c8baa8', rim=0, two=1), mat('flat', '#b8403c', '#7c2830', rim=0, two=1)]
+def rete(C, p, r, giro=0., q=None): # a net that opens as it flies; p its middle, r how wide it is by now
+    m = once('rete_', lambda: join([rope([(np.cos(a) * k, .16 * (1 - k * k), np.sin(a) * k) for k in np.linspace(.05, 1, 6)], .012, 4) for a in np.arange(10) * np.pi / 5] + [rope([(np.cos(a) * k, .16 * (1 - k * k), np.sin(a) * k) for a in np.linspace(0, 2 * np.pi, 31)], .010, 4) for k in (.28, .52, .76, 1.)] + [_B((np.cos(a), 0, np.sin(a)), .05, (1, 1, 1), 1) for a in np.arange(10) * np.pi / 5])); C.pg.draw(m, [mat('flat', '#d8e4d0', '#8aa08c', rim=0, line=.8), mat('metal', '#3f7a54', '#c8ffd8', '#6fb088', '#16281e', p=(.3, .85, .35, 0, 0))], xf=X4(tuple(p), giro, q, s=r))
+def alianti_(C, chi, spento=()): # the wing goes where its rider's feet go, and leans with him
+    for n in chi:
+        if not C.on(n) or n in spento: continue
+        e = C.ev[n]; X = e['X'][C.i]; ft = (X[I['footL']] + X[I['footR']]) / 2; up = nz(X[I['hips']] - ft + [0, .35, 0]); f = nz(e['fw'][C.i]); f = nz(f - up * (f @ up)); M = np.eye(4); M[:3, :3] = np.stack([np.cross(up, f), up, f], 1); M[:3, 3] = ft - up * .185; C.pg.draw(once('aliante_', aliante), once('verdi_', VERDI), xf=M)
+        for g in (1, -1): p = (M @ np.array([g * .17, 0, -.42, 1.]))[:3]; FX.cards(C, p[None], .26, .26, FX.GLOW('#c8ffd8', '#3fe07a', .75, .9)); C.pg.draw(once('getto_', lambda: turned([(0, -.62), (.030, -.34), (.052, -.10), (.040, 0)], (0, 0, 0), 9, rot=RX(90))), mat('light', '#b8ffcc', glow=.8, line=0), xf=M @ X4((g * .17, 0, -.38), 0, None, s=.8 + .25 * np.sin(C.tt * 41 + g)))

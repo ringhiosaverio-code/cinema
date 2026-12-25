@@ -30,3 +30,8 @@ Aggiornato il 24 dicembre 2026. Qui solo ciò che è stato fatto davvero.
 **Difetti minori ancora presenti, senza effetto sulla storia:** baffi e tempie di Reed un po' duri da vicino; qualche lampo d'inchiostro sulle pieghe più strette delle stoffe.
 
 **Dopo l'episodio:** schede di tutti i personaggi e degli ambienti; poi, solo su richiesta, l'episodio 2.
+
+## Episodio 2 (approvata la versione da 60 scene)
+- Parti 1–3 consegnate (14:49, 11:05, 14:00). Parte 4 (scene 401–404, 501–503) montata e verificata: 6:48, 1920×1080, sottotitoli con nomi.
+- Da fare: parti 5–7 (scene 6xx–11xx); poi parti 1–2: controllo dei difetti corretti nel motore, tagli di `episode_02/tagli.json`, ridisegno delle sole inquadrature toccate.
+- Le parti 1–3 già consegnate hanno i sottotitoli senza nomi.

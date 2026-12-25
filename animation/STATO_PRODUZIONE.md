@@ -32,6 +32,6 @@ Aggiornato il 24 dicembre 2026. Qui solo ciò che è stato fatto davvero.
 **Dopo l'episodio:** schede di tutti i personaggi e degli ambienti; poi, solo su richiesta, l'episodio 2.
 
 ## Episodio 2 (approvata la versione da 60 scene)
-- Consegnate le parti 1–7 (14:49, 11:05, 14:00, 6:48, 6:55, 10:36, 12:51; totale 77 minuti): 1920×1080, sottotitoli con nomi. La parte 7 è le scene 1001–1005 e 1101–1107, con i titoli di coda prima della 1107.
-- Da fare: parti 1–2: controllo dei difetti corretti nel motore, tagli di `episode_02/tagli.json`, ridisegno delle sole inquadrature toccate, nuova consegna.
+- Consegnate le parti 1–7 (13:41, 10:29, 14:00, 6:48, 6:55, 10:36, 12:51; totale 75 minuti): 1920×1080, sottotitoli con nomi. Le parti 1–2 hanno i tagli di `episode_02/tagli.json`; cinque cartigli spostati sulla prima inquadratura tenuta. La parte 7 ha i titoli di coda prima della 1107.
+- Aperto, se richiesto: nelle parti 1–2 portare la correzione dei volti bruciati (ridisegno col motore di allora più le due righe di `core/ink.cpp`); col motore attuale il barattolo della 106 sparisce (presa scartata allo stacco, `ink/film.py`, `nuovo`): controllare lo stesso caso nelle parti 3–7.
 - Il motore è cambiato nella parte 5 (piedi di chi è in aria, sciarpa di Gambit, sguardo di Ross): controllarlo quando si ridisegnano scene già consegnate.

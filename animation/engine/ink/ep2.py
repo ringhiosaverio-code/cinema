@@ -190,6 +190,7 @@ class Volta(Luogo):
         if not hasattr(s, 'dor'): s.prepare()
         t = C.tt; e = np.asarray(C.pg.eye, float); keep = np.ones(len(s.dor.X), bool)
         if s.sveglio is not None: keep[s.sveglio] = False
+        for i in getattr(s, 'vuote', ()): keep[i] = False
         s.dor.draw(C, near=7., rate=.05, keep=keep); [C.pg.draw(s.luce_, mat('light', '#bfe8ff', glow=1.3, line=0), xf=X4(p, 90)) for p, o in zip(s.ly, s.on) if o]; FX.cards(C, s.ly[s.on] + [0, -.05, 0], 1.1, .9, FX.GLOW('#bfe8ff', '#3f8fd0', .20, .8))
         z = s.zc; n = len(z)
         for sg in (1, -1): # breath on the glass, higher or lower with the breath

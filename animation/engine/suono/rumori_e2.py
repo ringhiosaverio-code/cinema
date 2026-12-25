@@ -51,3 +51,32 @@ def dormienti(d=6., seed=0): # a thousand people breathing behind glass
 def mela(d=0, seed=0): y = np.zeros(n(.5)); return _put(y, norm(grains(.22, 2600, 900, 7000, seed, dec=.0025, env_=None)), 0)
 @sound(-16)
 def neve(d=0, seed=0): return norm(bp(noise(.5, seed), 2500, 8000) * np.exp(-tt(.5) * 9)) * .5
+@sound(-15)
+def starnuto(d=0, seed=0): # under a foot of ash: breath in, then all of it out
+    y = np.zeros(n(1.1)); a = noise(.42, seed); q = tt(.42); y = _put(y, norm(bp(a, 700, 3200)) * (q / .42) ** 2.2, 0, .30); L = .20; c = norm(bp(noise(L, seed + 1), 1800, 6800)) * np.clip(tt(L) / .012, 0, 1) * np.exp(-tt(L) * 13); _put(y, c, .46, .9); V = .30; t = tt(V); f = np.interp(t, [0, .05, V], [330, 250, 130]); p = 2 * np.pi * np.cumsum(f) / SR; v = sum(np.sin(k * p) / k ** .8 for k in range(1, 14)); v = norm(bp(v, 260, 900) + .5 * bp(v, 1400, 2300)) * np.clip(t / .015, 0, 1) * np.exp(-t * 9); _put(y, v, .50, .8); return norm(lp(y, 3400))
+@sound(-24)
+def carte_gioco(d=0, seed=0): y = np.zeros(n(.35)); _put(y, norm(bp(noise(.10, seed), 1800, 8000)) * np.sin(np.pi * np.linspace(0, 1, n(.10))), 0, .5); return _put(y, knock_(1.7, seed, .12), .10, .8)
+@sound(-17)
+def aliante(d=5., seed=0): # a glider with a turbine in it
+    t = tt(d); w = 1 + .012 * np.sin(2 * np.pi * 5.3 * t) + .02 * np.sin(2 * np.pi * .4 * t + seed); p = 2 * np.pi * np.cumsum(820 * w) / SR; q = 2 * np.pi * np.cumsum(96 * w) / SR; return norm(norm(np.sin(p) + .5 * np.sin(2.02 * p) + .25 * np.sin(3.1 * p)) * .28 + norm(bp(noise(d, seed), 240, 2600) * (.75 + .25 * np.sin(q))) + norm(lp(noise(d, seed + 1), 160)) * .7)
+@sound(-18)
+def tela(d=0, seed=0): # a line that leaves the wrist and arrives
+    y = np.zeros(n(.42)); L = .13; t = tt(L); _put(y, norm(bp(noise(L, seed), 1500, 9000)) * np.clip(t / .004, 0, 1) * np.exp(-t * 22), 0, .9); f = np.interp(t, [0, L], [900, 3600]); _put(y, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 26), 0, .35); return _put(y, knock_(1.5, seed, .10), .16, .7)
+@sound(-20)
+def vernice_strappa(d=0, seed=0): # old paint that comes away with a hand
+    y = np.zeros(n(.9)); _put(y, norm(grains(.55, 900, 900, 6200, seed, dec=.004, env_=None)) * np.linspace(1, .3, n(.55)), 0, .8); return _put(y, norm(bp(noise(.35, seed), 500, 2600) * np.exp(-tt(.35) * 9)), 0, .7)
+@sound(-19)
+def piatti(d=0, seed=0): # bowls on bowls
+    g = rng(seed); y = np.zeros(n(.9)); [_put(y, _hit([(f, .16, 1), (2.3 * f, .10, .6), (3.9 * f, .06, .35)], seed + i, .5, 1.5), .02 + .07 * i + g.uniform(0, .03), a) for i, (f, a) in enumerate(((1180, 1), (1320, .7), (1040, .5)))]; return y
+@sound(-16)
+def sirena(d=4., seed=0): # patrol siren, two notes, far
+    t = tt(d); f = np.where(np.mod(t, 1.2) < .6, 520, 690); p = 2 * np.pi * np.cumsum(f) / SR; return norm(lp(np.sin(p) + .4 * np.sin(2 * p) + .2 * np.sin(3 * p), 1800)) * np.clip(t / .3, 0, 1) * np.clip((d - t) / .5, 0, 1)
+SEGN = ((0., 62, 1.), (.40, 69, .8), (.80, 76, .9), (1.40, 74, .8), (1.70, 69, .7), (2.30, 71, 1.)) # the same instants as SEGN_T in ink/ep2b.py
+@sound(-19)
+def segnale(d=0, seed=0): # ten bronze rings that ask something
+    y = np.zeros(n(5.6))
+    for i, (t, m, a) in enumerate(SEGN): f = 440 * 2 ** ((m - 69) / 12); q = tt(3.2); x = sum(g * np.sin(2 * np.pi * f * r * (1 + .0009 * j) * q + j) * np.exp(-q / k) for j, (r, g, k) in enumerate(((.5, .55, 1.5), (1, 1, 1.2), (1.004, .8, 1.1), (2.76, .42, .7), (5.40, .20, .35), (8.93, .10, .18)))); x *= np.clip(q / .004, 0, 1); _put(y, x + .25 * bp(noise(3.2, seed + i), 3000, 9000) * np.exp(-q * 60), t, a)
+    return y
+@sound(-27)
+def nota_cielo(d=4.5, seed=0): # one note, very high, behind the sky
+    t = tt(d); e = np.clip(t / 1.1, 0, 1) ** 2 * np.clip((d - t) / 1.6, 0, 1); return sum(a * np.sin(2 * np.pi * f * t + .8 * np.sin(2 * np.pi * 4.6 * t) * t / d) for f, a in ((1975.5, 1), (1977.1, .8), (3951, .25), (987.8, .22))) * e

@@ -165,6 +165,7 @@ class Scene:
     def _porta(s, e, ev):
         """who is carried goes where the one who carries goes, step by step, and turns with them"""
         for t0, w, j, o, dy in getattr(e['r'], 'attacchi', ()):
+            if w is None: continue # put down
             tq = e['tq']; nx = min([a[0] for a in e['r'].attacchi if a[0] > t0 + 1e-6] or [1e9]); m = (tq >= t0 - 1e-6) & (tq < nx - 1e-6)
             if w not in ev or not m.any(): continue
             L = ev[w]; yw = lambda G: (lambda f: np.unwrap(np.arctan2(f[:, 0], f[:, 2])))(qr(G[:, I['hips']], V3(0, 0, 1))); yl = yw(L['G']); k = np.hanning(15); k /= k.sum(); yl = np.convolve(np.pad(yl, 7, 'edge'), k, 'valid'); ym = yw(e['G'])[m]; a = yl + np.radians(dy) - np.arctan2(np.sin(ym).mean(), np.cos(ym).mean()); Q = np.stack([np.cos(a / 2), 0 * a, np.sin(a / 2), 0 * a], 1); Y = np.stack([np.cos(yl / 2), 0 * yl, np.sin(yl / 2), 0 * yl], 1)

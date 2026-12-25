@@ -202,6 +202,16 @@ def lavagna_pezzi(seed=8, righe=8):
             x += q.uniform(.03, .09)
         R_.append(join(segni))
     return lav, tel, R_
+class Telaio(Luogo):
+    """under the world: a dark stone floor and nothing else; the threads are the light, and whoever staged the scene draws them"""
+    suolo, sala, hmax, viso = 'marmo', 'grotta', 14, .5; colsole = (.62, .70, .92); sole = (.25, .7, .65)
+    sty = dict(line=1.7, hb=.30, hbk=.56, tb=-.14, fw=.40, dot=.24, dotpx=6.5, shade=(.24, .27, .46), mid=(.52, .58, .76), light=(.96, .99, 1.08), rim='#cfe4ff', rimdir=(.0, .5, -.9), rimthr=.50, fog='#04060e')
+    cielo = dict(zenith='#000003', horizon='#03050c', ground='#010104', clouds=0., clight='#000000', cshade='#000000')
+    def __init__(s): super().__init__(); s.fill = .46; s.room = None
+    def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
+    def build(s): s.put(cyl(16, .2, (0, -.2, 0), 64), mat('stone', '#1c2030', '#141724', '#262b40', p=(1.6, .5, .010, .8, .3, 0, 0, 0), rim=0), flags=2)
+    def luci(s, C): return [((0, 2.2, 1.2), (.55, .66, .95), 4.5), ((-2.6, 1.8, -1.0), (.30, .38, .62), 4.)]
+
 class Studio(Luogo):
     """a bare room at night: a blackboard against the wall at z = -3.6, two candles on iron stands, a cot far off at x = 14"""
     suolo, sala, hmax, viso = 'marmo', 'stanza', 8, .45; colsole = (.30, .30, .48); sole = (.3, .7, .6)

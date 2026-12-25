@@ -30,6 +30,22 @@ def vagito(d=2.4, seed=0):
         x = sum(np.sin(h * ph) * a for h, a in ((1, .5), (2, .8), (3, 1.), (4, .55), (5, .3), (6, .18))) * (.75 + .25 * np.sin(2 * np.pi * 34 * u)) * np.clip(u / .04, 0, 1) * np.clip((L - u) / .12, 0, 1)
         _put(out, x, t, 1. if k % 2 == 0 else .7); t += L + g.uniform(.14, .26); k += 1
     return bp(out, 350, 4200)
+@sound(-24)
+def canticchia(d=0, seed=0):
+    """a boy hums to keep time for the threads: the lullaby of Battleworld, and the last note goes up"""
+    N_ = ((523.25, 1.5), (493.88, .5), (440.0, 1.), (392.0, 1.5), (440.0, .5), (329.63, 1.), (349.23, 1.5), (392.0, .5), (440.0, 1.), (523.25, 2.6)); beat = .44; out = np.zeros(n(sum(b for _, b in N_) * beat + .5)); g = rng(seed + 5); t = .02
+    for i, (f, b) in enumerate(N_):
+        L = b * beat + .07; u = np.arange(n(L)) / SR; ff = f * (1 + .008 * np.sin(2 * np.pi * 5.3 * u) * np.clip(u / .35, 0, 1) - .014 * np.exp(-u / .06)); ph = 2 * np.pi * np.cumsum(ff) / SR
+        x = sum(np.sin(h * ph) * q for h, q in ((1, 1.), (2, .32), (3, .10), (4, .04))) * np.clip(u / .09, 0, 1) * np.clip((L - u) / .12, 0, 1)
+        _put(out, x, t, .9 if i < len(N_) - 1 else .75); t += b * beat
+    return lp(out, 1900)
+@sound(-14)
+def applauso(d=0, seed=0):
+    """one person, slow, exact"""
+    out = np.zeros(n(5.2)); g = rng(seed + 9)
+    for i in range(5):
+        x = bp(noise(.09, seed + i), 700, 3400) * np.exp(-tt(.09) * 48); _put(out, x / max(np.abs(x).max(), 1e-6), .05 + 1.0 * i, g.uniform(.85, 1.))
+    return out
 @sound(-22)
 def metallo_vibra(d=1.6, seed=0): t = tt(d); e = np.clip(t / .15, 0, 1) * np.clip((d - t) / .5, 0, 1); x = noise(d, seed) * e * (.55 + .45 * np.sin(2 * np.pi * 31 * t)); return modes(x * .02, [(212, .3, 1), (431, .4, .8), (977, .5, .5), (1716, .4, .25)])
 @sound(-17)

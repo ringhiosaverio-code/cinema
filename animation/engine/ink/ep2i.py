@@ -196,6 +196,6 @@ class Grigio(Luogo):
             x, z = q.uniform(-26, 26), q.uniform(-30, 14)
             if x * x + z * z < 36 or (abs(x) < 4 and z > 0): continue
             n += 1; s.put(A, MT, xf=Y4((x, -.02 - .25 * q.random(), z), q.uniform(0, 360), RZ(q.uniform(-7, 7))))
-        s.put(rock(.60, 4, (0, .22, -.05), (1.5, .55, 1.0), k=.4, cut=10), mat('stone', '#7a7a82', '#5e5e68', '#94949c', p=(.5, .5, .03, .6, .3, 0, 0, 0), rim=.3))
+        s.put(rock(.62, 4, (0, .24, -.05), (1.4, .55, 1.0), k=.14, cut=9), mat('stone', '#57505c', '#423c48', '#6e6674', p=(.5, .5, .03, .6, .3, 0, 0, 0), rim=.3))
     def anim(s, C):
         q = np.random.default_rng(5); n = 50; P_ = np.stack([q.uniform(-20, 20, n) + .6 * np.sin(.2 * C.tt + np.arange(n)), q.uniform(.1, .7, n), q.uniform(-22, 8, n)], 1); FX.cards(C, P_, 4.5, .9, FX.SMOKE(C.tt * .1, '#c8cad4', '#a0a2ac', '#7a7c86', a=.35, e=.1, ink=0.), seed=np.arange(n) * 1.7)

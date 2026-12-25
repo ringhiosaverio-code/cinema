@@ -9,6 +9,8 @@
   {"scena": 901, "ruolo": "ava", "nome": "Ava Starr", "chi": "Ghost", "colore": "#a8b0c8", "t": 33.35, "dur": 1.65, "lato": "sx"},
   {"scena": 902, "ruolo": "wanda", "nome": "Wanda Maximoff", "chi": "Scarlet Witch", "colore": "#b83048", "breve": 1.0},
   {"scena": 904, "ruolo": "carol", "nome": "Carol Danvers", "chi": "Captain Marvel", "colore": "#2a5ab8", "breve": 1.0},
+  {"scena": 905, "ruolo": "thor", "nome": "Thor", "chi": "Il dio del tuono", "colore": "#c8a040", "breve": 1.0},
+  {"scena": 905, "ruolo": "cantastorie", "nome": "Il Cantastorie", "chi": "Nella terra dei morti", "colore": "#3a9a68", "breve": 1.0},
   {"scena": 102, "ruolo": "reed", "nome": "Reed Richards", "chi": "L'Araldo della Corte", "colore": "#f4f1ea"},
   {"scena": 102, "ruolo": "magneto", "nome": "Magneto", "chi": "Barone di Avalon", "colore": "#c05a78"},
   {"scena": 102, "ruolo": "ross", "nome": "Thaddeus Ross", "chi": "Maresciallo della Terra Selvaggia", "colore": "#a8b45a"},

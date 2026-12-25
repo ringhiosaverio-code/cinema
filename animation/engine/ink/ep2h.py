@@ -1,6 +1,7 @@
 """Episode 2, part 5: the three lighthouses (a carrier beached in the jungle, a roof with a fire in a lamp, a sea that is about to boil)"""
 from .film import *; from .regista import *; from .ep2e import Luogo
 from . import fx as FX
+from .fx import st_
 from .build import join, box, cyl, turned, rope, prism, flat, move, X4, rock
 from .luoghi import land
 
@@ -64,7 +65,8 @@ class Selva(Luogo):
         if a > .02 and abs(s.va(t)[2]) < 1: FX.cards(C, np.stack([np.linspace(-24, 22, 24), np.full(24, a * .45), np.full(24, 17.4)], 1), 3.2, min(a, .5) * 1.6 + .1, FX.GLOW('#fffbe0', '#ffd870', .85 * min(1, a * 6), .8))
         return X
     def anim(s, C):
-        t = C.t; X = s.nave(C); k = float(np.clip(s.tempio(t), 0, 1)); at = (X @ np.r_[np.asarray(s.FA, float), 1.])[:3] if s.faro_a is None or t < C.sc.marks.get('crolla', 1e9) - 30 else np.asarray(s.faro_a, float)
+        t = C.t; X = s.nave(C); k = float(np.clip(s.tempio(t), 0, 1)); at = (X @ np.r_[np.asarray(s.FA, float), 1.])[:3]
+        if t >= C.sc.marks.get('passa', 1e9) and s.faro_a is not None: u = float(np.clip((t - C.sc.marks.get('crolla', 1e9)) / 3.5, 0, 1)); u = u * u * (3 - 2 * u); at = np.asarray(s.FA, float) * (1 - u) + np.asarray(s.faro_a, float) * u # the ship is gone, the lighthouse stays where it was, then comes down
         if k <= .001: disegna_faro(C, s.F, at, on=s.luce(t), h=5.0, r=.72)
         else: # the deck goes from under it: it leans and sinks into itself
             T = np.eye(4); T[:3, :3] = RZ(14 * k); T[:3, 3] = at + [0, -3.4 * k * k, 0]; st, red, iron = s.F

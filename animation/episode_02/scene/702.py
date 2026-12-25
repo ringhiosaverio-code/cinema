@@ -3,6 +3,7 @@ from ink.regista import *; from ink.ep2h import *; from ink.ep2b import aliante,
 from ink.lotta import Lotta
 from ink.build import join, box, cyl, rope, turned, move, X4
 from ink.cresta import bestia
+from ink.build import Y4
 from ink.ep2g import st_
 
 def scene():
@@ -16,7 +17,7 @@ def scene():
     # the beasts: a body, a head, horns that no beast of ours has
     BM = lambda c, d: [mat('flat', c, d, rim=.3, hatch=.6), mat('flat', '#2a1c1e')]; B_, H_, P_ = bestia('mulo'); CORNA = once('corna702_', lambda: join([rope([(sg * .08, .16, .10), (sg * .34, .30, .12), (sg * .42, .56, .30)], .045, 8) for sg in (1, -1)]))
     def belva(C, pos, yaw, k=1.5, roll=0., head=0.):
-        X = X4(pos, yaw, RZ(roll), s=k); C.pg.draw(B_, BM('#6a4438', '#402824'), xf=X); Xh = X @ X4(P_, 0, RX(14 + head)); C.pg.draw(H_, BM('#6a4438', '#402824'), xf=Xh); C.pg.draw(CORNA, mat('flat', '#e8d8b0', '#a89070'), xf=Xh)
+        X = Y4(pos, yaw, RZ(roll), s=(k * 1.45, k * 1.12, k)); C.pg.draw(B_, BM('#6a4438', '#402824'), xf=X); Xh = X @ X4(P_, 0, RX(14 + head)); C.pg.draw(H_, BM('#6a4438', '#402824'), xf=Xh); C.pg.draw(CORNA, mat('flat', '#e8d8b0', '#a89070'), xf=Xh)
     corsa = lambda i, t0: V(14. + 3.4 * i - max(0., C_t[0] - t0) * 6.2, 0., 10.5 + .5 * (i % 2)); C_t = [0.]
     M['carica'] = 1e9; M['botta'] = 1e9; M['fine_legione'] = 1e9
     def legione(C):
@@ -36,7 +37,7 @@ def scene():
     sc.cut('free', t=t, eye=(-1.0, 1.3, 2.4), at=(-5.0, 1.25, 10.0), eye2=(-1.3, 1.3, 3.0), fov=40); sc.wait(2.4)
     M['fine_legione'] = sc.t
     for r in leg: r.leave(sc.t)
-    R.dice(1, (0, 'free', D(eye=(.0, 1.95, 4.9), at=(1.55, 2.08, 2.4), eye2=(.1, 1.93, 4.6), fov=34, hide=('magneto', 'gambit', 'rogue', 'storm'))), look=False, dopo=.15)
+    R.dice(1, (0, 'free', D(eye=(-.1, 2.12, 5.1), at=(1.52, 2.30, 2.4), eye2=(.0, 2.10, 4.8), fov=34, hide=('magneto', 'gambit', 'rogue', 'storm'))), look=False, dopo=.15)
     R.dice(2, (0, 'magneto', 148, 'cu', D(push=.05)), look=False, dopo=.2)
     # ------------------------------------------------ a hand opens: the ship comes up a palm, and the light goes under
     t = sc.t; M['su'] = t + .45; se.alza = lambda t_: float(.34 * st_((t_ - T('su')) / 1.6) + .06 * np.sin(max(0, t_ - T('su') - 1.6) * 1.4) * (t_ > T('su') + 1.6) * (t_ < T('peso')) + .30 * st_((t_ - T('peso')) / 1.0)); M['peso'] = 1e9
@@ -78,7 +79,7 @@ def scene():
     fi.reach('R', (.20, .98, .62), t=t, dur=12, fade=.01, point=(-1, 0, 0), palm=(0, -1, 0)); fi.reach('L', (.24, .98, .48), t=t, dur=12, fade=.01, point=(-1, 0, .2), palm=(0, -1, 0))
     sc.cut('free', t=t, eye=(-3.4, 2.5, -6.2), at=(.6, 1.4, 2.0), eye2=(-3.0, 2.3, -5.6), fov=46); sc.wait(2.6)
     R.dice(6, (0, 'free', D(eye=(.55, 1.72, -1.15), at=(-.72, 1.55, .6), eye2=(.48, 1.70, -.95), fov=30)), look=False, dopo=.2)
-    R.dice(7, (0, 'free', D(eye=(-.55, 1.74, -1.25), at=(.72, 1.60, .6), eye2=(-.48, 1.72, -1.05), fov=32)), look=False, dopo=.35)
+    R.dice(7, (0, 'fisk', 322, 'cu', D(push=.04)), look=False, dopo=.35)
     # three windows, three of them
     t = sc.t; M['salto'] = t
     pk = sc.role('parker.ragno', at=(-2.1, 4.6), yaw=180, do='fermo', talk=(('parla2',), .0)); fl = sc.role('filo.ragno', at=(-1.1, 4.6), yaw=180, do='fermo', talk=(('parla4',), .0)); ms = sc.role('maestro.ragno', at=(2.0, 4.6), yaw=180, do='fermo', talk=(('parla2',), .0))
@@ -90,7 +91,7 @@ def scene():
     t = sc.t; M['lotta'] = t; AL = aliante()
     def volo(C):
         u = (C.t - T('lotta')) / 1.8
-        if C.sc.stage is te and 0 <= u <= 1: p = V(-9 + 16 * u, 3.3 - 2.6 * np.sin(np.pi * u) * .5, -1.5 + 3.0 * u); [C.pg.draw(q, VERDI()[i] if i < 3 else VERDI()[0], xf=X4(p, 66, RZ(-18 + 36 * u), s=1.15)) for i, q in enumerate([AL] if not isinstance(AL, (list, tuple)) else AL)] if False else C.pg.draw(AL, VERDI(), xf=X4(p, 66, RZ(-18 + 36 * u), s=1.15))
+        if C.sc.stage is te and 0 <= u <= 1: p = V(-9 + 16 * u, 3.3 - 2.6 * np.sin(np.pi * u) * .5, -1.5 + 3.0 * u); [C.pg.draw(q, VERDI()[i] if i < 3 else VERDI()[0], xf=X4(p, 66)) for i, q in enumerate(())] if False else C.pg.draw(AL, VERDI(), xf=Y4(p, 66, RZ(-18 + 36 * u), s=1.15))
     sc.draw(volo); sc.sfx('aliante', t=t + .1, gain=.7, dur=1.8)
     pk.go((-1.6, 1.3), t=t + .05, gait='corsa', yaw=130, end='fermo'); pk.look('osborn', t=t); ms.go((1.0, 1.7), t=t + .1, gait='corsa', yaw=225, end='fermo'); ms.look('osborn', t=t)
     for r, S_ in ((pk, 'R'), (ms, 'L')): r.reach(S_, ('osborn:handR', (0, 0, 0)), t=t + .7, dur=30, fade=.22, rel=False) if False else r.reach(S_, (r.pos[0] + (.55 if S_ == 'R' else -.55), 1.35, r.pos[2] - .35), t=t + .75, dur=3.0, fade=.2, point=((1, 0, -.6) if S_ == 'R' else (-1, 0, -.6)), palm=(0, -1, 0))
@@ -105,7 +106,7 @@ def scene():
     os_.go((-1.05, 1.05), t=t + 1.45, speed=1.6, gait='zoppo', yaw=300, end='fermo'); os_.look('osborn:handR', t=t + 2.0, head=1.0); os_.mood('paura', .8, t=t + 2.0); fi.mood('paura', .5, t=t + 1.2)
     sc.cut('free', t=t, eye=(1.9, 1.7, -3.6), at=(-.6, 1.35, 1.2), eye2=(1.6, 1.65, -3.2), fov=46); sc.wait(2.7)
     fl.go((-.1, 2.3), t=sc.t - .4, gait='corsa', yaw=240, end='fermo'); fl.look('maestro', t=sc.t); fl.reach('R', ('osborn:handR', (0, 0, 0)), t=sc.t + .1, dur=2.0, fade=.25, rel=False) if False else fl.reach('R', (-.75, 1.30, 1.45), t=sc.t + .1, dur=2.0, fade=.25, point=(-.8, .0, -.5), palm=(0, -1, 0))
-    R.dice(8, (0, 'filo', 214, 'cu', D(push=.05, hide=('osborn', 'parker'))), look=False, dopo=.3)
+    R.dice(8, (0, 'filo', 214, 'cu', D(push=.05, hide=('osborn', 'parker'))), look=False, dopo=.3); M['strappo'] = sc.t - 1.6
 
     # ================================================================ the Two Waters
     t = sc.t; M['mare'] = t; sc.su(ma); sc.bed('acqua', t, None, .28); sc.bed('fiamma', t, None, .0) if False else None
@@ -116,14 +117,24 @@ def scene():
     fu.at(1.2, 15, 184, t=t, y=4.6, do='fermo'); [fu.at(1.2 + .25 * np.sin(k), 15, 184, t=t + k * .8, y=4.6 + .28 * np.sin(k * 1.7), do='fermo') for k in range(1, 14)]
     ma.sale = lambda t_: float(st_((t_ - T('mare') - .2) / 4.0)) if t_ < T('mare2') else 1.; M['mare2'] = 1e9
     tn.look('johnny', t=t); sh.look('tony', t=t); tn.mood('duro', .6, t=t); sh.mood('duro', .9, t=t)
-    sc.sfx('boato', t=t + .2, gain=.45); sc.sfx('mare', t=t, gain=.4, dur=9.); sc.sfx('fiamma_arriva', t=t + .6, gain=.5)
+    def fiamme(C):
+        if C.sc.stage is not ma or not C.on('johnny'): return
+        X = C.ev['johnny']['X'][C.i]; G = lambda n: X[I[n]]
+        P_ = [G('head') + V(0, .14, 0), G('neck'), G('chest'), G('mid'), G('hips')]; W = [.20, .22, .30, .24, .24]
+        for S_ in 'LR':
+            for a_, b_, w in (('arm', 'fore', .12), ('fore', 'hand', .11), ('leg', 'shin', .15), ('shin', 'foot', .12)): P_ += [G(a_ + S_), (G(a_ + S_) + G(b_ + S_)) / 2]; W += [w, w]
+            P_.append(G('hand' + S_)); W.append(.12)
+        P_ = np.array(P_); W = np.array(W); back = -C.pg.Rc[2] * -.12; n = len(P_)
+        FX.cards(C, P_ + back, W * 1.15, W * 2.6, FX.FLAME(C.tt * 1.5, c1='#ffd040', c2='#ff7a1a', c3='#c02808', a=.92), seed=np.arange(n) * 1.3, base=True)
+        FX.cards(C, G('chest')[None], 1.9, 1.9, FX.GLOW('#ffd890', '#ff6a18', .45, .6))
+    sc.draw(fiamme); sc.sfx('boato', t=t + .2, gain=.45); sc.sfx('mare', t=t, gain=.4, dur=9.); sc.sfx('fiamma_arriva', t=t + .6, gain=.5)
     sc.cut('free', t=t, eye=(2.6, 2.6, -6.6), at=(0, 3.0, 18), eye2=(2.2, 2.4, -5.6), fov=54); sc.wait(3.6)
     R.dice(9, (0, 'free', D(eye=(.55, 1.68, 4.35), at=(-.8, 1.55, 2.6), eye2=(.48, 1.66, 4.2), fov=34)), look=False, dopo=.15)
     tn.look('shuri', t=sc.t - .2); tn.mood('mezzo', .8, t=sc.t)
     R.dice(10, (0, 'tony', 328, 'cu', D(push=.05, hide=('shuri',))), look=False, dopo=.3)
 
     # ================================================================ back in the mud: the second dose
-    t = sc.t; M['dose'] = t; sc.su(se); M['fine_legione'] = 0.
+    t = sc.t; M['dose'] = t; sc.su(se)
     for r in (tn, sh, fu): r.leave(t)
     bn = sc.role('banner', at=(-1.9, 1.4), yaw=82, do='fermo', talk=(('parla2',), .0)); gr = sc.role('ross.gonfio', alias='rossone', at=(1.9, 2.4), yaw=262, do='fermo', talk=(('parla4',), .0)); hk = sc.role('hulk', at=(-5.2, .6), yaw=84, do='fermo', talk=(('parla4',), .0))
     for r in (bn, gr, hk): r.leave(0)
@@ -136,7 +147,7 @@ def scene():
         u = C.t - T('dose') - .7
         if 0 <= u < 1.4: p = V(1.0, 1.55, 2.0) + V(-1.3 * u, 2.0 * u - 4.9 * u * u, -.9 * u); p[1] = max(.03, p[1]); C.pg.draw(once('siringa_', lambda: join([cyl(.024, .17, (0, -.085, 0), 10), cyl(.003, .07, (0, .085, 0), 6), cyl(.012, .05, (0, -.135, 0), 8)])), mat('metal', '#c8d0d8', '#ffffff', '#e0e8ee', '#4a525a', p=(.3, .9, .4, 0, 0)), xf=X4(p, 40, RX(500 * min(u, .55))))
         g = (C.t - T('gonfia') + .6) / 1.2
-        if 0 <= g <= 1: FX.cards(C, V([1.75, 1.5, 2.4])[None], 2.0 + 2.0 * g, 2.8 + 1.4 * g, FX.GLOW('#ff9060', '#c01808', .9 * np.sin(np.pi * g), .8))
+        if 0 <= g <= 1: FX.cards(C, np.array([[1.75, 1.5, 2.4]]), 2.0 + 2.0 * g, 2.8 + 1.4 * g, FX.GLOW('#ff9060', '#c01808', .9 * np.sin(np.pi * g), .8))
     sc.draw(siringa); sc.sfx('cuore', t=t + .9, gain=.7); sc.sfx('cuore', t=t + 1.35, gain=.8); sc.sfx('boato', t=t + 1.7, gain=.6); sc.sfx('saluto_gola', t=t + 1.9, gain=.6) if False else sc.sfx('sforzo', t=t + 1.8, gain=.8)
     sc.cut('free', t=t, eye=(-1.6, 1.6, -1.8), at=(1.5, 1.7, 2.5), eye2=(-1.3, 1.6, -1.5), fov=44, hide=('banner',)); sc.wait(3.0)
     sc.cut('free', eye=(1.2, .5, 2.2), at=(-.9, 2.4, 8.0), eye2=(1.0, .55, 2.6), fov=50, hide=('rossone', 'banner')); sc.sfx('metallo_vibra', t=sc.t, gain=.7); sc.wait(1.5)
@@ -153,7 +164,7 @@ def scene():
     bn.go((-.55, 2.1), t=t + .15, speed=2.6, gait='corsa', end=None); hk.go((-.9, 2.0), t=t + .15, speed=3.2, gait='corsa', end=None); bn.leave(M['uno'])
     def uno(C):
         g = (C.t - T('uno') + .35) / .9
-        if C.sc.stage is se and 0 <= g <= 1: FX.cards(C, V([-.8, 1.3, 2.05])[None], 3.0 * np.sin(np.pi * g) + .3, 3.4 * np.sin(np.pi * g) + .3, FX.GLOW('#eaffd0', '#40d040', .95 * np.sin(np.pi * g), .8))
+        if C.sc.stage is se and 0 <= g <= 1: FX.cards(C, np.array([[-.8, 1.3, 2.05]]), 3.0 * np.sin(np.pi * g) + .3, 3.4 * np.sin(np.pi * g) + .3, FX.GLOW('#eaffd0', '#40d040', .95 * np.sin(np.pi * g), .8))
     sc.draw(uno); sc.cut('free', t=t, eye=(-.4, 1.7, -3.6), at=(-.8, 1.45, 2.1), eye2=(-.4, 1.65, -3.2), fov=44); sc.sfx('passo_gigante', t=t + .4, gain=.7, seed=5); sc.sfx('boato', t=t + .95, gain=.55); sc.wait(1.35)
     L = Lotta(R, forza=1.0); gr.look('hulk', t=sc.t - .3); gr.mood('paura', .5, t=sc.t - .2)
     t = sc.t; T1 = L.colpo('hulk', 'rossone', 'pugno', t=t + .75, a_='testa', esito='vola', suono='corpo', forza=1.3, d=3.4); M['pugno'] = T1
@@ -187,22 +198,22 @@ def scene():
     sc.lines[-1]['also'] = ('vecchio',)
     # the list, and the page before theirs
     t = sc.t; M['elenco'] = t; os_.at(-.4, -1.6, 354, t=t); LIB = once('registro_', lambda: join([box(.20, .018, .27, (-.102, 0, 0)), box(.20, .018, .27, (.102, 0, 0))]))
-    os_.reach('L', (-.56, 1.14, -1.24), t=t, dur=200, fade=.3, point=(.5, -.1, 1), palm=(0, 1, 0)); os_.reach('R', (-.24, 1.14, -1.24), t=t, dur=2.0, fade=.3, point=(-.5, -.1, 1), palm=(0, 1, 0)); M['cade'] = 1e9; M['vola_su'] = 1e9
+    os_.reach('L', (-.24, 1.14, -1.24), t=t, dur=200, fade=.3, point=(.5, -.1, 1), palm=(0, 1, 0)); os_.reach('R', (-.56, 1.14, -1.24), t=t, dur=2.0, fade=.3, point=(-.5, -.1, 1), palm=(0, 1, 0)); M['cade'] = 1e9; M['vola_su'] = 1e9
     def elenco(C):
         if C.sc.stage is not te or C.t < T('elenco'): return
         u = C.t - T('cade')
-        if u < 0 and C.on('osborn'): p = C.hand('osborn', 'L')[:3, 3] + V(.13, .035, .05); yw, rx = 174, -22
+        if u < 0 and C.on('osborn'): p = (C.hand('osborn', 'L')[:3, 3] + C.hand('osborn', 'R')[:3, 3]) / 2 + V(0, .045, .05); yw, rx = 174, -22
         else:
             k = float(np.clip(u / 1.0, 0, 1)); p0 = V(-.40, 1.16, -1.15); p1 = V(4.4, 2.45, 2.4); p = p0 * (1 - k) + p1 * k + V(0, 1.6 * np.sin(np.pi * k), 0); yw, rx = 174 + 500 * k, -22 + 260 * k
             if u > 1.6: return
-        C.pg.draw(LIB, mat('flat', '#e8dcc0', '#a89a80', rim=.3), xf=X4(p, yw, RX(rx)))
+        C.pg.draw(LIB, mat('flat', '#e8dcc0', '#a89a80', rim=.3), xf=Y4(p, yw, RX(rx)))
     sc.draw(elenco); os_.look((-.40, .9, -1.0), t=t, head=1.0); os_.mood('dubbio', .7, t=t)
     sc.cut('free', t=t, eye=(-.45, 1.95, -.15), at=(-.40, 1.30, -1.45), eye2=(-.45, 1.90, -.30), fov=40, hide=('vecchio', 'vecchio2', 'doomstadt-19f', 'sarta2', 'bimbo', 'bimbo2')); sc.sfx('libro', t=t + .4, gain=.6); sc.wait(1.8)
     os_.mood('paura', .9, t=sc.t)
     R.dice(16, (0, 'osborn', 338, 'cu', D(push=.07, hide=('vecchio', 'vecchio2', 'bimbo', 'bimbo2'))), look=False, dopo=.35)
     t = sc.t; M['cade'] = t + .75; os_.hands(None, 'aperta', t=t + .3) if False else None; os_.reach('R', (-.05, 1.30, -1.05), t=t + .25, dur=1.6, fade=.3, point=(.6, .3, 1), palm=(0, 1, 0)); os_.look('osborn:handR', t=t, head=1.0)
     sc.cut('free', t=t, eye=(-2.2, 1.9, -3.4), at=(.9, 1.6, .2), eye2=(-2.0, 1.85, -3.1), fov=50); sc.sfx('carte_gioco', t=t + .8, gain=.4); sc.sfx('fiamma_arriva', t=t + 1.75, gain=.55); sc.wait(2.6)
-    ms.go((.55, -1.2), t=sc.t - 1.2, speed=1.4, yaw=292, end='fermo'); ms.look('osborn', t=sc.t); os_.look('maestro', t=sc.t); os_.turn(68, t=sc.t, fade=.6)
+    ms.go((.55, -1.2), t=sc.t - 1.2, speed=1.4, yaw=292, end='fermo'); ms.look('osborn', t=sc.t); os_.look('maestro', t=sc.t); os_.turn(68, t=sc.t, fade=.6); os_.mood('triste', 1., t=sc.t - .1)
     R.dice(17, (0, 'osborn', 40, 'cu', D(push=.04)), look=False, dopo=.4)
     R.dice(18, (0, 'maestro', 310, 'cu', D(push=.04)), look=False, dopo=.6)
     # he sits down on the edge, and does not get up
@@ -218,7 +229,7 @@ def scene():
     def specchio(C):
         if C.sc.stage is not te or C.t < T('specchio'): return
         u = C.t - T('adesso'); p = SP + (V(0, 0, 0) if u < 0 else V(-1.6 * min(u, 1.0), 1.0 * np.sin(np.pi * min(u / 1.0, 1)) - 2.0 * np.clip(u - .4, 0, .8), -1.9 * min(u, 1.0))); p[1] = max(.05, p[1])
-        C.pg.draw(SPM, mat('metal', '#c8e8d8', '#ffffff', '#e8fff4', '#3a6a52', p=(.2, 1., .5, 0, 0)), xf=X4(p, 215, RX(90 if u < .6 else 90 - 90 * min(1, (u - .6) / .4))))
+        C.pg.draw(SPM, mat('metal', '#c8e8d8', '#ffffff', '#e8fff4', '#3a6a52', p=(.2, 1., .5, 0, 0)), xf=Y4(p, 215, RX(90 if u < .6 else 90 - 90 * min(1, (u - .6) / .4))))
         if T('luce_via') > C.t: FX.cards(C, p[None], 1.0, 1.0, FX.GLOW('#eafff0', '#40e080', .5, .6))
         for nm, S_ in (('parker', 'R'), ('filo', 'L'), ('maestro', 'R')):
             if C.on(nm) and u < .9: tela(C, C.hand(nm, S_)[:3, 3], p, r=.007, cala=.06 if u < 0 else .0)
@@ -228,7 +239,7 @@ def scene():
     sc.sfx('tela', t=t + .2, gain=.6); sc.sfx('tela', t=t + .35, gain=.5, seed=8)
     sc.cut('free', t=t, eye=(1.0, 2.5, -3.2), at=(4.2, 1.9, 2.4), eye2=(1.3, 2.4, -2.8), fov=46); sc.wait(1.3)
     pk.look('filo', t=sc.t); fl.look('parker', t=sc.t)
-    R.dice(19, (0, 'free', D(eye=(4.9, 1.72, -1.5), at=(2.6, 1.62, .6), eye2=(4.8, 1.70, -1.2), fov=36, hide=('maestro',))), look=False, dopo=.05)
+    R.dice(19, (0, 'parker', 34, 'cu', D(push=.04, hide=('maestro',))), look=False, dopo=.05)
     ms.look('parker', t=sc.t - .1); R.dice(20, (0, 'maestro', 252, 'cu', D(push=.02)), look=False, dopo=.05)
     t = sc.t; M['adesso'] = t + .2
     for r, S_ in ((pk, 'R'), (fl, 'L'), (ms, 'R')): d_ = SP - V(r.pos[0], SP[1], r.pos[2]); d_ = d_ / np.linalg.norm(d_); r.reach(S_, tuple(V(r.pos[0], 1.25, r.pos[2]) + d_ * .08), t=t + .15, dur=1.5, fade=.16, point=tuple(d_), palm=(0, -1, 0)); r.lean(x=-10, t=t + .15, fade=.18)
@@ -252,6 +263,7 @@ def scene():
     for S_, sg in (('R', -1), ('L', 1)): tn.reach(S_, (1.2 - sg * .14, 4.6 + 1.20, 15.14), t=t + .2, dur=100, fade=.35, point=(sg, 0, .3), palm=(0, 0, -1))
     sc.cut('free', t=t, eye=(-3.4, 5.6, 12.4), at=(1.2, 5.85, 14.8), eye2=(-3.0, 5.6, 12.8), fov=38); sc.sfx('mantello', t=t + .2, gain=.6); sc.wait(1.5)
     t = sc.t; M['cade_mare'] = t
+    tn.air = True; fu.air = True
     fu.fly((1.2, -3.4, 15.0), 1.05, c='affanno', t=t, yaw=184); tn.fly((1.2, -3.4, 14.52), 1.05, c='affanno', t=t, yaw=0)
     M['splash'] = t + .72
     def vapore(C):
@@ -266,7 +278,7 @@ def scene():
     # they come up, two of them, under one blanket
     t = sc.t; M['su2'] = t; tn.leave(t); fu.leave(t); tb = sc.role('tony.coperta', alias='tonyb', at=(.84, 13.6), yaw=64, do='fermo', talk=(('parla2',), .0)); jo = sc.role('johnny', alias='johnny2', at=(1.34, 13.85), yaw=232, do='fermo', talk=(('parla4',), .0))
     for r, x, z, yw, y in ((tb, .86, 13.6, 62, -2.62), (jo, 1.38, 13.86, 236, -2.62)):
-        r.leave(0); r.enter(t); r.at(x, z, yw, t=t, y=y - .5); [r.at(x, z, yw, t=t + .1 * k, y=y - .5 + .5 * st_(k / 8) + .03 * np.sin(k * .7), do='fermo') for k in range(1, 60)]
+        r.air = True; r.leave(0); r.enter(t); r.at(x, z, yw, t=t, y=y - .5); [r.at(x, z, yw, t=t + .1 * k, y=y - .5 + .5 * st_(k / 8) + .03 * np.sin(k * .7), do='fermo') for k in range(1, 60)]
     jo.mood('paura', .4, t=t); jo.look('tonyb', t=t); tb.look('johnny2', t=t); tb.mood('mezzo', .8, t=t)
     sc.cut('free', t=t, eye=(-1.3, -.55, 11.6), at=(1.1, -1.05, 13.7), eye2=(-1.1, -.6, 11.9), fov=36); sc.sfx('tuffo', t=t + .1, gain=.35); sc.wait(1.8)
     R.dice(23, (0, 'free', D(eye=(-.15, -.72, 12.55), at=(1.36, -.98, 13.86), eye2=(-.08, -.74, 12.7), fov=30, hide=('tonyb',))), look=False, dopo=.25); sc.lines[-1]['also'] = ('johnny2',)
@@ -275,9 +287,10 @@ def scene():
     # ================================================================ the ship goes down to the sea
     t = sc.t; M['passa'] = t; sc.su(se)
     for r in (tb, jo): r.leave(t)
-    se.alza = lambda t_: float(9.5 * st_((t_ - T('passa') + 1.5) / 3.0)) if t_ >= T('passa') else .34; se.va = lambda t_: (-46. * st_((t_ - T('passa') - .3) / 7.0), 0., -30. * st_((t_ - T('passa') - .3) / 6.0)) if t_ >= T('passa') else (0., 0., 0.); se.nebbia = lambda t_: .5
+    al0, va0, nb0 = se.alza, se.va, se.nebbia
+    se.alza = lambda t_: al0(t_) + float(9.2 * st_((t_ - T('passa')) / 3.0)) * (t_ >= T('passa')); se.va = lambda t_: (-46. * st_((t_ - T('passa') - .3) / 7.0), 0., -30. * st_((t_ - T('passa') - .3) / 6.0)) if t_ >= T('passa') else va0(t_); se.nebbia = lambda t_: nb0(t_) if t_ < T('passa') else .5
     faro_qui = (-3.0, 0., 16.0)
-    lg = [sc.role('legionario', alias=f'capo{i}', at=(x, z), yaw=y, do='fermo', talk=(('parla1',), .0)) for i, (x, z, y) in enumerate(((-3.2, 3.6, 70), (-4.4, 5.2, 90), (5.0, 4.0, 280), (-2.6, 6.8, 110)))]
+    lg = [sc.role('legionario.nudo', alias=f'capo{i}', at=(x, z), yaw=y, do='fermo', talk=(('parla1',), .0)) for i, (x, z, y) in enumerate(((-3.2, 3.6, 70), (-4.4, 5.2, 90), (5.0, 4.0, 280), (-2.6, 6.8, 110)))]
     for r in lg: r.leave(0); r.enter(t); r.look((-4, 9, 8), t=t, head=1.0); r.mood('calmo', 1., t=t)
     old.enter(t); old.at(1.9, 4.6, 270, t=t, do='fermo'); old.look((-4, 8, 6), t=t); mg.enter(t); mg.at(-.6, 7.6, 130, t=t); mg.release(t=t, fade=.01); mg.look((-6, 8, 8), t=t); mg.mood('stanco', .8, t=t); hk.enter(t); hk.at(6.8, 7.0, 260, t=t)
     sc.sfx('metallo_vibra', t=t, gain=.7); sc.sfx('boato', t=t + .2, gain=.5); sc.sfx('vento_alto', t=t + .4, gain=.45, dur=5.)
@@ -288,9 +301,11 @@ def scene():
     def armi(C):
         if C.sc.stage is not se or C.t < T('posa'): return
         for i, r in enumerate(lg):
-            k = float(np.clip((C.t - T('posa') - .5 - .35 * i) / .9, 0, 1)); p0 = V(r.pos[0], 1.3, r.pos[2]); fw_ = V(np.sin(np.radians(r.yaw)), 0, np.cos(np.radians(r.yaw))); p = p0 * (1 - k) + (V(r.pos[0], .03, r.pos[2]) + fw_ * .75) * k
-            C.pg.draw(LA, mat('wood', '#5a3a26', '#2e1c14', p=(.1, 0, .9, .004), rim=.3), xf=X4(p + [0, 0, 0], r.yaw + 90, RZ(8 + 82 * k)))
-            C.pg.draw(EL, mat('metal', '#b08a3c', '#ffe8a0', '#d0aa58', '#4a3414', p=(.3, .85, .35, 0, 0)), xf=X4(V(r.pos[0], .02, r.pos[2]) + fw_ * .55 + [.25, 0, .1], 40 * i))
+            k = float(np.clip((C.t - T('posa') - .5 - .35 * i) / .9, 0, 1)); n_ = f'capo{i}'
+            if not C.on(n_): continue
+            p0 = C.hand(n_, 'R')[:3, 3]; h0 = C.ev[n_]['X'][C.i][I['head']] + V(0, .09, 0); fw_ = V(np.sin(np.radians(r.yaw)), 0, np.cos(np.radians(r.yaw))); p = p0 * (1 - k) + (V(r.pos[0], .03, r.pos[2]) + fw_ * .75) * k
+            C.pg.draw(LA, mat('wood', '#5a3a26', '#2e1c14', p=(.1, 0, .9, .004), rim=.3), xf=Y4(p, r.yaw + 90, RZ(2 + 88 * k)))
+            C.pg.draw(EL, mat('metal', '#b08a3c', '#ffe8a0', '#d0aa58', '#4a3414', p=(.3, .85, .35, 0, 0)), xf=X4(h0 * (1 - k) + (V(r.pos[0], .02, r.pos[2]) + fw_ * .55 + [.25, 0, .1]) * k + [0, .5 * np.sin(np.pi * k), 0], 40 * i + 90 * k, s=1.2))
     sc.draw(armi)
     for i, r in enumerate(lg): r.look((r.pos[0] + 2, .1, r.pos[2]), t=t + .4 + .3 * i, head=.8); r.lean(x=30, t=t + .5 + .35 * i, fade=.5); r.lean(x=0, t=t + 1.5 + .35 * i, fade=.6); r.look((-20, 3, -10), t=t + 2.0 + .3 * i)
     sc.sfx('ferro_stretto', t=t + 1.2, gain=.5); sc.sfx('metallo_taglio', t=t + 1.8, gain=.25); sc.sfx('coperchio', t=t + 2.4, gain=.3)

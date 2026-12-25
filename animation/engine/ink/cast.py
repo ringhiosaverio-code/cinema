@@ -351,7 +351,9 @@ def ruta(v=''):
     a = person('ruta', 0, .62, .46, .42, .6, '#d39a72', '#2c1f1c', '#4a3322', 'head-triangular .3 cheek-bones .5 nose-hump .35 chin-prominent .3', S.several(S.short(S.back(.3, .05), L=.07, n=300, height=.012, hi='#5a4038')), cup=.45, lines=dict(naso=.4, bag=.35, crow=.45, frown=.2))
     top(a, cloth('#8f8a5a', '#5a563f', fold=1.), -.02, 1.0, .010, .008); rolled(a, cloth('#8f8a5a', '#5a563f'), 1.0); j = top(a, LEATHER('#6a4632', '#3e2a24'), .02, .12, .020, .005, oid=3, open=(.05, .055, .06), soft=9); m = LEATHER('#7a553c')
     for g in (1, -1): pocket(a, g * .085, .30, .030, .15, m, .026, j, True, FE(), oid=19); pocket(a, g * .088, .62, .022, .10, m, .026, j, True, None, oid=23)
-    pants(a, cloth('#4a4f5a', '#2f323f', fold=1.), .32, 1.6, .012, .010); boots(a, LEATHER('#3a2a22'), 1.45, .010); belt(a, .20, LEATHER('#4a3428'), .020, .006, .016, oid=9, buckle=(.022, .022, FE())); kerchief(a, cloth('#c0552f', '#7f332b', fold=.6), hi='#5a4038'); return a
+    pants(a, cloth('#4a4f5a', '#2f323f', fold=1.), .32, 1.6, .012, .010); boots(a, LEATHER('#3a2a22'), 1.45, .010); belt(a, .20, LEATHER('#4a3428'), .020, .006, .016, oid=9, buckle=(.022, .022, FE())); kerchief(a, cloth('#c0552f', '#7f332b', fold=.6), hi='#5a4038')
+    if v == 'grembiule': a.sheets = [skirt(a, cloth('#e8e0cc', '#b8ac98', fold=0), None, v=.22, L=.52, arc=(-52, 52), nv=26, flare=1.15, off=.034, oid=12)]; belt(a, .23, cloth('#e8e0cc'), .016, .004, .030, oid=13)
+    return a
 @role
 def osk(v=''):
     a = person('osk', 1, .60, .84, .92, .95, '#d6a07e', '#6a4a34', '#5a6a70', 'head-square .7 chin-width .6 measure-neck-circ .8 nose-scale-horiz .4', S.several(S.short(S.back(.5, .2), L=.018, n=240), fullbeard(.010, 460, .0030)), head=.90, shoulders=.03, lines=dict(naso=.4, bag=.5, fore=.5))

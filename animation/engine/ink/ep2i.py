@@ -244,6 +244,22 @@ def ultimo_giorno(sc, st, luce=1.):
         FX.cards(C, p[None], 3.4, 3.4, FX.GLOW('#ffe4a0', '#ff7a18', .42 * luce, .65)); FX.cards(C, p[None], .7, 1.0, FX.GLOW('#ffffff', '#ffc848', .9, .4))
     sc.draw(draw)
 
+def ferita(sc, st, k=1.):
+    """the sky torn from side to side (as in 1101), without the rest"""
+    g = np.random.default_rng(12); F = [np.array([420 * u + 14 * g.uniform(-1, 1), 215 - 180 * u * u + 16 * g.uniform(-1, 1), 330 * u + 25 + 14 * g.uniform(-1, 1)]) for u in np.linspace(-1, 1, 46)]
+    RAMI = [[F[i], F[i] + g.uniform(-30, 30, 3) + [0, -18, 30], F[i] + g.uniform(-50, 50, 3) + [0, -34, 55]] for i in range(3, 44, 4)]
+    def draw(C):
+        if C.sc.stage is not st: return
+        C.pg.draw(once('ferita', lambda: join([rope(F, 3.4, 5)] + [rope(r, 1.1, 4) for r in RAMI])), mat('light', '#f4f6ff', glow=.5 * k, line=0))
+        FX.cards(C, np.array(F[::2]), 70., 46., FX.GLOW('#c8d4ff', '#6070c0', .16 * k, .9))
+    sc.draw(draw)
+def sagome(names, X, yaw, scale=1.):
+    """people with no face and no colour: a crowd printed dark. Returns the Crowd; draw it with .draw(C, X=..., near=14.)"""
+    from .crowd import Crowd
+    f = Crowd(list(names), do='fermo', n=4, cells=(.02, .05)).place(np.asarray(X, float), yaw, seed=5, scale=scale)
+    f.tint = np.tile(np.array([[.16, .14, .34, 1.]]), (len(f.X), 1)); f.mt = [mat('flat', '#ffffff', line=.8, rim=2.6), mat('flat', '#ffffff', line=.5, rim=2.0)]
+    return f
+
 class Studio(Luogo):
     """a bare room at night: a blackboard against the wall at z = -3.6, two candles on iron stands, a cot far off at x = 14"""
     suolo, sala, hmax, viso = 'marmo', 'stanza', 8, .45; colsole = (.30, .30, .48); sole = (.3, .7, .6)

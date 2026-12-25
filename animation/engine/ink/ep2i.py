@@ -46,7 +46,7 @@ class Corte(Luogo):
 
 class Ponte(Luogo):
     """the iron bridge: the deck (y 0, 2.4 wide) runs along z from -16 to 16, over the white; the far bank starts at z = 16, the near one ends at -16. s.giu(t): metres the deck has gone down; s.storto(t) degrees it leans; s.fili(t)"""
-    suolo, sala, hmax, viso = 'legno', 'aperto', 20, .55; colsole = (.78, .84, 1.12); sole = (.4, .66, .5)
+    suolo, sala, hmax, viso = 'legno', 'aperto', 20, .55; colsole = (.78, .84, 1.12); sole = (.62, .66, -.12)
     sty = dict(line=1.8, hb=.36, hbk=.66, tb=-.14, fw=.40, dot=.24, dotpx=6.5, shade=(.36, .40, .62), mid=(.74, .78, .96), light=(1.06, 1.04, 1.02), rim='#e8f0ff', rimdir=(-.5, .4, .5), rimthr=.62, fog0=24, fog1=130, fog='#c8d0e8', fogmax=.9, vig=.30, sat=1.0, con=1.06, grain=.04)
     cielo = dict(zenith='#1c2450', horizon='#c8d0e8', ground='#e8ecf8', clouds=.5, clight='#ffffff', cshade='#8890b8', haze=.8, hazedir=(.0, 1.), hazew=1., hazecol='#eef0ff')
     def __init__(s): super().__init__(); s.fill = .84; s.room = None; s.giu = lambda t: 0.; s.storto = lambda t: 0.; s.trema = lambda t: 1.
@@ -59,7 +59,7 @@ class Ponte(Luogo):
         s.BU = join([cyl(.045, .05, (sg * 1.18, -.22, z), 6) for sg in (1, -1) for z in np.arange(-15.5, 16, 1.0)])
         RO = mat('stone', '#8a8494', '#6a6478', '#a8a2b0', p=(.5, .5, .03, .6, .3, 0, 0, 0), rim=.3)
         for sg in (1, -1):
-            s.put(box(16, 1.0, 14, (0, -1.0, sg * 23.0)), RO, flags=2); s.put(join([rock(2.6 + .8 * (i % 3), 80 + i, (x, -3.2, sg * (17.6 + .8 * (i % 2))), (1.2, 1.5, .8), k=.5, cut=8) for i, x in enumerate(np.arange(-7, 8, 2.8))]), RO)
+            s.put(box(16, 1.0, 14, (0, -1.0, sg * 23.0)), RO, flags=2); s.put(join([rock(1.6 + .25 * (i % 3), 80 + i, (x, -3.6, sg * (17.6 + .8 * (i % 2))), (1.3, 1.3, .8), k=.5, cut=8) for i, x in enumerate(np.arange(-7, 8, 2.8))]), RO)
         s.put(join([cyl(.34, 14, (sg * 1.5, -13.6, 0), 10) for sg in (1, -1)]), mat('metal', '#3a3e48', '#a8b0bc', '#646a76', '#16181f', p=(.35, .8, .35, 0, 0)))
     def x_n(s, t): return {}
     def anim(s, C):
@@ -68,3 +68,23 @@ class Ponte(Luogo):
         IRON = mat('metal', '#4a4e58', '#b8c0cc', '#747a86', '#1c1e26', p=(.35, .8, .35, 0, 0), rim=.4)
         pg.draw(s.PI, mat('wood', '#7a5a42', '#523a2a', p=(.12, 0, .9, .004), rim=.3), xf=X); pg.draw(s.TR, IRON, xf=X); pg.draw(s.RI, IRON, xf=X); pg.draw(s.BU, mat('metal', '#8a7a5a', '#f0e0b0', '#b0a070', '#3a3020', p=(.3, .9, .4, 0, 0)), xf=X)
         q = np.random.default_rng(8); n = 150; P_ = np.stack([q.uniform(-30, 30, n) + 1.2 * np.sin(.15 * C.tt + np.arange(n)), q.uniform(-11, -5.5, n), q.uniform(-34, 34, n)], 1); FX.cards(C, P_, 7.0, 2.6, FX.SMOKE(C.tt * .1, '#ffffff', '#e0e6f8', '#b8c0dc', a=.75, e=.3, ink=0.), seed=np.arange(n) * 1.7)
+
+class Aula(Luogo):
+    """a memory: a classroom at morning, desks in two rows facing -z, the blackboard, a chessboard on the teacher's desk"""
+    suolo, sala, hmax, viso = 'legno', 'stanza', 6, .62; colsole = (1.30, 1.08, .74); sole = (.7, .5, -.3)
+    sty = dict(line=1.6, hb=.20, hbk=.40, tb=-.14, fw=.40, dot=.22, dotpx=6.5, shade=(.66, .48, .50), mid=(.98, .84, .70), light=(1.16, 1.06, .90), rim='#ffe8b0', rimdir=(.6, .4, .3), rimthr=.60, fog0=20, fog1=90, fog='#f8e0b0', fogmax=.5, vig=.62, sat=.86, con=1.0, grain=.07)
+    cielo = dict(zenith='#8ab0e0', horizon='#ffe8c0', ground='#c0a880', clouds=.2, clight='#ffffff', cshade='#c0a8a0')
+    def __init__(s): super().__init__(); s.fill = .95; s.room = None; s.BANCHI = [(x, z) for z in (-1.4, .1, 1.6) for x in (-2.2, -.7, .8, 2.3)]
+    def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
+    def build(s):
+        WD = mat('wood', '#9a7450', '#6e4e34', p=(.12, 0, .9, .004), rim=.3); WL = mat('sand', '#e8d8b0', '#d0bc92', '#b8a478', p=(.03, 1.4, .2, .3), rim=0)
+        s.put(box(10, .3, 11, (0, -.3, 0)), WD, flags=2); s.put(join([box(10, 4, .3, (0, 0, -4.6)), box(.3, 4, 11, (-4.8, 0, 0))]), WL); s.put(join([box(.3, 1.0, 11, (4.8, 0, 0))] + [box(.3, 3.0, .7, (4.8, 1.0, z)) for z in (-4.2, -1.4, 1.4, 4.2)] + [box(.3, .4, 11, (4.8, 3.6, 0))]), WL)
+        s.put(box(4.6, 1.5, .06, (-.4, 1.1, -4.42)), mat('flat', '#2e4a3a', '#1e3228', rim=0)); s.put(join([box(4.8, .08, .10, (-.4, y, -4.40)) for y in (1.02, 2.60)]), WD)
+        s.put(join([box(1.5, .06, .7, (1.9, .78, -3.2))] + [box(.08, .78, .08, (1.9 + a * .66, 0, -3.2 + b * .28)) for a in (-1, 1) for b in (-1, 1)]), WD)
+        SQ = lambda k: join([box(.055, .012, .055, (1.9 - .1925 + .055 * i, .84, -3.2 - .1925 + .055 * j)) for i in range(8) for j in range(8) if (i + j) % 2 == k])
+        s.put(SQ(0), mat('flat', '#f0e4c8', '#c8bc9c', rim=0)); s.put(SQ(1), mat('flat', '#3a2a24', '#241a18', rim=0)); q = np.random.default_rng(2)
+        s.put(join([turned([(.022, 0), (.012, .03), (.008, .06), (.016, .075), (0, .09)], (1.9 - .1925 + .055 * i, .852, -3.2 - .1925 + .055 * j), 8) for i, j in ((0, 0), (1, 1), (3, 1), (4, 0), (6, 1), (2, 3))]), mat('flat', '#f4ecd8', '#c0b498'))
+        s.put(join([turned([(.022, 0), (.012, .03), (.008, .06), (.016, .075), (0, .09)], (1.9 - .1925 + .055 * i, .852, -3.2 - .1925 + .055 * j), 8) for i, j in ((7, 7), (6, 6), (4, 6), (3, 4), (1, 6))]), mat('flat', '#2a2024', '#141014'))
+        s.put(join([p for x, z in s.BANCHI for p in [box(.9, .05, .5, (x, .66, z - .42))] + [box(.05, .66, .05, (x + a * .4, 0, z - .42 + b * .2)) for a in (-1, 1) for b in (-1, 1)] + [box(.42, .04, .40, (x, .44, z + .08)), box(.42, .42, .04, (x, .48, z + .30))] + [box(.04, .44, .04, (x + a * .18, 0, z + .08 + b * .17)) for a in (-1, 1) for b in (-1, 1)]]), WD)
+    def anim(s, C):
+        FX.cards(C, np.array([[4.4, 2.3, z] for z in (-2.8, 0, 2.8)], float), 3.4, 3.4, FX.GLOW('#fff0c8', '#ffd080', .42, .6))

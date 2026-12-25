@@ -260,6 +260,17 @@ def sagome(names, X, yaw, scale=1.):
     f.tint = np.tile(np.array([[.16, .14, .34, 1.]]), (len(f.X), 1)); f.mt = [mat('flat', '#ffffff', line=.8, rim=2.6), mat('flat', '#ffffff', line=.5, rim=2.0)]
     return f
 
+class Sabbia(Luogo):
+    """far away: sand at night, and a thing that has never moved"""
+    suolo, sala, hmax, viso = 'terra', 'aperto', 14, .4; sole, colsole = (-.55, .42, .62), (.62, .72, 1.05)
+    sty = dict(line=1.7, hb=.40, hbk=.72, tb=-.08, shade=(.24, .26, .46), mid=(.66, .66, .82), light=(1.04, 1.02, 1.04), rim='#cfe0ff', rimdir=(-.5, .5, .4), rimthr=.60, fog0=20, fog1=260, fog='#141830', fogmax=.8, vig=.30, sat=1.05)
+    cielo = dict(zenith='#03040c', horizon='#1c2448', ground='#0c0c18', clouds=0., clight='#000000', cshade='#000000')
+    def __init__(s): super().__init__(); s.fill = .5; s.room = None
+    def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
+    def build(s):
+        S_ = mat('sand', '#c8b08c', '#a8906c', '#887050', p=(.06, 1.6, .20, .8), rim=0); s.put(flat(np.array([(-90, 0, -90), (-90, 0, 90), (90, 0, 90), (90, 0, -90)], float), [(0, 1, 2, 3)]), S_, flags=2)
+        q = np.random.default_rng(8); [s.put(rock(1., 80 + i, (0, 0, 0), (5., .45, 2.2), k=.2, cut=4), S_, xf=X4((q.uniform(-24, 24), -.15, q.uniform(6, 34)), q.uniform(0, 180))) for i in range(14)]
+
 class Studio(Luogo):
     """a bare room at night: a blackboard against the wall at z = -3.6, two candles on iron stands, a cot far off at x = 14"""
     suolo, sala, hmax, viso = 'marmo', 'stanza', 8, .45; colsole = (.30, .30, .48); sole = (.3, .7, .6)

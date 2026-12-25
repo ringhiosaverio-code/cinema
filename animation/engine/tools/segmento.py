@@ -17,7 +17,7 @@ def segmento(s, crf, solo=None):
     if None in F1: return 1
     tit = titoli_scene(s); L = [(str(n), f'{FIN}/{n}.mp4', n, tit.get(n, str(n))) for n in N]; fi = set().union(*F1)
     if s == 1 and not solo:
-        for nome, gen in (('avviso2', avviso), ('cartello2', lambda: cartello(ep='EPISODIO 2', nome=''))): carta(nome, gen(), crf, UNA)
+        for nome, gen in (('avviso2', avviso), ('cartello2', lambda: cartello(ep='EPISODIO 2', nome=''))): carta(nome, gen(), int(crf) if crf == int(crf) else crf, lambda c: UNA(c) + ['-chroma_sample_location', 'left'])
         L = [('avviso', f'{FIN}/avviso2.mp4', None, None), L[0], ('cartello', f'{FIN}/cartello2.mp4', 90, 'Titolo')] + L[1:]; fi |= {firma(f'{FIN}/avviso2.mp4'), firma(f'{FIN}/cartello2.mp4')}
     assert len(fi) == 1, fi; F = [lungo(p) for _, p, *_ in L]; X, g = mescola(L, F); o = f'{OUT}/Secret_Wars_E02_parte_{s:02d}.mp4' if not solo else f'{OUT}/prova_{s}.mp4'; chiudi(o, L, F, X, f'Secret Wars — Episodio 2, parte {s} di 11', 256); return controlla(o, sum(F), g)
 def controlla(o, n, g=0.):

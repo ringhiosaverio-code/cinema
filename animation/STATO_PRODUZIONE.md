@@ -32,6 +32,6 @@ Aggiornato il 24 dicembre 2026. Qui solo ciò che è stato fatto davvero.
 **Dopo l'episodio:** schede di tutti i personaggi e degli ambienti; poi, solo su richiesta, l'episodio 2.
 
 ## Episodio 2 (approvata la versione da 60 scene)
-- Consegnate le parti 1–6 (14:49, 11:05, 14:00, 6:48, 6:55, 10:36): 1920×1080, sottotitoli con nomi. La parte 6 è le scene 801–803 e 901–906.
-- Da fare: parte 7 (scene 10xx–11xx); poi parti 1–2: controllo dei difetti corretti nel motore, tagli di `episode_02/tagli.json`, ridisegno delle sole inquadrature toccate.
+- Consegnate le parti 1–7 (14:49, 11:05, 14:00, 6:48, 6:55, 10:36, 12:51; totale 77 minuti): 1920×1080, sottotitoli con nomi. La parte 7 è le scene 1001–1005 e 1101–1107, con i titoli di coda prima della 1107.
+- Da fare: parti 1–2: controllo dei difetti corretti nel motore, tagli di `episode_02/tagli.json`, ridisegno delle sole inquadrature toccate, nuova consegna.
 - Il motore è cambiato nella parte 5 (piedi di chi è in aria, sciarpa di Gambit, sguardo di Ross): controllarlo quando si ridisegnano scene già consegnate.

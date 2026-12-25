@@ -286,6 +286,16 @@ def suit(a, c, c1=None, shirt='#d9d2c6', trousers=None, L=.30, sl=1.92, wide=.05
 
 # ================================================================ the others with a name, or without
 @role
+def cameriera(v=''):
+    """the night shift, on the state road"""
+    a = person('cameriera', 0, .66, .44, .58, .4, '#d8a482', '#6a4632', '#5a4a3a', 'head-round .3 cheek-bones .3 nose-scale-horiz .2', lambda a: longhair(a, .26, 420, .0088, hi='#a07a5a'), cup=.5, lines=dict(naso=.45, bag=.55, crow=.35, fore=.25), blush=.3, lips='#b04a48')
+    dress(a, '#c96a78', '#8a3c50', .72, 1.2, apr='#f2eee2', col='#f6f2e8'); shoes(a, LEATHER('#e8e2d6')); return a
+@role
+def uomo(v=''):
+    """a man dressed in white, who likes to be told things"""
+    a = person('uomo', 1, .60, .56, .42, .4, '#e4bc9e', '#d8d4cc', '#8ea8c8', 'head-oval .4 cheek-bones .3 nose-scale-vert .25 chin-height .2', S.short(S.back(.45, .1), L=.060, n=300, w=.0075, height=.012, hi='#f4f2ec'), browc='#a8a49c', brow=.9, lines=dict(naso=.3, bag=.2, fore=.3))
+    suit(a, '#f4f2ec', '#c0c0d0', shirt='#ffffff', sl=1.92); shoes(a, LEATHER('#e4e0d8', '#a8a4a0')); return a
+@role
 def valeria(v=''):
     """the laughing woman of the portrait: warm hair, a pale dress"""
     a = person('valeria', 0, .56, .50, .42, .45, '#e6b494', '#6a3a22', '#4a6a5a', 'head-oval .4 cheek-bones .3 mouth-angles-up .4 eye-scale .1', lambda a: longhair(a, .34, 440, .0086, hi='#a86a44'), cup=.45, blush=.3, browc='#4a2a1a', lips='#b4564e')

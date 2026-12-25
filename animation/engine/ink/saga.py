@@ -133,7 +133,9 @@ def flyer(a, trim_, accent, star=None, wings=0., glass='#b23a34', col='#dfe3e8')
 def sam(v=''):
     """the commander of the White Wings: a shield, a people that loves him, and no memory of who gave it to him"""
     a = Actor('sam', dict(sex=1, age=.61, muscle=.86, weight=.44, height=.565, ideal=1., race=(1, 0, 0), head=.94, shoulders=.008, morphs=mf('head-oval .3 chin-prominent .2 nose-width2 .15 cheek-bones .35 mouth-scale-horiz .1')), skin='#7d5138', eyes='#3b2618', hair='#1a1416', brow=1.15, lines=dict(naso=.35, bag=.2, fore=.25), blush=.12, lips='#6a3630', hairdo=goatee(.0055, 230, .0022, '#1a1416', 17))
-    flyer(a, '#2f4c7e', '#b0343a', '#2f4c7e', 1. if v == 'ali' else 0.); shield(a); return a
+    if v == 'camicia': # an evening off
+        sh = cloth('#e4ddd0', '#a9a0b0', fold=1.); top(a, sh, -.05, 1.0, .012, .010, vee=(.82, .030)); rolled(a, sh, 1.0); collar(a, sh, .022, .036, 18, .02, off=.012); pants(a, cloth('#3f4a60', '#262c42', fold=1.), .30, 1.95, .011, .008); belt(a, .24, LEATHER('#4a3428'), .016, .006, .012, oid=9, buckle=(.020, .018, FE('#aab2bb'))); boots(a, LEATHER('#3b4350'), 1.62, .010, '#1c1f26', joints=.4); return a
+    flyer(a, '#2f4c7e', '#b0343a', '#2f4c7e', 1. if v == 'ali' else 0.); v == 'senza' or shield(a); return a
 @role
 def torres(v=''):
     a = Actor('torres', dict(sex=1, age=.50, muscle=.74, weight=.36, height=.50, ideal=1., head=.96, morphs=mf('head-oval .2 eye-scale .2 nose-scale-horiz .1 chin-prominent .1 cheek-volume .05')), skin='#c08a62', eyes='#4a2f1e', hair='#221a18', brow=1.1, blush=.25, lines=dict(naso=.12), hairdo=crop(S.part_at(18, .6, .3), L=.042, side=.012, hi='#5a463c'))

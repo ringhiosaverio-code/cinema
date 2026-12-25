@@ -7,6 +7,7 @@ COPY = _j(os.path.join(EP, 'copione.json'), {}); CUTS = _j(os.path.join(EP, 'tag
 for _i, _P in CUTS.get('accorciate', {}).items(): # the rhythm cuts: the script stays whole, the film uses the short line
     for _p in _P: COPY[_i]['text'] = COPY[_i]['text'].replace(_p, '')
 TIMES = _j(os.path.join(CORE, 'audio', 'tempi.json'), {})
+COPY.update(_j(os.path.join(CORE, 'episode_02', 'copione.json'), {})); TIMES.update(_j(os.path.join(CORE, 'audio', 'tempi2.json'), {})) # episode 2: scenes from 101 on
 VOW = 'aeiou'; ACC = str.maketrans('àèéìíòóùú', 'aeeiioouu')
 def visemes(text):
     """letters -> mouth shapes with a length each"""
@@ -319,9 +320,22 @@ def _sotto(i, w):
 def bone(e, i, name): m = np.eye(4); m[:3] = e['pl']['M'][i][BN[name]]; return m
 def TR(x=0, y=0, z=0, r=None, s=1.):
     m = np.eye(4); m[:3, :3] = (np.eye(3) if r is None else qmat(np.asarray(r, float))) * s; m[:3, 3] = (x, y, z); return m
+def fuori(sc, x, ev):
+    """nobody dresses who is not in the picture: whoever is out of it, shadow included, leaves the shot"""
+    if 'cam_' not in x or x.get('tutti'): return
+    eye, at, fov = x['cam_']; N = len(eye); ii = np.unique(np.linspace(0, N - 1, min(N, 13)).astype(int)); E_, d = eye[ii], nz(at[ii] - eye[ii]); tn = np.tan(np.radians(np.asarray(fov)[ii]) / 2) * 1.147 * 1.32; keep = {str(x.get(k)).split(':')[0] for k in ('who', 'to')}
+    so = getattr(sc.stage, 'sole', None); so = so(x['f0'] / 24) if callable(so) else so; so = None if so is None else np.asarray(so, float)
+    def sees(P_, R): v = P_ - E_; z = (v * d).sum(1); lat = np.linalg.norm(v - z[:, None] * d, axis=1); return bool(((z > -R) & (lat - R * np.sqrt(1 + tn * tn) < np.maximum(z, 0) * tn)).any())
+    for n in list(ev):
+        e = ev[n]; b = e['a'].b; h = b.height; X = e['X'][ii]
+        if n in keep or sees(X[:, I['hips']] + [0, .05 * h, 0], .62 * h + (1.3 if getattr(e['a'], 'wings', None) or 'ali' in e['a'].role else .25)): continue
+        if so is not None and so[1] > .05: g = X[:, [I['toeL'], I['toeR']]].mean(1); L = h * np.linalg.norm(so[[0, 2]]) / so[1]; s_ = -nz(so * [1, 0, 1]) * min(L, 6.) / 2; near = np.linalg.norm(g - E_, axis=1).min() < 22
+        else: near = False
+        if near and sees(g + s_, min(L, 6.) / 2 + .35): continue
+        del ev[n]
 def simulate(sc, x, ev, warm=26):
     """every cloth of every one on stage for a whole shot"""
-    out = {}
+    out = {}; fuori(sc, x, ev)
     for n, e in ev.items():
         a = e['a']; r = e['r']
         if not getattr(a, 'sheets', None): continue

@@ -4,7 +4,7 @@ Words first: the orchestra, the noises and the air make room for them."""
 import os, sys, json, time, subprocess, tempfile
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(H, '..', 'suono'), os.path.join(H, '..')]
 import numpy as np
-import rumori as R, musica as MU
+import rumori as R, rumori_e2, musica as MU
 from dsp import *
 from concurrent.futures import ProcessPoolExecutor
 WORK = os.environ.get('INK_WORK', os.path.join(tempfile.gettempdir(), 'inchiostro', 'film')); AN = os.path.normpath(os.path.join(H, '..', '..')); TAIL = 4.
@@ -59,7 +59,7 @@ def air(a):
     if miss: print('  AMBIENTI CHE MANCANO:', ', '.join(sorted(miss)), flush=True)
     return A.astype('f4')
 def mix(num, voci, font, senza=(), out=None):
-    t_ = time.time(); d = json.load(open(f'{WORK}/s{num:02d}/scena.json')); copy = json.load(open(f'{AN}/episode_01/copione.json')); raw = {}; T = d['dur']; N = n(T + TAIL)
+    t_ = time.time(); d = json.load(open(f'{WORK}/s{num:02d}/scena.json')); copy = json.load(open(f'{AN}/episode_0{1 + (num > 99)}/copione.json')); raw = {}; T = d['dur']; N = n(T + TAIL)
     for l in d['lines']:
         p = f"{voci}/{l['id']}.wav"
         if not l.get('mute') and os.path.exists(p): x = read(p); raw[l['id']] = x if x.ndim == 1 else x[:, 0]
@@ -84,5 +84,5 @@ def ascolta(wav, say, copy, model):
     print(f'comprensione: {len(say) - len(bad)} battute su {len(say)}'); [print('  ', *b) for b in sorted(bad)]
 if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d; num = int(a[0]); o, say, d = mix(num, opt('--voci', f'{WORK}/../voci'), opt('--font', '/usr/share/sounds/sf2/FluidR3_GM.sf2'), (opt('--senza') or '').split(',') if opt('--senza') else ())
-    if '--ascolta' in a: ascolta(o, say, json.load(open(f'{AN}/episode_01/copione.json')), opt('--ascolta'))
+    if '--ascolta' in a: ascolta(o, say, json.load(open(f'{AN}/episode_0{1 + (num > 99)}/copione.json')), opt('--ascolta'))
     p = mux(num, o); print(o, p or '(senza immagini)')

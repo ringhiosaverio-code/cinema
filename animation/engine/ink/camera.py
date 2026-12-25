@@ -50,7 +50,7 @@ def shot(sc, x, ev):
         c = still(P(who), 'mean' if not isinstance(who, str) else None); hh = x.get('size', .4); fov = np.full(n, float(fv or 26.)); D = hh / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_); yw = np.full(n, float(x.get('yaw', 0))) + x.get('orbit', 0) * e_; pt = np.radians(np.full(n, float(x.get('pitch', 12))) + x.get('tilt', 0) * e_); d = yv(yw) * np.cos(pt)[:, None] + np.stack([0 * pt, np.sin(pt), 0 * pt], 1); eye = c + d * D[:, None]; at = c
         if off: sh[:] = off
     elif kd == 'two': # both, from the side of the line between them
-        a, b = still(P(who)), still(P(to)); m = (a + b) / 2; v = (b - a) * [1, 0, 1]; L_ = np.linalg.norm(v, axis=1); dr = nz(v.mean(0)); s = x['side'] * (1 if str(who) < str(to) else -1); base = angle(np.cross(dr, [0, 1, 0]) * -s); yw = base + x.get('yaw', 0) + x.get('orbit', 0) * e_; fov = np.full(n, float(fv or 38.)); w = L_.max() * abs(np.cos(np.radians(x.get('yaw', 0)))) + x.get('air', 1.15); hh = max(w * H_ / W_, x.get('size', .95)); D = hh / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_); c = m.copy(); c[:, 1] = np.maximum(a[:, 1], b[:, 1]).mean() + .17 - hh / 2 + x.get('dy', 0); pt = np.radians(x.get('pitch', 2)); eye = c + yv(yw) * (np.cos(pt) * D)[:, None] + np.array([0, 1, 0]) * np.sin(pt) * D[:, None]; at = c
+        a, b = still(P(who)), still(P(to)); m = (a + b) / 2; v = (b - a) * [1, 0, 1]; L_ = np.linalg.norm(v, axis=1); dr = nz(v.mean(0)); s = x['side'] * (1 if str(who) < str(to) else -1); base = angle(np.cross(dr, [0, 1, 0]) * -s); yw = base + x.get('yaw', 0) + x.get('orbit', 0) * e_; yw = yw if x.get('az') is None else np.full(n, float(x['az'])) + x.get('orbit', 0) * e_; fov = np.full(n, float(fv or 38.)); w = L_.max() * abs(np.cos(np.radians(x.get('yaw', 0)))) + x.get('air', 1.15); hh = max(w * H_ / W_, x.get('size', .95)); D = hh / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_); c = m.copy(); c[:, 1] = np.maximum(a[:, 1], b[:, 1]).mean() + .17 - hh / 2 + x.get('dy', 0); pt = np.radians(x.get('pitch', 2)); eye = c + yv(yw) * (np.cos(pt) * D)[:, None] + np.array([0, 1, 0]) * np.sin(pt) * D[:, None]; at = c
         if off: sh[:] = off
     else:
         k = kd if kd != 'ots' else x.get('size', 'mcu'); H, dy, f0 = SIZE[k] if isinstance(k, str) else (k, k * .25, 30); r = ev[who]['r'] if who in ev else None; hs = r.b.height / 1.75 if r else 1.; H = H * hs * x.get('zoom', 1.); dy = dy * hs * x.get('zoom', 1.) + x.get('dy', 0); p = still(P(who)); fov = np.full(n, float(fv or f0)); D = H / 2 / np.tan(vfov(fov) / 2) * (1 - x.get('push', 0) * e_)
@@ -61,15 +61,16 @@ def shot(sc, x, ev):
             if x.get('abs') is not None: base = np.full(n, float(x['abs']))
             elif to is not None: q = P(to); v = ((q - P(who)) * [1, 0, 1]); base = np.full(n, float(angle(nz(np.median(v, 0))))); 
             else: g = ev[who]['fw'] * [1, 0, 1] if who in ev else np.tile([0, 0, 1.], (n, 1)); g = np.median(g[:max(1, min(n, 24))], 0) if x.get('track') != 'follow' else g.mean(0); base = np.full(n, float(angle(nz(g))))
-            s = x['side'] * (1 if to is None or str(who) < str(to) else -1); yw = base + (x['yaw'] if x.get('yaw') is not None else 32) * s + x.get('orbit', 0) * e_ * s; pt = np.radians(x.get('pitch', 0) + x.get('tilt', 0) * e_) * np.ones(n); d = yv(yw) * np.cos(pt)[:, None] + np.stack([0 * pt, np.sin(pt), 0 * pt], 1); c = p - np.array([0, 1, 0]) * dy; eye = c + d * D[:, None]; at = c.copy()
+            s = x['side'] * (1 if to is None or str(who) < str(to) else -1); yw = base + (x['yaw'] if x.get('yaw') is not None else 32) * s + x.get('orbit', 0) * e_ * s; yw = yw if x.get('az') is None else np.full(n, float(x['az'])) + x.get('orbit', 0) * e_; pt = np.radians(x.get('pitch', 0) + x.get('tilt', 0) * e_) * np.ones(n); d = yv(yw) * np.cos(pt)[:, None] + np.stack([0 * pt, np.sin(pt), 0 * pt], 1); c = p - np.array([0, 1, 0]) * dy; eye = c + d * D[:, None]; at = c.copy()
             if x.get('lead', True) and off is None and kd in ('cu', 'mcu', 'ms', 'mls'): right = np.stack([-np.cos(np.radians(yw)), 0 * yw, np.sin(np.radians(yw))], 1); lk = (yv(base) * right).sum(1); sh[:, 0] = -.11 * np.clip(lk * 1.6, -1, 1) * -1 * -1
             elif off: sh[:] = off
         if 'rise' in x: eye = eye + np.array([0, 1, 0]) * (x['rise'] * e_)[:, None]
     if x.get('pan'): eye = np.tile(eye[0], (n, 1)); at = still(P(x['pan'] if isinstance(x['pan'], str) else who), 'follow') - ([0, SIZE.get(kd, (0, .2))[1], 0] if kd in SIZE else [0, 0, 0])
     if x.get('dolly'): v = np.asarray(x['dolly'], float); eye = eye + v * (e_[:, None]); at = at + v * (e_[:, None])
     if x.get('hand'): q = noise1(n, x['n'] * 7 + 3); D_ = np.linalg.norm(at - eye, axis=1, keepdims=True); eye = eye + q * x['hand'] * .5; at = at + noise1(n, x['n'] * 7 + 4) * x['hand'] * D_
-    if x.get('shake'): # blows: [(t, strength)] from the beginning of the scene
-        for t0, a in x['shake']: q = noise1(n, int(t0 * 100) + 9, 5.5) * a * (np.exp(-np.maximum(0, tt - t0) * 5) * (tt >= t0))[:, None]; at = at + q * np.linalg.norm(at - eye, axis=1, keepdims=True); eye = eye + q * .3
+    sk = list(x.get('shake') or []) + [q for q in getattr(sc, 'scosse', ()) if x['f0'] / 24 - .1 < q[0] < x['f1'] / 24]
+    if sk: # blows: [(t, strength)] from the beginning of the scene
+        for t0, a in sk: q = noise1(n, int(t0 * 100) + 9, 5.5) * a * (np.exp(-np.maximum(0, tt - t0) * 5) * (tt >= t0))[:, None]; at = at + q * np.linalg.norm(at - eye, axis=1, keepdims=True); eye = eye + q * .3
     if x.get('zoomto'): fov = fov + (x['zoomto'] - fov) * e_
     rm = getattr(sc.stage, 'room', None)
     if rm and kd not in ('free', 'ins'): # walls: come nearer with a wider lens
@@ -85,4 +86,4 @@ def shot(sc, x, ev):
         for i in (0, n // 2, n - 1):
             for a in np.linspace(0, .8, 17)[1:]: q = eye[i] + (at[i] - eye[i]) * a; need = max(need, (fl(q[0], q[2]) + .10 - q[1]) / (1 - a))
         eye[:, 1] += min(need, x.get('climb', 3.5))
-    return eye, at, fov, roll, sh
+    x['cam_'] = (eye, at, fov); return eye, at, fov, roll, sh

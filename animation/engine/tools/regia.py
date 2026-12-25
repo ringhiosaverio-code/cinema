@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ink.film import *
 WORK = os.environ.get('INK_WORK', os.path.join(tempfile.gettempdir(), 'inchiostro', 'film'))
 def load(n):
-    p = os.path.join(AN, 'episode_01', f'scene_{int(n):02d}', 'scena.py'); sp = importlib.util.spec_from_file_location(f'scena{n}', p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.scene()
+    p = os.path.join(AN, 'episode_01', f'scene_{int(n):02d}', 'scena.py') if int(n) < 100 else os.path.join(AN, 'episode_02', 'scene', f'{int(n)}.py'); sp = importlib.util.spec_from_file_location(f'scena{n}', p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.scene()
 def par(jobs, fn, k=None):
     """run fn(job) in k forks (INK_K at most), biggest first; returns when all are done"""
     k = min(k or 4, int(os.environ.get('INK_K', 4))); q = list(jobs); run = {}; bad = 0

@@ -14,6 +14,9 @@ class Parla:
         d = dict(cu=dict(push=.05, yaw=22), mcu=dict(push=.05, yaw=30), ms=dict(push=.04, yaw=34), mls=dict(yaw=36), ls=dict(yaw=40), ecu=dict(push=.04, yaw=16), ots=dict(push=.05), two=dict(push=.05)).get(kind, {}); own = s.kk.get(who, {})
         if kind in ('cu', 'mcu', 'ms', 'ecu') and 'yaw' not in k and 'yaw' not in own: q = s.n_[who] = s.n_.get(who, -1) + 1; d['yaw'] = d['yaw'] + (0, 12, -9, 19)[q % 4]; k.setdefault('pitch', own.get('pitch', 0) + (0, -5, 4, -8)[q % 4]) # never twice the same picture
         if kind in ('cu', 'mcu', 'ecu') and isinstance(to, str) and 'hide' not in k and 'hide' not in own: k['hide'] = (to,) # a single is a single: nobody's shoulder in front of it
+        r_ = s.sc.roles.get(who) if isinstance(who, str) else None; b_ = [q for q in r_.base if q['t'] <= t + .05][-1:] if r_ else []
+        if b_ and str(b_[0].get('c', '')).startswith('seduto') and kind in ('ecu', 'cu', 'mcu', 'ms', 'mls') and not {'az', 'abs', 'yaw'} & ({*k} | {*own}) and to is not None: # who sits is seen from in front of the chair, a little on the side of the one they talk to
+            y0 = float(b_[0].get('yaw', r_.yaw)); p_, q_ = np.asarray(r_.pos, float), np.asarray(s.sc.point(to), float) if isinstance(to, str) else np.asarray(to, float); dl = float(np.clip((np.degrees(np.arctan2(q_[0] - p_[0], q_[2] - p_[2])) - y0 + 180) % 360 - 180, -52, 52)); d['az'] = y0 + .7 * dl - (np.sign(dl) if abs(dl) > 14 else s.side) * d['yaw']
         s.sc.cut(kind, who, to, t=t, side=k.pop('side', s.side), **{**d, **s.kk.get(who, {}), **k}); s.on, s.kind = who, kind; s.wide = 0 if kind in ('two', 'ls', 'mls') else s.wide + 1
     def held(s, t): return t - s.sc.shots[-1]['t'] if s.sc.shots else 99
     def pick(s, w, o, dur, hot):
@@ -30,7 +33,7 @@ class Parla:
             i = re.match(r'[\d.]+\d', tok).group(); f = tok[len(i):]; m = dict(re.findall(r'([>:/+*])([^>:/+!~^*]+)', f)); l = s.line(i, m.get('>'), m.get(':'), m.get('/'), float(m.get('+', s.gap)), '!' in f, '~' in f, '^' in f, int(m['*']) if '*' in m else None, **kw)
         return l
     def line(s, i, to=None, mood=None, kind=None, gap=.1, stay=False, off=False, over=False, gest=None, who=None, **k):
-        sc = s.sc; d = COPY[i]; w = who or d['role']; T_ = TIMES.get(i, {}); dur = T_.get('dur') or guess(d['text']); t0 = sc.t; has = lambda n: isinstance(n, str) and n in sc.roles; o = to or s.pair.get(w) or (sc.last if sc.last != w and has(sc.last) else None); s.pair[w] = o
+        sc = s.sc; d = COPY[i]; w = who or d['role']; T_ = TIMES.get(i, {}); dur = T_.get('dur') or guess(d['text']); t0 = sc.t; has = lambda n: isinstance(n, str) and n in sc.roles; o = to or (d.get('to') if has(d.get('to')) else None) or s.pair.get(w) or (sc.last if sc.last != w and has(sc.last) else None); s.pair[w] = o
         if has(o): s.pair.setdefault(o, w)
         mood = mood or s.tone.get(w, {}).get(d['mood']) or MOODS[d['mood']]; hot = HOT.get(mood, 1); held = s.held(t0); auto = False
         if off:

@@ -279,6 +279,11 @@ def suit(a, c, c1=None, shirt='#d9d2c6', trousers=None, L=.30, sl=1.92, wide=.05
 
 # ================================================================ the others with a name, or without
 @role
+def valeria(v=''):
+    """the laughing woman of the portrait: warm hair, a pale dress"""
+    a = person('valeria', 0, .56, .50, .42, .45, '#e6b494', '#6a3a22', '#4a6a5a', 'head-oval .4 cheek-bones .3 mouth-angles-up .4 eye-scale .1', lambda a: longhair(a, .34, 440, .0086, hi='#a86a44'), cup=.45, blush=.3, browc='#4a2a1a', lips='#b4564e')
+    dress(a, '#ece2c8', '#bcae90', .92, 1.9); return a
+@role
 def rossa(v=''):
     """the girl on the moor: her lips never move"""
     a = person('rossa', 0, .46, .50, .36, .45, '#ecc4a8', '#a8431f', '#5a8a6a', 'head-oval .4 cheek-bones .4 nose-point-up .25 eye-scale .15', lambda a: longhair(a, .40, 460, .0088, hi='#e58a4a'), cup=.4, blush=.35, browc='#8a3a1e', lips='#b0564a')

@@ -257,6 +257,10 @@ class Role:
         return (tolocal(G) if ch else q), G, X
     def _ground(s, tt): # where the soles belong. Whoever began on a stool and is now on the floor stands on the floor
         y = s.base[0]['pos'][1]
+        if y < -.05: # began below the floor of the place (the storey under a roof), and then came up
+            o = np.full(len(tt), float(y)); K = sorted((g for g in s.base[1:] if g['k'] == 'do' and 'pos' in g), key=lambda g: g['t'])
+            for g in K: o[np.asarray(tt) >= g['t'] - 1e-6] = min(0., float(g['pos'][1]))
+            return o if K and np.ptp(o) > .01 else float(o[0])
         if y <= .02: return y
         o = np.full(len(tt), float(y))
         for g in sorted((g for g in s.base[1:] if g['k'] == 'do' and 'pos' in g), key=lambda g: g['t']): o[np.asarray(tt) >= g['t'] - 1e-6] = min(y, float(g['pos'][1]))

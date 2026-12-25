@@ -14,6 +14,13 @@ def smooth(x, n):
 def cont(q):
     """no sign flips along time"""
     q = q.copy(); d = np.sign((q[1:] * q[:-1]).sum(-1)); d[d == 0] = 1; q[1:] *= np.cumprod(d, 0)[..., None]; return q
+VCOLLO = np.array([0., .93, .37]) # where a neck points at rest
+def _collo(q, n):
+    """the men of the takes held their necks to one side, or far out in front: whoever wears a take now keeps his own. The face goes on looking where it did"""
+    if n == 'lancia': return q
+    d = qr(q[:, I['neck']], VCOLLO); l, a = (float(np.degrees(np.median(np.arctan2(d[:, k], d[:, 1])))) for k in (0, 2)); dl, da = np.sign(l) * max(abs(l) - 2.5, 0.), -max(a - 30., 0.)
+    if abs(dl) + abs(da) < .5: return q
+    q = q.copy(); h = qm(q[:, I['neck']], q[:, I['head']]); q[:, I['neck']] = qm(qm(qa((0, 0, 1), dl), qa((1, 0, 0), da)), q[:, I['neck']]); q[:, I['head']] = qm(qc(q[:, I['neck']]), h); return q
 class Clip:
     def __init__(s, q, p, name=''): s.q, s.p, s.name = q, p, name; s.n = len(q)
     def at(s, f):
@@ -26,7 +33,7 @@ def library():
     if _lib is None:
         z = np.load(FILE); _lib = {}
         for k in z.files:
-            if k.startswith('q:'): n = k[2:]; _lib[n] = Clip(cont(qn(z[k].astype(float) / 32767)), z['p:' + n].astype(float), n)
+            if k.startswith('q:'): n = k[2:]; _lib[n] = Clip(cont(_collo(cont(qn(z[k].astype(float) / 32767)), n)), z['p:' + n].astype(float), n)
     return _lib
 def clip(name):
     """'nome', 'nome~' (mirrored)"""

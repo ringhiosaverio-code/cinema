@@ -41,5 +41,13 @@
 {"id": "S3u", "chi": "4", "fa": "gira 306 --shots 0-24 --hevc 26"},
 {"id": "S3v", "chi": "1", "fa": "gira 306 --shots 25-48 --hevc 26"},
 {"id": "S3w", "chi": "2", "fa": "gira 306 --shots 49-68 --hevc 26"},
-{"id": "S3x", "chi": "3", "fa": "gira 306 --shots 69-87 --hevc 26"}
+{"id": "S3x", "chi": "3", "fa": "gira 306 --shots 69-87 --hevc 26"},
+{"id": "S3y", "chi": "1", "fa": "gira 307 --shots 0-17 --hevc 26"},
+{"id": "S3z", "chi": "2", "fa": "gira 307 --shots 18-35 --hevc 26"},
+{"id": "S3aa", "chi": "3", "fa": "gira 306 --shots 0-14 --hevc 26"},
+{"id": "S3ab", "chi": "4", "fa": "gira 306 --shots 80-87 --hevc 26"},
+{"id": "S3ac", "chi": "1", "fa": "gira 305 --shots 0-23 --hevc 26"},
+{"id": "S3ad", "chi": "2", "fa": "gira 305 --shots 24-51 --hevc 26"},
+{"id": "S3ae", "chi": "3", "fa": "gira 305 --shots 52-80 --hevc 26"},
+{"id": "S3af", "chi": "4", "fa": "gira 305 --shots 81-104 --hevc 26"}
 ]}

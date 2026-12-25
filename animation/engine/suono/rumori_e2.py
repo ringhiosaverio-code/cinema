@@ -99,3 +99,9 @@ def sedia_cade(d=0, seed=0): # it tips, it lands on its back, it bounces once
     y = np.zeros(n(1.5)); _put(y, bp(noise(.30, seed), 260, 1500) * np.linspace(.1, 1, n(.30)) ** 2, 0, .16)
     for i, (t, g) in enumerate(((.42, 1.), (.455, .7), (.70, .42), (.80, .20), (.88, .10))): _put(y, knock_(.50 + .07 * (i % 3), seed + i, .30), t, g); _put(y, thump(96, 62, .13, .06, seed + i), t, .8 * g)
     return y
+def _monte(d, seed, C, su): # something as large as a landscape, with lungs. Enough middle in it for a telephone
+    e = bell(d, su, 1.15); a = np.stack([swept(d, curve(d, C, True), .55, seed + c) * e for c in range(2)], 1); b = stereo(norm(bp(noise(d, seed + 7), 260, 820) * rough(d, 8, seed) * e ** 1.4)) * .20; return a + b + stereo(norm(lp(noise(d, seed + 4), 85)) * e) * .8
+@sound(-21)
+def monte_dentro(d=3.2, seed=0): d = d or 3.2; return _monte(d, seed, [(0, 80), (d * .7, 250), (d, 170)], .66)
+@sound(-20)
+def monte_fuori(d=4., seed=0): d = d or 4.; return _monte(d, seed + 20, [(0, 210), (d * .25, 180), (d, 62)], .20)

@@ -70,7 +70,7 @@ def scene():
     pari = lambda ph, a: (lambda q: V(X + a[0] + .055 * np.sin(q * 2.1 + ph), a[1] + .012 * np.sin(q * 4.2), a[2] + .03 * np.cos(q * 2.1 + ph)))
     dn.look('vecchio', t=t, head=.7); ve.look('donna', t=t, head=.7); dn.mood('sorriso', .5, t=t); ve.mood('sorriso', .6, t=t)
     dn.reach('R', pari(0, (0, 1.26, .34)), t=t, dur=120, fade=.01, point=(1, .3, 0), palm=(0, 0, -1)); ve.reach('L', pari(0, (.04, 1.26, .36)), t=t, dur=120, fade=.01, point=(-1, .3, 0), palm=(0, 0, -1))
-    dn.reach('L', pari(0, (.20, 1.40, -.20)), t=t, dur=120, fade=.01, point=(.8, -.1, .4), palm=(.4, -1, 0)); ve.reach('R', pari(0, (-.36, 1.16, -.13)), t=t, dur=120, fade=.01, point=(-.6, 0, .8), palm=(.8, 0, .4))
+    dn.reach('L', pari(0, (.15, 1.37, -.21)), t=t, dur=120, fade=.01, point=(1, -.25, .1), palm=(0, -.5, 1)); ve.reach('R', pari(0, (-.22, 1.12, -.18)), t=t, dur=120, fade=.01, point=(-.6, -.05, .8), palm=(.8, 0, .6))
     for i in range(24): dn.lean(z=5 * (-1) ** i, t=t + .72 * i, fade=.7); ve.lean(z=-5 * (-1) ** i, t=t + .72 * i, fade=.7)
     # the band, out of tune: a cornet, a tuba, a drum, a clarinet
     OT = mat('metal', '#c89a48', '#ffe8a8', '#e0b868', '#5a3c18', p=(.3, .9, .4, 0, 0)); LG = mat('wood', '#6a3c28', '#442418', p=(.08, 0, .9, .004), rim=0); PE = mat('flat', '#e8e0cc', '#b0a690', rim=.2); NE = mat('flat', '#1c1a22', rim=.3)

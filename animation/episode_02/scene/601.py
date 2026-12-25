@@ -49,7 +49,7 @@ def scene():
     impasta = lambda s_: lambda q: V(-1.30 + s_ * .11 + .02 * s_ * np.sin(q * 3.1), 1.045 + .035 * np.sin(q * 3.1 + s_), -.98 + .07 * np.cos(q * 3.1 + .6 * s_))
     da.reach('L', impasta(1), t=sc.t, dur=14, fade=.01, point=(0, -.4, 1), palm=(0, -1, 0)); da.reach('R', impasta(-1), t=sc.t, dur=14, fade=.01, point=(0, -.4, 1), palm=(0, -1, 0))
     Cosa(R, _ball((0, 0, 0), 1., 14, (.17, .05, .13)), mat('flat', '#f2e2bc', '#c8a878', rim=.2)).qui((-1.30, 1.04, -.95), t=sc.t)
-    t = sc.t; st.look((-1.3, 1.25, -1.2), t=t); sc.cut('free', t=t, eye=(-.10, 1.72, -.55), at=(-1.30, 1.22, -1.15), eye2=(-.20, 1.68, -.62), fov=44); sc.sfx('pane', t=t + .5, gain=.25); sc.sfx('pane', t=t + 1.4, gain=.2); sc.wait(2.0)
+    t = sc.t; st.look((-1.3, 1.25, -1.2), t=t); sc.cut('free', t=t, eye=(-.10, 1.62, -.55), at=(-1.30, 1.08, -1.08), eye2=(-.20, 1.59, -.62), fov=32); sc.sfx('pane', t=t + .5, gain=.25); sc.sfx('pane', t=t + 1.4, gain=.2); sc.wait(2.0)
     t = sc.t; st.look((.42, 1.75, -.12), t=t); st.mood('triste', .6, t=t); sc.cut('cu', 'steve', az=300, fov=28, push=.04, hide=('banner',)); sc.wait(1.5); st.look('zora', t=sc.t); zo.look('steve', t=sc.t); sc.wait(1.2)
     t = sc.t; st.release(t=t); st.reach('R', 'steve:mouth', t=t + .15, dur=1.5, fade=.5, rel=False) if False else st.reach('R', ('steve:head', (.04, -.11, .14)), t=t + .15, dur=1.6, fade=.55, rel=True, point=(.2, .8, -.4), palm=(0, 0, -1)); st.look((-.4, .9, -4.1), t=t)
     pane.qui((.06, 1.0, -4.55), 40, t=t); Cosa(R, _ball((0, 0, 0), 1., 12, (.048, .030, .038)), mat('flat', '#e8c088', '#a87840', rim=.25)).mano('steve', 'R', t=t, off=(0, .035, 0))

@@ -214,3 +214,9 @@ class TavolaCalda(Luogo):
         if .01 < c < 1.99: # it comes out of the lips and lets itself down, fold after fold
             L = .90 * min(c, 1.); n = 26; w = np.linspace(0, L, n); d = np.clip(w - .16, 0, None); x = -4.52 + np.minimum(w, .16) * .95 + .025 * np.sin(w * 30) * (w > .16); y = 1.50 - .02 * np.minimum(w, .16) - d + .006 * np.sin(5 * C.tt + 6 * w) * (w > .3); C.pg.draw(s.striscia(np.stack([x, x], 1), np.stack([y, y], 1), np.stack([s.BO[2] + .117 + 0 * x, s.BO[2] - .117 + 0 * x], 1), 1 - L / .90, 1.), s.PM)
         s.piano(C)
+def uovo(q=0): # a fried egg: 0 whole, 1 the half on +x, -1 the other one. Groups 0 white 1 yolk
+    a = np.linspace(-90, 90, 19) if q else np.linspace(-90, 270, 37)[:-1]; a = np.radians(a if q >= 0 else a + 180); r = .050 + .006 * np.sin(3 * a + 1.) + .004 * np.sin(5 * a + 2.2); P_ = np.stack([r * np.cos(a), r * np.sin(a)], 1); d = [(.0205 * np.cos(b), .0045 + .0125 * np.sin(b)) for b in np.linspace(0, np.pi / 2, 7)]; J = [prism(P_, .0045, g=0, top=.95), turned(d, (0, 0, 0), 22, g=1, a0=-90, a1=90 if q else 270, rot=None) if q >= 0 else turned(d, (0, 0, 0), 22, g=1, a0=90, a1=270)]
+    if q: b = np.linspace(0, np.pi, 13); J.append(flat(np.stack([0 * b, .0045 + .0125 * np.sin(b), .0205 * np.cos(b)], 1), [tuple(range(13))], g=1))
+    return join(J)
+UOVO = [mat('flat', '#fffaf0', '#d8cfc2', rim=0, two=1, gloss=.3), mat('flat', '#f6a51c', '#c8741a', rim=0, two=1, gloss=.8)]
+def coltello(): return join([box(.0016, .017, .112, (0, -.0085, .056), taper=1.), box(.010, .015, .096, (0, -.0075, -.048), g=1)]) # its edge down, its point ahead (+z)

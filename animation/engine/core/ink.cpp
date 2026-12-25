@@ -258,6 +258,8 @@ static void paint(Ctx& C) {
         V tone = mix(shT, mix(MT, LT, half), lit); tone = mix(tone, V(F(1.f), F(1.f), F(1.f)), s.emit); V c = s.c * tone; if (mt[M_PAINT] != 0) c = c * (F(1.f) + pn * pa * F(.55f));
         // the other lights
         for (int i = 1; i < C.nl; i++) { const float* Lp = C.lights + i * LGT; V l; F a(1.f); if (Lp[0] < .5f) l = V(F(Lp[1]), F(Lp[2]), F(Lp[3])); else { V dl = V(F(Lp[1]), F(Lp[2]), F(Lp[3])) - p.P; F d2 = dot(dl, dl); a = sat(F(1.f) - d2 * F(1.f / (Lp[7] * Lp[7]))); if (!(a > F(0.f))) continue; l = dl * rsqrt(vmax(d2, F(1e-8f))); } F nd = dot(Ns, l) * F(.8f) + F(.2f); F q = nd * a; F ss(1.f); if (Lp[8] >= 0) ss = shadowAt(C, (int)Lp[8], (int)Lp[9], p.P, p.Ng); F st = (smooth(F(.10f) - e, F(.10f) + e, q) * F(.45f) + smooth(F(.42f) - e, F(.42f) + e, q) * F(.35f) + smooth(F(.68f) - e, F(.68f) + e, q) * F(.20f)) * ss; V add = V(F(Lp[4]), F(Lp[5]), F(Lp[6])) * st; c = c + (s.c * F(.85f) + V(F(.10f), F(.10f), F(.10f))) * add * (F(1.f) - s.emit); s.black = s.black - st * F(Lp[10]); }
+        // a face near a window stays a face: past the knee the colour grows no more, and keeps its hue
+        if (figm & m) { F mx = vmax(c.x, vmax(c.y, c.z)); F ov = vmax(mx - F(.86f), F(0.f)); F nm = vmin(mx, F(.86f)) + F(.125f) * (F(1.f) - vexp2(ov * F(-9.f))); F q = sel(figm & (mx > F(.86f)), nm / vmax(mx, F(1e-4f)), F(1.f)); c = c * q; }
         // highlight
         if (mt[M_GLOSS] > 0 ) { V h = norm(L + p.Vw); F sp = vpow(sat(dot(Ns, h)), s.gpow); F g = smooth(F(.50f), F(.56f), sp) * lit; c = c + (V(F(1.f), F(.98f), F(.94f)) - c) * (g * s.gloss); }
         // spotted blacks: solid in the dark, feathered with tapering strokes towards the light

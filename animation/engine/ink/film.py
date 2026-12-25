@@ -244,9 +244,10 @@ class Scene:
         v = np.mean(R, axis=0) if R else V3(0, 0, 0); L = np.linalg.norm(v); v = v * min(1., lim / max(L, 1e-6)); [e.__setitem__(k, keep[k] + (v if k in ('p', 'X', 'eye') else 0)) for k in keep]; e['prese'] = []; e['accosta'] = v; s._reach1(e, ev, tt)
     def _reach1(s, e, ev, tt, tk=1.):
         r = e['r']; b = r.b; done = False
-        G, X = fk(e['q'], e['p'], b.off)
+        G, X = fk(e['q'], e['p'], b.off); T0 = tt[min(20, len(tt) - 1)]; nuovo = any(q.get('fade', 1) < .03 and abs(q['t'] - T0) < .085 and q['k'] == 'do' for q in r.base) # put somewhere else at this cut: what the hands held before it stays before it
         for g in sorted(r.reach_, key=lambda x: x['t']):
             if g['t'] > tt[-1] or (g['dur'] is not None and g['t'] + g['dur'] + 1 < tt[0]): continue
+            if nuovo and g['dur'] is not None and g['t'] < T0 - .1 and g['t'] + g['dur'] <= T0 + .085: continue
             fi = g['fade'] if g['t'] <= tt[min(20, len(tt) - 1)] + .06 else max(g['fade'], .18); k = kb = ramp(tt, g['t'], fi) # nothing snaps in front of the camera: hands take a fifth of a second, the trunk a little longer
             if g['dur'] is not None: ou = max(g.get('out', g['fade']), .24); k = k * (1 - ramp(tt, g['t'] + g['dur'], ou)); kb = kb * (1 - ramp(tt, g['t'] + g['dur'], ou + .14))
             p = g['p']; off = 0

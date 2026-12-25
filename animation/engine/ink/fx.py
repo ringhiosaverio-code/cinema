@@ -36,10 +36,10 @@ def speed(C, n=40, seed=0, col='#140f16', w=1.6, r0=.55, k=1., c=(.5, .5)):
     for i in range(n):
         a = q.uniform(0, 2 * np.pi); r1 = q.uniform(.85, 1.2); r = r0 * q.uniform(.85, 1.35); f = lambda R_: np.array([(c[0] - .5 + np.cos(a) * R_ * .62), (c[1] - .5 + np.sin(a) * R_ * .62 * 9 / 16 * 1.4)])
         a_, b_ = f(r1), f(r); P_ = [pg.eye + pg.Rc[2] * z + (pg.Rc[0] * s_[0] * pg.W + pg.Rc[1] * s_[1] * pg.W) / pg.f * z for s_ in (a_, b_)]; pg.stroke(np.stack(P_), np.array([-w * q.uniform(.6, 2.2), -.2]) * k, col, bias=1.)
-def snow(C, box, n=400, seed=0, w=.012, v=.9, wind=(0, 0, 0), col='#f4f7ff', sway=.3):
+def snow(C, box, n=400, seed=0, w=.012, v=.9, wind=(0, 0, 0), col='#f4f7ff', sway=.3, near=.25):
     """flakes in a box (x0, x1, y0, y1, z0, z1) that wraps round"""
     q = np.random.default_rng(seed); b = np.asarray(box, float).reshape(3, 2); u = q.uniform(0, 1, (n, 3)); t = C.t; sz = b[:, 1] - b[:, 0]; d = np.array([wind[0], -v, wind[2]]) * t; p = b[:, 0] + np.mod(u * sz + d * q.uniform(.7, 1.2, (n, 1)) + np.stack([np.sin(t * q.uniform(.6, 1.4, n) + u[:, 0] * 9), 0 * u[:, 0], np.cos(t * q.uniform(.6, 1.4, n) + u[:, 1] * 9)], 1) * sway, sz); e = nz(np.array([wind[0], -v, wind[2]])) * .03
-    dd = (p - C.pg.eye) @ C.pg.Rc[2]; X = C.pg.Rc[0]; Y = C.pg.Rc[1]; m = dd > .25; p = p[m]; r = w * q.uniform(.5, 1.3, n)[m]
+    dd = (p - C.pg.eye) @ C.pg.Rc[2]; X = C.pg.Rc[0]; Y = C.pg.Rc[1]; m = dd > near; p = p[m]; r = w * q.uniform(.5, 1.3, n)[m]
     if not len(p): return
     a = np.array([0, 60, 120, 180, 240, 300]) * np.pi / 180; V = (p[:, None] + (X[None, None] * np.cos(a)[None, :, None] + Y[None, None] * np.sin(a)[None, :, None]) * r[:, None, None]).reshape(-1, 3); i = np.arange(len(p))[:, None] * 6; T = np.concatenate([i + [0, 1, 2], i + [0, 2, 3], i + [0, 3, 4], i + [0, 4, 5]], 1).reshape(-1, 3); C.pg.draw(Mesh(V, T), mat('light', col, line=0), flags=2 | 32)
 def curtain(C, path, h, mt, seed=0.):

@@ -47,6 +47,7 @@ from .ep2 import Barattoli, barattolo, VASO
 from . import notte as No, luoghi as Lu
 from .cresta import lanterna
 from .ep2e import Luogo
+from .luoghi import land
 
 def _calotta(w, th, n=20, m=128, R_=870.):
     """a piece of the sky that has gone white: a cap round the direction w, with an edge that is not a circle"""
@@ -205,3 +206,30 @@ class Molo(Luogo):
             C.pg.draw(s.H, s.MT[0], xf=X); C.pg.draw(s.S, s.MT[1], xf=X)
         q = np.random.default_rng(31); n = 90; xs = q.uniform(-30, 30, n); zs = q.uniform(-6, 70, n); ph = q.uniform(0, 6.3, n); xs = np.where(np.abs(xs) < 1.4, xs + 3 * np.sign(xs + .01), xs); b = once('riflesso_', lambda: box(1, .005, 1, (0, 0, 0)))
         for j in range(n): C.pg.draw(b, mat('light', '#ffc890', glow=.25, line=0), xf=X4((xs[j] + .18 * np.sin(t * 1.3 + ph[j]), -.995, zs[j]), 0, s=((.35 + .5 * q.random()) * (1 + .3 * np.sin(t * 2.1 + ph[j])), 1., .05 + .004 * max(0, zs[j]))))
+
+# ================================================================ 703 · snow on the sand
+class Dune(Luogo):
+    """open dunes under a sky that is not its own colour. s.libero(t) 0..1: the green curtain goes out like a tide; s.duna(t): the great dune behind z<-20 is still there"""
+    suolo, sala, hmax, viso = 'sabbia', 'aperto', 16, .6; sole, colsole = (-.55, .55, .62), (1.12, .98, .86)
+    sty = dict(line=1.7, hb=.40, hbk=.66, tb=-.16, fw=.40, shade=(.40, .38, .62), mid=(.88, .82, .86), light=(1.04, 1.0, .96), rim='#e8f4ff', rimdir=(.5, .4, -.6), rimthr=.68, fog0=60, fog1=460, fog='#b8c4b8', fogmax=.75, vig=.30, sat=1.04, con=1.05)
+    cielo = dict(zenith='#4a6a68', horizon='#b9cbb0', ground='#8a7a68', clouds=.55, clight='#d8e4cc', cshade='#6c8480', haze=.8, hazedir=(-.6, .8), hazew=.9, hazecol='#c8d8a8')
+    def __init__(s): super().__init__(); s.fill = .62; s.room = None; s.libero = lambda t: 0.; s.duna = lambda t: True
+    def floor(s, x, z):
+        X, Z = np.asarray(x, float), np.asarray(z, float); d = np.maximum(0, np.hypot(X, Z) - 16.); y = .09 * np.sin(.23 * X + .5) * np.cos(.19 * Z) + .035 * np.sin(.71 * X + .43 * Z) + np.minimum(1., d / 40.) * (2.6 * np.sin(.045 * X + 1.3) * np.cos(.052 * Z) + 1.4 * np.sin(.083 * X - .06 * Z + .7))
+        return y if np.ndim(x) or np.ndim(z) else float(y)
+    def cielo_(s, t):
+        g = float(np.clip(s.libero(t), 0, 1)); m = lambda a, b: '#%02x%02x%02x' % tuple(int(round(int(a[i:i + 2], 16) * (1 - g) + int(b[i:i + 2], 16) * g)) for i in (1, 3, 5))
+        return dict(zenith=m('#4a6a68', '#4a7ab4'), horizon=m('#b9cbb0', '#f2dcc0'), clight=m('#d8e4cc', '#fff4e4'), cshade=m('#6c8480', '#a8a4c0'), hazecol=m('#c8d8a8', '#ffd8a0'))
+    def build(s):
+        f = s.floor; s.SB = mat('sand', '#cf9a6a', '#b8815a', '#94603f', p=(.07, 1.5, .35, 1.2), rim=0); ax = np.r_[-np.geomspace(600, 33, 24), np.linspace(-32, 32, 81), np.geomspace(33, 600, 24)]
+        s.put(land(ax, ax, f), s.SB, flags=2)
+        g = lambda X, Z: f(X, Z) - .25 + 15.5 * np.exp(-((X / 17.) ** 4 + ((Z + 36 - 2.5 * np.sin(.12 * X)) / np.where(Z + 36 > 0, 9., 5.)) ** 2))
+        s.DU = land(np.linspace(-36, 36, 90), np.linspace(-58, -16, 70), g); s.cresta = np.stack([np.linspace(-19, 19, 26), np.full(26, 0.), np.full(26, -34.)], 1); s.cresta[:, 1] = g(s.cresta[:, 0], s.cresta[:, 2]); s.gd = g
+    def anim(s, C):
+        t = C.t
+        if s.duna(t): C.pg.draw(s.DU, s.SB)
+        g = float(np.clip(s.libero(t), 0, 1))
+        if g < .995:
+            u = g * g * (3 - 2 * g); R_ = 90. + 900. * u * u; a = np.linspace(0, 2 * np.pi, 97); P_ = np.stack([R_ * np.cos(a), np.full(97, -3.), R_ * np.sin(a)], 1)
+            FX.curtain(C, P_, (46. + 8 * np.sin(a * 7 + C.tt * .6) + 5 * np.sin(a * 17 - C.tt * .9)) * (1 - .72 * u), FX.CURTAIN(C.tt, a=.72 * (1 - .5 * u)))
+        FX.snow(C, (-15, 15, 0, 9, -17, 15), n=1100, seed=7, w=.018, v=.62, wind=(.18, 0, .06), near=2.2)

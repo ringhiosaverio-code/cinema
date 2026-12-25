@@ -38,7 +38,7 @@ def noises(a):
     for i, c in enumerate(d['cues']):
         if c['name'] in ('passi_sabbia', 'corsa_sabbia', 'passi'): continue
         if c['name'] not in R.G: miss.add(c['name']); continue
-        k = {q: v for q, v in c.items() if q not in ('t', 'name', 'gain', 'dur', 'pan', 'seed')}; y = seat(R.make(c['name'], c.get('dur'), c.get('seed', i), **k), c.get('pan', 0)) * c.get('gain', 1); put(F, y, c['t'])
+        k = {q: v for q, v in c.items() if q not in ('t', 'name', 'gain', 'dur', 'd', 'pan', 'seed')}; y = seat(R.make(c['name'], c.get('dur', c.get('d')), c.get('seed', i), **k), c.get('pan', 0)) * c.get('gain', 1); put(F, y, c['t'])
         if c['name'] not in AIRY: rt, wet, pre, br = room_at(d, c['t']); put(F, reverb(hp(y, 120), rt, wet + 2.5, pre, br), c['t'])
     S = np.zeros((N, 2)); cache = {}
     for i, s in enumerate(d['steps']):

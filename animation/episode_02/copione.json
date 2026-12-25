@@ -2930,7 +2930,7 @@
 "key": "9d4ae03ade"
 },
 "110.1": {
-"role": "osk",
+"role": "capraio",
 "to": null,
 "text": "Uccelli.",
 "say": [
@@ -2942,7 +2942,7 @@
 ],
 "mood": "tense",
 "fx": null,
-"key": "d57d9d2c6c"
+"key": "d5093ac846"
 },
 "110.2": {
 "role": "tony",

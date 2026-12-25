@@ -269,8 +269,8 @@ tony>mbaku:t Siamo in un deserto.
 mbaku>tony:s Lo so dove siamo. [.6] Io so anche che cos'è la neve. E nessuno me l'ha mai insegnato.
 
 # 110 | Ali bianche | IL DESERTO, LA GOLA — ALBA
-~ Una gola stretta, tra due pareti rosse. In fondo l'aria trema: è una Sutura, il punto in cui due mondi sono cuciti male. La gente passa, uno alla volta. OSK conta le capre. Dal sole escono sette ombre con le ali.
-osk:t Uccelli.
+~ Una gola stretta, tra due pareti rosse. In fondo l'aria trema: è una Sutura, il punto in cui due mondi sono cuciti male. La gente passa, uno alla volta. Un CAPRAIO conta le capre. Dal sole escono sette ombre con le ali.
+capraio:t Uccelli.
 tony:t Quelli hanno gli stivali.
 ~ Atterrano in fila tra la gente e la Sutura. Davanti a tutti SAM: ali bianche, uno scudo rotondo al braccio. Si toglie gli occhiali. Guarda le facce, prima delle mani.
 sam:w Buongiorno. Mi chiamo Sam. Nessuno si farà male. C'è acqua, là dietro, e coperte per i bambini.

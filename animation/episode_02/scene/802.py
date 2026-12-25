@@ -163,7 +163,7 @@ def scene():
     sc.cut('cu', 'maschera', az=165, t=t, push=.04, fov=34, hide=('r3', 'r4')); sc.sfx('fruscio', t=t + .5, gain=.7); sc.wait(1.15)
     t = sc.t; wm.leave(t); wv = sc.role('deadpool.volto', alias='wade', at=(-1.7, 19.6), yaw=150, do='fermo', talk=(('parla2',), .0)); wv.leave(0); wv.enter(t); wv.mood('triste', .8, t=t); wv.look('r5:head', t=t, head=1.0)
     R.dice(18, (0, 'wade', 160, 'cu', D(push=.06)), look=False, dopo=.4)
-    ragazzo.look('wade:head', t=sc.t, head=1.0)
+    ragazzo.look((-1.7, 1.0, 19.6), t=sc.t, head=.4)
     a19 = sc.say('802.19', gest=0, look=False); sc.lines[-1]['also'] = ('r6',); ragazzo.mood('stupore', .8, t=a19['t0']); sc.cut('cu', 'r6', az=196, t=a19['t0'] - .06, push=.04, fov=30); sc.t = a19['t1'] + .3
     wv.look('r6:head', t=sc.t, head=1.0); wv.mood('mezzo', .7, t=sc.t)
     R.dice(20, (0, 'wade', 168, 'cu', D(push=.06)), look=False, dopo=1.0)

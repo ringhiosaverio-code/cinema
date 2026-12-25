@@ -41,7 +41,7 @@ def locks(a, comb, n=260, L=.05, w=.0075, th=.42, mask=None, lift=.45, height=.0
     reach = (.118 * a.b.height / 1.75 if back_bone == 'spine01' and grav > .5 else None) if reach is None else reach; C, O = grow(P_, N, field_of(a, comb), LL, a.surf, seg, lift, cling, hh, grav, curl, freq, rng, wander, reach=reach); C = surfaced(a, C) if back_bone else C; ms = tubes(C, O, g(w) * (1 + rng.uniform(-.25, .3, len(P_))), th, sides, tip, rid=rng.random(len(P_)), soft=soft); mt = m if m is not None else hairmat(col or a.hairc, hi, **mk); bi = np.full((len(ms.P), 2), BN[bone], 'i4'); bw = np.zeros((len(ms.P), 2), 'f4'); bw[:, 0] = 1
     if back_bone: # long hair leans on the neck and shoulders
         y = ms.P[:, 1] - a.b.h[BN['head'], 1]; k = ss(-.02, -.20, y) * .85; bi[:, 1] = BN[back_bone]; bw[:, 0] = 1 - k; bw[:, 1] = k
-    a.parts.append((Part_(ms, bi, bw), mt, oid, {})); return ms
+    a.parts.append((Part_(ms, bi, bw), mt, oid, dict(ciocche=(len(C), C.shape[1], sides)) if back_bone else {})); return ms
 def surfaced(a, C):
     """a lock that would sink into the shoulder ends there, and does not come out again at the throat"""
     d, i = cKDTree(a.X).query(C); bad = (((C - a.X[i]) * a.N[i]).sum(2) < -.0035) & (d < .06); bad[:, :3] = False; n, k = bad.shape; hit = bad.any(1); last = np.where(hit, np.argmax(bad, 1) - .4, k - 1); x = np.linspace(0, 1, k)[None] * last[:, None]; i0 = np.minimum(x.astype(int), k - 2); f = (x - i0)[..., None]; r = np.arange(n)[:, None]; return C[r, i0] * (1 - f) + C[r, i0 + 1] * f

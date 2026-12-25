@@ -75,6 +75,19 @@ class Actor:
         F = np.stack([np.cross(up, fwd), up, fwd], 1); Q = (np.asarray(m.P[s.boc], float) - hx) @ F; Q = Q[(np.asarray(m.N[s.boc], float) @ fwd) > .15]
         if len(Q) < 4: return d
         T = (np.asarray(d.P, float) - hx) @ F; k, i = cKDTree(Q[:, :2]).query(T[:, :2], k=3, distance_upper_bound=.0048); ok = np.isfinite(k).all(1); v = np.where(ok, T[:, 2] - Q[np.minimum(i, len(Q) - 1), 2].min(1) + .0016, 0.); v = np.clip(v, 0, .030); d.P = f4(np.asarray(d.P, float) - v[:, None] * fwd); return d
+    def ciocche(s, d, m, pt, sh):
+        """long hair and the neck, when the head turns: a lock lies on the skin; if it goes deep it stays behind, and does not come out again at the throat"""
+        n, k, q = sh; X = np.asarray(d.P, float).reshape(n, k, q, 3)
+        if getattr(s, 'gola', None) is None: r = np.asarray(s.body.m.P, float); h = s.b.h[BN['head']]; s.gola = np.nonzero((r[:, 1] < h[1] + .13) & (r[:, 1] > h[1] - .34) & (np.abs(r[:, 0]) < .23))[0]
+        if not hasattr(pt, 'bassi'): pt.bassi = np.asarray(pt.m.P, float).reshape(n, k, q, 3).mean(2)[..., 1] < s.b.h[BN['head']][1] + .10; pt.bassi[:, :1] = False
+        lo = pt.bassi; C = X.mean(2); P_, N_ = np.asarray(m.P[s.gola], float), np.asarray(m.N[s.gola], float); e, i = cKDTree(P_).query(C[lo], distance_upper_bound=.085); ok = np.isfinite(e); i = np.minimum(i, len(P_) - 1); u = np.where(ok, -((C[lo] - P_[i]) * N_[i]).sum(1), -1.); dep = np.full((n, k), -1.); dep[lo] = u; V = np.zeros((n, k, 3)); V[lo] = N_[i]
+        V *= np.where(dep > -.0020, np.minimum(dep + .0020, .012), 0.)[..., None]; X = X + V[:, :, None]; giu = dep > .010
+        lung = lo[:, 1:] & (np.linalg.norm(np.diff(C, axis=1), axis=2) > .022); A_, B_ = C[:, :-1][lung], C[:, 1:][lung] # a long step of the lock may cross the neck between two rings
+        if len(A_): S = np.concatenate([A_ + (B_ - A_) * t for t in (.25, .5, .75)]); e, i = cKDTree(P_).query(S, distance_upper_bound=.085); ok = np.isfinite(e); i = np.minimum(i, len(P_) - 1); u = np.where(ok, -((S - P_[i]) * N_[i]).sum(1), -1.).reshape(3, -1).max(0); g = np.zeros(lung.shape, bool); g[lung] = u > .005; giu[:, 1:] |= g; C = np.where((np.pad(g, ((0, 0), (1, 0))))[..., None], np.pad(C, ((0, 0), (1, 0), (0, 0)), mode='edge')[:, :-1], C)
+        hit = giu.any(1)
+        if hit.any():
+            j = np.where(hit, np.argmax(giu, 1), k); c0 = C[np.arange(n), np.minimum(j, k - 1)]; via = np.arange(k)[None] >= j[:, None]; X = np.where(via[..., None, None], c0[:, None, None], X)
+        d.P = f4(X.reshape(-1, 3)); return d
     # ---- one drawing
     def ink(s, pg, pl, i, oid=None, flags=0, eyemat=None, skin_=None):
         M = pl['M'][i]; u = {k: float(v[i]) for k, v in pl['u'].items()}; bl = float(pl['bl'][i]); g = {k: v[i] for k, v in pl['g'].items()}; hq = pl['hq'][i]; hx = pl['hx'][i]; oid = pg.newid() if oid is None else oid; s.M = M; s.b.X, s.b.G = pl['X'][i], pl['G'][i]; sm = skin_ or s.skin; dist = float(np.linalg.norm(hx - pg.eye)); px = dist / pg.f * (pg.W / 1920); m = s.body.pose(M); m.N = m.N.copy()
@@ -91,7 +104,7 @@ class Actor:
             tow = Hr.nz(pg.eye - hx) * .0008
             if not blind: pg.stroke(lp[:nU] + tow, ml(wu, .75)); pg.stroke(lp[nU:2 * nU] + tow, ml(wu, .75)); pg.stroke(lp[2 * nU:2 * nU + nL] + tow, wl); pg.stroke(lp[2 * nU + nL:] + tow, wl)
             if not s.masked: s.facelines(pg, P_, tow, ml, u, bl)
-        for pt, mt, o, k in s.parts: pg.draw(pt.pose(M), mt, oid=oid + o * 1000, flags=flags | k.get('flags', 0), tex=k.get('tex'))
+        for pt, mt, o, k in s.parts: d = pt.pose(M); pg.draw(s.ciocche(d, m, pt, k['ciocche']) if 'ciocche' in k and dist < 9 else d, mt, oid=oid + o * 1000, flags=flags | k.get('flags', 0), tex=k.get('tex'))
         s.u, s.shut = u, bl
         for f in s.extra: f(s, pg, M, oid, flags)
         return M

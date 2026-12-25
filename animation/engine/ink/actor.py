@@ -68,6 +68,13 @@ class Actor:
         for S in ('Left', 'Right'): c = u[f'{S}UpperLidClosed']; u[f'{S}UpperLidClosed'] = c + (1.12 - c) * bl; u[f'{S}UpperLidOpen'] = u[f'{S}UpperLidOpen'] * (1 - bl)
         M = b.bones(q, p, units(u), fingers or s.fing); return dict(M=M, u=u, g=g, hq=hq, hx=hx, bl=bl, G=G, X=X, T=T_)
     def draw(s, pg, q, p, face=None, gaze=None, blink=0., fingers=None, oid=None, flags=0, eyemat=None, **k): return s.ink(pg, s.plan(np.asarray(q)[None], np.asarray(p)[None], face, None if gaze is None else np.asarray(gaze, float)[None], blink, fingers), 0, oid, flags, eyemat)
+    def dietro(s, d, m, fwd, up, hx):
+        """teeth stay behind the lips: when a laugh pulls the skin back over them, they give way"""
+        if getattr(s, 'boc', None) is None: r = s.body.m; c = np.asarray(s.mouth[0][0].m.P, float).mean(0); s.boc = np.nonzero((np.abs(np.asarray(r.P, float) - c) < [.050, .050, .070]).all(1) & (np.asarray(r.N)[:, 2] > .05) & (np.asarray(r.P)[:, 2] > c[2] - .012))[0]
+        if not len(s.boc): return d
+        F = np.stack([np.cross(up, fwd), up, fwd], 1); Q = (np.asarray(m.P[s.boc], float) - hx) @ F; Q = Q[(np.asarray(m.N[s.boc], float) @ fwd) > .15]
+        if len(Q) < 4: return d
+        T = (np.asarray(d.P, float) - hx) @ F; k, i = cKDTree(Q[:, :2]).query(T[:, :2], k=3, distance_upper_bound=.0048); ok = np.isfinite(k).all(1); v = np.where(ok, T[:, 2] - Q[np.minimum(i, len(Q) - 1), 2].min(1) + .0016, 0.); v = np.clip(v, 0, .030); d.P = f4(np.asarray(d.P, float) - v[:, None] * fwd); return d
     # ---- one drawing
     def ink(s, pg, pl, i, oid=None, flags=0, eyemat=None, skin_=None):
         M = pl['M'][i]; u = {k: float(v[i]) for k, v in pl['u'].items()}; bl = float(pl['bl'][i]); g = {k: v[i] for k, v in pl['g'].items()}; hq = pl['hq'][i]; hx = pl['hx'][i]; oid = pg.newid() if oid is None else oid; s.M = M; s.b.X, s.b.G = pl['X'][i], pl['G'][i]; sm = skin_ or s.skin; dist = float(np.linalg.norm(hx - pg.eye)); px = dist / pg.f * (pg.W / 1920); m = s.body.pose(M); m.N = m.N.copy()
@@ -78,7 +85,7 @@ class Actor:
             for k, S in (('l', 'Left'), ('r', 'Right')) if not blind else ():
                 e = s.eyes[k].pose(M); c = e.P.mean(0); r = s.eyer[k]; x_ = getattr(s, 'eyefx', {}); em = eyemat(k) if eyemat else mat('eye', x_.get('sclera', '#efece6'), mul(s.eyec, 1.25), mul(s.eyec, .8), mul(s.eyec, .22), p=(*c, r, *g[k], x_.get('iris', .40), x_.get('pupil', .40), x_.get('spec', 1.), .10, *up, .45, .55), line=0, glow=x_.get('glow', 0)); pg.draw(e, em, oid=oid, flags=flags)
             if u.get('JawDrop', 0) + u.get('lowerLipDown', 0) + u.get('UpperLipUp', 0) + u.get('JawDropStretched', 0) > .08:
-                for pt, mm in s.mouth: pg.draw(pt.pose(M), mm, oid=oid, flags=flags)
+                for pt, mm in s.mouth: pg.draw(s.dietro(pt.pose(M), m, fwd, up, hx), mm, oid=oid, flags=flags)
             P_ = m.P; ml = lambda w, k=.5, mx=2.4: np.maximum(w, np.minimum(k * px, mx * np.maximum(w, 1e-5)))
             lp, _ = skin(s.lid[0], s.lid[0], s.lid[1], s.lid[2], M); nU, nL = len(LIDU[0]), len(LIDL[0]); wu = np.array([.35, .5, .7, .95, 1.15, 1.25, 1.3, 1.3, 1.3, 1.35, 1.4, 1.4, 1.3, 1.0 * (.45 + .55 * s.wing), .6 * s.wing, .05]) / 1000 * s.lidw; wl = np.array([.05, .15, .25, .3, .35, .4, .5, .55, .6, .5, .3]) / 1000
             tow = Hr.nz(pg.eye - hx) * .0008

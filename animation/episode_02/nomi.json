@@ -20,5 +20,19 @@
   {"scena": 106, "ruolo": "franklin", "nome": "Franklin", "chi": "Il bambino della Torre", "colore": "#9fc8e8"},
   {"scena": 107, "ruolo": "sam", "nome": "Sam Wilson", "chi": "Capitano delle Ali Bianche", "colore": "#9fc8e8"},
   {"scena": 107, "ruolo": "torres", "nome": "Joaquin Torres", "chi": "Il suo secondo", "colore": "#9fc8e8"},
-  {"scena": 111, "ruolo": "ben", "nome": "Ben Grimm", "chi": "Il Guardiano della porta", "colore": "#f4f1ea"}
-]}
+  {"scena": 111, "ruolo": "ben", "nome": "Ben Grimm", "chi": "Il Guardiano della porta", "colore": "#f4f1ea"},
+  {"scena": 201, "ruolo": "logan", "nome": "Logan", "chi": "Prigioniero della Volta. Non dorme", "colore": "#e4603c"},
+  {"scena": 201, "ruolo": "wade", "nome": "Wade Wilson", "chi": "Mercenario. Non dorme e non tace", "colore": "#e4603c"},
+  {"scena": 201, "ruolo": "alexei", "nome": "Alexei Shostakov", "chi": "Un eroe che dorme", "colore": "#9fc8e8"},
+  {"scena": 202, "ruolo": "wong", "nome": "Wong", "chi": "Il Censore: brucia i libri proibiti", "colore": "#7fa8e0"},
+  {"scena": 203, "ruolo": "gambit", "nome": "Remy LeBeau", "chi": "Traghettatore. Si paga in anticipo", "colore": "#c05a9a"},
+  {"scena": 203, "ruolo": "shangchi", "nome": "Shang-Chi", "chi": "Custode del monastero", "colore": "#e0b04a"},
+  {"scena": 204, "ruolo": "bucky", "nome": "Bucky Barnes", "chi": "Apicoltore", "colore": "#e0b04a"},
+  {"scena": 205, "ruolo": "osborn", "nome": "Norman Osborn", "chi": "Comandante della Vigilanza", "colore": "#7fc070"},
+  {"scena": 206, "ruolo": "filo", "nome": "Il Filo", "chi": "Porta via i Doppi prima della Vigilanza", "colore": "#e4603c"},
+  {"scena": 206, "ruolo": "mirela", "nome": "Mirela", "chi": "Una Doppia", "colore": "#e4603c"},
+  {"scena": 207, "ruolo": "ned", "nome": "Ned", "chi": "Il migliore amico di Peter", "colore": "#f0c050"},
+  {"scena": 207, "ruolo": "may", "nome": "May Parker", "chi": "La zia di Peter", "colore": "#f0c050"},
+  {"scena": 207, "ruolo": "mj", "nome": "MJ", "chi": "La ragazza di Peter", "colore": "#f0c050"},
+  {"scena": 207, "ruolo": "parker", "nome": "Peter Parker", "chi": "Un ragazzo delle Cinque Strade", "colore": "#f0c050"}
+ ]}

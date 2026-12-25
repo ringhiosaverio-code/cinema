@@ -29,27 +29,30 @@ def solid(p3, q, th=.003):
     r = join([m, back_] + rims); return r, m
 
 STEEL = lambda **k: mat('metal', '#59636f', '#e6ebef', '#a3adb9', '#2b303c', p=(.35, .85, .0, 0, 0), rim=1.2, line=1.1, **k)
-def doom_mask(a, m, dark=None, oid=6, scale=1.):
+def doom_mask(a, m, dark=None, oid=6, scale=1., half=False): # half: only the right side of the face is still behind it
     h, k = headframe(a); z0 = smooth_depth(a, 9.); out = np.array([(0, 110), (26, 108), (48, 99), (63, 80), (71, 52), (73, 18), (69, -18), (60, -46), (44, -68), (24, -82), (0, -86)], float); out = np.vstack([out, out[-2:0:-1] * [-1, 1]]); eye = np.array([(13.5, 33.), (28, 30.5), (46.5, 33.5), (48.5, 42.), (31, 41.0), (14.0, 37.5)], float); mouth = np.array([(-19, -31.0), (19, -31.0), (20.5, -34), (17.5, -37.6), (-17.5, -37.6), (-20.5, -34)], float); holes = [eye, eye[::-1] * [-1, 1], mouth]
     def z(p):
         x, y = p[:, 0], p[:, 1]; ax = np.abs(x); b = z0(p); brow = 10. * np.exp(-((y - 46.5 - .17 * ax) / 7.5) ** 2) * ss(66, 48, ax); de = np.maximum(poly(p, eye), poly(p * [-1, 1], eye)); dm = poly(p, mouth)
         nose = np.clip(1 - ax / np.interp(y, [-12, -8, 40, 56], [15.5, 15.5, 7, 6]), 0, 1) * np.interp(y, [-16, -11, -5, 44, 58], [0, 13, 21, 5, 0]); socket = -7. * np.exp(-(np.minimum(0, de + 0) / 7.) ** 2) * (y < 47); rim = 1.7 * ss(-5.0, -3.2, dm) + 1.2 * ss(-4.6, -3.2, de) - 3.2 * np.exp(-(((ax - 0) / 26) ** 4 + ((y + 22) / 4.5) ** 2)); cheek = 6.5 * np.exp(-(((ax - 38) / 15) ** 2 + ((y - 8) / 13) ** 2)) - 4.5 * np.exp(-(((ax - 36) / 11) ** 2 + ((y + 22) / 14) ** 2)); chin = 7. * np.exp(-((x / 22) ** 2 + ((y + 66) / 12) ** 2)); return b + brow + nose + socket * .8 + rim + cheek + chin
-    p, q, zz = heightfield(out, holes, z, 1.6); P3 = h + np.stack([p[:, 0], p[:, 1], zz], 1) / 1000 * scale; full, front = solid(P3, q); full.A[:, 2] = ss(.05, .7, ao(full.P, full.N, full.T, 80, 512, .002)); a.onhead(full, m, oid)
+    p, q, zz = heightfield(out, holes, z, 1.6); P3 = h + np.stack([p[:, 0], p[:, 1], zz], 1) / 1000 * scale; full, front = solid(P3, q); full, front = (keep_side(full, h), keep_side(front, h)) if half else (full, front); full.A[:, 2] = ss(.05, .7, ao(full.P, full.N, full.T, 80, 512, .002)); a.onhead(full, m, oid)
     # only the eyes are left of the man behind it
-    f = (MAP[:, 2] > 10) & (ISHEAD > .4); ey = np.maximum(poly(MAP[:, :2], eye), poly(MAP[:, :2] * [-1, 1], eye)); a.hide |= f & (poly(MAP[:, :2], out) > 4) & (ey < -7); a.masked = True; a.A[:, 4:7] = np.where(((ISHEAD > .5) & ~((MAP[:, 2] > 60) & (ey > -9)))[:, None], .06, a.A[:, 4:7]) * np.where(((ISHEAD > .5) & (MAP[:, 2] > 60) & (ey < 1))[:, None], .45, 1)
+    f = (MAP[:, 2] > 10) & (ISHEAD > .4); ey = np.maximum(poly(MAP[:, :2], eye), poly(MAP[:, :2] * [-1, 1], eye)); a.hide |= f & (poly(MAP[:, :2], out) > 4) & (ey < -7) & ((MAP[:, 0] < 0) | (not half)); a.masked = True; hid = (MAP[:, 0] < 0) | (not half); a.A[:, 4:7] = np.where(((ISHEAD > .5) & hid & ~((MAP[:, 2] > 60) & (ey > -9)))[:, None], .06, a.A[:, 4:7]) * np.where(((ISHEAD > .5) & hid & (MAP[:, 2] > 60) & (ey < 1))[:, None], .45, 1)
     pz = lambda x, y, d=0.: h + np.array([x, y, float(z(np.array([[x, y]], float))[0]) + d]) / 1000 * scale; nr = lambda x, y: nz(np.array([-(pz(x + 1, y) - pz(x - 1, y))[2], -(pz(x, y + 1) - pz(x, y - 1))[2], .002]))
     riv = []
     for x, y in [(0, 101), (30, 97), (54, 80), (64, 54), (66, 20), (62, -16), (52, -44), (36, -64), (14, -76)]:
-        for s_ in ((1, -1) if x else (1,)): c = pz(x * s_, y, .4); riv.append(ball(c, .0026, 6))
+        for s_ in (((-1,) if x else ()) if half else (1, -1) if x else (1,)): c = pz(x * s_, y, .4); riv.append(ball(c, .0026, 6))
     a.onhead(join(riv), m, oid + 1)
     g = lambda pts, w: (np.array([pz(x, y, .5) for x, y in catmull(np.array(pts, float), 4)]), catmull(np.array(w, float)[:, None], 4)[:, 0].clip(0) / 1000); L2 = []
-    for s_ in (1, -1): L2 += [g([(s_ * 15.2, -9.5), (s_ * 11, 10), (s_ * 7.2, 32), (s_ * 8.5, 45)], [.9, .6, .45, .1]), g([(s_ * 16, -9), (s_ * 9, -12.8), (s_ * 2, -11.5)], [.6, 1.1, .3]), g([(s_ * 20, 4), (s_ * 30, -8), (s_ * 34, -24), (s_ * 30, -46)], [.1, .7, .9, .1]), g([(s_ * 52, 30), (s_ * 58, 10), (s_ * 54, -18), (s_ * 42, -48)], [.1, .6, .6, .1]), g([(s_ * 6, 49), (s_ * 28, 54), (s_ * 52, 55)], [.3, 1., .15])]
+    for s_ in ((-1,) if half else (1, -1)): L2 += [g([(s_ * 15.2, -9.5), (s_ * 11, 10), (s_ * 7.2, 32), (s_ * 8.5, 45)], [.9, .6, .45, .1]), g([(s_ * 16, -9), (s_ * 9, -12.8), (s_ * 2, -11.5)], [.6, 1.1, .3]), g([(s_ * 20, 4), (s_ * 30, -8), (s_ * 34, -24), (s_ * 30, -46)], [.1, .7, .9, .1]), g([(s_ * 52, 30), (s_ * 58, 10), (s_ * 54, -18), (s_ * 42, -48)], [.1, .6, .6, .1]), g([(s_ * 6, 49), (s_ * 28, 54), (s_ * 52, 55)], [.3, 1., .15])]
     L2 += [g([(-20, -56), (0, -58), (20, -56)], [.1, .8, .1])]
     def lines(s, pg, M, oid_, flags):
         B = M[BN['head']]; to = nz(pg.eye - s.b.X[I['head']]) * .0015
         if (pg.eye - s.b.X[I['head']]) @ qr(s.b.G[I['head']], [0, 0, 1.]) > -.1:
             for P_, w in L2: pg.stroke(P_ @ B[:, :3].T + B[:, 3] + to, w * scale)
     a.extra.append(lines); a.mask_z = z; return a
+def keep_side(m, h):
+    """what is left of a mask broken down the middle: the right side of the face, a jagged edge"""
+    edge = h[0] + .002 + .004 * np.sign(np.sin((m.P[:, 1] - h[1]) * 260)); ok = (m.P[:, 0] < edge)[m.T].all(1); q = m.copy(); q.T = m.T[ok]; q.G = m.G[ok]; return q
 def shade_eyes(a, k=.35):
     """a face seen through a mask: skin in the dark"""
     a.A[:, 4:7] *= np.where((MAP[:, 2] > 20) & (ISHEAD > .5), k, 1)[:, None]; return a

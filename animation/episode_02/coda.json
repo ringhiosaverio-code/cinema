@@ -92,5 +92,7 @@
 {"id": "S5p", "chi": "1", "fa": "gira 702 --shots 0-15 --hevc 26"},
 {"id": "S5q", "chi": "2", "fa": "gira 702 --shots 16-29 --hevc 26"},
 {"id": "S5r", "chi": "3", "fa": "gira 702 --shots 30-46 --hevc 26"},
-{"id": "S5s", "chi": "4", "fa": "gira 702 --shots 47-60 --hevc 26"}
+{"id": "S5s", "chi": "4", "fa": "gira 702 --shots 47-60 --hevc 26"},
+{"id": "S5t", "chi": "1", "fa": "gira 801 --shots 0-11 --hevc 26"},
+{"id": "S5u", "chi": "2", "fa": "gira 801 --shots 12-22 --hevc 26"}
 ]}

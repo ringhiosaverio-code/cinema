@@ -2,6 +2,7 @@
  "cartigli": [
   {"scena": 101, "ruolo": "zora", "nome": "Zora", "chi": "Fornaia di Doomstadt", "colore": "#e88a6a"},
   {"scena": 101, "ruolo": "danil", "nome": "Danil", "chi": "Suo figlio", "colore": "#e88a6a"},
+  {"scena": 801, "ruolo": "mystica", "nome": "Mystica", "chi": "Mutaforma", "colore": "#4a78c8", "breve": 1.0, "min": 0.08},
   {"scena": 102, "ruolo": "reed", "nome": "Reed Richards", "chi": "L'Araldo della Corte", "colore": "#f4f1ea"},
   {"scena": 102, "ruolo": "magneto", "nome": "Magneto", "chi": "Barone di Avalon", "colore": "#c05a78"},
   {"scena": 102, "ruolo": "ross", "nome": "Thaddeus Ross", "chi": "Maresciallo della Terra Selvaggia", "colore": "#a8b45a"},

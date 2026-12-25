@@ -87,9 +87,9 @@ NECK_ = ' neck-scale-vert -.45 neck-scale-horiz .55 eyebrows-trans-backward .55 
 def parker(v=''):
     """Peter, of the 616: nineteen, and somebody has given everything back to him"""
     a = Actor('parker', dict(SPIDER, age=.445, morphs=mf(YOUNG + ' ear-wing .25 head-round .2' + NECK_)), skin='#e8bb9d', eyes='#6e4d30', hair='#5d3d28', brow=1.05, blush=.4, lidw=1.05, lines=dict(crease=.8), scalp=v != 'ragno', hairdo=None if v == 'ragno' else crop(S.part_at(-26, .75, .25), L=.050, side=.020, y=76, height=.017, hi='#94653f'))
-    if v: spidey(a, '#e3303c', '#2f7898', mask=v == 'ragno'); return a
-    h = cloth('#5f7690', '#39475f', fold=1.); j = cloth('#8a3b34', '#552330', fold=1.); top(a, cloth('#e4ddcf', fold=.6), .1, .2, .008, .004, oid=2, neck=(1.04, .06)); top(a, h, -.07, 1.93, .018, .012, vee=(.66, .02), joints=1.2); hoodie(a, h); pants(a, cloth('#3f4a63', '#272d42', fold=1.), .30, 2.0, .013, .010); shoes(a, cloth('#b9b2a8', fold=0), .010, '#e6e0d4')
-    for g in (1, -1): strap(a, [(g * .085, 1.0), (g * .098, .82), (g * .105, .62)], LEATHER('#3b3440'), .019, .005, .024, oid=11)
+    if v and v != 'casa': spidey(a, '#e3303c', '#2f7898', mask=v == 'ragno'); return a
+    h = cloth('#5f7690', '#39475f', fold=1.); j = cloth('#8a3b34', '#552330', fold=1.); top(a, cloth('#e4ddcf', fold=.6), .1, .2, .008, .004, oid=2, neck=(1.04, .06)); top(a, h, -.07, 1.93 if not v else 1.10, .018, .012, vee=(.66, .02), joints=1.2); v and rolled(a, h, 1.10); hoodie(a, h); pants(a, cloth('#3f4a63', '#272d42', fold=1.), .30, 2.0, .013, .010); shoes(a, cloth('#b9b2a8', fold=0), .010, '#e6e0d4')
+    for g in (1, -1) if not v else (): strap(a, [(g * .085, 1.0), (g * .098, .82), (g * .105, .62)], LEATHER('#3b3440'), .019, .005, .024, oid=11)
     return a
 @role
 def maestro(v=''):

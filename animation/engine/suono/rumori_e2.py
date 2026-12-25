@@ -80,3 +80,8 @@ def segnale(d=0, seed=0): # ten bronze rings that ask something
 @sound(-27)
 def nota_cielo(d=4.5, seed=0): # one note, very high, behind the sky
     t = tt(d); e = np.clip(t / 1.1, 0, 1) ** 2 * np.clip((d - t) / 1.6, 0, 1); return sum(a * np.sin(2 * np.pi * f * t + .8 * np.sin(2 * np.pi * 4.6 * t) * t / d) for f, a in ((1975.5, 1), (1977.1, .8), (3951, .25), (987.8, .22))) * e
+@sound(-21)
+def bussa(d=0, seed=0): # three knuckles on a door
+    y = np.zeros(n(1.1))
+    for i, (t, g) in enumerate(((.0, .8), (.21, 1.), (.40, .9))): _put(y, knock_(.72 + .03 * i, seed + i, .28), t, g); _put(y, thump(118, 82, .10, .05, seed + i), t, .55 * g)
+    return y

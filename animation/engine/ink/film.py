@@ -238,7 +238,7 @@ class Scene:
         keep = {k: e[k].copy() for k in ('q', 'p', 'G', 'X', 'eye')}; e['prese'] = []; s._reach1(e, ev, tt, .45); c = slice(20, len(tt) - 20); R = []; tm = tt[len(tt) // 2]; B = [g for g in e['r'].base if g['t'] <= tm]; n = str(max(B, key=lambda g: g['t']).get('c', '')) if B else ''; lim = .16 if any(w in n for w in ('sedut', 'terra', 'trono', 'sdraiat', 'gomito', 'fianco')) else .50
         for S, g, tg, k, d in e['prese']:
             m = (np.broadcast_to(k, d.shape) > .985); m = m[c] if len(d) > 41 else m
-            if m.sum() < 3: continue
+            if m.sum() < 3 or (getattr(s, 'saldo', 0) and isinstance(g['p'], tuple) and str(g['p'][0]).partition(':')[0] == e['r'].name): continue # a point of one's own body comes along: no use walking to it
             h = e['H_'][S] if 'H_' in e else None; D = d[c] if len(d) > 41 else d; w = float(np.median(D[m]))
             if .022 < w < .95: G, X = fk(e['q'], e['p'], e['r'].b.off); v = (tg - X[:, I['hand' + S]])[c] if len(d) > 41 else tg - X[:, I['hand' + S]]; v = np.median(v[m], axis=0) * [1, 0, 1]; L = np.linalg.norm(v); L > .015 and R.append(v * (1 + .05 / L))
         v = np.mean(R, axis=0) if R else V3(0, 0, 0); L = np.linalg.norm(v); v = v * min(1., lim / max(L, 1e-6)); [e.__setitem__(k, keep[k] + (v if k in ('p', 'X', 'eye') else 0)) for k in keep]; e['prese'] = []; e['accosta'] = v; s._reach1(e, ev, tt)

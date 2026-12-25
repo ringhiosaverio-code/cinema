@@ -268,7 +268,7 @@ class Cisterna(Luogo):
     def __init__(s): super().__init__(); s.fill = .50; s.room = lambda p: p[0] ** 2 + p[2] ** 2 < 2.45 ** 2 and .1 < p[1] < 2.95; s.dondola = lambda t: 0.; s.botola = lambda t: 0.; s.rotta = lambda t: False
     def lume(s, t): a = np.radians(float(s.dondola(t))); return np.array([-.55 + .95 * np.sin(a), 3.02 - .95 * np.cos(a), .15 + .25 * np.sin(a * .7)])
     @property
-    def luci(s): return lambda C: [(tuple(s.lume(C.t) - [0, .10, 0]), '#ffc680', 6.2, dict(tremola=.03)), ((s.BUCO[0], 2.75, s.BUCO[1]), '#b88ad8', 3.6)]
+    def luci(s): return lambda C: [(tuple(s.lume(C.t) - [0, .10, 0]), np.array([.66, .50, .31]), 6.2, dict(tremola=.03)), ((s.BUCO[0], 2.75, s.BUCO[1]), '#b88ad8', 3.6)]
     def build(s):
         n = 26; a = np.linspace(0, 2 * np.pi, n + 1); LE = mat('wood', '#8a5c44', '#5e3c36', p=(.09, 1, .9, .006), rim=0); D_ = []; r = s.RA
         for i in range(n): p0, p1 = (r * np.cos(a[i + 1]), r * np.sin(a[i + 1])), (r * np.cos(a[i]), r * np.sin(a[i])); D_.append(wall(p0, p1, s.H, .06))
@@ -333,7 +333,7 @@ class Tetti(Luogo):
             g = s.panni.get(i, lambda t: 0.)(t) if s.panni else 0.
             if g is None: continue
             n = 7; U = np.linspace(u, u + w, n); top = a + (b - a) * U[:, None]; top[:, 1] -= .055 * 8.4 * 4 * U * (1 - U); V = np.linspace(0, 1, 6); X = np.stack([top - [0, 1, 0] * np.array(v * h) + np.array([0, 0, 1.]) * (v ** 1.5 * (.16 * np.sin(1.6 * tt + f + 3 * U) + g))[:, None] for v in V]); m = ground_(X[..., 0], X[..., 1], X[..., 2]); c, d = s.STO[k]; pg.draw(m, mat('flat', c, d, two=1, rim=0))
-        if s.scarpe(t): s.paio(C, X4(s.CAVO + [0, .74, 0]), 1., .34, 6 * np.sin(1.3 * tt))
+        if s.scarpe(t): s.paio(C, X4(s.CAVO + [0, .74, 0], 180), 1., .34, 6 * np.sin(1.3 * tt))
         k = float(s.strappo(t)); TE = mat('flat', '#c8543c', '#8a343a', two=1, rim=0)
         if k <= 0: pg.draw(once('tettoia_', lambda: sheet([(-1.0, 3.3, -45.2), (1.6, 3.3, -45.2), (1.6, 2.7, -43.2), (-1.0, 2.7, -43.2)], (10, 6), bulge=-.10)), TE)
         else: # torn down the middle: two halves that whip down and hang from their own poles
@@ -346,11 +346,11 @@ class Cucina(Luogo):
     suolo, sala, hmax, viso = 'legno', 'cabina', 8, 0.
     sty = dict(line=1.7, hb=.34, hbk=.66, tb=-.14, fw=.38, dot=.28, dotpx=6.5, shade=(.62, .50, .58), mid=(.93, .83, .77), light=(1.05, .99, .88), rim='#ffe0a0', rimdir=(-.3, .8, -.3), rimthr=.60, fog0=20, fog1=200, fog='#4a3a68', fogmax=.6, vig=.24, sat=1.10, con=1.04); cielo = dict(zenith='#1c1c50', horizon='#b05a7a', ground='#2a2048', clouds=.30, clight='#e08a98', cshade='#3a3068', cline=.5)
     SED = ((0, -.82, 0.), (0, .82, 180.), (-.98, 0, 90.), (.98, 0, -90.)); PO = np.array([2.32, 0., 1.05]) # chairs; the hinge side of the door
-    def __init__(s): super().__init__(); s.fill = .80; s.porta = lambda t: 0.; s.palma = lambda t: False; s.pieg = lambda C: None; s.room = lambda p: (-2.25 < p[0] < 2.2 and -1.85 < p[2] < 2.0 and p[1] < 2.55) or (2.5 < p[0] < 4.7 and -4.8 < p[2] < 2.0); s.verdi = lambda t: 0.; s.sedie = (0, 1, 2, 3); s.scala_ = True
+    def __init__(s): super().__init__(); s.fill = .80; s.porta = lambda t: 0.; s.palma = lambda t: False; s.pieg = lambda C: None; s.room = lambda p: (-2.25 < p[0] < 2.2 and -1.85 < p[2] < 2.0 and p[1] < 2.55) or (2.5 < p[0] < 4.7 and -4.8 < p[2] < 2.0); s.verdi = lambda t: 0.; s.sedie = (0, 1, 2, 3); s.scala_ = True; s.PAL = (1.36, -.30)
     @property
-    def luci(s): return lambda C: [((0, 1.90, 0), '#ffe2a8', 9.), ((1.2, 2.3, 1.2), np.array([.22, .20, .15]), 5.)] if C.eye[0] < 2.45 and C.at[0] < 2.6 else [((3.55, 2.45, .55), '#ffd8a8', 9.), ((3.5, .3, -3.9), np.array([.20, .24, .46]), 4.2)]
+    def luci(s): return lambda C: [((0, 1.90, 0), '#ffe2a8', 9.), ((1.2, 2.3, 1.2), np.array([.22, .20, .15]), 5.)] if C.eye[0] < 2.45 and C.at[0] < 2.6 else [((3.55, 2.45, .55), '#ffd8a8', 9.), ((3.5, .3, -3.9), np.array([.20, .24, .46]), 4.2), ((.9, 1.75, .35), np.array([1., .84, .56]) * min(1., abs(float(s.porta(C.t))) / 60.), 3.4)]
     def floor(s, x, z):
-        X, Z = np.asarray(x, float), np.asarray(z, float); y = np.where((X > 2.5) & (Z < -.4), -.18 * np.ceil(np.clip((-.4 - Z) / .28, 0, 12)), 0.); return y if np.ndim(x) or np.ndim(z) else float(y)
+        X, Z = np.asarray(x, float), np.asarray(z, float); y = np.where((X > 2.5) & (Z < -.4), -.18 / .28 * np.clip(-.4 - Z, 0, 3.36), 0.); return y if np.ndim(x) or np.ndim(z) else float(y)
     def build(s):
         GI = mat('flat', '#f6d066', '#e4b850', rim=0); s.put(box(4.8, .12, 4.2, (0, -.12, .05)), mat('stone', '#c8b49a', '#a08a80', '#e4d6c0', p=(.42, .42, .010, .3, .1, 0, 0, 0), rim=0, black=-3), flags=2); s.put(join([wall((2.4, -2.0), (-2.4, -2.0), 2.7, .16, [(1.5, 2.8, 1.0, 2.15)]), wall((-2.4, -2.0), (-2.4, 2.15), 2.7, .16), wall((-2.4, 2.15), (2.4, 2.15), 2.7, .16), wall((2.4, 2.15), (2.4, -2.0), 2.7, .16, [(1.1, 2.0, 0, 2.08)])]), GI); s.put(box(5.0, .1, 4.4, (0, 2.7, .05)), mat('flat', '#f8ecd0', '#cdbca8', rim=0)); LE = WOOD('#b07a4c', '#805238'); BI = mat('flat', '#f8f0dc', '#c4b8b4', rim=0)
         s.put(join([box(1.42, .07, .10, (.25, 2.15, -1.98)), box(1.42, .06, .20, (.25, .96, -1.95)), box(.06, 1.2, .08, (-.43, .98, -1.98)), box(.06, 1.2, .08, (.93, .98, -1.98)), box(.045, 1.15, .05, (.25, 1.0, -2.02)), box(1.3, .045, .05, (.25, 1.60, -2.02))] + [box(.07, 2.14, .10, (2.36, 0, z)) for z in (.12, 1.08)] + [box(.10, .08, 1.06, (2.36, 2.08, .60))] + [box(4.8, .10, .03, (0, 0, -1.985)), box(.03, .10, 4.1, (-2.385, 0, .07))]), BI)
@@ -367,7 +367,7 @@ class Cucina(Luogo):
         s.put(join(B), mat('stone', '#4a3f70', '#383058', '#5e5284', p=(1.7, 2.6, .06, .5, .1, 0, 0, 0), rim=0, black=-3)); s.put(luci_(W_), mat('light', '#ffca7c', glow=.7, line=0))
         n = 24; a = np.linspace(0, 2 * np.pi, n, endpoint=False); s.mano_ = join([prism([(.045 * np.cos(t) * 1.0, .050 * np.sin(t)) for t in a], .002)] + [prism([(x + .0095 * np.cos(t), z + (l / 2) * np.sin(t)) for t in a], .002) for x, z, l in ((-.034, .085, .062), (-.012, .100, .074), (.011, .097, .070), (.033, .080, .056))] + [move(prism([(.010 * np.cos(t), .034 * np.sin(t)) for t in a], .002), (-.060, 0, .010), 52)])
     def anim(s, C):
-        a = float(s.porta(C.t)); X = X4(s.PO, a); C.pg.draw(s.anta, [mat('wood', '#9c4a3c', '#6c302f', p=(.93, 1, .9, .004), rim=0), mat('wood', '#a85444', '#783634', p=(.4, 1, .9, .004), rim=0), mat('metal', '#a8803c', '#ffe8a0', '#d8b060', '#3a2a1c', p=(.3, .9, .3, 0, 0))], xf=X); s.palma(C.t) and C.pg.draw(s.mano_, mat('wood', '#d8a878', '#b0805c', p=(.05, 1, .9, .004), rim=0), xf=X @ X4((-.0275, 1.34, -.50), 0, RZ(90) @ RY(180))); [C.pg.draw(s.sedia, WOOD('#c88a54', '#94603c'), xf=X4((s.SED[i][0], 0, s.SED[i][1]), s.SED[i][2])) for i in s.sedie]
+        a = float(s.porta(C.t)); X = X4(s.PO, a); C.pg.draw(s.anta, [mat('wood', '#9c4a3c', '#6c302f', p=(.93, 1, .9, .004), rim=0), mat('wood', '#a85444', '#783634', p=(.4, 1, .9, .004), rim=0), mat('metal', '#a8803c', '#ffe8a0', '#d8b060', '#3a2a1c', p=(.3, .9, .3, 0, 0))], xf=X); s.palma(C.t) and C.pg.draw(s.mano_, mat('wood', '#d8a878', '#b0805c', p=(.05, 1, .9, .004), rim=0), xf=X @ X4((-.0275, s.PAL[0], s.PAL[1]), 0, RZ(90) @ RY(180))); [C.pg.draw(s.sedia, WOOD('#c88a54', '#94603c'), xf=X4((s.SED[i][0], 0, s.SED[i][1]), s.SED[i][2])) for i in s.sedie]
         k = float(s.verdi(C.t))
         if k > 0: P_ = np.array([(2.2 + 1.1 * i, 6.5 + .5 * (i % 2) + .2 * np.sin(C.tt + i), -26 + 1.2 * (i % 3)) for i in range(6)]); q = np.clip(k * 6 - np.arange(6), 0, 1); FX.cards(C, P_, 1.1 * q + .01, 1.1 * q + .01, FX.GLOW('#d8ffe4', '#3cff8a', 1., .9)); [C.pg.draw(ball_(tuple(p), .10 * float(v)), GREENL) for p, v in zip(P_, q) if v > .02]
 
@@ -447,7 +447,7 @@ def foglio(R, mesh, mats, chi, S='L', t0=-1, t1=1e9, su=.05, verso=None, giro=No
     """a thin thing held by its lower edge between thumb and index, its face turned to the eyes of whoever reads it"""
     def f(C):
         if not t0 <= C.t < (t1() if callable(t1) else t1) or not C.on(chi): return
-        q = 1 if S == 'R' else -1; k = C.ev[chi]['a'].b.height / 1.867; p = (C.hand(chi, S) @ np.array([-.007 * q * k, -.032 * k, .027 * k, 1.]))[:3]; h = C.ev[verso or chi]['X'][C.i][I['head']] + [0, .06, 0] if (verso or chi) in C.ev else np.asarray(C.eye, float); n = nz(h - p); up = nz(V3(0, 1, 0) - n * n[1]); m = np.eye(4); m[:3, :3] = np.stack([np.cross(up, n), up, n], 1); m[:3, 3] = p + up * su; m = m if giro is None else m @ X4((0, 0, 0), float(giro(C.t))); fn(C, m) if fn else C.pg.draw(mesh, mats, xf=m)
+        q = 1 if S == 'R' else -1; k = C.ev[chi]['a'].b.height / 1.867; p = (C.hand(chi, S) @ np.array([-.007 * q * k, -.032 * k, .027 * k, 1.]))[:3]; h = C.ev[verso or chi]['X'][C.i][I['head']] + [0, .06, 0] if (verso or chi) in C.ev and C.on(verso or chi) else np.asarray(C.eye, float); n = nz(h - p); up = nz(V3(0, 1, 0) - n * n[1]); m = np.eye(4); m[:3, :3] = np.stack([np.cross(up, n), up, n], 1); m[:3, 3] = p + up * su; m = m if giro is None else m @ X4((0, 0, 0), float(giro(C.t))); fn(C, m) if fn else C.pg.draw(mesh, mats, xf=m)
     R.sc.draw(f)
 def crepa_(R, chi='ben', da=-1.): # what 111 did to his cheek
     from .film import bone
@@ -509,8 +509,10 @@ def scheda(nome='PARKER', riga='TERZA STRADA, 20 - 4o PIANO', n=3): # a card fro
     w, h = 900, 600; im = Image.new('RGB', (w, h), (238, 226, 198)); d = ImageDraw.Draw(im); f = lambda z: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', z); d.rectangle((14, 14, w - 14, h - 14), outline=(120, 96, 84), width=5); d.rectangle((14, 14, w - 14, 74), fill=(150, 52, 48)); d.text((40, 100), nome, font=f(84), fill=(38, 32, 40)); d.line((40, 208, w - 40, 208), fill=(120, 96, 84), width=5); d.text((40, 222), riga, font=f(34), fill=(70, 60, 66)); L_ = 236; g = 34; x0 = (w - n * L_ - (n - 1) * g) / 2
     for i in range(n): x = x0 + i * (L_ + g); d.rectangle((x, 290, x + L_, 566), fill=((176, 186, 200), (200, 184, 170), (178, 196, 180))[i % 3], outline=(60, 52, 60), width=6); d.ellipse((x + 58, 408 - 72, x + L_ - 58, 408 + 74), fill=(74, 66, 80)); d.pieslice((x + 14, 470, x + L_ - 14, 720), 180, 360, fill=(74, 66, 80)); d.rectangle((x + 3, 566, x + L_ - 3, 582), fill=(238, 226, 198))
     d.line((14, h - 14, w - 14, h - 14), fill=(120, 96, 84), width=5); return picture(tx(np.dstack([np.asarray(im, float), np.full((h, w), 255.)])), .150, .100, (0, 0, 0))
-def scheda_(C, X): # the same card, with a back of plain cardboard
-    C.pg.draw(once('sch205', scheda), PIC, xf=X); C.pg.draw(once('sch205r', lambda: box(.150, .100, .0008, (0, -.05, -.0026))), mat('flat', '#e6d8b8', '#b8a488', rim=0, two=1), xf=X)
+def retro_(): # its back: plain cardboard, a stamp
+    q = np.random.default_rng(2); im = np.full((200, 300, 3), (224., 208., 176.)) + q.normal(0, 3, (200, 300, 1)); y, x = np.mgrid[:200, :300]; r = np.hypot(x - 226, y - 142); im[(abs(r - 34) < 2.4) | (abs(r - 25) < 1.4)] = (150, 92, 84); im[:4] = im[-4:] = (150, 128, 112); im[:, :4] = im[:, -4:] = (150, 128, 112); return picture(tx(np.dstack([im, np.full((200, 300), 255.)])), .150, .100, (0, 0, -.0022), 180)
+def scheda_(C, X): # the same card, with its back
+    C.pg.draw(once('sch205', scheda), PIC, xf=X); C.pg.draw(once('sch205r', retro_), PIC, xf=X)
 def bicchiere(pieno=.5): # a heavy tumbler. Returns fn(C, X); X at the middle of its base, y up
     v = turned([(0, .004), (.034, .004), (.039, .012), (.041, .092), (.038, .092), (.035, .016), (0, .014)], (0, 0, 0), 20); li = join([cyl(.0345, .001 + .070 * pieno, (0, .016, 0), 20)]); bo = rope([(.0395 * np.cos(a), .092, .0395 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 25)], .0014, 5)
     return lambda C, X: (C.pg.draw(li, mat('flat', '#c87a2c', '#8c4a1c', rim=.3, gloss=.5), xf=X), C.pg.draw(v, mat('glass', '#dcecff', '#9fc0e8', p=(1., .3, .8, .5), alpha=.16), xf=X), C.pg.draw(bo, mat('flat', '#f2f8ff', '#b8cce4', rim=0, line=.5), xf=X))
@@ -541,3 +543,25 @@ def alianti_(C, chi, spento=()): # the wing goes where its rider's feet go, and 
         if not C.on(n) or n in spento: continue
         e = C.ev[n]; X = e['X'][C.i]; ft = (X[I['footL']] + X[I['footR']]) / 2; up = nz(X[I['hips']] - ft + [0, .35, 0]); f = nz(e['fw'][C.i]); f = nz(f - up * (f @ up)); M = np.eye(4); M[:3, :3] = np.stack([np.cross(up, f), up, f], 1); M[:3, 3] = ft - up * .185; C.pg.draw(once('aliante_', aliante), once('verdi_', VERDI), xf=M)
         for g in (1, -1): p = (M @ np.array([g * .17, 0, -.42, 1.]))[:3]; FX.cards(C, p[None], .26, .26, FX.GLOW('#c8ffd8', '#3fe07a', .75, .9)); C.pg.draw(once('getto_', lambda: turned([(0, -.62), (.030, -.34), (.052, -.10), (.040, 0)], (0, 0, 0), 9, rot=RX(90))), mat('light', '#b8ffcc', glow=.8, line=0), xf=M @ X4((g * .17, 0, -.38), 0, None, s=.8 + .25 * np.sin(C.tt * 41 + g)))
+# ================================================================ 207 · small things
+def forchetta(): return join([box(.010, .0028, .125, (0, 0, -.045)), box(.024, .0028, .022, (0, 0, .028))] + [box(.0032, .0026, .036, (x, 0, .056)) for x in (-.0098, -.0033, .0033, .0098)])
+def paletta(): return join([cyl(.007, .16, (0, 0, -.16), 8, rot=RX(90)), box(.075, .003, .115, (0, -.004, .055))])
+def pieghevole(): # a folding chair, shut: 0 iron 1 canvas. Its feet at y = 0
+    f = lambda p, r=.011: rope([tuple(q) for q in p], r, 7, g=0); return join([f([(x, 0, .03), (x, .84, -.02)]) for x in (-.20, .20)] + [f([(x, .0, -.05), (x, .62, .035)]) for x in (-.17, .17)] + [f([(-.20, .84, -.02), (.20, .84, -.02)]), f([(-.17, .10, -.035), (.17, .10, -.035)]), f([(-.17, .60, .032), (.17, .60, .032)]), box(.37, .17, .014, (0, .64, -.010), g=1), box(.35, .36, .018, (0, .18, .020), g=1)])
+def peli(R, chi, S, t0, salita=.55, n=240, L=.0105): # the hair on a forearm stands up, a wave from the wrist to the elbow
+    from .film import bone
+    o = {}
+    def f(C):
+        if C.t < t0 - 1. or not C.on(chi): return
+        e = C.ev[chi]; a = e['a']; j = f'lowerarm02.{S}'
+        if id(a) not in o:
+            A, B = a.b.h[BN[f'lowerarm01.{S}']], a.b.h[BN[f'wrist.{S}']]; d = nz(B - A); Le = np.linalg.norm(B - A); D = a.X - A; u = D @ d / Le; P = D - (D @ d)[:, None] * d; r = np.linalg.norm(P, axis=1); k = np.nonzero((u > .34) & (u < .90) & (r < .058) & (r > .015))[0]; q = np.random.default_rng(4); k = q.choice(k, min(n, len(k)), False); o[id(a)] = (a.X[k] - P[k] / r[k][:, None] * .0008, P[k] / r[k][:, None], d, (.90 - u[k]) / .56 * salita + q.uniform(0, .12, len(k)), q.normal(0, .22, (len(k), 3)), q.uniform(.7, 1.25, len(k)))
+        X, N, d, dl, J, l = o[id(a)]; w = st_(np.clip((C.t - t0 - dl) / .16, 0, 1))[:, None]; v = nz(d * (1 - w) + N * (.10 + 1.0 * w) + J * (.35 + .4 * w)); T = X + v * (L * l)[:, None]; s_ = nz(np.cross(v, N + J * .3 + [.01, .02, .03])) * .00042; Q = np.stack([X - s_, X + s_, T], 1).reshape(-1, 3); C.pg.draw(flat(Q, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(X))]), mat('flat', '#5d3d28', '#38241c', two=1, rim=0, line=0), xf=bone(e, C.i, j))
+    R.sc.draw(f)
+def vernice_mano(R, chi, S, da, a, col=('#9c4a3c', '#6c302f')): # the paint of a door on a palm
+    pa = join([prism([(.034 * np.cos(t), .038 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 20, endpoint=False)], .0012)] + [prism([(x + .0075 * np.cos(t), z + (l / 2) * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 12, endpoint=False)], .0012) for x, z, l in ((-.026, .066, .034), (-.008, .074, .040), (.010, .072, .038), (.027, .060, .030))]); q = 1 if S == 'R' else -1; m = np.eye(4); m[:3, :3] = np.stack([V3(0, 0, -1) * q, V3(0, -1, 0), V3(-q, 0, 0)], 1); m[:3, 3] = (q * .018, .0085, 0)
+    R.sc.draw(lambda C: C.on(chi) and da <= C.t < (a() if callable(a) else a) and C.pg.draw(pa, mat('wood', *col, p=(.4, 1, .9, .004), rim=0, two=1), xf=C.hand(chi, S) @ m))
+def scaglie(C, T, p, v=(0, 0, 0), n=14, col=('#a85444', '#6c302f'), seed=1, y0=0., r=.007): # flakes of paint, they waver down
+    u = C.t - T
+    if not 0 <= u < 4: return
+    q = np.random.default_rng(seed); P0 = np.asarray(p, float) + q.uniform(-1, 1, (n, 3)) * [.006, .06, .05]; V = np.asarray(v, float) + q.normal(0, .18, (n, 3)); k = np.minimum(u, 1.8); P_ = P0 + V * (1 - np.exp(-3 * k)) / 3 + np.stack([.02 * np.sin(5 * u + q.uniform(0, 6, n)), -np.minimum(.72 * k + 0 * P0[:, 1] - .2 * (1 - np.exp(-4 * k)), P0[:, 1] - y0 - .004), .02 * np.cos(4 * u + q.uniform(0, 6, n))], 1); a = q.uniform(0, 6, n) + u * q.uniform(4, 9, n); b = q.uniform(0, 6, n) + u * q.uniform(3, 7, n); A = np.stack([np.cos(a), np.sin(a) * np.cos(b), np.sin(a) * np.sin(b)], 1) * r * q.uniform(.5, 1.4, (n, 1)); B = np.stack([-np.sin(a), np.cos(a) * np.cos(b), np.cos(a) * np.sin(b)], 1) * r * q.uniform(.4, 1.1, (n, 1)); Q = np.stack([P_ - A - B, P_ + A - B * .6, P_ + A * .7 + B, P_ - A * .8 + B * .7], 1).reshape(-1, 3); C.pg.draw(flat(Q, [(4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3) for i in range(n)]), mat('flat', *col, two=1, rim=0, line=.6))

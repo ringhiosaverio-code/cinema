@@ -34,5 +34,7 @@
   {"scena": 207, "ruolo": "ned", "nome": "Ned", "chi": "Il migliore amico di Peter", "colore": "#f0c050"},
   {"scena": 207, "ruolo": "may", "nome": "May Parker", "chi": "La zia di Peter", "colore": "#f0c050"},
   {"scena": 207, "ruolo": "mj", "nome": "MJ", "chi": "La ragazza di Peter", "colore": "#f0c050"},
-  {"scena": 207, "ruolo": "parker", "nome": "Peter Parker", "chi": "Un ragazzo delle Cinque Strade", "colore": "#f0c050"}
+  {"scena": 207, "ruolo": "parker", "nome": "Peter Parker", "chi": "Un ragazzo delle Cinque Strade", "colore": "#f0c050"},
+  {"scena": 301, "ruolo": "filo", "nome": "Peter Parker", "chi": "Il Filo", "colore": "#e4603c", "dopo": 53},
+  {"scena": 301, "ruolo": "maestro", "nome": "Peter Parker", "chi": "Maestro, al Margine", "colore": "#c89a6a", "dopo": 84, "min": 0.07, "breve": 1.1}
  ]}

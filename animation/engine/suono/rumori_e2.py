@@ -85,3 +85,17 @@ def bussa(d=0, seed=0): # three knuckles on a door
     y = np.zeros(n(1.1))
     for i, (t, g) in enumerate(((.0, .8), (.21, 1.), (.40, .9))): _put(y, knock_(.72 + .03 * i, seed + i, .28), t, g); _put(y, thump(118, 82, .10, .05, seed + i), t, .55 * g)
     return y
+
+@sound(-27)
+def bussa2(d=0, seed=0): # two knuckles, and an apology
+    y = np.zeros(n(.9))
+    for i, (t, g) in enumerate(((.0, .8), (.30, .7))): _put(y, lp(knock_(.62 + .02 * i, seed + i, .24), 2600), t, g); _put(y, thump(108, 80, .08, .05, seed + i), t, .5 * g)
+    return y
+@sound(-41)
+def sibilo(d=8., seed=0): # so thin that nobody hears it until it stops
+    t = tt(d); return sum(a * np.sin(2 * np.pi * f * t + p) for f, a, p in ((3322., 1, 0), (3325.4, .8, 1), (4983., .22, 2), (1661.5, .20, .4))) * (.86 + .14 * np.sin(2 * np.pi * .31 * t)) * np.clip(t / 2.5, 0, 1) * np.clip((d - t) / .05, 0, 1)
+@sound(-20)
+def sedia_cade(d=0, seed=0): # it tips, it lands on its back, it bounces once
+    y = np.zeros(n(1.5)); _put(y, bp(noise(.30, seed), 260, 1500) * np.linspace(.1, 1, n(.30)) ** 2, 0, .16)
+    for i, (t, g) in enumerate(((.42, 1.), (.455, .7), (.70, .42), (.80, .20), (.88, .10))): _put(y, knock_(.50 + .07 * (i % 3), seed + i, .30), t, g); _put(y, thump(96, 62, .13, .06, seed + i), t, .8 * g)
+    return y

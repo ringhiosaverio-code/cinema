@@ -354,11 +354,12 @@ class Cucina(Luogo):
     sty = dict(line=1.7, hb=.34, hbk=.66, tb=-.14, fw=.38, dot=.28, dotpx=6.5, shade=(.62, .50, .58), mid=(.93, .83, .77), light=(1.05, .99, .88), rim='#ffe0a0', rimdir=(-.3, .8, -.3), rimthr=.60, fog0=20, fog1=200, fog='#4a3a68', fogmax=.6, vig=.24, sat=1.10, con=1.04); cielo = dict(zenith='#1c1c50', horizon='#b05a7a', ground='#2a2048', clouds=.30, clight='#e08a98', cshade='#3a3068', cline=.5)
     SED = ((0, -.82, 0.), (0, .82, 180.), (-.98, 0, 90.), (.98, 0, -90.)); PO = np.array([2.32, 0., 1.05]) # chairs; the hinge side of the door
     def __init__(s, bassa=False): # bassa: the big light is out, only the lamp over the table
-        super().__init__(); s.fill = .80; s.bassa = bassa; s.verde = lambda t: 0.; s.finestra = lambda t: True
+        super().__init__(); s.fill = .80; s.bassa = bassa; s.verde = lambda t: 0.; s.finestra = lambda t: True; s.vicino = lambda t: 0.; s.posv = lambda t: (.25, 1.75, -2.35); s.riga = lambda t: None
         if bassa: s.fill = .34; s.sty = dict(Cucina.sty, shade=(.30, .27, .44), mid=(.72, .60, .58), light=(1.04, .93, .76), fog='#241c40', vig=.42, con=1.08)
         s.porta = lambda t: 0.; s.palma = lambda t: False; s.pieg = lambda C: None; s.room = lambda p: (-2.25 < p[0] < 2.2 and -1.85 < p[2] < 2.0 and p[1] < 2.55) or (2.5 < p[0] < 4.7 and -4.8 < p[2] < 2.0); s.verdi = lambda t: 0.; s.sedie = (0, 1, 2, 3); s.scala_ = True; s.PAL = (1.345, -.30)
     @property
-    def luci(s): return lambda C: ([((0, 1.84, 0), np.array([1., .80, .50]), 3.5), ((-.2, 1.25, .1), np.array([.30, .20, .10]), 4.5)] if s.bassa else [((0, 1.90, 0), '#ffe2a8', 9.), ((1.2, 2.3, 1.2), np.array([.22, .20, .15]), 5.)]) + ([((.25, 1.75, -2.35), np.array([.10, .95, .42]) * float(s.verde(C.t)), 5.5)] if float(s.verde(C.t)) > .02 else []) if C.eye[0] < 2.45 and C.at[0] < 2.6 else [((3.55, 2.45, .55), '#ffd8a8', 9.), ((3.5, .3, -3.9), np.array([.20, .24, .46]), 4.2), ((.9, 1.75, .35), np.array([1., .84, .56]) * min(1., abs(float(s.porta(C.t))) / 60.), 3.4)]
+    def luci(s): return lambda C: (([((0, 1.84, 0), np.array([1., .80, .50]), 3.5), ((-.2, 1.25, .1), np.array([.30, .20, .10]), 4.5)] if s.bassa else [((0, 1.90, 0), '#ffe2a8', 9.), ((1.2, 2.3, 1.2), np.array([.22, .20, .15]), 5.)]) + ([(s.posv(C.t), np.array([.10, .95, .42]) * float(s.verde(C.t)), 5.5)] if float(s.verde(C.t)) > .02 else []) + s.lume_(C) if C.eye[0] < 2.45 and C.at[0] < 2.6 else [((3.55, 2.45, .55), '#ffd8a8', 9.), ((3.5, .3, -3.9), np.array([.20, .24, .46]), 4.2), ((.9, 1.75, .35), np.array([1., .84, .56]) * min(1., abs(float(s.porta(C.t))) / 60.), 3.4)])
+    def lume_(s, C): k = C.x.get('lume', 0.); return [((float(C.eye[0]), float(C.eye[1]) + .45, float(C.eye[2])), np.array([1., .80, .56]) * k, 2.6)] if k else [] # a little of the lamp thrown back on a face
     def PALM_(s): m = np.eye(4); m[:3, :3] = np.array([[0, -1., 0], [0, 0, 1.], [-1., 0, 0]]); m[:3, 3] = (-.0315, s.PAL[0], s.PAL[1]); return m # fingers up, the thumb towards the lock
     def floor(s, x, z):
         X, Z = np.asarray(x, float), np.asarray(z, float); y = np.where((X > 2.5) & (Z < -.4), -.18 / .28 * np.clip(-.4 - Z, 0, 3.36), 0.); return y if np.ndim(x) or np.ndim(z) else float(y)
@@ -380,7 +381,11 @@ class Cucina(Luogo):
     def anim(s, C):
         a = float(s.porta(C.t)); X = X4(s.PO, a); C.pg.draw(s.anta, [mat('wood', '#9c4a3c', '#6c302f', p=(.93, 1, .9, .004), rim=0), mat('wood', '#a85444', '#783634', p=(.4, 1, .9, .004), rim=0), mat('metal', '#a8803c', '#ffe8a0', '#d8b060', '#3a2a1c', p=(.3, .9, .3, 0, 0))], xf=X); s.palma(C.t) and C.pg.draw(s.mano_, mat('wood', '#d8a878', '#b0805c', p=(.05, 1, .9, .004), rim=0), xf=X @ s.PALM_()); [C.pg.draw(s.sedia, WOOD('#c88a54', '#94603c'), xf=X4((s.SED[i][0], 0, s.SED[i][1]), s.SED[i][2])) for i in s.sedie]
         k = float(s.verdi(C.t))
-        if k > 0: P_ = np.array([(.9 + 1.62 * i, 8.7 + .7 * (i % 2) + .2 * np.sin(C.tt + i), -26 + 1.2 * (i % 3)) for i in range(6)]); q = np.clip(k * 6 - np.arange(6), 0, 1); FX.cards(C, P_, 1.15 * q + .01, 1.15 * q + .01, FX.GLOW('#d8ffe4', '#3cff8a', .8, .9)); [C.pg.draw(ball_(tuple(p), .17 * float(v)), GREENL) for p, v in zip(P_, q) if v > .02]
+        va = float(s.vicino(C.t))
+        if k > 0: P_ = np.array([((.9 + 1.62 * i) * (1 - .45 * va), 8.7 - 5.2 * va + .7 * (i % 2) * (1 - .5 * va) + .2 * np.sin(C.tt + i), (-26 + 1.2 * (i % 3)) * (1 - .58 * va)) for i in range(6)]); q = np.clip(k * 6 - np.arange(6), 0, 1); FX.cards(C, P_, 1.15 * q + .01, 1.15 * q + .01, FX.GLOW('#d8ffe4', '#3cff8a', .8, .9)); [C.pg.draw(ball_(tuple(p), .17 * float(v)), GREENL) for p, v in zip(P_, q) if v > .02]
+
+        g = s.riga(C.t) # a disc of green light that reads the houses across the street, brick by brick
+        if g is not None: x, y, z = g; [FX.cards(C, np.array([[x, y, z + d]]), w, w * .8, FX.GLOW('#eafff0' if d else '#7dffb4', '#3cff8a', .55, .9)) for d, w in ((0, 5.4), (.1, 2.1))]
 
 # ================================================================ 201 · the vault, when somebody gets out
 from .wear import ball as _ball; from .body import BN; V3 = lambda *a: np.array(a, float)

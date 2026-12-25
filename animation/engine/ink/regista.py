@@ -114,6 +114,8 @@ class Cosa:
         if not C.on(k[2]): return None
         return (C.hand(k[2], k[3]) if k[1] == 'h' else between(C, k[2])[0]) @ k[4]
     def disegna(s, C):
+        k = ([q for q in s.K if q[0] <= C.t + 1e-6] or [(0, 'p')])[-1]
+        if k[1] in 'hb' and k[2] in C.x.get('hide', ()): return # what a hidden hand holds is hidden too
         X = s.dove(C, C.t)
         if X is not None: s.m(C, X) if callable(s.m) else C.pg.draw(s.m, s.mt, xf=X)
 

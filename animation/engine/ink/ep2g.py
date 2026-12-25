@@ -163,3 +163,19 @@ class Veglia(Luogo):
 def _sposta(xf, O):
     if xf is None: return X4(O, 0)
     M = np.array(xf, 'f4').copy(); M[:3, 3] += O; return M
+
+class Alba(Terrazza):
+    """the same terrace at daybreak; far down the ovens are lit, one after another"""
+    sty = dict(Terrazza.sty, shade=(.36, .28, .52), mid=(.82, .66, .66), light=(1.08, .94, .80), rim='#ffc890', rimdir=(.9, .25, .2), rimthr=.6, fog0=60, fog1=600, fog='#c08a98', fogmax=.5, hb=.40, hbk=.68, vig=.30, sat=1.08)
+    cielo = dict(zenith='#4a5a9a', horizon='#ffb884', ground='#6a5070', clouds=.35, clight='#ffd0a0', cshade='#a0709a', haze=.6, hazedir=(1, 0), hazew=.9, hazecol='#ff9a60')
+    sole, colsole = (.92, .30, .26), (1.20, .80, .54)
+    def __init__(s): super().__init__(); s.forni = 1e9
+    def build(s): super().build(); s.stelle = lambda C, k=1.: None; s.can = s.can[::9]; s.cph = s.cph[::9] # by daylight most of the candles are out
+    def anim(s, C):
+        super().anim(C); t = C.tt - s.forni
+        if t < 0 or not hasattr(s, 'can'): return
+        q = np.random.default_rng(61); n = 80; a = q.uniform(-.95, .95, n); r = 34 + 130 * q.random(n) ** .9; A = np.stack([r * np.sin(a), np.full(n, s.Y + 9.), r * np.cos(a)], 1); when = np.sort(q.uniform(0, 3.6, n))
+        on = when < t
+        if on.any():
+            P = A[on]; z = 3.0 + P[:, 2].clip(0) * .014; FX.cards(C, P, z, z, FX.GLOW('#ffd890', '#ff6a18', .90, 1.0)); u = np.minimum(1, (t - when[on]) / 4.)
+            for j in range(3): FX.cards(C, P + np.stack([.6 * j + 0 * u, (2.5 + 4 * j) * u, 0 * u], 1), 2.4 + 1.6 * j, 2.4 + 1.6 * j, FX.GLOW('#e8d8e0', '#b098b0', .30 - .07 * j, .2))

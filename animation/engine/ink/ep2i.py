@@ -188,6 +188,49 @@ class Buio(Luogo):
             if k <= 0: continue
             FX.cards(C, np.array([[x, y + .03, z]], float), .05 * k, .11 * k, FX.GLOW('#ffffff', '#ffb020', 1., .3)); FX.cards(C, np.array([[x, y + .02, z + .02]], float), .9 * k, .9 * k, FX.GLOW('#ffd890', '#ff7018', .32 * f * k, .7))
 
+def lavagna_pezzi(seed=8, righe=8):
+    """a blackboard two metres and a half wide, as separate things: the slate, the frame, and what is written, row by row (so that a sleeve can take one away)"""
+    lav = box(3.2, 1.7, .08, (0, .95, 0))
+    tel = join([box(3.4, .09, .14, (0, y, .02)) for y in (.9, 2.65)] + [box(.09, 1.84, .14, (a * 1.66, .9, .02)) for a in (-1, 1)] + [box(.08, .9, .08, (a * 1.5, 0, 0)) for a in (-1, 1)] + [box(.5, .06, .7, (a * 1.5, 0, 0)) for a in (-1, 1)])
+    q = np.random.default_rng(seed); R_ = []
+    for r in range(righe):
+        x = -1.45; segni = []
+        while x < 1.3:
+            y = 2.42 - (1.4 / righe) * r + q.uniform(-.012, .012)
+            for _ in range(int(q.integers(1, 5))):
+                segni.append(rope([(x + q.uniform(0, .032), y + q.uniform(-.034, .034), .05) for _k in range(int(q.integers(3, 6)))], .0032, 3)); x += .044
+            x += q.uniform(.03, .09)
+        R_.append(join(segni))
+    return lav, tel, R_
+class Studio(Luogo):
+    """a bare room at night: a blackboard against the wall at z = -3.6, two candles on iron stands, a cot far off at x = 14"""
+    suolo, sala, hmax, viso = 'marmo', 'stanza', 8, .45; colsole = (.30, .30, .48); sole = (.3, .7, .6)
+    sty = dict(line=1.8, hb=.36, hbk=.62, tb=-.12, fw=.4, dot=.26, dotpx=6.5, shade=(.27, .25, .43), mid=(.42, .38, .54), light=(.82, .68, .58), rim='#ffb060', rimdir=(.0, .3, 1.0), rimthr=.55, fog0=10, fog1=40, fog='#0a0b16', fogmax=.9, vig=.52)
+    cielo = dict(zenith='#03040a', horizon='#0a0c18', ground='#050608', clouds=0., clight='#000000', cshade='#000000')
+    CANDELE = ((-2.15, -2.9), (2.15, -2.9))
+    def __init__(s): super().__init__(); s.fill = .34; s.room = None; s.vento = lambda t: 0.; s.fiamme = lambda t: 1.
+    def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
+    def build(s):
+        WD = mat('wood', '#6a4c38', '#4a3426', p=(.16, 0, .9, .004), rim=.2)
+        s.put(box(9, .3, 10, (0, -.3, 0)), WD, flags=2)
+        W = mat('stone', '#55505e', '#423e4a', '#645e6e', p=(1.0, .5, .012, .8, .3, 0, 0, 0), rim=0)
+        s.put(join([box(9, 4.2, .3, (0, 0, -4.1)), box(.3, 4.2, 10, (-4.4, 0, 0)), box(.3, 4.2, 10, (4.4, 0, 0))]), W)
+        IR = mat('metal', '#3a3430', '#b8a890', '#6a5e50', '#141008', p=(.3, .8, .3, 0, 0))
+        s.put(join([join([cyl(.024, 1.15, (x, 0, z), 8), cyl(.17, .03, (x, 0, z), 16), cyl(.09, .02, (x, 1.14, z), 16)]) for x, z in s.CANDELE]), IR)
+        s.put(join([cyl(.034, .24, (x, 1.16, z), 10) for x, z in s.CANDELE]), mat('flat', '#f4ecd8', '#c8bca0', rim=.6))
+        # the cot
+        s.put(join([box(1.5, .12, .8, (14, .30, 0))] + [box(.07, .30, .07, (14 + a * .68, 0, b * .34)) for a in (-1, 1) for b in (-1, 1)] + [box(.07, .55, .8, (14.75, .3, 0))]), WD)
+        s.put(box(1.42, .08, .74, (14, .42, 0)), mat('flat', '#c8c4b8', '#908c80', rim=.3))
+        s.put(join([cyl(.03, .2, (15.05, .62, -.35), 10), box(.34, .62, .34, (15.05, 0, -.35))]), mat('flat', '#d8ccb0', '#a89c80', rim=.4))
+    def anim(s, C):
+        t = C.tt; k = float(s.fiamme(t)); v = float(s.vento(t)); f = .9 + .1 * np.sin(t * 13) * np.sin(t * 7.3)
+        for i, (x, z) in enumerate(s.CANDELE + ((15.05, -.35),)):
+            y = 1.44 if i < 2 else .86; dx = v * (.035 + .008 * np.sin(t * 31 + i)) * (1 if i < 2 else 0)
+            FX.cards(C, np.array([[x + dx, y - .3 * abs(dx), z]], float), .06 * k, .13 * k * (1 - 5 * abs(dx)), FX.FLAME(t * 1.6 + i, 1.4, .45), seed=np.array([1.3 * i]))
+            FX.cards(C, np.array([[x + .5 * dx, y, z + .01]], float), .045 * k, .075 * k * (1 - 5 * abs(dx)), FX.GLOW('#ffffff', '#ffb020', 1., .3))
+            FX.cards(C, np.array([[x + .5 * dx, y, z + .03]], float), 1.3 * k, 1.3 * k, FX.GLOW('#ffd890', '#ff7018', .20 * f * k, .7))
+    def luci(s, C): return [((-2.15, 1.5, -2.6), (.85, .52, .24), 4.), ((2.15, 1.5, -2.6), (.85, .52, .24), 4.)]
+
 class Grigio(Luogo):
     """the land of the dead: a grey field, empty armours standing like trees, a stone at (0, 0)"""
     suolo, sala, hmax, viso = 'terra', 'aperto', 20, .45; colsole = (.80, .82, .90); sole = (.4, .7, .4)

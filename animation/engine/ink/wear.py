@@ -201,7 +201,9 @@ def ring(a, bone_y=None, v=None, w=.025, th=.008, off=.008, tilt=0., src=None, n
     for _ in range(3): R = np.maximum(R, (np.roll(R, 1) + np.roll(R, -1)) / 2)
     d = np.stack([np.sin(g), np.zeros(n), np.cos(g)], 1); P_ = c + d * (R + off)[:, None]; P_[:, 1] = y - (P_[:, 2] - zoff) * nn[2] / nn[1]; return P_, d
 def belt(a, v, m, w=.024, th=.007, off=.006, tilt=0., src=None, oid=2, buckle=None, **k):
-    P_, d = ring(a, v=v, off=off, tilt=tilt, src=src); s = slab(P_, d, w, th, closed=True); a.add(s, *near(a, s.P), m, oid)
+    P_, d = ring(a, v=v, off=off, tilt=tilt, src=src); s = slab(P_, d, w, th, closed=True)
+    if k.get('davanti') is not None: c_ = s.P[s.T].mean(1); z_ = P_[:, 2]; ok = c_[:, 2] > z_.min() + (z_.max() - z_.min()) * k['davanti']; s.G = s.G[ok] if len(s.G) == len(ok) else s.G; s.T = s.T[ok] # under a cloak that never opens behind
+    a.add(s, *near(a, s.P), m, oid)
     if buckle: i = int(np.argmin(np.abs(np.arctan2(P_[:, 0], P_[:, 2])))); c = P_[i] + d[i] * (th + .002); bw, bh, mt = buckle; q = box(c, (bw, bh, .008)); a.add(q, *near(a, np.repeat(c[None], len(q.P), 0)), mt, oid + 1)
     return P_, d
 def cuff(a, sel, m, off=.012, th=.006, soft=2, oid=2, **k): c = shell(a, sel, off, soft, hem=th, cover=False, **k); put(a, c, m, oid); return c

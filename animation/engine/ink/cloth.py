@@ -73,6 +73,18 @@ def layers(sheets, Xs, gap=.012):
             if getattr(u, 'host', None) is not None: continue
             for t in range(len(Xs[i])):
                 O_, B = Xs[i][t], Xs[j][t].copy(); c = B[:u.nv].mean(0); po = O_ - c; ro = np.hypot(po[:, 0], po[:, 2]); m = ro > .06; th = np.arctan2(po[m, 0], po[m, 2]); R0 = .25; tr = cKDTree(np.vstack([np.c_[(th + q) * R0, O_[m, 1]] for q in (-2 * np.pi, 0, 2 * np.pi)])); rr = np.tile(ro[m], 3); pb = B - c; rb = np.hypot(pb[:, 0], pb[:, 2]); d, k = tr.query(np.c_[np.arctan2(pb[:, 0], pb[:, 2]) * R0, B[:, 1]], k=5); lim = rr[k].min(1) - gap * 1.6; f = np.where((d[:, 1] < .06) & (rb > lim) & (u.w > 0), np.maximum(lim, .05) / np.maximum(rb, 1e-6), 1.); B[:, 0] = c[0] + pb[:, 0] * f; B[:, 2] = c[2] + pb[:, 2] * f; Xs[j][t] = B
+    for i, s in enumerate(sheets): # a back that bends is no longer round a standing axis: there the cloak itself says which side is out
+        if not s.over: continue
+        for j in range(i):
+            u = sheets[j]
+            if getattr(u, 'host', None) is not None: continue
+            for t in range(len(Xs[i])):
+                A, B = Xs[i][t], Xs[j][t]; n = normals(f4(A), s.Q); T = cKDTree(A)
+                for _ in range(2):
+                    d, k = T.query(B, k=5); w = 1 / (d + 2e-3) ** 2; w /= w.sum(1, keepdims=True); m = nz((n[k] * w[:, :, None]).sum(1)); e = ((B - (A[k] * w[:, :, None]).sum(1)) * m).sum(1); v = d[:, 0] < .13
+                    if v.sum() < 4: break
+                    g = -1. if np.median(e[v]) > 0 else 1.; f = np.where(v, np.clip(g * e + gap * 1.5, 0, .16), 0); B = B - m * (g * f)[:, None]
+                Xs[j][t] = B.astype(Xs[j][t].dtype)
     return Xs
 class Sheet:
     """rest points nu (along the hanging direction) x nv (across), pinned where pin > 0 to the skin they were cut on"""

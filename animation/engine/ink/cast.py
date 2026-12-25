@@ -34,7 +34,7 @@ def doom(v=''):
         X_ = a.X; w_ = np.abs(X_[:, 0]) > np.abs(a.b.h[BN['wrist.L']][0]) - .02; q_ = np.sin(X_[:, 0] * 420 + 9 * np.sin(X_[:, 2] * 160)) * np.sin(X_[:, 2] * 330 + 4 * np.sin(X_[:, 0] * 120)); a.A[w_, 4:7] = a.A[w_, 4:7] * np.where(q_[w_] > .55, 1.22, np.where(q_[w_] < -.72, .70, .95))[:, None] * [1., .93, .92]
     put(a, shell(a, zone(torso=(-.5, .34), legs=1.3), .010, 6, folds=.006), cloth('#5b5a68'), 4); boots(a, mat('metal', '#7b8090', '#fbf8f0', '#d9d9dc', '#4a4c5a', p=(.25, .8, 0, 15., .5)), 1.02, .016, '#8d909c', joints=.2)
     for t in (.42, 1.0, 1.86): limb(a, steel, t, .020, .017, .008, oid=21)
-    limb(a, steel, 1.05, .024, .022, .008, leg=True, oid=22); belt(a, .30, gold, .030, .010, .026, oid=23, buckle=(.045, .036, FE()))
+    limb(a, steel, 1.05, .024, .022, .008, leg=True, oid=22); belt(a, .30, gold, .030, .010, .026, oid=23, buckle=(.045, .036, FE()), davanti=.42)
     sh = cloth(IVORY, fold=0, rim=.8); a.sheets = [skirt(a, sh, inn, v=.27, L=.72, arc=(-44, 44), nv=26, flare=1.3, off=.026, oid=10, pleats=5), skirt(a, sh, inn, v=.27, L=.62, arc=(56, 304), nv=44, flare=1.1, off=.024, oid=11, pleats=9), cape(a, sh, inn, L=1.42, flare=1.38, depth=.022, spread=146, thick=.022, fat=1.40, bend=.6, over=True)]
     cowl(a, white, oid=8, folds=.006, r0=.070, r1=.118, drop=.035, y=.012, iron=14); hood(a, white, inn, front=90, wide=1.04, up=1.02, peak=1.); doom_mask(a, steel); a.A[(a.X[:, 1] > a.b.h[BN['neck01']][1] - .07) & (ISHEAD <= .5), 4:7] = .06 # no skin between the mask and the collar
     st = cloth(IVORY2, fold=.3); X = a.sheets[2].X0.reshape(30, 66, 3)

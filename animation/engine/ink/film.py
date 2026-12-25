@@ -335,6 +335,19 @@ def fuori(sc, x, ev):
         else: near = False
         if near and sees(g + s_, min(L, 6.) / 2 + .35): continue
         del ev[n]
+def sopra_la_schiena(a, M, Xs, gap=.016):
+    """a cloak never lets the back it lies on come through, however it bends: what the torso has passed is put outside it again"""
+    over = [i for i, s in enumerate(a.sheets) if getattr(s, 'over', False) and getattr(s, 'host', None) is None]
+    if not over: return Xs
+    from scipy.spatial import cKDTree
+    k = a.b.height / 1.75; y0, y1 = a.b.h[BN['spine04']][1] - .10 * k, a.b.h[BN['neck01']][1] + .02 * k
+    sel = [(pt, (np.abs(pt.m.P[:, 0]) < .21 * k) & (pt.m.P[:, 1] > y0) & (pt.m.P[:, 1] < y1) & (pt.m.P[:, 2] < .02 * k)) for pt, *_ in a.parts]; sel = [(pt, ok) for pt, ok in sel if ok.sum() > 8]
+    if not sel: return Xs
+    for t in range(len(M)):
+        D = [(pt.pose(M[t]), ok) for pt, ok in sel]; P = np.concatenate([d.P[ok] for d, ok in D]); N = np.concatenate([d.N[ok] for d, ok in D]); T = cKDTree(P)
+        for i in over:
+            s = a.sheets[i]; X = Xs[i][t]; d, j = T.query(X, k=1); e = ((X - P[j]) * N[j]).sum(1); f = np.where((d < .075) & (e > -.07) & (s.w > 0), np.maximum(0, gap - e), 0).reshape(s.nu, s.nv); f[1:-1] = np.maximum(f[1:-1], (f[:-2] + f[2:]) * .4); f[:, 1:-1] = np.maximum(f[:, 1:-1], (f[:, :-2] + f[:, 2:]) * .4); Xs[i][t] = (X + N[j] * f.reshape(-1)[:, None]).astype(Xs[i].dtype)
+    return Xs
 def simulate(sc, x, ev, warm=26):
     """every cloth of every one on stage for a whole shot"""
     out = {}; fuori(sc, x, ev)
@@ -344,7 +357,7 @@ def simulate(sc, x, ev, warm=26):
         M = e['pl']['M']; T_ = len(M); w = sc.wind if not callable(sc.wind) else sc.wind(x['f0'] / 24); Xs = []
         fl = getattr(sc, 'clothfloor', None)
         for s in a.sheets: Xs.append(s.run(a.b, M, wind=w, gust=getattr(r, 'gust', sc.gust), floor=float(e['X'][:, [I['toeL'], I['toeR']], 1].min()) - .03 if fl is None else fl, warm=warm)[-T_:])
-        Xs = layers(a.sheets, Xs); out[n] = Xs
+        Xs = layers(a.sheets, Xs); out[n] = sopra_la_schiena(a, M, Xs)
     return out
 def frame(sc, x, ev, cl, cam, i, pg):
     f = x['f0'] + i; x['cam_'] = cam; pg.begin(); eye, at, fov, roll, sh = (c[i] for c in cam); pg.camera(eye, at, float(fov), roll=float(roll), shift=sh, near=x.get('near', .06)); C = Ctx(pg=pg, t=max(f / 24, x['f0'] / 24 + .022), f=f, i=i, ev=ev, sc=sc, x=x, eye=eye, at=at, tt=float(clock(x['f0'], x['f1'], i)), u=i / max(1, x['f1'] - x['f0'] - 1)); hide = x.get('hide', ()); pg.fig = 128

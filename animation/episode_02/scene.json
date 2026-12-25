@@ -106,5 +106,47 @@
 "titolo": "Quattro sedie",
 "luogo": "LE CINQUE STRADE, UNA CUCINA — SERA",
 "file": "S02.txt"
+},
+{
+"n": 301,
+"titolo": "Tre uomini, un nome",
+"luogo": "LE CINQUE STRADE, LA CUCINA — POCO DOPO",
+"file": "S03.txt"
+},
+{
+"n": 302,
+"titolo": "La serratura",
+"luogo": "LA CUCINA — SEI MINUTI",
+"file": "S03.txt"
+},
+{
+"n": 303,
+"titolo": "Più di uno",
+"luogo": "LA TERZA STRADA — UN ATTIMO DOPO",
+"file": "S03.txt"
+},
+{
+"n": 304,
+"titolo": "La cornice",
+"luogo": "UNA CASA SU UN LAGO — NOTTE",
+"file": "S03.txt"
+},
+{
+"n": 305,
+"titolo": "La città a memoria",
+"luogo": "IL MARGINE, LA SCUOLA — MATTINA",
+"file": "S03.txt"
+},
+{
+"n": 306,
+"titolo": "Aritmetica",
+"luogo": "IL MARGINE, UNA TAVOLA CALDA A METÀ — GIORNO",
+"file": "S03.txt"
+},
+{
+"n": 307,
+"titolo": "Lato pari",
+"luogo": "IL MARGINE — NOTTE",
+"file": "S03.txt"
 }
 ]

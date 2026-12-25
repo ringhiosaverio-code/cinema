@@ -105,7 +105,8 @@ class Monastero(Luogo):
         super().__init__(); s.bordo = lambda z: .16 * np.sin(2.3 * np.asarray(z)) + .10 * np.sin(5.9 * np.asarray(z) + 1) + .05 * np.sin(13. * np.asarray(z)); s.lam = []; s.fila = None; s.capre = []; s.dorm = s.gruppo = False; s.ora = ora; o = s.ORE[ora]; s.sole = o['sole']; s.colsole = o['col']; s.fill = o['fill']; s.sty = dict(line=1.75, hb=.36, hbk=.66, tb=-.14, fw=.38, dot=.30, dotpx=6.5, shade=o['shade'], mid=o['mid'], light=o['light'], rim='#ffd8a8' if ora != 'notte' else '#a8c4ff', rimdir=(-.6, .4, -.5), rimthr=.62, fog0=24, fog1=260, fog=o['fog'], fogmax=.72, vig=.24, sat=1.08, con=1.05); s.cielo = dict(zenith=o['z'], horizon=o['h'], ground=o['g'], clouds=.34, clight='#fff0dc' if ora != 'notte' else '#4a5488', cshade='#a890a8' if ora != 'notte' else '#20264c', cline=.5)
         s.room = lambda p: abs(p[0]) < 10.4 and -8.6 < p[2] < 15; s.suona = lambda t: 0.; s.anelli = True; s.lume = 1.
     def floor(s, x, z):
-        z = np.asarray(z, float); y = np.where(z > -5., 0., np.where(z < -7.4, 1.02, np.ceil(np.clip((-5. - z) / .4, 0, 6)) * .17)); return y if np.ndim(x) or z.ndim else float(y)
+        X, z = np.asarray(x, float), np.asarray(z, float); y = np.where(z > -5., s.alta(X, z), np.where(z < -7.4, 1.02, np.ceil(np.clip((-5. - z) / .4, 0, 6)) * .17)); return y if np.ndim(x) or z.ndim else float(y)
+    def alta(s, x, z): b = s.bordo(z); k = np.clip((x - b) / ((11. - b) / 14), 0, 1); return np.maximum(0., k * (.055 + .05 * np.sin(1.3 * x + .6) * np.cos(1.1 * z) + .02 * np.sin(4 * x + 3 * z)) - .010) # the snow has a thickness: who walks on it stands on it
     @property
     def luci(s):
         n = s.ora == 'notte'
@@ -352,9 +353,12 @@ class Cucina(Luogo):
     suolo, sala, hmax, viso = 'legno', 'cabina', 8, 0.
     sty = dict(line=1.7, hb=.34, hbk=.66, tb=-.14, fw=.38, dot=.28, dotpx=6.5, shade=(.62, .50, .58), mid=(.93, .83, .77), light=(1.05, .99, .88), rim='#ffe0a0', rimdir=(-.3, .8, -.3), rimthr=.60, fog0=20, fog1=200, fog='#4a3a68', fogmax=.6, vig=.24, sat=1.10, con=1.04); cielo = dict(zenith='#1c1c50', horizon='#b05a7a', ground='#2a2048', clouds=.30, clight='#e08a98', cshade='#3a3068', cline=.5)
     SED = ((0, -.82, 0.), (0, .82, 180.), (-.98, 0, 90.), (.98, 0, -90.)); PO = np.array([2.32, 0., 1.05]) # chairs; the hinge side of the door
-    def __init__(s): super().__init__(); s.fill = .80; s.porta = lambda t: 0.; s.palma = lambda t: False; s.pieg = lambda C: None; s.room = lambda p: (-2.25 < p[0] < 2.2 and -1.85 < p[2] < 2.0 and p[1] < 2.55) or (2.5 < p[0] < 4.7 and -4.8 < p[2] < 2.0); s.verdi = lambda t: 0.; s.sedie = (0, 1, 2, 3); s.scala_ = True; s.PAL = (1.345, -.30)
+    def __init__(s, bassa=False): # bassa: the big light is out, only the lamp over the table
+        super().__init__(); s.fill = .80; s.bassa = bassa; s.verde = lambda t: 0.; s.finestra = lambda t: True
+        if bassa: s.fill = .34; s.sty = dict(Cucina.sty, shade=(.30, .27, .44), mid=(.72, .60, .58), light=(1.04, .93, .76), fog='#241c40', vig=.42, con=1.08)
+        s.porta = lambda t: 0.; s.palma = lambda t: False; s.pieg = lambda C: None; s.room = lambda p: (-2.25 < p[0] < 2.2 and -1.85 < p[2] < 2.0 and p[1] < 2.55) or (2.5 < p[0] < 4.7 and -4.8 < p[2] < 2.0); s.verdi = lambda t: 0.; s.sedie = (0, 1, 2, 3); s.scala_ = True; s.PAL = (1.345, -.30)
     @property
-    def luci(s): return lambda C: [((0, 1.90, 0), '#ffe2a8', 9.), ((1.2, 2.3, 1.2), np.array([.22, .20, .15]), 5.)] if C.eye[0] < 2.45 and C.at[0] < 2.6 else [((3.55, 2.45, .55), '#ffd8a8', 9.), ((3.5, .3, -3.9), np.array([.20, .24, .46]), 4.2), ((.9, 1.75, .35), np.array([1., .84, .56]) * min(1., abs(float(s.porta(C.t))) / 60.), 3.4)]
+    def luci(s): return lambda C: ([((0, 1.84, 0), np.array([1., .80, .50]), 3.5), ((-.2, 1.25, .1), np.array([.30, .20, .10]), 4.5)] if s.bassa else [((0, 1.90, 0), '#ffe2a8', 9.), ((1.2, 2.3, 1.2), np.array([.22, .20, .15]), 5.)]) + ([((.25, 1.75, -2.35), np.array([.10, .95, .42]) * float(s.verde(C.t)), 5.5)] if float(s.verde(C.t)) > .02 else []) if C.eye[0] < 2.45 and C.at[0] < 2.6 else [((3.55, 2.45, .55), '#ffd8a8', 9.), ((3.5, .3, -3.9), np.array([.20, .24, .46]), 4.2), ((.9, 1.75, .35), np.array([1., .84, .56]) * min(1., abs(float(s.porta(C.t))) / 60.), 3.4)]
     def PALM_(s): m = np.eye(4); m[:3, :3] = np.array([[0, -1., 0], [0, 0, 1.], [-1., 0, 0]]); m[:3, 3] = (-.0315, s.PAL[0], s.PAL[1]); return m # fingers up, the thumb towards the lock
     def floor(s, x, z):
         X, Z = np.asarray(x, float), np.asarray(z, float); y = np.where((X > 2.5) & (Z < -.4), -.18 / .28 * np.clip(-.4 - Z, 0, 3.36), 0.); return y if np.ndim(x) or np.ndim(z) else float(y)

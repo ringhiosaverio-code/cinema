@@ -1,0 +1,426 @@
+@ Segmento 3 · Tre uomini, un nome · sesta notte, settimo giorno
+# 301 | Tre uomini, un nome | LE CINQUE STRADE, LA CUCINA — POCO DOPO
+~ La porta, da dentro. Peter ci tiene sopra la schiena. Bussano di nuovo.
+parker>steve:t Avevo detto per favore!
+steve>parker:k/fuori Sei luci verdi. Vengono qui.
+~ Peter non si muove. May si alza, si asciuga le mani, lo sposta con un fianco.
+may>parker:c Chi bussa due volte, o è un amico o è una multa.
+~ Apre lei. Steve. Tony, col cappuccio. E sul soffitto, a testa in giù, un uomo rosso e blu.
+ned>mj:f C'è un uomo sul soffitto.
+filo>may:y Buonasera, signora. Scusi l'angolazione. Cerco un certo…
+~ La vede. La frase si ferma a metà.
+may>filo:c Un certo?
+filo>may:s …È permesso?
+may>filo:w Le scarpe. [.4] Quelle impronte sul pianerottolo le pulisco io, tutti i lunedì.
+~ Peter guarda May. May guarda il soffitto.
+parker>may:f Le pulisci tu?
+may>parker:y Credevi che venissero via da sole?
+~ In una cucina per quattro, adesso sono in sette. Tony va alla finestra e scosta la tenda con un dito.
+tony>steve:c Sei luci, in formazione, vento contro. [.4] Otto minuti.
+mj>tony:t Otto minuti a che cosa?
+tony>mj:y A quando questa cucina diventa davvero affollata.
+steve>may:c Signora, hanno una scheda. C'è scritto Parker. Terza strada, venti, quarto piano.
+filo>may:s Un ragazzo e una zia.
+ned>parker:f Ma siete voi!
+parker>steve:t E che cosa abbiamo fatto?
+filo>parker:c Niente. [.4] C'è un Parker di troppo.
+parker>filo:t E chi sarebbe?
+~ Il Filo si lascia cadere in piedi, senza rumore. Si toglie la maschera. Sotto c'è uno spettinato che sorride per abitudine.
+filo>parker:w Piacere. [.5] Peter Parker.
+~ Silenzio. Ned alza la mano, come a scuola.
+ned>filo:t Scusi. Peter Parker è lui.
+filo>ned:y Anche.
+parker>filo:k No. Peter Parker sono io.
+filo>parker:w Lo so! Te la cavi benissimo.
+~ Ned fa un passo indietro e urta il tavolo. Un bicchiere cade. Due mani lo prendono nello stesso istante, e nessuno dei due stava guardando: quella di Peter e quella dell'altro. L'acqua non si è mossa.
+mj>ned:c Ah.
+filo>parker:s Due dita alla tempia, eh? [.5] Io dicevo che era la cervicale.
+parker>filo:f Tu chi sei?
+~ Bussano. Piano: due colpi, e uno che chiede scusa.
+steve>tony:t Otto minuti?
+tony>steve:t Quelli non bussano.
+~ May apre. Ormai. Un uomo col cappotto marrone, gesso sulle maniche, una scarpa in mano.
+maestro>may:c Buonasera. Mi scusi l'ora. [.4] Cerco una ragazza. Porta il trentotto.
+~ Il Filo guarda la scarpa. Guarda lui.
+filo>maestro:t La fermata del tram. Sei tu che li vieni a prendere.
+maestro>filo:w E tu sei quello che lascia le arance.
+~ Adesso si vedono in faccia. Il maestro posa la scarpa, piano, per avere le mani libere.
+maestro>filo:w Ciao, Peter.
+filo>maestro:s Ciao, Peter.
+~ Si abbracciano. È il Filo quello che non lascia.
+ned>mj:f Tre. Sono tre.
+mj>ned:y So contare, Ned.
+filo>maestro:y È giù nel portone. Ha un quarantadue per piede.
+maestro>filo:c Crescerà.
+filo>maestro:j È quello che ho detto io!
+~ Il maestro guarda il tavolo. Quattro sedie. Guarda la donna con lo strofinaccio. Il sorriso gli resta, ma cambia posto.
+maestro>may:w Lei dev'essere May.
+may>maestro:c Ci conosciamo?
+maestro>may:s Mi hanno parlato di lei. [.6] Una sera, su un tetto.
+parker>maestro:t Chi?
+maestro>parker:s Tu.
+
+# 302 | La serratura | LA CUCINA — SEI MINUTI
+~ May ha spento la luce grande. Resta la lampada bassa sul tavolo. Otto persone attorno a quattro sedie, e nessuno si siede.
+tony>steve:c Sei minuti.
+steve>may:c C'è un'altra uscita?
+may>steve:y La finestra. Ma vedo che voi preferite il soffitto.
+parker>steve:k Non esce nessuno. [.4] Stavamo cenando! Siamo in quattro. Voi adesso ve ne andate, grazie, e noi finiamo di cenare.
+~ Il maestro guarda il tavolo.
+maestro>parker:c Quattro sedie.
+parker>maestro:k Quattro.
+maestro>parker:w E prima, quante ne avevi?
+~ Peter apre la bocca per rispondere. Non esce niente.
+filo>parker:c Ti svegli alle tre.
+parker>filo:t …No.
+filo>parker:c Tutte le notti. E vai a vedere se respira.
+~ Peter non guarda May. È May che parla.
+may>parker:w Ti sento, sai. Stai lì sulla porta. [.5] Io faccio finta di dormire.
+parker>may:f Non lo so, perché lo faccio.
+filo>parker:s Sì che lo sai.
+~ Steve si volta verso il Filo.
+steve>filo:t Dormono tutti. Perché tu no?
+filo>steve:y È il mio fascino.
+~ Nessuno ride. Smette anche lui. Si rigira la maschera tra le mani.
+filo>steve:s La prima mattina mi sono svegliato in una casa col glicine. C'era il caffè sul fuoco, e lei cercava le chiavi. [.6] Non trova mai le chiavi.
+filo:s Gwen.
+~ Il maestro abbassa gli occhi.
+filo>mj:s Mi ha guardato e ha detto: hai la faccia di uno che ha visto un fantasma. [.5] E poi, siccome dei due è lei quella intelligente, ha detto: Peter. Quando sono morta?
+~ La lampada ronza.
+filo>mj:s Gliel'ho detto. La torre, l'orologio. E che il filo è arrivato un secondo dopo.
+mj>filo:s E lei?
+filo>mj:w È stata zitta. Mi ha messo a posto il colletto. [.5] Ha detto: allora hai da fare.
+~ Si tocca il collo, dove il colletto non c'è.
+filo>steve:c Mi avevano offerto Gwen. Ho detto di no. [.7] E mi sono ricordato tutto.
+~ Tony si è staccato dalla finestra.
+tony>steve:t Non è un premio. È una serratura. Ti ridanno quello che hai perso, e la memoria ci resta chiusa dentro. [.4] E il secondino sei tu.
+steve>filo:t E la chiave?
+filo>steve:c Restituirlo. Sapendo che cos'è. [.5] E dirlo in faccia.
+steve>filo:t In faccia a chi?
+filo>steve:s A chi lasci.
+~ Steve pensa a uno che dorme otto ore.
+steve>tony:s Non lo farebbe nessuno.
+tony>steve:y Appunto. È la prigione più bella che abbia mai visto. [.5] Al posto delle sbarre ha tua madre.
+~ Fuori, le luci sono più grandi.
+tony>steve:t Quattro minuti.
+~ Una sedia cade. Peter è in piedi.
+parker>filo:a No. No! Voi entrate in casa mia, dal soffitto, e mi dite che io devo… [.4] È qui! Guardatela! È qui! Ha bruciato il polpettone!
+may>parker:w Era croccante.
+ned>may:s Fuori.
+~ Il maestro raccoglie la sedia. La rimette dritta, al suo posto.
+maestro>parker:c Non devi fare niente. Siamo venuti a dirti che arrivano. Basta questo.
+parker>maestro:t E allora perché mi guardate così?
+maestro>parker:s Perché c'eravamo. [.5] Quella notte.
+~ Peter si porta due dita alla tempia. Questa volta fa male davvero.
+parker:f …Pioveva.
+maestro>parker:s Sì.
+~ Peter si volta. May ha smesso di asciugare il piatto.
+may>parker:w Vieni qui.
+parker>may:f No. Se vengo lì, te lo dico.
+may>parker:w E tu dimmelo.
+~ In quella cucina, da una parte all'altra, ci sono tre passi. Peter ci mette molto.
+parker>may:s C'era una scala. C'era polvere dappertutto. Tu ti sei alzata, hai detto che stavi bene. [.6] Ti sei anche messa a posto i capelli.
+may>parker:s E non stavo bene.
+~ Peter scuote la testa.
+parker>may:s Ti ho tenuto la mano.
+~ May guarda la propria mano. La apre. La chiude. È calda, è la sua.
+may>parker:s Ero sola?
+parker>may:f No. [.4] No! Ero lì.
+may>parker:w Allora so già com'è.
+~ Gli sistema il cappuccio della felpa, dietro.
+may>parker:c E dopo? Chi ti ha fatto da mangiare?
+parker>may:s …Nessuno.
+may>parker:a Ecco. Questo mi fa arrabbiare. [.5] Il resto no.
+parker>may:f Non ce la faccio. Non di nuovo.
+may>parker:w Peter. Quella porta la tieni chiusa da cinque giorni. [.5] Non ti fanno male le braccia?
+parker>may:s Sì.
+~ Fuori, la luce verde conta i mattoni della casa di fronte.
+tony>steve:s Due minuti.
+~ Peter prende fiato. Le prende la mano. Quella.
+parker>may:s Tu hai un mondo, da qualche parte. C'è qualcuno che ti aspetta per cena. [.6] E io ti ho tenuta qui a bruciare polpettoni.
+may>parker:w Croccanti.
+parker>may:s Croccanti. [.9] Ti lascio andare.
+~ Un suono smette. Era così sottile che nessuno l'aveva sentito finché c'era. Peter toglie le dita dalla tempia.
+~ May è ancora lì.
+ned>may:f Signora May? È… è ancora qui?
+may>ned:y E dove vuoi che vada? C'è da sparecchiare.
+~ Peter si guarda intorno come uno che ha appena acceso la luce. MJ. Ned. Il cappuccio, vicino alla finestra.
+parker>tony:f …Signor Stark?
+~ Tony non si volta.
+tony>parker:s Non il tuo, ragazzo. [.6] Mi dispiace.
+~ Peter annuisce. Annuisce ancora.
+parker>tony:s Ha la stessa voce.
+tony>parker:s Me lo dicono.
+~ MJ si è messa davanti a Peter.
+mj>parker:t E noi? Anche noi siamo…
+parker>mj:w No! No. Voi siete vivi. State benissimo. [.6] Solo che non sapete chi sono.
+ned>parker:t Io lo so, chi sei!
+parker>ned:s Adesso.
+~ Ned apre la bocca. La chiude.
+mj>parker:c E non ce l'hai mai detto.
+parker>mj:s Ci sono andato vicino. Ho ordinato un caffè.
+mj>parker:t E com'era?
+parker>mj:w Caldo.
+~ MJ gli dà un pugno sul braccio. Piano. Poi lascia lì la mano.
+mj>parker:k La prossima volta bussi. E ti presenti.
+parker>mj:s Ciao. Sono Peter Parker.
+mj>parker:w Ecco. [.5] Così.
+~ La luce verde passa sotto la tenda e sale sulle scarpe di tutti.
+tony>steve:t Ci siamo.
+~ Peter va alla porta. C'è un palmo di legno nudo, dove la vernice se l'era portata via lui. Ci appoggia sopra la mano. Combacia.
+may>parker:w Apri quella porta.
+~ Apre. La mano viene via subito.
+
+# 303 | Più di uno | LA TERZA STRADA — UN ATTIMO DOPO
+~ Fuori dalla finestra, sei fari verdi. Una voce di metallo.
+osborn:k/disco Terza strada, venti, quarto piano. [.4] C'è un Parker di troppo. Si faccia avanti.
+~ In cucina, tre uomini si guardano.
+parker:k Sono io.
+filo:y Sono io.
+maestro:c Sono io.
+~ Una pausa, là fuori.
+osborn:t/disco …Tre?
+~ La finestra entra in cucina. Il primo della VIGILANZA trova Steve, e un coperchio. Il secondo trova MJ: la sedia pieghevole si apre al momento giusto.
+mj>vigilante:y Si accomodi!
+~ Il terzo trova Ned, che ha in mano la prima cosa che ha trovato. Il polpettone fa il rumore di un mattone.
+ned>may:j Croccante!
+may>ned:a Fuori!
+~ Le scale, su. Tutti.
+steve>parker:k Ragazzo, davanti. Filo, in alto. Maestro, chiudi tu.
+filo>maestro:y Hai sentito? Ci ha dato un nome per uno.
+maestro>filo:c Ci serviva.
+~ Il tetto. Vento, panni stesi, la strada sei piani sotto. Gli alianti girano in cerchio. In mezzo, in piedi sul suo, NORMAN OSBORN.
+osborn>filo:c Tre riquadri. [.4] Un nome, un volto: è la legge. Uno resta. Due vengono con me. Scegliete voi.
+~ I tre non si guardano nemmeno.
+filo>osborn:y Abbiamo votato. Non viene nessuno.
+osborn>filo:t Quando avreste votato?
+filo>osborn:y Adesso. Siamo velocissimi.
+~ La mano destra di Osborn si chiude da sola. Lui la guarda. La mano prende una sfera dalla cintura, e la tira.
+osborn:f …No!
+~ La sfera rimbalza fra i lenzuoli. Peter la vede prima che tocchi terra. Un filo, uno strappo, in alto: esplode sopra i comignoli, arancione, e per un momento è di nuovo giorno.
+~ Il Filo corre sulle corde dei panni. Peter non ha la maschera, non ha il costume, ha una felpa: passa sotto il primo aliante, sopra il secondo. Un filo gli arriva in mano al momento giusto. Non è il suo.
+parker>maestro:t Grazie! Ma lei dove le tiene, le cartucce?
+maestro>parker:c Dopo.
+~ Il maestro non colpisce nessuno. Prende un aliante per la coda, lo frena con tutta la schiena, i piedi che aprono la ghiaia. Lo posa.
+maestro>vigilante:w Scenda. [.4] Piano. Così.
+~ Osborn gli cala addosso. Le punte dell'aliante davanti. Il maestro lo guarda in faccia, e la sua si spegne.
+maestro>osborn:s Norman.
+~ L'aliante si ferma a un palmo dal suo petto.
+osborn>maestro:t Come mi hai chiamato?
+maestro>osborn:s Ne ho conosciuto uno. [.5] Alla fine mi ha chiesto solo di non dirlo a suo figlio.
+osborn>maestro:k Io non ho figli.
+~ La mano destra gli si è aperta. Trema.
+osborn:a Prendeteli! Tutti e tre!
+~ Una rete. Un'altra. Peter è a terra. May è sulla scala coi ragazzi, e un aliante le gira intorno.
+~ E il vetro del primo casco diventa rosso.
+vigilante:f Non vedo! Non vedo niente!
+~ Poi il secondo. Una bomboletta vuota rotola sul cornicione. Un'altra arriva da un tetto lontano, gira su sé stessa e prende il terzo in pieno.
+kamala>kate:j Tre su tre!
+kate>kamala:c Quattro. Aspetta.
+~ Il quarto. Rosso.
+~ Sul tetto di fronte, tre ragazze con le dita sporche di vernice. KATE ha ancora il braccio alzato. KAMALA salta. CASSIE ha una corda.
+cassie>steve:k Di qua! Seguite il rosso!
+~ Una riga di vernice fresca corre dal cornicione al comignolo, dal comignolo alla scala, giù nel buio. E sul muro grande, alte come un uomo, sgocciolano ancora le lettere: SIAMO PIÙ DI UNO.
+filo>kate:j Siete voi! I muri! Siete voi!
+kate>filo:y Noi non siamo nessuno.
+kamala>filo:j Siamo tre!
+~ Tony è in ginocchio su un aliante caduto, con le mani dentro.
+steve>tony:t Tony!
+tony>steve:c Hanno tutti lo stesso tasto. Torna a casa. [.4] Chi li ha disegnati ha pensato a tutto.
+~ Unisce due fili. Gli alianti girano su sé stessi, insieme, e se ne vanno coi loro uomini sopra.
+tony>steve:y Tranne che a come si scende.
+~ Quello di Osborn no. Il cavo l'ha tagliato lui. Con la destra.
+~ Un vicolo. MIRELA è seduta sui gradini, coi piedi in due scarpe rosse. Guarda i tre uomini. Le tre ragazze. May.
+mirela>may:c Anche voi di troppo?
+~ May riprende fiato. Ha ancora lo strofinaccio sulla spalla.
+may>filo:c Tu. Quanti ne nascondi?
+filo>may:c Stasera undici.
+may>filo:c E che cosa mangiano?
+filo>may:y …Arance.
+may>filo:k Solo arance.
+~ Il Filo abbassa gli occhi, come uno che ha di nuovo una zia.
+may>ned:c Ned, il polpettone.
+ned>may:f L'ho tirato a un signore, signora May!
+may>ned:w Allora si fa la spesa. [.4] MJ, la sedia.
+~ Peter capisce prima che lei lo dica.
+parker>may:t Tu resti qui.
+may>parker:w Ho undici persone in una cisterna. [.6] E tu hai da fare.
+~ Il Filo, dietro, si tocca il collo.
+parker>may:s Se poi trovi la strada… per casa tua…
+may>parker:w Passo a salutare. [.4] Busso.
+~ Lei lo abbraccia. Questa volta è lui che lascia per primo.
+~ In fondo alla via c'è un tram, con una luce sola. Sul davanti, al posto del numero, non c'è scritto niente.
+maestro>mirela:w È l'ultimo. [.4] Sedetevi vicino al finestrino, finché c'è qualcosa da vedere.
+~ La cucina, vuota. Il vento muove la tenda. OSBORN è in piedi fra i cocci. La sua mano destra raddrizza una sedia. Poi un'altra. Poi tutte e quattro. Lui la guarda fare.
+osborn:s Di chi sei?
+
+# 304 | La cornice | UNA CASA SU UN LAGO — NOTTE
+~ Un lago nero. Una casa di legno, con una luce dimenticata accesa. Sul pontile, stivali di ferro che cercano di non fare rumore.
+~ Dentro: pastelli su un tavolino, una tenda da bambina, un casco di cartone. DOOM non tocca niente.
+~ Su una mensola, una fotografia. Un uomo col pizzetto, una bambina sulle spalle. Nel vetro, sopra la faccia dell'uomo, si riflette la maschera. Combaciano.
+doom:c A tutti gli altri l'ho chiesto. [1.2] A te no.
+~ Il lago, contro i pali.
+doom:s Avevi già risposto.
+~ La cornice è storta. Di poco. Doom la raddrizza, con un dito.
+~ Di sopra, una porta. Una voce piena di sonno.
+morgan>doom:c/lontano Chi c'è?
+~ Il dito resta sulla cornice.
+doom>morgan:w Nessuno. Dormi.
+~ Un gradino. Un altro. Si fermano.
+morgan>doom:f/lontano …Papà?
+~ Doom ha sempre una risposta. Questa volta passa un'onda, e poi un'altra.
+doom>morgan:s No.
+~ In fondo alle scale arrivano due piedi nudi. Non c'è nessuno. La porta è chiusa. Una manina sale fino alla mensola, e rimette la cornice storta, com'era.
+
+# 305 | La città a memoria | IL MARGINE, LA SCUOLA — MATTINA
+~ Il tram è fermo dove finiscono i binari. Davanti c'è un ponte di ferro, lungo. Sotto il ponte non c'è acqua. Non c'è niente: bianco.
+parker>maestro:f Che cosa c'è, là sotto?
+maestro>parker:c Non l'hanno finito.
+tony>maestro:t E il ponte chi lo tiene su?
+maestro>tony:c Non lo so. Una mattina mancavano dei bulloni. La mattina dopo c'erano di nuovo tutti. [.5] Non so chi ringraziare, e allora dico grazie al ponte.
+~ Batte due volte la mano sul ferro. Di là, una scuola tagliata a metà: mezzo tetto, mezza scala, un albero coi rami da un lato solo. In fondo al cortile il mondo smette: una riga di matita, e poi carta. Dietro la carta, una Montagna.
+~ Un paletto con uno straccio rosso. Il maestro ci passa accanto, e conta i passi fino al bianco.
+filo>maestro:t Che cosa conti?
+maestro>filo:c Ieri erano trentuno.
+filo>maestro:t E oggi?
+maestro>filo:w Oggi è tardi. Suona la campana.
+~ Dodici ragazzi entrano di corsa. L'aula ha i banchi di sei scuole diverse. Alla lavagna non c'è il mondo: c'è una via. Case, numeri, un idrante.
+maestro>mirela:c L'appello. [.4] Anton.
+mirela>maestro:t Presente. Mirela Anton. [.4] Due.
+~ Un bambino in prima fila si volta, felice.
+bimbo>mirela:j Anch'io sono due!
+bimba>mirela:c Qui siamo tutti due. È la classe.
+maestro>bimba:w Dove eravamo rimasti?
+bimbo>maestro:j Ingram Street! Lato pari!
+maestro>bimbo:w Lato pari. Al venti.
+bimbo>maestro:j Al venti c'è May! Tiene le luci di Natale fino a marzo!
+~ In fondo, il Peter più giovane si stacca dal muro.
+maestro>parker:w Fino a marzo. [.5] Al ventidue.
+bimba>maestro:c I Watson. La ragazza porta fuori la spazzatura alle sette.
+maestro>bimba:c E il ragazzo del venti?
+bimbo>maestro:y Alle sette e un minuto!
+~ Ridono. Il maestro aspetta che finiscano, con la cura che si usa per un bicchiere pieno.
+bimba>maestro:t Maestro, ma dov'è, Ingram Street?
+~ Il gesso si ferma.
+maestro>bimba:s Qui. [.6] È per questo che la studiamo.
+~ Fuori dalla finestra, seduto sul davanzale dalla parte del bianco, il CANTASTORIE ascolta. Nessuno l'ha invitato. Nessuno lo manda via.
+maestro>bimbo:c Al ventiquattro c'è il dentista. Ha paura del trapano. Al ventisei…
+~ Sulla porta ci sono due uomini. Uno tozzo, con la cenere sulle spalle. L'altro in rosso, con la maschera.
+~ Il gesso si spezza.
+~ Il maestro raccoglie il pezzo. Finisce la riga.
+maestro:c Al ventisei c'è una panetteria che fa credito. [.6] Poi la via gira a sinistra, e c'è il fiume.
+~ Posa il gesso. Si pulisce le mani, un dito alla volta.
+maestro>logan:c Siete in ritardo. [.8] Ci sono due banchi, in fondo.
+~ Logan guarda Wade. Wade ha sempre qualcosa da dire. Sotto la maschera si vede la bocca che si apre. Si richiude.
+~ Attraversano l'aula. I banchi sono piccoli. Quello di Logan si lamenta. Wade tiene le ginocchia unite, e le mani sopra.
+bimbo>wade:c Ce l'hai, la matita?
+~ Wade scuote la testa. Il bambino spezza la sua, e gliene dà metà.
+maestro>wade:w Allora. Dal principio. [.5] Ingram Street, lato pari.
+~ Intervallo. I ragazzi corrono fino allo straccio rosso, e non un passo più in là. Steve e Logan, su un muretto.
+steve>logan:w Ti facevo morto.
+logan>steve:k Ti facevo vecchio.
+~ Si danno la mano.
+steve>logan:c Dove siete stati?
+logan>steve:k In vetrina. [.4] Ce ne sono altri. I tuoi, i miei. Dormono in piedi, dietro un vetro.
+steve>logan:t Quanti?
+logan>steve:c Abbastanza da farci una guerra. Se qualcuno li sveglia. [.5] Una cella era vuota. Calda. C'era scritto Danvers.
+~ Steve alza gli occhi. Il sole è già dalla parte sbagliata del cielo.
+~ Sulla porta dell'aula, il Filo non ha smesso di guardare i due banchi in fondo.
+filo>maestro:t Quei due li conosci.
+maestro>filo:c Li ho visti una volta. [.6] Portavano una cosa pesante. Così pesante che ci volevano tutti e due.
+~ Il Filo ci mette un secondo. Poi si stacca dallo stipite.
+filo>maestro:a Sono loro. [.4] Sono loro!
+maestro>filo:c Siediti, Peter.
+filo>maestro:a Ti hanno portato via la strada! La casa, il ventidue, il fiume! E tu li hai fatti sedere!
+maestro>filo:s Erano stanchi.
+~ Il Filo cerca qualcosa da ridere. Non lo trova.
+filo>maestro:s Io non ci riuscirei.
+maestro>filo:s Nemmeno io. [.7] Però avevo già cominciato la lezione.
+~ Dentro, Wade è rimasto solo. Con mezza matita, su un foglio a quadretti, copia i numeri. Venti. Ventidue. Ventiquattro.
+
+# 306 | Aritmetica | IL MARGINE, UNA TAVOLA CALDA A METÀ — GIORNO
+~ Mezza tavola calda. C'è il bancone, non c'è la cucina: dove c'era la parete c'è il bianco. Due donne, due piatti di uova, una bottiglia di salsa piccante. YELENA BELOVA. NATASHA ROMANOFF.
+natasha>yelena:c Mi stai guardando.
+yelena>natasha:c Mangio.
+natasha>yelena:y Mi stai guardando mangiare.
+yelena>natasha:y Controllo la tecnica. Tagli le uova come un'assassina.
+natasha>yelena:y Sono un'assassina.
+yelena>natasha:k A colazione si potrebbe riposare.
+~ Natasha le mette metà del suo uovo nel piatto, senza chiedere. Yelena guarda l'uovo un po' troppo a lungo.
+natasha>yelena:t Che c'è?
+yelena>natasha:s Lo facevi anche prima.
+natasha>yelena:c Prima di che cosa?
+yelena>natasha:k Prima di colazione.
+~ Entrano Steve, Tony, Logan, i tre Peter. Steve vede Natasha, e si dimentica di finire il passo.
+steve>natasha:s Nat.
+natasha>steve:c Ci conosciamo?
+steve>natasha:s …No. [.4] Mi scusi.
+yelena>steve:c Tranquillo, quella faccia la faccio anch'io. Poi passa. [.5] Non è vero, non passa.
+~ Sul muro c'è una Bocca di bronzo, rubata da una piazza. Le escono due cavi dal labbro.
+tony>yelena:t Avete la bocca di Dio in una tavola calda.
+yelena>tony:y Pesava. [.3] Parla, ma non con la sua voce.
+~ Un clic. La Bocca si apre.
+voce>steve:c/bocca Buongiorno. Vedo che siete arrivati tutti. [.4] Bene.
+steve>voce:t Chi parla?
+voce>steve:c/bocca In un paese dove si sparisce per un nome, preferisco non averne.
+~ Dalle labbra di bronzo scende una striscia di carta, piegata con cura: una mappa. Ogni strada, ogni scala, ogni turno di guardia.
+tony>voce:t È perfetta.
+voce>tony:c/bocca La ringrazio.
+tony>steve:s Non era un complimento.
+~ Sulla carta, tre cerchi verdi.
+voce>steve:c/bocca Tre Fari. Uno ai confini di Avalon, uno alle Cinque Strade, uno alle Due Acque. Reggono la cortina, e la cortina tiene il mondo addormentato. [.4] Vanno spenti insieme.
+steve>voce:t E poi?
+voce>steve:c/bocca Si svegliano tutti.
+~ Peter si guarda la mano. Quella che ha tenuto May.
+parker>voce:f Tutti? Senza doverlo dire a nessuno?
+voce>parker:w/bocca Senza dolore.
+~ I tre Peter si guardano. Nessuno dei tre ha mai avuto niente senza dolore.
+~ Natasha segue la mappa con un dito.
+natasha>voce:c Si entra di qui. Si sale di qui. [.6] E dopo?
+voce>natasha:c/bocca Dopo avrete vinto.
+~ Il dito di Natasha resta dov'è, sull'ultima stanza. Non c'è disegnata nessuna porta per uscire. Alza gli occhi su Yelena.
+steve>voce:c Che cosa le serve?
+voce>steve:c/bocca Un uomo che comanda il metallo. Magneto non tratta con i ribelli. [.4] Ma domani è la Decima. Dieci ragazzi salgono a Doomstadt, e lui li accompagna alla nave.
+logan>steve:k Ragazzi. Erik.
+~ Logan lo dice come si dice una cosa impossibile.
+voce>steve:c/bocca Fermate la nave, e vi ascolterà.
+~ Steve piega la mappa.
+steve>tony:c Andiamo per i ragazzi. [.5] Il resto, dopo.
+tony>steve:w È il motivo per cui ti vengo dietro. Non te l'ho mai detto.
+steve>tony:w Me l'hai detto adesso.
+~ La Bocca si chiude con un clic. Tony aspetta che il ronzio finisca.
+tony>yelena:c C'è un'altra cosa. Abbiamo trovato la serratura. [.4] Chi rinuncia al suo Dono, si ricorda. Bisogna saperlo, e dirlo in faccia a chi si lascia.
+~ Yelena smette di impilare i piatti.
+yelena>tony:k Interessante.
+natasha>parker:t E chi viene lasciato?
+parker>natasha:w Sta bene. [.4] Fa la spesa.
+~ Natasha guarda Yelena. Yelena guarda le uova.
+natasha>yelena:c E tu? Che cos'hai avuto, tu?
+~ Passa un tempo lungo.
+yelena>natasha:s Le uova. [.8] Mangia, che si freddano.
+
+# 307 | Lato pari | IL MARGINE — NOTTE
+~ Di notte il bianco non si spegne: fa la luce di un foglio. La scuola dorme. WADE è seduto sul mezzo tetto, coi piedi nel vuoto e mezza matita infilata nella cinghia. Parla forte.
+wade:j Ingram Street, lato pari! Al venti c'è May! Luci di Natale fino a marzo!
+~ Logan esce dall'abbaino con una tazza.
+logan>wade:k Dormono.
+wade:j Al ventidue i Watson! Spazzatura alle sette!
+logan>wade:k Wade.
+wade>logan:s Non lo senti?
+logan>wade:c Che cosa?
+wade>logan:f Sotto. [.6] Se parlo, non lo sento.
+~ Logan gli mette una mano sulla spalla. Tacciono tutti e due. E da sotto, da molto sotto, lunghissima, una cosa che entra. Una pausa. Una cosa che esce. Nella tazza il caffè fa i cerchi.
+logan>wade:s È la montagna.
+wade>logan:f Le montagne non fanno così.
+~ Wade ricomincia, più forte.
+wade:t Al ventiquattro il dentista! Ha paura del trapano! Al ventisei… [.6] al ventisei c'è… [.7] al ventisei…
+~ Non se lo ricorda. Si batte la matita sulla fronte. Dal buio, da una finestra di sotto, una voce lenta.
+maestro>wade:c La panetteria.
+~ Wade non si volta.
+wade>maestro:s …Che fa credito.
+maestro>wade:c Che fa credito.
+~ Il vento, sulla carta.
+wade>maestro:s Il lato dispari non lo so.
+maestro>wade:w Domani.
+~ La finestra si chiude, piano. Da qualche parte, lontanissima, una donna canta senza parole.
+~ Il tetto. La scuola. Il ponte. Il bianco. E la Montagna, nera contro la carta. Il fianco sale. Il fianco scende.

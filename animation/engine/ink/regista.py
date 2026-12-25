@@ -54,6 +54,14 @@ class Regia:
         r_ = np.array([np.cos(np.radians(az)), 0, -np.sin(np.radians(az))]) * lato; at = c + [0, dy + .12, 0] + r_
         s.sc.cut('free', t=t, eye=tuple(eye(az, D) + r_), at=tuple(at), eye2=tuple(eye(az + 5 if az2 is None else az2, D * .94 * vic) + r_), fov=fov, **k); t is None and s.sc.wait(dur); return s
     def ins(s, who, dur, size=.45, yaw=30, pitch=14, push=.05, **k): s.sc.cut('ins', who, size=size, yaw=yaw, pitch=pitch, push=push, **k); s.sc.wait(dur); return s
+    def dice(s, k, *tg, dopo=.08, gest=0, look=True, **o):
+        """line k of this scene, and who is seen while it runs: (share of the line, who, az[, kind[, options]]) or (share, 'free', options)"""
+        a = s.sc.say(f'{s.n}.{k}', gest=gest, look=look, **o); D = a['t1'] - a['t0']
+        for q in tg:
+            t = a['t0'] + q[0] * D - (.06 if q[0] < .02 else 0)
+            if q[1] == 'free': s.sc.cut('free', t=t, **q[2]); continue
+            kind = q[3] if len(q) > 3 else 'cu'; x = dict(q[4]) if len(q) > 4 else {}; f = getattr(s, 'fov_', {}).get(kind); f and x.setdefault('fov', f); s.sc.cut(kind, q[1], t=t, az=q[2], **x)
+        s.sc.t = a['t1'] + dopo; return a
     def su(s, chi, dur, kind='cu', mood=None, a=None, **k): s.p.re(chi, a, kind, dur, mood, **k); return s # a face, and nobody speaks
     def va(s, chi, *pts, yaw=None, cam=None, dur=None, fine='fermo', **k):
         """somebody walks. cam: a kind of shot that goes with them (then time passes), None: it just happens. Returns the seconds"""

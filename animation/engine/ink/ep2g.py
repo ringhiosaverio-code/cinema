@@ -179,3 +179,29 @@ class Alba(Terrazza):
         if on.any():
             P = A[on]; z = 3.0 + P[:, 2].clip(0) * .014; FX.cards(C, P, z, z, FX.GLOW('#ffd890', '#ff6a18', .90, 1.0)); u = np.minimum(1, (t - when[on]) / 4.)
             for j in range(3): FX.cards(C, P + np.stack([.6 * j + 0 * u, (2.5 + 4 * j) * u, 0 * u], 1), 2.4 + 1.6 * j, 2.4 + 1.6 * j, FX.GLOW('#e8d8e0', '#b098b0', .30 - .07 * j, .2))
+
+# ================================================================ 701 · a pier two men wide, and a fleet that turns its bows
+class Molo(Luogo):
+    """the planks run towards +z into an evening sea (top at y 0); the fleet lies far out"""
+    suolo, sala, hmax, viso = 'legno', 'aperto', 14, .5; sole, colsole = (-.62, .26, .74), (1.30, .80, .50)
+    sty = dict(line=1.6, hb=.46, hbk=.72, tb=-.12, shade=(.34, .28, .52), mid=(.80, .64, .62), light=(1.08, .94, .80), rim='#ffc080', rimdir=(-.7, .3, .5), rimthr=.62, fog0=40, fog1=420, fog='#c89090', fogmax=.6, vig=.30, sat=1.08, con=1.05)
+    cielo = dict(zenith='#46528a', horizon='#ffae78', ground='#5a4868', clouds=.40, clight='#ffca98', cshade='#986a92', haze=.7, hazedir=(-.6, .8), hazew=.9, hazecol='#ff9a58')
+    def __init__(s): super().__init__(); s.fill = .55; s.room = None; s.gira = lambda t: 0.
+    def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
+    def build(s):
+        WO = mat('wood', '#8a6244', '#64442e', p=(.12, 0, .9, .004), rim=0); q = np.random.default_rng(2)
+        s.put(join([box(1.82, .10, .27, (q.uniform(-.02, .02), -.10 - q.uniform(0, .008), z), q.uniform(-1.2, 1.2)) for z in np.arange(-9., 8.2, .30)]), WO)
+        s.put(join([cyl(.11, 1.9 if i % 3 == 0 else 1.55, (sg * .98, -1.5, z), 9) for sg in (1, -1) for i, z in enumerate(np.arange(-8.4, 8.6, 1.7))] + [box(.09, .12, 17.4, (sg * .80, -.23, -.4)) for sg in (1, -1)]), mat('wood', '#5a3e2c', '#3c2a20', p=(.12, 0, .9, .004), rim=0))
+        s.put(box(400, .02, 400, (0, -1.02, 150)), mat('flat', '#48507e', '#2e3560', rim=0, hatch=.3), 2)
+        s.put(join([box(60, 1.1, 14, (0, -1.3, -16.4))]), PIETRA('#8a7c80', '#6a5e6c', '#a89898', (1.4, .6)))
+        CA = mat('flat', '#e8d8c0', '#a89090', rim=.3, two=1); HU = mat('wood', '#5c3c30', '#3a261e', p=(.2, 0, .9, .004), rim=.2)
+        hull = lambda: join([prism([(-3.2, -.9), (2.6, -.9), (4.6, 0), (2.6, .9), (-3.2, .9)], 1.3, (0, -.2, 0), top=1.14), box(.16, 6.2, .16, (-.9, 1.0, 0)), box(.14, 4.8, .14, (1.7, 1.0, 0))])
+        sail = lambda: join([flat([(-.9, 6.8, 0), (-.9, 2.0, 0), (1.3, 2.2, .35)], [(0, 1, 2)]), flat([(1.7, 5.5, 0), (1.7, 1.8, 0), (3.6, 1.9, .28)], [(0, 1, 2)]), flat([(-.9, 6.6, 0), (-.9, 2.4, 0), (-3.3, 2.0, -.3)], [(0, 1, 2)])])
+        s.navi = [(x, z, y_, k) for x, z, y_, k in ((-13, 34, 8, 1.0), (7, 41, -6, 1.15), (24, 55, 12, 1.25), (-32, 58, -4, 1.2), (-4, 74, 3, 1.35), (41, 80, -10, 1.4))]; s.H, s.S, s.MT = hull(), sail(), (HU, CA)
+    def anim(s, C):
+        t = C.tt; g = float(s.gira(t))
+        for i, (x, z, y_, k) in enumerate(s.navi):
+            u = float(st_(np.clip(g * 1.5 - .09 * i, 0, 1))); X = X4((x, -1.0 + .09 * np.sin(t * .9 + i * 2), z), y_ + 90 * u, RX(1.2 * np.sin(t * .7 + i)) if False else None, s=k)
+            C.pg.draw(s.H, s.MT[0], xf=X); C.pg.draw(s.S, s.MT[1], xf=X)
+        q = np.random.default_rng(31); n = 90; xs = q.uniform(-30, 30, n); zs = q.uniform(-6, 70, n); ph = q.uniform(0, 6.3, n); xs = np.where(np.abs(xs) < 1.4, xs + 3 * np.sign(xs + .01), xs); b = once('riflesso_', lambda: box(1, .005, 1, (0, 0, 0)))
+        for j in range(n): C.pg.draw(b, mat('light', '#ffc890', glow=.25, line=0), xf=X4((xs[j] + .18 * np.sin(t * 1.3 + ph[j]), -.995, zs[j]), 0, s=((.35 + .5 * q.random()) * (1 + .3 * np.sin(t * 2.1 + ph[j])), 1., .05 + .004 * max(0, zs[j]))))

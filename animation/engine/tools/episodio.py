@@ -90,7 +90,7 @@ def sottotitoli(L, F):
     """what they say, as it was cut and spoken, for whoever watches without sound"""
     O = []; f = lambda t: f'{int(t // 3600):02d}:{int(t // 60 % 60):02d}:{t % 60:06.3f}'.replace('.', ','); a = 0
     for (nome, p, n, _), k in zip(L, F):
-        if n and n < 90:
+        if n and not 90 <= n < 100:
             for l in json.load(open(f'{WORK}/s{n:02d}/scena.json'))['lines']:
                 t = ' '.join((l.get('text') or '').split())
                 if l.get('mute') or not l.get('gain', 1) or not re.search(r'\w', t): continue # lips that move without a voice

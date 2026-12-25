@@ -1,13 +1,11 @@
 {"fine": false, "lavori": [
 {"id": "S1a", "chi": "1", "fa": "gira 102 --shots 0-63 --hevc 26"},
+{"id": "S1g", "chi": "1", "fa": "gira 107 --hevc 26"},
 {"id": "S1b", "chi": "2", "fa": "gira 102 --shots 64-105 --hevc 26"},
-{"id": "S1d", "chi": "2", "fa": "gira 111 --hevc 26"},
+{"id": "S1l", "chi": "2", "fa": "gira 104 --hevc 26"},
 {"id": "S1e", "chi": "3", "fa": "gira 105 --hevc 26"},
-{"id": "S1f", "chi": "4", "fa": "gira 110 --hevc 26"},
-{"id": "S1g", "chi": "4", "fa": "gira 107 --hevc 26"},
-{"id": "S1h", "chi": "5", "fa": "gira 108 --hevc 26"},
-{"id": "S1i", "chi": "5", "fa": "gira 109 --hevc 26"},
-{"id": "S1l", "chi": "6", "fa": "gira 104 --hevc 26"},
-{"id": "S1m", "chi": "6", "fa": "gira 103 --hevc 26"},
-{"id": "S1n", "chi": "6", "fa": "gira 106 --hevc 26"}
+{"id": "S1n", "chi": "3", "fa": "gira 106 --hevc 26"},
+{"id": "S1h", "chi": "4", "fa": "gira 108 --hevc 26"},
+{"id": "S1i", "chi": "4", "fa": "gira 109 --hevc 26"},
+{"id": "S1d", "chi": "4", "fa": "gira 111 --hevc 26"}
 ]}

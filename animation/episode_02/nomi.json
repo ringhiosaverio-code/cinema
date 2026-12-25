@@ -45,5 +45,6 @@
   {"scena": 401, "ruolo": "storm", "nome": "Storm", "chi": "Maestra ad Avalon", "colore": "#c05a78"},
   {"scena": 401, "ruolo": "ines", "nome": "Ines", "chi": "La decima dell'elenco", "colore": "#c05a78"},
   {"scena": 401, "ruolo": "jean", "nome": "Jean Grey", "chi": "Sente i pensieri degli altri", "colore": "#c05a78"},
-  {"scena": 404, "ruolo": "shalla", "nome": "Shalla-Bal", "chi": "Canta alla montagna", "colore": "#8fb4e8"}
+  {"scena": 404, "ruolo": "shalla", "nome": "Shalla-Bal", "chi": "Canta alla montagna", "colore": "#8fb4e8"},
+  {"scena": 501, "ruolo": "hope", "nome": "Hope Van Dyne", "chi": "Alta un centimetro", "colore": "#e8c060"}
  ]}

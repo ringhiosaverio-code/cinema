@@ -61,7 +61,7 @@ def steve(v=''):
     P_, N = path_on(a, [(0, .575), (0, .56)], None, .030); rg = place(lathe([(.021, -.004), (.033, -.004), (.036, 0), (.033, .005), (.021, .005), (.018, 0), (.021, -.004)], 24, 'z'), P_[0], qmq(N[0])); a.add(rg, *near(a, np.repeat(P_[:1], len(rg.P), 0)), ir, 13)
     pads(a, LEATHER('#5b3825', gloss=.5), .092, (1.05, .72, 1.05), .030, .012, oid=14, n=3, sides=(1,)); _wraps(a, dk)
     for t in (1.34, 1.58, 1.82): limb(a, lea, t, .013, .015, .005, oid=32)
-    scarf(a, cloth('#51688a', '#33445f', fold=.9), .070, .022, .020, 2); return a
+    scarf(a, cloth('#51688a', '#33445f', fold=.9), .070, .020, .004, 2); return a
 
 FURW, FURW2 = '#d9d3c8', '#8f8a8c'
 @role

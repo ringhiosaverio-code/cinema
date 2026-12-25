@@ -241,8 +241,8 @@ def scene():
     for n, r in UP.items():
         T0 = M['su_' + n]; r.lean(0, t=T0 - .1, fade=.4); r.arms(None, t=T0, fade=.5); r.do('si_alza', f0=0, sp=SU, t=T0, fade=.25, loop='no'); r.then('fermo', fade=.5); r.mood('vuoto', .65, t=T0); r.look(tuple(rim(0) + [0, .2, 0]) if n != 'sam' else 'steve', t=T0 + .5, head=.5)
         sc.sfx('legno_geme', t=T0, gain=.55 if n in ('sam', 'shangchi') else .35); sc.sfx('scarpa', t=T0 + .5, gain=.25)
-    sc.cut('free', t=t, eye=(1.62, .95, -1.55), at=(.28, .62, -.84), eye2=(1.54, .93, -1.50), fov=44, hide=('cassie', 'may', 'steve')); sc.wait(1.05)
-    sc.cut('free', eye=(-.02, 1.20, -2.28), at=(-.50, .66, -.80), eye2=(-.05, 1.17, -2.18), fov=46, hide=('cassie',)); sc.wait(.80)
+    sc.cut('free', t=t, eye=(1.82, 1.88, -1.76), at=(.15, .72, -.55), eye2=(1.74, 1.83, -1.69), fov=46, hide=('cassie', 'may', 'steve')); sc.wait(1.05)
+    sc.cut('free', eye=(-.02, 1.95, -2.45), at=(-.45, .70, -.55), eye2=(-.05, 1.90, -2.34), fov=48, hide=('cassie',)); sc.wait(.80)
     t = sc.t; s.look('sam', t=t); s.mood('stupore', .6, t=t + .2); ka.look('sam', t=t); kt.look('shangchi', t=t + .2); ca.at(1.42, -.66, 318, t=t, do='fermo'); ca.look('sam', t=t); ca.mood('stupore', .7, t=t + .3); may.at(.92, .90, 222, t=t, do='fermo'); may.look('sam', t=t); may.mood('stupore', .6, t=t + .4)
     ka.lean(x=0, t=t, fade=.3); ka.mood('stupore', .85, t=t + .2); kt.mood('stupore', .5, t=t + .6); s.lean(x=0, t=t, fade=.5)
     sc.cut('free', t=t, eye=(2.34, 1.92, .60), at=(-.45, .95, .02), eye2=(2.22, 1.86, .56), fov=58, hide=('may',)); sc.wait(2.55)

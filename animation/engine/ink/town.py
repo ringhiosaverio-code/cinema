@@ -52,10 +52,11 @@ def table(w=1.8, d=.8, h=.86, at=(0, 0, 0), yaw=0, g=0): return move(join([box(w
 def stool(at=(0, 0, 0), h=.48, r=.17, g=0): return move(join([cyl(r, .05, (0, h - .05, 0), 14, g=g)] + [rope([(np.cos(a) * r * .6, h - .05, np.sin(a) * r * .6), (np.cos(a) * r * 1.05, 0, np.sin(a) * r * 1.05)], .02, 6, g=g) for a in (.5, 2.6, 4.7)]), at)
 def lampion(at=(0, 0, 0), h=3.6, g=0, gl=1): return move(join([turned([(.16, 0), (.16, .12), (.09, .2), (.07, .5), (.045, .6), (.04, h - .5), (.07, h - .46), (.03, h - .4)], n=12, g=g), turned([(.09, h - .4), (.17, h - .02), (.09, h + .1), (0, h + .2)], n=6, g=g, a0=30, a1=390), turned([(.075, h - .36), (.145, h - .04)], n=6, g=gl, a0=30, a1=390)]), at)
 _b = {}
-def bocca():
+def bocca(k=1.): # k: how far the jaw is down
     """a Mouth: a bronze face with the jaw wide open, looking to +z, one metre tall. groups 0 bronze 1 black 2 stone"""
-    if 'b' not in _b:
+    kb = 'b' if k == 1. else ('b', round(float(k), 2))
+    if kb not in _b:
         from .face import _nb as b, units, SUB, SKV, FT_; from .body import BN; from .actor import _W; from .hair import nz
-        q = np.tile(ID, (NJ, 1)); u = units({'JawDrop': 1.55, 'LeftInnerBrowUp': 1.3, 'RightInnerBrowUp': 1.3, 'LeftUpperLidClosed': .7, 'RightUpperLidClosed': .7, 'LeftBrowDown': .5, 'RightBrowDown': .5}); M = b.bones(q, b.stand, u); X = SUB.smooth(b.V[SKV]); N = normals(f4(X), i4(FT_)); P_, N = skin(f4(X), N, _W[0], _W[1], M); hp = b.X[I['head']]; r = X - b.h[BN['head']]; ok = (r[:, 2] > .012) & (r[:, 1] > -.105) & (r[:, 1] < .135) & (np.abs(r[:, 0]) < .073); T = FT_[ok[FT_].all(1)]; v = np.unique(T); mp = np.full(len(X), -1); mp[v] = np.arange(len(v)); s = 1 / .26; m = Mesh((P_[v] - hp - [0, -.005, .03]) * s, mp[T], N[v]); m.R = m.P.copy()
-        k = 28; a = np.linspace(0, 2 * np.pi, k, endpoint=False); e = np.stack([.335 * np.cos(a), .50 * np.sin(a) - .03], 1); o = [rope(np.c_[e, 0 * a + .02][np.r_[np.arange(k), 0, 1]], .055, 8), flat(np.c_[e * 1.02, 0 * a - .02], [tuple(range(k))], g=1)]; _b['b'] = join([m, *o, extrude(np.c_[e * 1.22], .16, (0, 0, -.02), g=2)])
-    return _b['b']
+        q = np.tile(ID, (NJ, 1)); u = units({'JawDrop': 1.55 * k, 'LeftInnerBrowUp': 1.3, 'RightInnerBrowUp': 1.3, 'LeftUpperLidClosed': .7, 'RightUpperLidClosed': .7, 'LeftBrowDown': .5, 'RightBrowDown': .5}); M = b.bones(q, b.stand, u); X = SUB.smooth(b.V[SKV]); N = normals(f4(X), i4(FT_)); P_, N = skin(f4(X), N, _W[0], _W[1], M); hp = b.X[I['head']]; r = X - b.h[BN['head']]; ok = (r[:, 2] > .012) & (r[:, 1] > -.105) & (r[:, 1] < .135) & (np.abs(r[:, 0]) < .073); T = FT_[ok[FT_].all(1)]; v = np.unique(T); mp = np.full(len(X), -1); mp[v] = np.arange(len(v)); s = 1 / .26; m = Mesh((P_[v] - hp - [0, -.005, .03]) * s, mp[T], N[v]); m.R = m.P.copy()
+        k = 28; a = np.linspace(0, 2 * np.pi, k, endpoint=False); e = np.stack([.335 * np.cos(a), .50 * np.sin(a) - .03], 1); o = [rope(np.c_[e, 0 * a + .02][np.r_[np.arange(k), 0, 1]], .055, 8), flat(np.c_[e * 1.02, 0 * a - .02], [tuple(range(k))], g=1)]; _b[kb] = join([m, *o, extrude(np.c_[e * 1.22], .16, (0, 0, -.02), g=2)])
+    return _b[kb]

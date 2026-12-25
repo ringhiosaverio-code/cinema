@@ -119,6 +119,8 @@ class Role:
     def reach(s, S, p, dur=None, fade=.35, t=None, point=None, palm=None, pole=None, rel=None):
         """the hand goes to a point (or role part 'steve:head', or a function of time) and stays until release or dur"""
         s.reach_.append(dict(t=s._t(t), S=S, p=p, dur=dur, fade=fade, point=point, palm=palm, pole=pole, rel=rel)); return s
+    def piede(s, S, p, t=None, dur=1e9, fade=.35): # where the ankle goes: a point, or a function of the times. For whoever sits and stretches the legs, or has a rail to rest on
+        s.__dict__.setdefault('piedi_', []).append((S, s._t(t), p, dur, fade)); return s
     def release(s, S='LR', t=None, fade=.35):
         t = s._t(t)
         for r in s.reach_:
@@ -249,6 +251,8 @@ class Role:
                 f_ = lambda d: np.sqrt(np.clip(d / .09, 0, 1)); need = min(.085, .018 + run_ * .22) * (f_(k_) if a else 1.) * (f_(run_ - k_) if e < len(tt) else 1.); toe = T_[a:e, 1] + D2[a:e, 1] - y_[a:e]; need = need * (1 - st(np.clip((toe - .05) / .06, 0, 1))); up_[a:e] = np.maximum(0, need - (P2[a:e, 1] - y_[a:e] - b.ankle))
             D2[:, 1] += np.maximum(up_, smooth(up_[:, None], .8)[:, 0] * (W < .5))
             dr_ = nz(T_ - A)[:, 1]; flat_ = np.clip((dr_ + .95) / .35, 0, 1); D2 = np.where(s._off[:, None], 0, D2); low = (y0 + b.ankle * (.55 + .41 * flat_)) - (A[:, 1] + D2[:, 1]); D2[:, 1] += np.maximum(0, low)
+            for S_, t0, p_, du, fa in s.__dict__.get('piedi_', ()):
+                if S_ == S: w_ = (ramp(tt, t0, fa) * (1 - ramp(tt, t0 + du, fa)))[:, None]; D2 = D2 * (1 - w_) + (np.asarray(p_(tt) if callable(p_) else p_, float) - A) * w_
             if np.abs(D2).max() > 1e-3: hq = G[:, f].copy(); G, X = ik2(G, X, b.off, (f'leg{S}', f'shin{S}', f'foot{S}'), A + D2, None, hq); ch = True
         return (tolocal(G) if ch else q), G, X
     def _ground(s, tt): return s.base[0]['pos'][1] if not s.lift else s.base[0]['pos'][1]

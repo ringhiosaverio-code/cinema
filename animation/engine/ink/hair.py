@@ -19,7 +19,7 @@ def grow(X, N, field, L, surf=None, seg=8, lift=.5, cling=.6, height=.012, grav=
         if surf is not None:
             t, Sx, Sn = surf; dist, k = t.query(p); q, m = Sx[k], Sn[k]; e = ((p - q) * m).sum(1); tgt = h * np.sin(np.clip(s * 1.9 + .25, 0, 1.75)); low = e < tgt; near = dist < .07; p = p + m * (np.where(low, tgt - e, np.where(near, (tgt - e) * cling * .5, 0)))[:, None]
         if reach is not None and surf is not None: # falling hair never flies away from the head
-            c = surf[1].mean(0); v = p[:, [0, 2]] - c[[0, 2]]; r = np.linalg.norm(v, axis=1); b1 = (reach + h * .8) * rl; b0 = b1 * .80; r2 = np.where(r > b0, b0 + (b1 - b0) * (1 - np.exp(-(r - b0) / (b1 - b0))), r); f = r2 / np.maximum(r, 1e-6); p = p.copy(); p[:, [0, 2]] = c[[0, 2]] + v * f[:, None]
+            c = surf[1].mean(0); v = p[:, [0, 2]] - c[[0, 2]]; r = np.linalg.norm(v, axis=1); b1 = (reach + h * .8) * rl; b0 = b1 * .80; r2 = np.where(r > b0, b0 + (b1 - b0) * (1 - np.exp(-(r - b0) / (b1 - b0))), r); f = r2 / np.maximum(r, 1e-6); p = p.copy(); p[:, [0, 2]] = c[[0, 2]] + v * f[:, None]; dist, k = surf[0].query(p); q, m2 = surf[1][k], surf[2][k]; e = ((p - q) * m2).sum(1); t2 = np.minimum(tgt, h) * .85; p = p + m2 * (np.where((e < t2) & (dist < .06), t2 - e, 0))[:, None] # nor does it sink into it: a child has a big head
         o = p
         if curl: b = nz(np.cross(d, m)); o = p + (b * np.cos(ph + s * freq * 6.283)[:, None] + m * np.sin(ph + s * freq * 6.283)[:, None]) * (curl * s)
         P_.append(o); out.append(m)

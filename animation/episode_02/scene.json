@@ -148,5 +148,215 @@
 "titolo": "Lato pari",
 "luogo": "IL MARGINE — NOTTE",
 "file": "S03.txt"
+},
+{
+"n": 401,
+"titolo": "La Decima",
+"luogo": "AVALON, IL CASTELLO E IL CERCHIO DI PIETRE — ALBA",
+"file": "S04.txt"
+},
+{
+"n": 402,
+"titolo": "Due ragioni",
+"luogo": "AVALON, NELLA NEBBIA — SUBITO DOPO",
+"file": "S04.txt"
+},
+{
+"n": 403,
+"titolo": "Il cambio",
+"luogo": "LA TORRE, SOTTO — NOTTE",
+"file": "S04.txt"
+},
+{
+"n": 404,
+"titolo": "Dormi",
+"luogo": "IL MARGINE, LA MONTAGNA — NOTTE",
+"file": "S04.txt"
+},
+{
+"n": 501,
+"titolo": "Il posto di Scott",
+"luogo": "LA CISTERNA DEI DOPPI — SERA",
+"file": "S05.txt"
+},
+{
+"n": 502,
+"titolo": "Undici minuti",
+"luogo": "IL SILENZIO, UNA CASA — SENZA ORA",
+"file": "S05.txt"
+},
+{
+"n": 503,
+"titolo": "La finestra",
+"luogo": "IL LABORATORIO — UN ATTIMO DOPO",
+"file": "S05.txt"
+},
+{
+"n": 601,
+"titolo": "Quel chiodo",
+"luogo": "DOOMSTADT, IL FORNO — NOTTE",
+"file": "S06.txt"
+},
+{
+"n": 602,
+"titolo": "La Veglia",
+"luogo": "LA CIMA DELLA TORRE — NOTTE",
+"file": "S06.txt"
+},
+{
+"n": 603,
+"titolo": "O portalo",
+"luogo": "LA TERRAZZA — ALBA",
+"file": "S06.txt"
+},
+{
+"n": 604,
+"titolo": "Due posti",
+"luogo": "LA VOLTA — SENZA ORA",
+"file": "S06.txt"
+},
+{
+"n": 701,
+"titolo": "Un voto in due",
+"luogo": "IL MONASTERO, POI UN MOLO — SERA",
+"file": "S07.txt"
+},
+{
+"n": 702,
+"titolo": "Mezzogiorno",
+"luogo": "I TRE FARI — MEZZOGIORNO",
+"file": "S07.txt"
+},
+{
+"n": 703,
+"titolo": "Neve sulla sabbia",
+"luogo": "LA CRESTA — LO STESSO MEZZOGIORNO",
+"file": "S07.txt"
+},
+{
+"n": 801,
+"titolo": "La Notte Bianca",
+"luogo": "AVALON — NOTTE",
+"file": "S08.txt"
+},
+{
+"n": 802,
+"titolo": "Lato dispari",
+"luogo": "IL PONTE DI FERRO, E AVALON — LA STESSA NOTTE",
+"file": "S08.txt"
+},
+{
+"n": 803,
+"titolo": "Senza maniglia",
+"luogo": "IL MONASTERO — ALBA",
+"file": "S08.txt"
+},
+{
+"n": 901,
+"titolo": "Chi abbiamo",
+"luogo": "LA VOLTA — SENZA ORA",
+"file": "S09.txt"
+},
+{
+"n": 902,
+"titolo": "Due mani",
+"luogo": "LA SALA DEL CHIRURGO, POI LE VILLETTE — SERA",
+"file": "S09.txt"
+},
+{
+"n": 903,
+"titolo": "Uno in più",
+"luogo": "LA TORRE — MATTINA",
+"file": "S09.txt"
+},
+{
+"n": 904,
+"titolo": "Capaci di notte",
+"luogo": "DOVE NASCE IL GIORNO — MEZZOGIORNO",
+"file": "S09.txt"
+},
+{
+"n": 905,
+"titolo": "Un minuto",
+"luogo": "LA TERRA DEI MORTI — SENZA ORA",
+"file": "S09.txt"
+},
+{
+"n": 906,
+"titolo": "Dove li ha già messi un altro",
+"luogo": "LA SALA DELLA TAVOLA — NOTTE SENZA SOLE",
+"file": "S09.txt"
+},
+{
+"n": 1001,
+"titolo": "La telefonata",
+"luogo": "LA LAVAGNA — NOTTE SENZA SOLE",
+"file": "S10.txt"
+},
+{
+"n": 1002,
+"titolo": "Al buio",
+"luogo": "LA TORRE — LA STESSA NOTTE",
+"file": "S10.txt"
+},
+{
+"n": 1003,
+"titolo": "Otto ore",
+"luogo": "LA VOLTA, L'ULTIMA PORTA — LA STESSA ORA",
+"file": "S10.txt"
+},
+{
+"n": 1004,
+"titolo": "Li ho trovati",
+"luogo": "LA LAVAGNA — LA STESSA NOTTE",
+"file": "S10.txt"
+},
+{
+"n": 1005,
+"titolo": "Il Telaio",
+"luogo": "SOTTO IL MONDO — LA STESSA ORA",
+"file": "S10.txt"
+},
+{
+"n": 1101,
+"titolo": "Tutti",
+"luogo": "LA TORRE — L'ULTIMO GIORNO",
+"file": "S11.txt"
+},
+{
+"n": 1102,
+"titolo": "Quanto vi serve",
+"luogo": "LA TERRAZZA — POCO DOPO",
+"file": "S11.txt"
+},
+{
+"n": 1103,
+"titolo": "I nomi",
+"luogo": "TUTTI I DOMINI — PRIMO MINUTO",
+"file": "S11.txt"
+},
+{
+"n": 1104,
+"titolo": "Le mani",
+"luogo": "IL TELAIO, E LE CASE — SETTIMO MINUTO",
+"file": "S11.txt"
+},
+{
+"n": 1105,
+"titolo": "L'ultima storia",
+"luogo": "LA TERRAZZA — L'UNDICESIMO MINUTO",
+"file": "S11.txt"
+},
+{
+"n": 1106,
+"titolo": "Cenere",
+"luogo": "IL FORNO, E QUARANTATRÉ MONDI — MATTINA",
+"file": "S11.txt"
+},
+{
+"n": 1107,
+"titolo": "E poi",
+"luogo": "UNA TAVOLA CALDA SULLA STATALE — DOPO I TITOLI",
+"file": "S11.txt"
 }
 ]

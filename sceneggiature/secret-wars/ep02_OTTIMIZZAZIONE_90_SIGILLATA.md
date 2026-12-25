@@ -1,8 +1,8 @@
 # Episodio 2 · verso i 90 minuti · copia sigillata
 
-> **⚠ Contiene tutti i colpi di scena, le morti e il finale.** Proposta in attesa di approvazione: fino ad allora vale `ep02_SCALETTA_SIGILLATA.md`.
+> **⚠ Contiene tutti i colpi di scena, le morti e il finale.** Approvata il 25/12. I numeri sono quelli della versione 2.
 
-**Totale: 128:37 → 96:16** (parti 1-3: 40:37 → 37:50; parti 4-7: 88:00 → 58:26). Scene: 69 → 60. Le durate delle scene girate sono misurate; quelle da girare sono stime (minuti della scaletta × 0,715).
+**Totale: 128:37 → 96:20** (parti 1-3: 40:37 → 37:54; parti 4-7: 88:00 → 58:26). Scene: 69 → 60. Le durate delle scene girate sono misurate; quelle da girare sono stime (minuti della scaletta × 0,715).
 
 ## Scene già scritte e girate (parti 1-3)
 
@@ -15,7 +15,7 @@
 | 105 Tre giorni | 2:12 | 1:56 | accorciare | botta e risposta iniziale (battute 1, 2, 3, 4, 20, 21) |
 | 106 Il più bello | 0:45 | 0:45 | mantenere | già serrata |
 | 107 Dove serve | 0:55 | 0:52 | accorciare | due battute di servizio (battute 7, 8) |
-| 108 Il termine che manca | 1:57 | 1:44 | accorciare | spiegazioni ripetute (battute 4, 5, 10, 11, 18) |
+| 108 Il termine che manca | 1:57 | 1:48 | accorciare | spiegazioni ripetute (battute 4, 5, 18) |
 | 109 Neve | 0:32 | 0:32 | mantenere | già serrata |
 | 110 Ali bianche | 1:32 | 1:32 | mantenere | già serrata |
 | 111 Nove nomi | 0:32 | 0:32 | mantenere | già serrata |

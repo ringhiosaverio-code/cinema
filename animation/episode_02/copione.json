@@ -11008,5 +11008,6290 @@
 "mood": "warm",
 "fx": null,
 "key": "b0eac561a1"
+},
+"401.1": {
+"role": "ines",
+"to": "magneto",
+"text": "Non ci dorme mai nessuno, qui.",
+"say": [
+[
+"Non ci dorme mai nessuno, qui.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "a27391910a"
+},
+"401.2": {
+"role": "magneto",
+"to": "ines",
+"text": "Appunto. Tira bene gli angoli.",
+"say": [
+[
+"Appunto.",
+1,
+0.4
+],
+[
+"Tira bene gli angoli.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "601ffff44f"
+},
+"401.3": {
+"role": "storm",
+"to": "ines",
+"text": "La nebbia non si spinge. Si chiede.",
+"say": [
+[
+"La nebbia non si spinge. Si chiede.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "2cf26697b5"
+},
+"401.4": {
+"role": "jean",
+"to": "magneto",
+"text": "Questi quattro hanno la febbre. Lo dico io.",
+"say": [
+[
+"Questi quattro hanno la febbre. Lo dico io.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "de2c731f23"
+},
+"401.5": {
+"role": "magneto",
+"to": "jean",
+"text": "Che cosa senti?",
+"say": [
+[
+"Che cosa senti?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "f5feb843a5"
+},
+"401.6": {
+"role": "jean",
+"to": "magneto",
+"text": "Sotto. Sotto i pensieri di tutti. C'è un bambino che piange.",
+"say": [
+[
+"Sotto.",
+1,
+0.4
+],
+[
+"Sotto i pensieri di tutti. C'è un bambino che piange.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "d3ea5c8e5a"
+},
+"401.7": {
+"role": "magneto",
+"to": "jean",
+"text": "Quale dei nostri?",
+"say": [
+[
+"Quale dei nostri?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "3b1471e2f8"
+},
+"401.8": {
+"role": "jean",
+"to": "magneto",
+"text": "Nessuno dei nostri.",
+"say": [
+[
+"Nessuno dei nostri.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "ed0528d505"
+},
+"401.9": {
+"role": "doom",
+"to": "ines",
+"text": "Ines. Undici fulmini in una notte, e la mattina hai chiesto scusa al pastore.",
+"say": [
+[
+"Ìnes. Undici fulmini in una notte, e la mattina hai chiesto scusa al pastore.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "c906bc61aa"
+},
+"401.10": {
+"role": "ines",
+"to": "doom",
+"text": "Erano dodici.",
+"say": [
+[
+"Erano dodici.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "55af7ee731"
+},
+"401.11": {
+"role": "doom",
+"to": "ines",
+"text": "Dodici. Grazie.",
+"say": [
+[
+"Dodici.",
+1,
+0.4
+],
+[
+"Grazie.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "8f551dafd0"
+},
+"401.12": {
+"role": "rogue",
+"to": "ines",
+"text": "Un po' di mal di testa, zucchero. Poi più niente.",
+"say": [
+[
+"Un po' di mal di testa, zucchero. Poi più niente.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "60c6405c79"
+},
+"401.13": {
+"role": "storm",
+"to": "ines",
+"text": "Ines. Basta così.",
+"say": [
+[
+"Ìnes. Basta così.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "0e540fdf5b"
+},
+"401.14": {
+"role": "ines",
+"to": "storm",
+"text": "No, signora.",
+"say": [
+[
+"No, signora.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "7f692ce212"
+},
+"402.1": {
+"role": "steve",
+"to": "magneto",
+"text": "Siamo qui per i ragazzi.",
+"say": [
+[
+"Siamo qui per i ragazzi.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "cc2dde6c08"
+},
+"402.2": {
+"role": "magneto",
+"to": "steve",
+"text": "Anch'io.",
+"say": [
+[
+"Anch'io.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "c6873772c7"
+},
+"402.3": {
+"role": "steve",
+"to": "magneto",
+"text": "Quella nave non parte.",
+"say": [
+[
+"Quella nave non parte.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "5a31ab4030"
+},
+"402.4": {
+"role": "magneto",
+"to": "steve",
+"text": "Se non parte, stanotte torna lui. E non ne prende dieci.",
+"say": [
+[
+"Se non parte, stanotte torna lui. E non ne prende dieci.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "08e0ea2b4f"
+},
+"402.5": {
+"role": "tony",
+"to": "storm",
+"text": "Signora! Il parafulmine sono io!",
+"say": [
+[
+"Signora! Il parafulmine sono io!",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "fce6a5cf3a"
+},
+"402.6": {
+"role": "storm",
+"to": "tony",
+"text": "Allora stia fermo.",
+"say": [
+[
+"Allora stia fermo.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "e239350d4c"
+},
+"402.7": {
+"role": "filo",
+"to": "parker",
+"text": "Contali!",
+"say": [
+[
+"Contali!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "482ff6a460"
+},
+"402.8": {
+"role": "parker",
+"to": "filo",
+"text": "Sette, otto, nove! …Nove?",
+"say": [
+[
+"Sette, otto, nove!",
+1,
+0.3
+],
+[
+"...Nove?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "1bba139899"
+},
+"402.9": {
+"role": "logan",
+"to": "jean",
+"text": "…Jean.",
+"say": [
+[
+"...Gin.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a2e4852e8f"
+},
+"402.10": {
+"role": "jean",
+"to": "logan",
+"text": "Ci conosciamo?",
+"say": [
+[
+"Ci conosciamo?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "973621d78a"
+},
+"402.11": {
+"role": "logan",
+"to": "jean",
+"text": "No. Somigli a una.",
+"say": [
+[
+"No.",
+1,
+0.4
+],
+[
+"Somigli a una.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "253dd2aa5e"
+},
+"402.12": {
+"role": "jean",
+"to": "logan",
+"text": "Nove nomi. Uno è il mio.",
+"say": [
+[
+"Nove nomi.",
+1,
+0.4
+],
+[
+"Uno è il mio.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "6fd4424ba2"
+},
+"402.13": {
+"role": "logan",
+"to": "jean",
+"text": "Sì.",
+"say": [
+[
+"Sì.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "768eff0dd0"
+},
+"402.14": {
+"role": "jean",
+"to": null,
+"text": "Fermatevi. Ascoltate.",
+"say": [
+[
+"Fermatevi.",
+1,
+0.5
+],
+[
+"Ascoltate.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "77d727e68a"
+},
+"402.15": {
+"role": "magneto",
+"to": "jean",
+"text": "Da quanto?",
+"say": [
+[
+"Da quanto?",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "48640108ef"
+},
+"402.16": {
+"role": "jean",
+"to": "magneto",
+"text": "Dal primo giorno. Credevo di essere io.",
+"say": [
+[
+"Dal primo giorno. Credevo di essere io.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "2cb7aba504"
+},
+"402.17": {
+"role": "rogue",
+"to": "sam",
+"text": "Questa è tua. L'ho presa io, la prima mattina. Pesava più delle altre.",
+"say": [
+[
+"Questa è tua. L'ho presa io, la prima mattina.",
+1,
+0.4
+],
+[
+"Pesava più delle altre.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "9453dde77b"
+},
+"402.18": {
+"role": "sam",
+"to": "steve",
+"text": "…Te l'avevo insegnato io, a non difenderti?",
+"say": [
+[
+"...Te l'avevo insegnato io, a non difenderti?",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "824da80bd4"
+},
+"402.19": {
+"role": "steve",
+"to": "sam",
+"text": "Tu.",
+"say": [
+[
+"Tu.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "60ebce93e6"
+},
+"402.20": {
+"role": "sam",
+"to": "steve",
+"text": "Sono un pessimo maestro.",
+"say": [
+[
+"Sono un pessimo maestro.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "cd92c1d253"
+},
+"402.21": {
+"role": "torres",
+"to": "sam",
+"text": "Ordini, capitano?",
+"say": [
+[
+"Ordini, capitano?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "41c1a07935"
+},
+"402.22": {
+"role": "sam",
+"to": "torres",
+"text": "Nessuno. Fai tu.",
+"say": [
+[
+"Nessuno. Fai tu.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "c28cd44873"
+},
+"402.23": {
+"role": "magneto",
+"to": "steve",
+"text": "Per un anno ho accompagnato dei ragazzi a un treno senza chiedere dove andasse. Proprio io.",
+"say": [
+[
+"Per un anno ho accompagnato dei ragazzi a un treno senza chiedere dove andasse.",
+1,
+0.5
+],
+[
+"Proprio io.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "ca3b917255"
+},
+"402.24": {
+"role": "steve",
+"to": "magneto",
+"text": "Ci serve uno che sposti il metallo.",
+"say": [
+[
+"Ci serve uno che sposti il metallo.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "15c2be7107"
+},
+"402.25": {
+"role": "magneto",
+"to": "steve",
+"text": "Quanto?",
+"say": [
+[
+"Quanto?",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "c95d29b592"
+},
+"402.26": {
+"role": "tony",
+"to": "magneto",
+"text": "Una portaerei.",
+"say": [
+[
+"Una portaerei.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "ac0c283cc3"
+},
+"402.27": {
+"role": "storm",
+"to": null,
+"text": "Dov'è Ines?",
+"say": [
+[
+"Dov'è Ìnes?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "ca848d929c"
+},
+"403.1": {
+"role": "ines",
+"to": "doom",
+"text": "Fa male?",
+"say": [
+[
+"Fa male?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "e5a2ef7e6d"
+},
+"403.2": {
+"role": "doom",
+"to": "ines",
+"text": "No. Pesa.",
+"say": [
+[
+"No. Pesa.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "f9d1221096"
+},
+"403.3": {
+"role": "ines",
+"to": "doom",
+"text": "E che cosa devo fare?",
+"say": [
+[
+"E che cosa devo fare?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "6b0db660af"
+},
+"403.4": {
+"role": "doom",
+"to": "ines",
+"text": "Dare il cambio a qualcuno.",
+"say": [
+[
+"Dare il cambio a qualcuno.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "e117d84d34"
+},
+"404.1": {
+"role": "galactus",
+"to": "shalla",
+"text": "Ho fame.",
+"say": [
+[
+"Ho fame.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "fdfd7dcf64"
+},
+"404.2": {
+"role": "shalla",
+"to": "galactus",
+"text": "Lo so. Non è ancora ora.",
+"say": [
+[
+"Lo so.",
+1,
+0.6
+],
+[
+"Non è ancora ora.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "d0d9d2036a"
+},
+"501.1": {
+"role": "may",
+"to": "steve",
+"text": "Si sieda, che si fredda.",
+"say": [
+[
+"Si sieda, che si fredda.",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "60ef4afe04"
+},
+"501.2": {
+"role": "steve",
+"to": "may",
+"text": "È occupato.",
+"say": [
+[
+"È occupato.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "589ea71073"
+},
+"501.3": {
+"role": "cassie",
+"to": "steve",
+"text": "È di mio padre. Lo apparecchio tutte le sere. Stasera si sieda lei.",
+"say": [
+[
+"È di mio padre.",
+1,
+0.4
+],
+[
+"Lo apparecchio tutte le sere. Stasera si sieda lei.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "d107030209"
+},
+"501.4": {
+"role": "steve",
+"to": "cassie",
+"text": "Tuo padre una volta mi ha stretto la mano per due minuti.",
+"say": [
+[
+"Tuo padre una volta mi ha stretto la mano per due minuti.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "558c846e16"
+},
+"501.5": {
+"role": "cassie",
+"to": "steve",
+"text": "Lui diceva tre.",
+"say": [
+[
+"Lui diceva tre.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "af733b8c4f"
+},
+"501.6": {
+"role": "kamala",
+"to": "steve",
+"text": "La possiamo dire, la parola? Una volta sola. Piano.",
+"say": [
+[
+"La possiamo dire, la parola? Una volta sola. Piano.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "4c023dabb9"
+},
+"501.7": {
+"role": "kate",
+"to": "kamala",
+"text": "Kamala.",
+"say": [
+[
+"Kamala.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "eb4b3706ed"
+},
+"501.8": {
+"role": "kamala",
+"to": null,
+"text": "…Avengers.",
+"say": [
+[
+"...Avèngers.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "1686313280"
+},
+"501.9": {
+"role": "natasha",
+"to": "yelena",
+"text": "Perché mi sono alzata?",
+"say": [
+[
+"Perché mi sono alzata?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "37cb182ec1"
+},
+"501.10": {
+"role": "yelena",
+"to": "natasha",
+"text": "Crampi.",
+"say": [
+[
+"Crampi.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "d2be4c164b"
+},
+"501.11": {
+"role": "cassie",
+"to": "hope",
+"text": "Sei rimpicciolita.",
+"say": [
+[
+"Sei rimpicciolita.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "785f3b8ed8"
+},
+"501.12": {
+"role": "hope",
+"to": "cassie",
+"text": "Sei cresciuta.",
+"say": [
+[
+"Sei cresciuta.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "c0ed5c8c02"
+},
+"501.13": {
+"role": "hope",
+"to": "steve",
+"text": "Di notte ricucio i confini. Tutti. C'è un paese che non mi fanno rammendare.",
+"say": [
+[
+"Di notte ricucio i confini. Tutti.",
+1,
+0.4
+],
+[
+"C'è un paese che non mi fanno rammendare.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "40c13fb7a3"
+},
+"502.1": {
+"role": "natasha",
+"to": "steve",
+"text": "Qui non ha mai mangiato nessuno.",
+"say": [
+[
+"Qui non ha mai mangiato nessuno.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "3d2d17525b"
+},
+"502.2": {
+"role": "tony",
+"to": "steve",
+"text": "Però qualcuno lava i piatti.",
+"say": [
+[
+"Però qualcuno lava i piatti.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "0c6a194e35"
+},
+"502.3": {
+"role": "owen",
+"to": null,
+"text": "Scusi. Scusi, eh. Ancora una notte sola.",
+"say": [
+[
+"Scusi. Scusi, eh. Ancora una notte sola.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "6c1e53e028"
+},
+"502.4": {
+"role": "steve",
+"to": "owen",
+"text": "Owen. Tu eri a Helios.",
+"say": [
+[
+"Ouen. Tu eri a Helios.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "766395ee42"
+},
+"502.5": {
+"role": "owen",
+"to": "steve",
+"text": "Anche. Sono in parecchi posti. Mi scusi.",
+"say": [
+[
+"Anche.",
+1,
+0.3
+],
+[
+"Sono in parecchi posti. Mi scusi.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "b74a61aef5"
+},
+"502.6": {
+"role": "tony",
+"to": "owen",
+"text": "Le tieni su tu, le pietre. Tutte.",
+"say": [
+[
+"Le tieni su tu, le pietre. Tutte.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "2db9d52d8f"
+},
+"502.7": {
+"role": "owen",
+"to": "tony",
+"text": "Mi danno retta. Da quella notte mi danno retta.",
+"say": [
+[
+"Mi danno retta. Da quella notte mi danno retta.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "85ec68d269"
+},
+"502.8": {
+"role": "shangchi",
+"to": "owen",
+"text": "Quale notte?",
+"say": [
+[
+"Quale notte?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "9fc96f2e13"
+},
+"502.9": {
+"role": "reed",
+"to": "doom",
+"text": "Victor. Sei sicuro?",
+"say": [
+[
+"Victor.",
+1,
+0.5
+],
+[
+"Sei sicuro?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": "fuori",
+"key": "2458f9935b"
+},
+"502.10": {
+"role": "owen",
+"to": "steve",
+"text": "Era rossa. Io ero agli strumenti. La leggevo ad alta voce. Undici minuti, l'ho letta.",
+"say": [
+[
+"Era rossa. Io ero agli strumenti. La leggevo ad alta voce.",
+1,
+0.5
+],
+[
+"Undici minuti, l'ho letta.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "3352aef2a8"
+},
+"502.11": {
+"role": "tony",
+"to": "steve",
+"text": "Quello non è cielo. È fumo. Ha appeso quella notte sopra a tutti.",
+"say": [
+[
+"Quello non è cielo. È fumo.",
+1,
+0.4
+],
+[
+"Ha appeso quella notte sopra a tutti.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "407ad0d343"
+},
+"502.12": {
+"role": "steve",
+"to": "owen",
+"text": "A me ha detto che è stata colpa mia.",
+"say": [
+[
+"A me ha detto che è stata colpa mia.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "9d944dfc58"
+},
+"502.13": {
+"role": "owen",
+"to": "steve",
+"text": "Lo dice bene. Certe sere ci credo anch'io.",
+"say": [
+[
+"Lo dice bene.",
+1,
+0.4
+],
+[
+"Certe sere ci credo anch'io.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "64f3e17e84"
+},
+"502.14": {
+"role": "steve",
+"to": "owen",
+"text": "E questo?",
+"say": [
+[
+"E questo?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "508af31549"
+},
+"502.15": {
+"role": "owen",
+"to": "steve",
+"text": "Il mondo è cucito. Ci voleva un filo. Lui credeva di spendere una vita, una sola, e basta. E invece il bambino è sveglio.",
+"say": [
+[
+"Il mondo è cucito. Ci voleva un filo. Lui credeva di spendere una vita, una sola, e basta.",
+1,
+0.5
+],
+[
+"E invece il bambino è sveglio.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "a5b2a34635"
+},
+"502.16": {
+"role": "steve",
+"to": "owen",
+"text": "Quanti anni ha?",
+"say": [
+[
+"Quanti anni ha?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "6b4404d77c"
+},
+"502.17": {
+"role": "owen",
+"to": "steve",
+"text": "Dodici. Dice sempre la stessa parola.",
+"say": [
+[
+"Dodici.",
+1,
+0.4
+],
+[
+"Dice sempre la stessa parola.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a73aed2363"
+},
+"502.18": {
+"role": "steve",
+"to": "owen",
+"text": "Papà.",
+"say": [
+[
+"Papà.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "c730118f0b"
+},
+"502.19": {
+"role": "owen",
+"to": "steve",
+"text": "Mi dispiace per suo figlio.",
+"say": [
+[
+"Mi dispiace per suo figlio.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "48fda8497e"
+},
+"503.1": {
+"role": "doom",
+"to": "owen",
+"text": "Vieni via. Sei stanco.",
+"say": [
+[
+"Vieni via. Sei stanco.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "a17ee91e3c"
+},
+"503.2": {
+"role": "steve",
+"to": "doom",
+"text": "Lo sapevi. Dal primo giorno.",
+"say": [
+[
+"Lo sapevi. Dal primo giorno.",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "56552b594e"
+},
+"503.3": {
+"role": "doom",
+"to": "steve",
+"text": "Dal primo minuto.",
+"say": [
+[
+"Dal primo minuto.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "0b61e0c281"
+},
+"503.4": {
+"role": "owen",
+"to": "doom",
+"text": "Se li tocchi, io lascio. Le case, i ponti. Tutto quanto. Mi scusi.",
+"say": [
+[
+"Se li tocchi, io lascio. Le case, i ponti. Tutto quanto.",
+1,
+0.3
+],
+[
+"Mi scusi.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "bfe2c2d011"
+},
+"503.5": {
+"role": "doom",
+"to": "owen",
+"text": "Non ne saresti capace.",
+"say": [
+[
+"Non ne saresti capace.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "6f81059027"
+},
+"503.6": {
+"role": "owen",
+"to": "doom",
+"text": "No. Però tremo.",
+"say": [
+[
+"No.",
+1,
+0.4
+],
+[
+"Però tremo.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "29d2bddb3e"
+},
+"503.7": {
+"role": "owen",
+"to": "doom",
+"text": "Vengo io. Loro escono dalla porta.",
+"say": [
+[
+"Vengo io. Loro escono dalla porta.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "36db1107ce"
+},
+"503.8": {
+"role": "owen",
+"to": "steve",
+"text": "Mi scusi. Tenga chiusa la finestra.",
+"say": [
+[
+"Mi scusi.",
+1,
+0.3
+],
+[
+"Tenga chiusa la finestra.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "8e33e745e1"
+},
+"503.9": {
+"role": "shangchi",
+"to": "steve",
+"text": "Se spezziamo quel filo, lui cade.",
+"say": [
+[
+"Se spezziamo quel filo, lui cade.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "0b49706afd"
+},
+"503.10": {
+"role": "steve",
+"to": "shangchi",
+"text": "Romperlo vuol dire spezzarlo. Lasciarlo vuol dire lasciarlo lì.",
+"say": [
+[
+"Romperlo vuol dire spezzarlo.",
+1,
+0.5
+],
+[
+"Lasciarlo vuol dire lasciarlo lì.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a9e1a82e64"
+},
+"503.11": {
+"role": "tony",
+"to": "steve",
+"text": "E allora?",
+"say": [
+[
+"E allora?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "a8f5f06e35"
+},
+"503.12": {
+"role": "steve",
+"to": "tony",
+"text": "Vado a vedere che cosa regge lui, di notte. Da solo.",
+"say": [
+[
+"Vado a vedere che cosa regge lui, di notte. Da solo.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "93bdff21ac"
+},
+"601.1": {
+"role": "zora",
+"to": "steve",
+"text": "Entri. Si pulisca i piedi.",
+"say": [
+[
+"Entri. Si pulisca i piedi.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "e8a6506dd2"
+},
+"601.2": {
+"role": "danil",
+"to": "zora",
+"text": "Mamma, è quello dei manifesti.",
+"say": [
+[
+"Mamma, è quello dei manifesti.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "7e2cf468fe"
+},
+"601.3": {
+"role": "zora",
+"to": "danil",
+"text": "È uno che ha fame.",
+"say": [
+[
+"È uno che ha fame.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "464d4b8e2f"
+},
+"601.4": {
+"role": "banner",
+"to": "steve",
+"text": "Sente che silenzio? È il mio Dono. Qua dentro non urla nessuno.",
+"say": [
+[
+"Sente che silenzio?",
+1,
+0.4
+],
+[
+"È il mio Dono. Qua dentro non urla nessuno.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "498aca2a55"
+},
+"601.5": {
+"role": "steve",
+"to": "banner",
+"text": "E quello?",
+"say": [
+[
+"E quello?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "f146bc5a7a"
+},
+"601.6": {
+"role": "banner",
+"to": "steve",
+"text": "Un uomo del Maresciallo. Un prelievo. Non mi sono nemmeno arrabbiato. È strano, no?",
+"say": [
+[
+"Un uomo del Maresciallo. Un prelievo. Non mi sono nemmeno arrabbiato.",
+1,
+0.4
+],
+[
+"È strano, no?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "353e79fbc0"
+},
+"601.7": {
+"role": "zora",
+"to": "steve",
+"text": "Quel chiodo. Ci giro intorno tutte le mattine. Lei sa che cosa c'era?",
+"say": [
+[
+"Quel chiodo. Ci giro intorno tutte le mattine.",
+1,
+0.3
+],
+[
+"Lei sa che cosa c'era?",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "69a32a61f8"
+},
+"602.1": {
+"role": "franklin",
+"to": "reed",
+"text": "Ne manca una. Quella là.",
+"say": [
+[
+"Ne manca una. Quella là.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "fce13c77d0"
+},
+"602.2": {
+"role": "reed",
+"to": "franklin",
+"text": "Ieri c'era. L'ho contata.",
+"say": [
+[
+"Ieri c'era. L'ho contata.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "2445968e23"
+},
+"602.3": {
+"role": "franklin",
+"to": "reed",
+"text": "E manca il barattolo più bello. Ma se diventano stelle, non dovrebbero essere di più?",
+"say": [
+[
+"E manca il barattolo più bello. Ma se diventano stelle, non dovrebbero essere di più?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "f0c83ceb69"
+},
+"602.4": {
+"role": "doom",
+"to": null,
+"text": "Stasera, una festa.",
+"say": [
+[
+"Stasera, una festa.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "c8fadfd8c3"
+},
+"602.5": {
+"role": "donna",
+"to": "vecchio",
+"text": "Balli ancora male.",
+"say": [
+[
+"Balli ancora male.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "c3a9fbd9be"
+},
+"602.6": {
+"role": "vecchio",
+"to": "donna",
+"text": "E tu guardi ancora i piedi.",
+"say": [
+[
+"E tu guardi ancora i piedi.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "6224757ca3"
+},
+"602.7": {
+"role": "bimba",
+"to": "vecchio",
+"text": "Nonno, che cos'è quella luce?",
+"say": [
+[
+"Nonno, che cos'è quella luce?",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "92f98d1778"
+},
+"602.8": {
+"role": "vecchio",
+"to": "bimba",
+"text": "È mattina. Quest'anno arriva presto.",
+"say": [
+[
+"È mattina.",
+1,
+0.4
+],
+[
+"Quest'anno arriva presto.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "614570c70d"
+},
+"602.9": {
+"role": "doom",
+"to": null,
+"text": "Quattrocentododici. Il vecchio si chiamava Anselm.",
+"say": [
+[
+"Quattrocentododici.",
+1,
+0.5
+],
+[
+"Il vecchio si chiamava Anselm.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "089d9b46fd"
+},
+"603.1": {
+"role": "doom",
+"to": "steve",
+"text": "Vieni fuori. È da mezzanotte che trattieni il fiato.",
+"say": [
+[
+"Vieni fuori. È da mezzanotte che trattieni il fiato.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "8e70f1f44e"
+},
+"603.2": {
+"role": "steve",
+"to": "doom",
+"text": "Erano vivi.",
+"say": [
+[
+"Erano vivi.",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "9e7ffd1632"
+},
+"603.3": {
+"role": "doom",
+"to": "steve",
+"text": "Per una notte. Era tutta la loro vita, e l'hanno passata ballando.",
+"say": [
+[
+"Per una notte. Era tutta la loro vita, e l'hanno passata ballando.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "18462be17c"
+},
+"603.4": {
+"role": "steve",
+"to": "doom",
+"text": "Quante volte?",
+"say": [
+[
+"Quante volte?",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "c8027a16fe"
+},
+"603.5": {
+"role": "doom",
+"to": "steve",
+"text": "Tutte. E ogni mattina si sveglia un miliardo e novecento milioni di persone. Fa' il conto, capitano. Io l'ho già fatto.",
+"say": [
+[
+"Tutte. E ogni mattina si sveglia un miliardo e novecento milioni di persone.",
+1,
+0.4
+],
+[
+"Fa' il conto, capitano. Io l'ho già fatto.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "83d8aa3f79"
+},
+"603.6": {
+"role": "doom",
+"to": "steve",
+"text": "Avanti. Però poi alza l'altro braccio. Si comincia subito.",
+"say": [
+[
+"Avanti.",
+1,
+0.4
+],
+[
+"Però poi alza l'altro braccio. Si comincia subito.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "229c75579e"
+},
+"603.7": {
+"role": "steve",
+"to": "doom",
+"text": "Mio figlio.",
+"say": [
+[
+"Mio figlio.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "480773d11e"
+},
+"603.8": {
+"role": "doom",
+"to": "steve",
+"text": "Regge meglio di me.",
+"say": [
+[
+"Regge meglio di me.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "dd29efaaad"
+},
+"603.9": {
+"role": "doom",
+"to": "steve",
+"text": "Adesso lo sai. Dillo, o portalo.",
+"say": [
+[
+"Adesso lo sai.",
+1,
+0.5
+],
+[
+"Dillo, o portalo.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "97cee1dab5"
+},
+"604.1": {
+"role": "hulk",
+"to": "banner",
+"text": "Tu hai portato il silenzio?",
+"say": [
+[
+"Tu hai portato il silenzio?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "1363c541e1"
+},
+"604.2": {
+"role": "banner",
+"to": "hulk",
+"text": "No.",
+"say": [
+[
+"No.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "28b56b025d"
+},
+"701.1": {
+"role": "sam",
+"to": "steve",
+"text": "Che cos'hai visto, lassù?",
+"say": [
+[
+"Che cos'hai visto, lassù?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "56be704e8c"
+},
+"701.2": {
+"role": "steve",
+"to": "sam",
+"text": "Che è stanco. Il piano va bene.",
+"say": [
+[
+"Che è stanco.",
+1,
+0.4
+],
+[
+"Il piano va bene.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "932683c561"
+},
+"701.3": {
+"role": "voce",
+"to": null,
+"text": "Domani, a mezzogiorno. Tutti e tre insieme. Vi chiedo soltanto la puntualità.",
+"say": [
+[
+"Domani, a mezzogiorno. Tutti e tre insieme. Vi chiedo soltanto la puntualità.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": "disco",
+"key": "7a6760cbbb"
+},
+"701.4": {
+"role": "shuri",
+"to": "namor",
+"text": "Una volta sola. Una parola sola.",
+"say": [
+[
+"Una volta sola. Una parola sola.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "4b0f999f6e"
+},
+"701.5": {
+"role": "namor",
+"to": "shuri",
+"text": "Il mare non prende ordini.",
+"say": [
+[
+"Il mare non prende ordini.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "04e67bb23e"
+},
+"701.6": {
+"role": "ramonda",
+"to": "namor",
+"text": "Infatti te lo chiedo. E mangia.",
+"say": [
+[
+"Infatti te lo chiedo.",
+1,
+0.4
+],
+[
+"E mangia.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "33b9c6441d"
+},
+"702.1": {
+"role": "ross",
+"to": "magneto",
+"text": "Giù le mani dal mio ferro, vecchio!",
+"say": [
+[
+"Giù le mani dal mio ferro, vecchio!",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "a6ab2efa21"
+},
+"702.2": {
+"role": "magneto",
+"to": "ross",
+"text": "Suo? Lo dica a lui.",
+"say": [
+[
+"Suo?",
+1,
+0.4
+],
+[
+"Lo dica a lui.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "96e4febe77"
+},
+"702.3": {
+"role": "gambit",
+"to": "rogue",
+"text": "Zucchero! A sinistra!",
+"say": [
+[
+"Zucchero! A sinistra!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "ec13aed707"
+},
+"702.4": {
+"role": "rogue",
+"to": "gambit",
+"text": "Come mi hai chiamata?",
+"say": [
+[
+"Come mi hai chiamata?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "87aecf42a6"
+},
+"702.5": {
+"role": "gambit",
+"to": "rogue",
+"text": "Non lo so. Ma lo dicevo bene.",
+"say": [
+[
+"Non lo so. Ma lo dicevo bene.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "d88659dc76"
+},
+"702.6": {
+"role": "osborn",
+"to": "fisk",
+"text": "L'elenco. Tutto.",
+"say": [
+[
+"L'elenco. Tutto.",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "e756d60501"
+},
+"702.7": {
+"role": "fisk",
+"to": "osborn",
+"text": "Offre la casa. Io però salterei la lettera O.",
+"say": [
+[
+"Offre la casa.",
+1,
+0.4
+],
+[
+"Io però salterei la lettera O.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "acd5f4247c"
+},
+"702.8": {
+"role": "filo",
+"to": "maestro",
+"text": "La destra non è sua! Guarda la destra!",
+"say": [
+[
+"La destra non è sua! Guarda la destra!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "787eafab6c"
+},
+"702.9": {
+"role": "shuri",
+"to": "tony",
+"text": "Hai quattro minuti, Stark. Poi bolle il mare.",
+"say": [
+[
+"Hai quattro minuti, Stàrc. Poi bolle il mare.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "59fcd1beb3"
+},
+"702.10": {
+"role": "tony",
+"to": "shuri",
+"text": "Allora mi lanci bene.",
+"say": [
+[
+"Allora mi lanci bene.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "76d5f4b367"
+},
+"702.11": {
+"role": "banner",
+"to": "ross",
+"text": "Quello era sangue mio.",
+"say": [
+[
+"Quello era sangue mio.",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "7146d44e36"
+},
+"702.12": {
+"role": "hulk",
+"to": "banner",
+"text": "Piccolo.",
+"say": [
+[
+"Piccolo.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "e1671bae02"
+},
+"702.13": {
+"role": "banner",
+"to": "hulk",
+"text": "Grande. Uno solo, va bene?",
+"say": [
+[
+"Grande.",
+1,
+0.4
+],
+[
+"Uno solo, va bene?",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "ebc19860ac"
+},
+"702.14": {
+"role": "vecchio",
+"to": "osborn",
+"text": "Cerchi noi?",
+"say": [
+[
+"Cerchi noi?",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "bb9c6d12f0"
+},
+"702.15": {
+"role": "vecchio2",
+"to": "osborn",
+"text": "Siamo quello lì. Tutti e due.",
+"say": [
+[
+"Siamo quello lì. Tutti e due.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "17a47c4cb9"
+},
+"702.16": {
+"role": "osborn",
+"to": null,
+"text": "Norman Osborn. …Due.",
+"say": [
+[
+"Nòrman Òsborn.",
+1,
+0.6
+],
+[
+"...Due.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "da9acb07b8"
+},
+"702.17": {
+"role": "osborn",
+"to": "maestro",
+"text": "L'altro. Che uomo era?",
+"say": [
+[
+"L'altro. Che uomo era?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "91ebd62441"
+},
+"702.18": {
+"role": "maestro",
+"to": "osborn",
+"text": "Un padre.",
+"say": [
+[
+"Un padre.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "6e50f6cbae"
+},
+"702.19": {
+"role": "parker",
+"to": "filo",
+"text": "Al tre? Al mio tre? O…",
+"say": [
+[
+"Al tre? Al mio tre? O...",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "4790d65a33"
+},
+"702.20": {
+"role": "maestro",
+"to": "parker",
+"text": "Adesso.",
+"say": [
+[
+"Adesso.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "ce5c2d8ed8"
+},
+"702.21": {
+"role": "johnny",
+"to": "tony",
+"text": "Stai lontano! Non si spegne!",
+"say": [
+[
+"Stai lontano! Non si spegne!",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "2e0bed3b2c"
+},
+"702.22": {
+"role": "tony",
+"to": "johnny",
+"text": "Lo so. Infatti non soffio.",
+"say": [
+[
+"Lo so. Infatti non soffio.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "8ddb23f241"
+},
+"702.23": {
+"role": "johnny",
+"to": "tony",
+"text": "Avevo freddo.",
+"say": [
+[
+"Avevo freddo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "44eb437169"
+},
+"702.24": {
+"role": "tony",
+"to": "johnny",
+"text": "Lo so. Ti avevo dato la giacca apposta.",
+"say": [
+[
+"Lo so. Ti avevo dato la giacca apposta.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "fb47b601dd"
+},
+"702.25": {
+"role": "ross",
+"to": null,
+"text": "Riprendetele! È un ordine!",
+"say": [
+[
+"Riprendetele! È un ordine!",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "439f769371"
+},
+"702.26": {
+"role": "magneto",
+"to": "ross",
+"text": "Venga via, Maresciallo.",
+"say": [
+[
+"Venga via, Maresciallo.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "6c5f6dc9c9"
+},
+"702.27": {
+"role": "ross",
+"to": "magneto",
+"text": "E dove? Contro chi?",
+"say": [
+[
+"E dove?",
+1,
+0.6
+],
+[
+"Contro chi?",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "ed63545b09"
+},
+"703.1": {
+"role": "doom",
+"to": "logan",
+"text": "Sei venuto a farmi perdere tempo.",
+"say": [
+[
+"Sei venuto a farmi perdere tempo.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "0c6a8d8111"
+},
+"703.2": {
+"role": "logan",
+"to": "doom",
+"text": "Funziona?",
+"say": [
+[
+"Funziona?",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "c01e7b395c"
+},
+"703.3": {
+"role": "logan",
+"to": "doom",
+"text": "Ti trattieni.",
+"say": [
+[
+"Ti trattieni.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "575482dccb"
+},
+"703.4": {
+"role": "doom",
+"to": "logan",
+"text": "Sempre.",
+"say": [
+[
+"Sempre.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "2d7651338a"
+},
+"703.5": {
+"role": "logan",
+"to": "doom",
+"text": "E perché?",
+"say": [
+[
+"E perché?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "8518be9f85"
+},
+"703.6": {
+"role": "doom",
+"to": "logan",
+"text": "Perché mi servite tutti.",
+"say": [
+[
+"Perché mi servite tutti.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "f7c8b78731"
+},
+"703.7": {
+"role": "doom",
+"to": "steve",
+"text": "Che cosa avete fatto?",
+"say": [
+[
+"Che cosa avete fatto?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "5267a0d6e5"
+},
+"703.8": {
+"role": "wade",
+"to": "logan",
+"text": "Abbiamo vinto! …Perché quello lì non ride?",
+"say": [
+[
+"Abbiamo vinto!",
+1,
+0.5
+],
+[
+"...Perché quello lì non ride?",
+1,
+0
+]
+],
+"mood": "joy",
+"fx": null,
+"key": "7f097145b4"
+},
+"801.1": {
+"role": "storm",
+"to": null,
+"text": "Alle Suture! I piccoli davanti!",
+"say": [
+[
+"Alle Suture! I piccoli davanti!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "b794cd607f"
+},
+"801.2": {
+"role": "doom",
+"to": "magneto",
+"text": "Portali via. Quanto ti serve?",
+"say": [
+[
+"Portali via. Quanto ti serve?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "267c479219"
+},
+"801.3": {
+"role": "magneto",
+"to": "doom",
+"text": "Un'ora.",
+"say": [
+[
+"Un'ora.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "9dc3faf4ed"
+},
+"801.4": {
+"role": "doom",
+"to": "magneto",
+"text": "Te la do.",
+"say": [
+[
+"Te la do.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "48e84224ea"
+},
+"801.5": {
+"role": "sam",
+"to": "steve",
+"text": "Sta reggendo il cielo. Steve. Tu lo sapevi.",
+"say": [
+[
+"Sta reggendo il cielo.",
+1,
+0.5
+],
+[
+"Stìv. Tu lo sapevi.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "aeae6de1df"
+},
+"801.6": {
+"role": "mystica",
+"to": "steve",
+"text": "Nel Silenzio c'è un ritratto. Ci passa le notti davanti.",
+"say": [
+[
+"Nel Silenzio c'è un ritratto. Ci passa le notti davanti.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "e1b05185c9"
+},
+"801.7": {
+"role": "steve",
+"to": "mystica",
+"text": "No!",
+"say": [
+[
+"No!",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "91c1b85532"
+},
+"801.8": {
+"role": "valeria",
+"to": "doom",
+"text": "Victor.",
+"say": [
+[
+"Victor.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "028dd84f65"
+},
+"801.9": {
+"role": "doom",
+"to": "valeria",
+"text": "…Valeria.",
+"say": [
+[
+"...Valeria.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "21120b64e9"
+},
+"801.10": {
+"role": "magneto",
+"to": "storm",
+"text": "Vada. Qui sto io.",
+"say": [
+[
+"Vada.",
+1,
+0.4
+],
+[
+"Qui sto io.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "d0dfe5abfd"
+},
+"802.1": {
+"role": "maestro",
+"to": "bimbo",
+"text": "Dove eravamo rimasti?",
+"say": [
+[
+"Dove eravamo rimasti?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "bdc10efc61"
+},
+"802.2": {
+"role": "bimbo",
+"to": "maestro",
+"text": "Lato dispari!",
+"say": [
+[
+"Lato dispari!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "d0be0c0c90"
+},
+"802.3": {
+"role": "parker",
+"to": "filo",
+"text": "Ne mancano sette. Ma questo coso chi lo tiene su?",
+"say": [
+[
+"Ne mancano sette. Ma questo coso chi lo tiene su?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "a57a6da448"
+},
+"802.4": {
+"role": "rogue",
+"to": "magneto",
+"text": "Sono passati tutti. Può lasciare.",
+"say": [
+[
+"Sono passati tutti. Può lasciare.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "0ccf67c098"
+},
+"802.5": {
+"role": "magneto",
+"to": "rogue",
+"text": "Non tutti. A venti chilometri c'è un ponte. C'è una scuola, di là.",
+"say": [
+[
+"Non tutti.",
+1,
+0.4
+],
+[
+"A venti chilometri c'è un ponte. C'è una scuola, di là.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "47cfa06843"
+},
+"802.6": {
+"role": "rogue",
+"to": "magneto",
+"text": "E non l'ha detto a nessuno.",
+"say": [
+[
+"E non l'ha detto a nessuno.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "958ff819e6"
+},
+"802.7": {
+"role": "magneto",
+"to": "rogue",
+"text": "Una volta è bruciato un mondo al posto del mio. Io guardavo.",
+"say": [
+[
+"Una volta è bruciato un mondo al posto del mio. Io guardavo.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "f739450aa5"
+},
+"802.8": {
+"role": "rogue",
+"to": "magneto",
+"text": "No. Così la svuoto.",
+"say": [
+[
+"No. Così la svuoto.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "59b9258304"
+},
+"802.9": {
+"role": "magneto",
+"to": "rogue",
+"text": "Lo so. Un amico mi ha lasciato un'intera classe. Non posso portarla dove vado.",
+"say": [
+[
+"Lo so.",
+1,
+0.5
+],
+[
+"Un amico mi ha lasciato un'intera classe. Non posso portarla dove vado.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "63c5f4e4f9"
+},
+"802.10": {
+"role": "rogue",
+"to": null,
+"text": "Hank ha paura del buio. Jean sta al terzo banco. Kurt ride quando non deve.",
+"say": [
+[
+"Enc ha paura del buio. Gin sta al terzo banco.",
+1,
+0.4
+],
+[
+"Curt ride quando non deve.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "5405d4452f"
+},
+"802.11": {
+"role": "magneto",
+"to": "rogue",
+"text": "Ecco. Adesso stanno comodi.",
+"say": [
+[
+"Ecco.",
+1,
+0.5
+],
+[
+"Adesso stanno comodi.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "f6f3fe9d4c"
+},
+"802.12": {
+"role": "parker",
+"to": "maestro",
+"text": "Ce la facciamo! In tre ce la facciamo!",
+"say": [
+[
+"Ce la facciamo! In tre ce la facciamo!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "497f316f80"
+},
+"802.13": {
+"role": "maestro",
+"to": "parker",
+"text": "No. Se va giù, vi tira tutti e due. Lasciate.",
+"say": [
+[
+"No.",
+1,
+0.4
+],
+[
+"Se va giù, vi tira tutti e due. Lasciate.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "78f4d773f4"
+},
+"802.14": {
+"role": "filo",
+"to": "maestro",
+"text": "Non un'altra volta. Io non arrivo tardi un'altra volta!",
+"say": [
+[
+"Non un'altra volta. Io non arrivo tardi un'altra volta!",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "af06c3908a"
+},
+"802.15": {
+"role": "maestro",
+"to": "filo",
+"text": "Peter. Guarda.",
+"say": [
+[
+"Pìter. Guarda.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "3dd02deed3"
+},
+"802.16": {
+"role": "maestro",
+"to": "filo",
+"text": "Sei arrivato.",
+"say": [
+[
+"Sei arrivato.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "7ece6f63e8"
+},
+"802.17": {
+"role": "bimba",
+"to": null,
+"text": "Lato dispari. Al ventuno… Maestro?",
+"say": [
+[
+"Lato dispari. Al ventuno...",
+1,
+0.6
+],
+[
+"Maestro?",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "c45c40c55d"
+},
+"802.18": {
+"role": "wade",
+"to": "bimba",
+"text": "Al ventuno c'è il ferramenta. Chiude tardi, il giovedì. Al ventitré uno che suona la tromba. Male.",
+"say": [
+[
+"Al ventuno c'è il ferramenta.",
+1,
+0.5
+],
+[
+"Chiude tardi, il giovedì. Al ventitré uno che suona la tromba. Male.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "58003eb6f4"
+},
+"802.19": {
+"role": "bimbo",
+"to": "wade",
+"text": "La sai tutta?",
+"say": [
+[
+"La sai tutta?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "8b9b730205"
+},
+"802.20": {
+"role": "wade",
+"to": "bimbo",
+"text": "Fino al fiume.",
+"say": [
+[
+"Fino al fiume.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "921c4ad96d"
+},
+"803.1": {
+"role": "namor",
+"to": null,
+"text": "Due paesi in una notte. E lui, il cielo, lo reggeva.",
+"say": [
+[
+"Due paesi in una notte. E lui, il cielo, lo reggeva.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "1d25520de9"
+},
+"803.2": {
+"role": "sam",
+"to": "steve",
+"text": "Diglielo.",
+"say": [
+[
+"Diglielo.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "c93920391b"
+},
+"803.3": {
+"role": "steve",
+"to": null,
+"text": "Ogni notte dà al Bianco un mondo. Piccolo. Vivo. Il Bianco si ferma a guardarlo, e noi ci svegliamo. I Fari lo aiutavano.",
+"say": [
+[
+"Ogni notte dà al Bianco un mondo. Piccolo. Vivo. Il Bianco si ferma a guardarlo, e noi ci svegliamo.",
+1,
+0.4
+],
+[
+"I Fari lo aiutavano.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "e42008e15e"
+},
+"803.4": {
+"role": "storm",
+"to": "steve",
+"text": "E tu lo sapevi. Prima.",
+"say": [
+[
+"E tu lo sapevi. Prima.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "c13576c85f"
+},
+"803.5": {
+"role": "steve",
+"to": "storm",
+"text": "Sì.",
+"say": [
+[
+"Sì.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "90e08aff24"
+},
+"803.6": {
+"role": "storm",
+"to": "steve",
+"text": "Il piano andava bene, hai detto.",
+"say": [
+[
+"Il piano andava bene, hai detto.",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "80eec66f42"
+},
+"803.7": {
+"role": "namor",
+"to": null,
+"text": "Allora è semplice. Vuole un mondo. Un dominio si può perdere. Basta decidere quale.",
+"say": [
+[
+"Allora è semplice. Vuole un mondo.",
+1,
+0.5
+],
+[
+"Un dominio si può perdere. Basta decidere quale.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "afd8b66994"
+},
+"803.8": {
+"role": "tony",
+"to": "namor",
+"text": "C'era un pozzo, a Vrasna. Anche lì chiedevano quale.",
+"say": [
+[
+"C'era un pozzo, a Vrasna.",
+1,
+0.4
+],
+[
+"Anche lì chiedevano quale.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "c855ff672d"
+},
+"803.9": {
+"role": "logan",
+"to": null,
+"text": "Il mezzo c'è. La bomba di Hank. La formula l'ha letta uno solo.",
+"say": [
+[
+"Il mezzo c'è. La bomba di Enc. La formula l'ha letta uno solo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "715a982816"
+},
+"803.10": {
+"role": "wong",
+"to": null,
+"text": "L'ho dimenticata.",
+"say": [
+[
+"L'ho dimenticata.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "fa0d3e2d0c"
+},
+"803.11": {
+"role": "voce",
+"to": null,
+"text": "Non importa. Permettete.",
+"say": [
+[
+"Non importa. Permettete.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": "disco",
+"key": "511e03d2d8"
+},
+"803.12": {
+"role": "voce",
+"to": null,
+"text": "Ecco. Il dominio meno costoso è Talokan. I conti erano già fatti.",
+"say": [
+[
+"Ecco. Il dominio meno costoso è Talokan. I conti erano già fatti.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": "disco",
+"key": "2504d4bf2b"
+},
+"803.13": {
+"role": "tony",
+"to": "voce",
+"text": "Quattro minuti. Al mondo una cosa così la scrive uno solo, e di mestiere fa l'Araldo. O uno con la stessa testa.",
+"say": [
+[
+"Quattro minuti. Al mondo una cosa così la scrive uno solo, e di mestiere fa l'Araldo.",
+1,
+0.4
+],
+[
+"O uno con la stessa testa.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "b86125c7fb"
+},
+"803.14": {
+"role": "tony",
+"to": "voce",
+"text": "Le tue mappe sono perfette. Si entra, si sale. In nessuna c'è scritto come si esce. Ho passato una notte dietro una porta senza maniglia. L'hai fatta tu. Non ti è venuto in mente che di là ci fosse qualcuno.",
+"say": [
+[
+"Le tue mappe sono perfette. Si entra, si sale. In nessuna c'è scritto come si esce.",
+1,
+0.5
+],
+[
+"Ho passato una notte dietro una porta senza maniglia. L'hai fatta tu. Non ti è venuto in mente che di là ci fosse qualcuno.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "d0f9ca17b7"
+},
+"803.15": {
+"role": "maker",
+"to": "tony",
+"text": "Qualcuno no. Una quantità.",
+"say": [
+[
+"Qualcuno no. Una quantità.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "e7ecec5209"
+},
+"803.16": {
+"role": "steve",
+"to": "maker",
+"text": "Chi sei?",
+"say": [
+[
+"Chi sei?",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "4b62c66507"
+},
+"803.17": {
+"role": "maker",
+"to": "steve",
+"text": "Reed Richards. Quello che non si è fatto distrarre. Lui cadrà fra poco, e il Filo sarà mio. Un mondo solo, corretto. Grazie dei Fari.",
+"say": [
+[
+"Rid Rìciards. Quello che non si è fatto distrarre.",
+1,
+0.4
+],
+[
+"Lui cadrà fra poco, e il Filo sarà mio. Un mondo solo, corretto. Grazie dei Fari.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "04019fc3fa"
+},
+"803.18": {
+"role": "natasha",
+"to": "yelena",
+"text": "Io, quando si rompe tutto, me ne vado.",
+"say": [
+[
+"Io, quando si rompe tutto, me ne vado.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "c1faf5d941"
+},
+"803.19": {
+"role": "yelena",
+"to": "natasha",
+"text": "Lo so. Ti tengo le uova.",
+"say": [
+[
+"Lo so. Ti tengo le uova.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "25b064b157"
+},
+"803.20": {
+"role": "carl",
+"to": "tony",
+"text": "Vai via anche tu, Iron Man?",
+"say": [
+[
+"Vai via anche tu, Àiron Men?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "9b7975b9ad"
+},
+"803.21": {
+"role": "tony",
+"to": "carl",
+"text": "Come mi hai chiamato?",
+"say": [
+[
+"Come mi hai chiamato?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "c192e2e672"
+},
+"803.22": {
+"role": "carl",
+"to": "tony",
+"text": "Non lo so.",
+"say": [
+[
+"Non lo so.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "5bff3cc1c9"
+},
+"803.23": {
+"role": "bucky",
+"to": "steve",
+"text": "Il vetro. Non me l'hai riportato.",
+"say": [
+[
+"Il vetro.",
+1,
+0.5
+],
+[
+"Non me l'hai riportato.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "00e0b4c955"
+},
+"803.24": {
+"role": "steve",
+"to": "bucky",
+"text": "…Buck.",
+"say": [
+[
+"...Bac.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "82dffcab94"
+},
+"803.25": {
+"role": "bucky",
+"to": "steve",
+"text": "Ho salutato il cane. Poi mi sono ricordato tutto. Chi abbiamo?",
+"say": [
+[
+"Ho salutato il cane. Poi mi sono ricordato tutto.",
+1,
+0.4
+],
+[
+"Chi abbiamo?",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "3b9319618b"
+},
+"901.1": {
+"role": "zemo",
+"to": null,
+"text": "Mille anni di porte. Vale a dire: due settimane.",
+"say": [
+[
+"Mille anni di porte.",
+1,
+0.3
+],
+[
+"Vale a dire: due settimane.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "8f1b8c28fb"
+},
+"901.2": {
+"role": "peggy",
+"to": "steve",
+"text": "Sei in ritardo.",
+"say": [
+[
+"Sei in ritardo.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "f3a4c32b45"
+},
+"901.3": {
+"role": "steve",
+"to": "peggy",
+"text": "Sì.",
+"say": [
+[
+"Sì.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "c8c16353e7"
+},
+"901.4": {
+"role": "peggy",
+"to": "steve",
+"text": "Dov'è James?",
+"say": [
+[
+"Dov'è Geims?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "1bdd390825"
+},
+"901.5": {
+"role": "steve",
+"to": "peggy",
+"text": "Tiene insieme il mondo. Da solo. È qui sotto.",
+"say": [
+[
+"Tiene insieme il mondo. Da solo.",
+1,
+0.5
+],
+[
+"È qui sotto.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "2ae57852bf"
+},
+"901.6": {
+"role": "peggy",
+"to": "steve",
+"text": "Allora non perdiamo tempo. Chi abbiamo?",
+"say": [
+[
+"Allora non perdiamo tempo. Chi abbiamo?",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "6dbc652345"
+},
+"901.7": {
+"role": "walker",
+"to": "peggy",
+"text": "John Walker, signora. Capitano…",
+"say": [
+[
+"Gion Uòlker, signora. Capitano...",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "d7ed4ab77c"
+},
+"901.8": {
+"role": "peggy",
+"to": "walker",
+"text": "Ne ho già uno. Lei porti le coperte.",
+"say": [
+[
+"Ne ho già uno. Lei porti le coperte.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "02cf0ce450"
+},
+"901.9": {
+"role": "alexei",
+"to": "peggy",
+"text": "Io ho due figlie!",
+"say": [
+[
+"Io ho due figlie!",
+1,
+0
+]
+],
+"mood": "joy",
+"fx": null,
+"key": "5f37af41b7"
+},
+"901.10": {
+"role": "peggy",
+"to": "alexei",
+"text": "Bene. Andiamo a prendergliele.",
+"say": [
+[
+"Bene. Andiamo a prendergliele.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "0e083c6fde"
+},
+"902.1": {
+"role": "strange",
+"to": "doom",
+"text": "Me ne vado.",
+"say": [
+[
+"Me ne vado.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "9eb158f3b7"
+},
+"902.2": {
+"role": "doom",
+"to": "strange",
+"text": "Con quelle?",
+"say": [
+[
+"Con quelle?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "51d0bf8cd0"
+},
+"902.3": {
+"role": "strange",
+"to": "doom",
+"text": "No. Quelle te le restituisco. Erano perfette. Non sono le mie.",
+"say": [
+[
+"No. Quelle te le restituisco. Erano perfette.",
+1,
+0.4
+],
+[
+"Non sono le mie.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "77c0cc2e09"
+},
+"902.4": {
+"role": "doom",
+"to": "strange",
+"text": "Tremi.",
+"say": [
+[
+"Tremi.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "ff57692b27"
+},
+"902.5": {
+"role": "strange",
+"to": "doom",
+"text": "È la mia firma.",
+"say": [
+[
+"È la mia firma.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "71ad570ad2"
+},
+"902.6": {
+"role": "wanda",
+"to": "strange",
+"text": "No.",
+"say": [
+[
+"No.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "e0c2a420d1"
+},
+"902.7": {
+"role": "strange",
+"to": "wanda",
+"text": "Non ho ancora chiesto.",
+"say": [
+[
+"Non ho ancora chiesto.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "4649ec4ce5"
+},
+"902.8": {
+"role": "wanda",
+"to": "strange",
+"text": "Due bambini, un prato, la canzone delle sei. So che cos'è. L'ho saputo il primo giorno.",
+"say": [
+[
+"Due bambini, un prato, la canzone delle sei. So che cos'è. L'ho saputo il primo giorno.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "c56d7fbd4c"
+},
+"902.9": {
+"role": "strange",
+"to": "wanda",
+"text": "Allora sai anche il resto. Tu sai già come si fa.",
+"say": [
+[
+"Allora sai anche il resto.",
+1,
+0.5
+],
+[
+"Tu sai già come si fa.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "371121c521"
+},
+"903.1": {
+"role": "emerald",
+"to": "reed",
+"text": "Araldo. La città aspetta. Quanti mancano?",
+"say": [
+[
+"Araldo. La città aspetta. Quanti mancano?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "d39898e377"
+},
+"903.2": {
+"role": "reed",
+"to": "emerald",
+"text": "Nessuno. Ce n'è uno in più.",
+"say": [
+[
+"Nessuno.",
+1,
+0.4
+],
+[
+"Ce n'è uno in più.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "9b7f166201"
+},
+"903.3": {
+"role": "emerald",
+"to": "reed",
+"text": "Qui nessuno arriva.",
+"say": [
+[
+"Qui nessuno arriva.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "371a39cf46"
+},
+"903.4": {
+"role": "reed",
+"to": "sue",
+"text": "…Sue.",
+"say": [
+[
+"...Siu.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "837f11d1c7"
+},
+"903.5": {
+"role": "sue",
+"to": "reed",
+"text": "Voi non mi chiamate così.",
+"say": [
+[
+"Voi non mi chiamate così.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "2c5b70cadb"
+},
+"903.6": {
+"role": "doom",
+"to": "reed",
+"text": "Hai trovato il termine?",
+"say": [
+[
+"Hai trovato il termine?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "b5a4c2e4c0"
+},
+"903.7": {
+"role": "reed",
+"to": "doom",
+"text": "No. Un errore di trascrizione. Vi chiedo scusa.",
+"say": [
+[
+"No.",
+1,
+0.5
+],
+[
+"Un errore di trascrizione. Vi chiedo scusa.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "a7a53d4524"
+},
+"904.1": {
+"role": "carol",
+"to": "peggy",
+"text": "Se smetto è notte. Per tutti.",
+"say": [
+[
+"Se smetto è notte. Per tutti.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "e2d629ca2d"
+},
+"904.2": {
+"role": "peggy",
+"to": "carol",
+"text": "Siamo capaci, di notte. Lo eravamo già.",
+"say": [
+[
+"Siamo capaci, di notte. Lo eravamo già.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "ed90c56e08"
+},
+"904.3": {
+"role": "carol",
+"to": "peggy",
+"text": "Posso reggere.",
+"say": [
+[
+"Posso reggere.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "83995c7e4e"
+},
+"904.4": {
+"role": "peggy",
+"to": "carol",
+"text": "Lo so. Smetti.",
+"say": [
+[
+"Lo so.",
+1,
+0.8
+],
+[
+"Smetti.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "337aec025d"
+},
+"905.1": {
+"role": "wade",
+"to": "thor",
+"text": "Ehi, biondo.",
+"say": [
+[
+"Ehi, biondo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a0db363785"
+},
+"905.2": {
+"role": "logan",
+"to": "thor",
+"text": "Tu l'hai affrontato. Dicci com'è andata.",
+"say": [
+[
+"Tu l'hai affrontato. Dicci com'è andata.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "658a769041"
+},
+"905.3": {
+"role": "thor",
+"to": "logan",
+"text": "Un minuto. Ho visto cadere quello che avevo di più caro, e ho colpito come non avevo mai colpito. Gli ho tolto la maschera. Mi aspettavo un mostro. Piangeva.",
+"say": [
+[
+"Un minuto.",
+1,
+0.4
+],
+[
+"Ho visto cadere quello che avevo di più caro, e ho colpito come non avevo mai colpito. Gli ho tolto la maschera.",
+1,
+0.5
+],
+[
+"Mi aspettavo un mostro. Piangeva.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "9258950e68"
+},
+"905.4": {
+"role": "thor",
+"to": "logan",
+"text": "Ho aspettato un istante. Lui no.",
+"say": [
+[
+"Ho aspettato un istante. Lui no.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "9c7366edc8"
+},
+"905.5": {
+"role": "logan",
+"to": "thor",
+"text": "E il martello? Rogers ce l'ha davanti da venti giorni.",
+"say": [
+[
+"E il martello? Ròggers ce l'ha davanti da venti giorni.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "ae100acb21"
+},
+"905.6": {
+"role": "thor",
+"to": "logan",
+"text": "Non lo giudica. Lo aspetta. Ha le mani piene, il capitano. Quando poserà qualcosa, verrà.",
+"say": [
+[
+"Non lo giudica. Lo aspetta.",
+1,
+0.5
+],
+[
+"Ha le mani piene, il capitano. Quando poserà qualcosa, verrà.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "0ee353a23c"
+},
+"905.7": {
+"role": "thor",
+"to": "cantastorie",
+"text": "Fratello.",
+"say": [
+[
+"Fratello.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "c11fff1123"
+},
+"905.8": {
+"role": "cantastorie",
+"to": "thor",
+"text": "No. Sono solo quello che ne resta, quando qualcuno se lo ricorda. Ma so com'eri a otto anni.",
+"say": [
+[
+"No.",
+1,
+0.4
+],
+[
+"Sono solo quello che ne resta, quando qualcuno se lo ricorda.",
+1,
+0.4
+],
+[
+"Ma so com'eri a otto anni.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "419741d4b1"
+},
+"906.1": {
+"role": "johnny",
+"to": "ben",
+"text": "Ben. Sei nero. Ti sfina.",
+"say": [
+[
+"Ben. Sei nero.",
+1,
+0.4
+],
+[
+"Ti sfina.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "857e40899c"
+},
+"906.2": {
+"role": "ben",
+"to": "johnny",
+"text": "Chi sei?",
+"say": [
+[
+"Chi sei?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "5600d6e979"
+},
+"906.3": {
+"role": "emerald",
+"to": null,
+"text": "Noi non parliamo coi ribelli. Fermateli.",
+"say": [
+[
+"Noi non parliamo coi ribelli. Fermateli.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "e016363534"
+},
+"906.4": {
+"role": "ben",
+"to": "franklin",
+"text": "…Franklin.",
+"say": [
+[
+"...Frènclin.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "d66aa1a94a"
+},
+"906.5": {
+"role": "reed",
+"to": "sue",
+"text": "Sue. A sinistra.",
+"say": [
+[
+"Siu. A sinistra.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "5adebf8aab"
+},
+"906.6": {
+"role": "sue",
+"to": "reed",
+"text": "Lo so!",
+"say": [
+[
+"Lo so!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "c96577cd58"
+},
+"906.7": {
+"role": "sue",
+"to": "reed",
+"text": "Quella notte. Era già con noi.",
+"say": [
+[
+"Quella notte.",
+1,
+0.4
+],
+[
+"Era già con noi.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "9d08bc4a25"
+},
+"906.8": {
+"role": "doom",
+"to": "steve",
+"text": "Attento a dove cammini, capitano. Lì sotto c'è un forno.",
+"say": [
+[
+"Attento a dove cammini, capitano. Lì sotto c'è un forno.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "f1af89bc06"
+},
+"906.9": {
+"role": "tony",
+"to": null,
+"text": "I piedi! Metteteli dove li ha già messi lui!",
+"say": [
+[
+"I piedi!",
+1,
+0.3
+],
+[
+"Metteteli dove li ha già messi lui!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "5a1a84c0f0"
+},
+"906.10": {
+"role": "tony",
+"to": "doom",
+"text": "Una domanda sola. Perché?",
+"say": [
+[
+"Una domanda sola. Perché?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "d0a649ba54"
+},
+"906.11": {
+"role": "doom",
+"to": "tony",
+"text": "Certe facce tornano, come certe canzoni. Una l'ho vista salvare tutti. L'ho presa per una promessa.",
+"say": [
+[
+"Certe facce tornano, come certe canzoni.",
+1,
+0.4
+],
+[
+"Una l'ho vista salvare tutti. L'ho presa per una promessa.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "088fd3e0aa"
+},
+"906.12": {
+"role": "tony",
+"to": "doom",
+"text": "E gli altri li hai uccisi.",
+"say": [
+[
+"E gli altri li hai uccisi.",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "ae1da7aeb6"
+},
+"906.13": {
+"role": "doom",
+"to": "tony",
+"text": "A ognuno ho chiesto che cosa fosse disposto a perdere. Nessuno rispondeva come lui.",
+"say": [
+[
+"A ognuno ho chiesto che cosa fosse disposto a perdere.",
+1,
+0.4
+],
+[
+"Nessuno rispondeva come lui.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "0af759d0d4"
+},
+"906.14": {
+"role": "tony",
+"to": "doom",
+"text": "E io?",
+"say": [
+[
+"E io?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "c39f1e07b4"
+},
+"906.15": {
+"role": "doom",
+"to": "tony",
+"text": "Tu hai dato la giacca a uno che aveva freddo.",
+"say": [
+[
+"Tu hai dato la giacca a uno che aveva freddo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "55cf88446c"
+},
+"906.16": {
+"role": "reed",
+"to": "doom",
+"text": "Qui è un meno, Victor.",
+"say": [
+[
+"Qui è un meno, Victor.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "d4aaa01cf6"
+},
+"906.17": {
+"role": "doom",
+"to": "reed",
+"text": "Da quanto lo sai?",
+"say": [
+[
+"Da quanto lo sai?",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "330f5484a8"
+},
+"906.18": {
+"role": "reed",
+"to": "doom",
+"text": "Dalla terza riga. Ma sembravi contento.",
+"say": [
+[
+"Dalla terza riga.",
+1,
+0.5
+],
+[
+"Ma sembravi contento.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "bcf2068363"
+},
+"1001.1": {
+"role": "reed",
+"to": "doom",
+"text": "Mi hai svuotato, e poi mi hai dato un gesso. Perché?",
+"say": [
+[
+"Mi hai svuotato, e poi mi hai dato un gesso. Perché?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "8175721337"
+},
+"1001.2": {
+"role": "doom",
+"to": "reed",
+"text": "Volevo la tua testa accanto. Il resto di te mi avrebbe detto di no.",
+"say": [
+[
+"Volevo la tua testa accanto. Il resto di te mi avrebbe detto di no.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "f8506f2f1f"
+},
+"1001.3": {
+"role": "reed",
+"to": "doom",
+"text": "Anche allora ti avevo detto di no. I mondi si potevano salvare in un altro modo.",
+"say": [
+[
+"Anche allora ti avevo detto di no. I mondi si potevano salvare in un altro modo.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "414355653f"
+},
+"1001.4": {
+"role": "doom",
+"to": "reed",
+"text": "Non in tempo.",
+"say": [
+[
+"Non in tempo.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "4974d81518"
+},
+"1001.5": {
+"role": "reed",
+"to": "doom",
+"text": "No. Non in tempo. Avevi ragione tu.",
+"say": [
+[
+"No.",
+1,
+0.5
+],
+[
+"Non in tempo. Avevi ragione tu.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "b43aa25d46"
+},
+"1001.6": {
+"role": "reed",
+"to": "doom",
+"text": "Però una notte ti ho telefonato.",
+"say": [
+[
+"Però una notte ti ho telefonato.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "22044948cf"
+},
+"1001.7": {
+"role": "reed",
+"to": "doom",
+"text": "Ti ho chiesto se eri sicuro.",
+"say": [
+[
+"Ti ho chiesto se eri sicuro.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "96d889dd11"
+},
+"1001.8": {
+"role": "doom",
+"to": "reed",
+"text": "Ho detto di sì.",
+"say": [
+[
+"Ho detto di sì.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "27a9fca499"
+},
+"1001.9": {
+"role": "reed",
+"to": "doom",
+"text": "Era rossa! Da quanto era rossa, Victor?",
+"say": [
+[
+"Era rossa! Da quanto era rossa, Victor?",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "63d145389c"
+},
+"1001.10": {
+"role": "doom",
+"to": "reed",
+"text": "Undici minuti.",
+"say": [
+[
+"Undici minuti.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "cc66c489c2"
+},
+"1001.11": {
+"role": "reed",
+"to": "doom",
+"text": "Bastava staccare.",
+"say": [
+[
+"Bastava staccare.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "63680939a4"
+},
+"1001.12": {
+"role": "doom",
+"to": "reed",
+"text": "Se staccavo, avevi ragione tu.",
+"say": [
+[
+"Se staccavo, avevi ragione tu.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "11b5ef84b4"
+},
+"1001.13": {
+"role": "reed",
+"to": "doom",
+"text": "Il bambino di Helios. Quello col secchio.",
+"say": [
+[
+"Il bambino di Helios. Quello col secchio.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "953d654153"
+},
+"1001.14": {
+"role": "doom",
+"to": "reed",
+"text": "La prima notte ho provato a rifare mio figlio. Con il Filo. Ha aperto gli occhi. Aveva il suo viso. Ha chiesto: dov'è il mio papà. Non guardava me.",
+"say": [
+[
+"La prima notte ho provato a rifare mio figlio. Con il Filo.",
+1,
+0.5
+],
+[
+"Ha aperto gli occhi. Aveva il suo viso. Ha chiesto: dov'è il mio papà.",
+1,
+0.6
+],
+[
+"Non guardava me.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "6f4ddff183"
+},
+"1001.15": {
+"role": "reed",
+"to": "doom",
+"text": "Cercava Steve.",
+"say": [
+[
+"Cercava Stìv.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a78be53b24"
+},
+"1001.16": {
+"role": "doom",
+"to": "reed",
+"text": "Gliel'ho mandato. Gli rimbocco la coperta quando dorme.",
+"say": [
+[
+"Gliel'ho mandato.",
+1,
+0.4
+],
+[
+"Gli rimbocco la coperta quando dorme.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "d689596b8b"
+},
+"1002.1": {
+"role": "strange",
+"to": "ben",
+"text": "Le mie non servono. Le sue sì.",
+"say": [
+[
+"Le mie non servono. Le sue sì.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "630f4ea9ac"
+},
+"1002.2": {
+"role": "ben",
+"to": "strange",
+"text": "Queste? Ieri ci ho rotto una porta.",
+"say": [
+[
+"Queste? Ieri ci ho rotto una porta.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "0df745fba4"
+},
+"1002.3": {
+"role": "strange",
+"to": "ben",
+"text": "Stanotte tengono un uovo. Adesso. Più piano. Ancora più piano.",
+"say": [
+[
+"Stanotte tengono un uovo.",
+1,
+0.4
+],
+[
+"Adesso. Più piano. Ancora più piano.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "8deeb0d64b"
+},
+"1002.4": {
+"role": "ben",
+"to": null,
+"text": "…È più leggera del passero.",
+"say": [
+[
+"...È più leggera del passero.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "01ea34fe28"
+},
+"1002.5": {
+"role": "sue",
+"to": null,
+"text": "Valeria. L'ho sentito dire a un uomo che non aveva più nessuno da chiamare.",
+"say": [
+[
+"Valeria.",
+1,
+0.4
+],
+[
+"L'ho sentito dire a un uomo che non aveva più nessuno da chiamare.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "e8246f3b89"
+},
+"1002.6": {
+"role": "franklin",
+"to": "sue",
+"text": "È più piccola dei miei mondi.",
+"say": [
+[
+"È più piccola dei miei mondi.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "d0762f39f1"
+},
+"1002.7": {
+"role": "johnny",
+"to": "sue",
+"text": "Non può nascere al buio. Ci penso io.",
+"say": [
+[
+"Non può nascere al buio. Ci penso io.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "5043dc5758"
+},
+"1002.8": {
+"role": "sue",
+"to": "johnny",
+"text": "Johnny.",
+"say": [
+[
+"Gionni.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "60c1f9987b"
+},
+"1002.9": {
+"role": "johnny",
+"to": "sue",
+"text": "Stavolta lo decido io.",
+"say": [
+[
+"Stavolta lo decido io.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "359de40572"
+},
+"1003.1": {
+"role": "bucky",
+"to": "steve",
+"text": "Si chiude solo da questa parte.",
+"say": [
+[
+"Si chiude solo da questa parte.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "3b5bcb45f8"
+},
+"1003.2": {
+"role": "steve",
+"to": "bucky",
+"text": "Allora la chiudiamo insieme e…",
+"say": [
+[
+"Allora la chiudiamo insieme e...",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "b9793b44fe"
+},
+"1003.3": {
+"role": "bucky",
+"to": "steve",
+"text": "Steve. Non me l'ha ordinato nessuno. Senti com'è bello, detto.",
+"say": [
+[
+"Stìv.",
+1,
+0.4
+],
+[
+"Non me l'ha ordinato nessuno. Senti com'è bello, detto.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "0ce983b7ec"
+},
+"1003.4": {
+"role": "bucky",
+"to": "steve",
+"text": "Quando è vuoto.",
+"say": [
+[
+"Quando è vuoto.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "a1c6533378"
+},
+"1003.5": {
+"role": "steve",
+"to": "bucky",
+"text": "Quando è vuoto.",
+"say": [
+[
+"Quando è vuoto.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "bb54dc0225"
+},
+"1003.6": {
+"role": "corretto",
+"to": "bucky",
+"text": "Buongiorno! Dovrebbe spostarsi. Grazie!",
+"say": [
+[
+"Buongiorno! Dovrebbe spostarsi. Grazie!",
+1,
+0
+]
+],
+"mood": "joy",
+"fx": null,
+"key": "5daad15e94"
+},
+"1003.7": {
+"role": "bucky",
+"to": "corretto",
+"text": "Ho dormito otto ore. Provateci.",
+"say": [
+[
+"Ho dormito otto ore. Provateci.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "e33410dfa6"
+},
+"1004.1": {
+"role": "reed",
+"to": "doom",
+"text": "Hai ridato qualcuno a tutti. La tua tavola è vuota. Perché non li hai cercati?",
+"say": [
+[
+"Hai ridato qualcuno a tutti.",
+1,
+0.5
+],
+[
+"La tua tavola è vuota. Perché non li hai cercati?",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "2d077b2833"
+},
+"1004.2": {
+"role": "doom",
+"to": "reed",
+"text": "Li ho trovati.",
+"say": [
+[
+"Li ho trovati.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "cf7330d4be"
+},
+"1004.3": {
+"role": "doom",
+"to": "reed",
+"text": "In tutto quello che c'era, un mondo solo. Una casa. Lei cantava. Lui aveva appena perso un dente. C'era anche un altro me. Senza cicatrici. Cucinava malissimo.",
+"say": [
+[
+"In tutto quello che c'era, un mondo solo. Una casa. Lei cantava. Lui aveva appena perso un dente.",
+1,
+0.6
+],
+[
+"C'era anche un altro me. Senza cicatrici. Cucinava malissimo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "27122c7c6c"
+},
+"1004.4": {
+"role": "doom",
+"to": "reed",
+"text": "Ho bussato.",
+"say": [
+[
+"Ho bussato.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "79273dea6f"
+},
+"1004.5": {
+"role": "doom",
+"to": "reed",
+"text": "Undici minuti dopo, quel mondo non c'era più. Ero io. Il mio passo.",
+"say": [
+[
+"Undici minuti dopo, quel mondo non c'era più. Ero io. Il mio passo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "1da38dcb28"
+},
+"1004.6": {
+"role": "doom",
+"to": "reed",
+"text": "Li ho visti morire due volte, Reed. La seconda li ho uccisi io.",
+"say": [
+[
+"Li ho visti morire due volte, Rid.",
+1,
+0.8
+],
+[
+"La seconda li ho uccisi io.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "3a4c5d12a8"
+},
+"1005.1": {
+"role": "steve",
+"to": "james",
+"text": "James.",
+"say": [
+[
+"Geims.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "9e78597d42"
+},
+"1005.2": {
+"role": "james",
+"to": "steve",
+"text": "Papà? Non posso girarmi. Se mi giro cade il mare.",
+"say": [
+[
+"Papà?",
+1,
+0.5
+],
+[
+"Non posso girarmi. Se mi giro cade il mare.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "38b7e021d5"
+},
+"1005.3": {
+"role": "steve",
+"to": "james",
+"text": "Non girarti. Vengo io.",
+"say": [
+[
+"Non girarti. Vengo io.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "43917b4108"
+},
+"1005.4": {
+"role": "james",
+"to": "steve",
+"text": "Hai la barba.",
+"say": [
+[
+"Hai la barba.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "8d90304977"
+},
+"1005.5": {
+"role": "steve",
+"to": "james",
+"text": "Ti piace?",
+"say": [
+[
+"Ti piace?",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "3a4f3242ad"
+},
+"1005.6": {
+"role": "james",
+"to": "steve",
+"text": "No.",
+"say": [
+[
+"No.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "37a9a3ee03"
+},
+"1005.7": {
+"role": "steve",
+"to": "james",
+"text": "Quella l'ho sempre sbagliata.",
+"say": [
+[
+"Quella l'ho sempre sbagliata.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "4a3ecd7374"
+},
+"1005.8": {
+"role": "james",
+"to": "steve",
+"text": "Lo so. Io la so così.",
+"say": [
+[
+"Lo so. Io la so così.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "6f334dd1d6"
+},
+"1005.9": {
+"role": "maker",
+"to": null,
+"text": "Un miliardo di persone appese a una ninna nanna. Che spreco.",
+"say": [
+[
+"Un miliardo di persone appese a una ninna nanna. Che spreco.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "8fcc1a5d67"
+},
+"1005.10": {
+"role": "owen",
+"to": "maker",
+"text": "Non lo tocchi.",
+"say": [
+[
+"Non lo tocchi.",
+1,
+0
+]
+],
+"mood": "cold",
+"fx": null,
+"key": "c3a618854c"
+},
+"1005.11": {
+"role": "maker",
+"to": "owen",
+"text": "Reece. Lei aggiusta. Io correggo.",
+"say": [
+[
+"Riis. Lei aggiusta. Io correggo.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "45332be9dd"
+},
+"1005.12": {
+"role": "owen",
+"to": null,
+"text": "Piano. Piano. Ecco. Non si è fatto male nessuno.",
+"say": [
+[
+"Piano.",
+1,
+0.4
+],
+[
+"Piano.",
+1,
+0.5
+],
+[
+"Ecco. Non si è fatto male nessuno.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "c6926e6751"
+},
+"1005.13": {
+"role": "doom",
+"to": "maker",
+"text": "È un bambino!",
+"say": [
+[
+"È un bambino!",
+1,
+0
+]
+],
+"mood": "angry",
+"fx": null,
+"key": "c9950c636e"
+},
+"1005.14": {
+"role": "reed",
+"to": "doom",
+"text": "Victor.",
+"say": [
+[
+"Victor.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a532481f16"
+},
+"1005.15": {
+"role": "james",
+"to": "steve",
+"text": "Papà. Mi si stanno stancando le mani.",
+"say": [
+[
+"Papà.",
+1,
+0.5
+],
+[
+"Mi si stanno stancando le mani.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "8867c7c16e"
+},
+"1101.1": {
+"role": "doom",
+"to": "reed",
+"text": "Prendilo tu. Il potere, il Filo. Lo useresti meglio di me.",
+"say": [
+[
+"Prendilo tu. Il potere, il Filo. Lo useresti meglio di me.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "1a42c59b85"
+},
+"1101.2": {
+"role": "reed",
+"to": "doom",
+"text": "Sì. È per questo che non lo prendo.",
+"say": [
+[
+"Sì.",
+1,
+0.6
+],
+[
+"È per questo che non lo prendo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "7109e6cb5e"
+},
+"1101.3": {
+"role": "reed",
+"to": "doom",
+"text": "Avevo messo uno. Vanno messi tutti. Diviso per un miliardo e novecento milioni, il mondo pesa quanto un ricordo.",
+"say": [
+[
+"Avevo messo uno. Vanno messi tutti. Diviso per un miliardo e novecento milioni, il mondo pesa quanto un ricordo.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "eecf3de149"
+},
+"1101.4": {
+"role": "steve",
+"to": "reed",
+"text": "Un po' per uno.",
+"say": [
+[
+"Un po' per uno.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "7443bc9185"
+},
+"1101.5": {
+"role": "doom",
+"to": "reed",
+"text": "Allora prendiglielo.",
+"say": [
+[
+"Allora prendiglielo.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "6eca39edb5"
+},
+"1101.6": {
+"role": "reed",
+"to": "doom",
+"text": "No, Victor. Si chiede.",
+"say": [
+[
+"No, Victor.",
+1,
+0.4
+],
+[
+"Si chiede.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "e8547f4d69"
+},
+"1101.7": {
+"role": "reed",
+"to": null,
+"text": "Popolo di Battleworld. Oggi non ho un numero. Questo mondo ha venti giorni. A ciascuno di voi è stata ridata una persona, e in cambio avete dimenticato di averla perduta.",
+"say": [
+[
+"Popolo di Bàttol uòrld. Oggi non ho un numero.",
+1,
+0.5
+],
+[
+"Questo mondo ha venti giorni. A ciascuno di voi è stata ridata una persona, e in cambio avete dimenticato di averla perduta.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": "bocca",
+"key": "e3cb685ded"
+},
+"1101.8": {
+"role": "reed",
+"to": null,
+"text": "Se la lasciate andare, torna a casa sua. Viva. E voi ve la ricorderete. Costa questo. Nessuno ve lo ordina.",
+"say": [
+[
+"Se la lasciate andare, torna a casa sua. Viva. E voi ve la ricorderete.",
+1,
+0.5
+],
+[
+"Costa questo. Nessuno ve lo ordina.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": "bocca",
+"key": "734a2379a5"
+},
+"1101.9": {
+"role": "reed",
+"to": null,
+"text": "Adesso controllate il vostro vicino.",
+"say": [
+[
+"Adesso controllate il vostro vicino.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": "bocca",
+"key": "f02e6da087"
+},
+"1101.10": {
+"role": "wong",
+"to": null,
+"text": "Ruta. Osk. Mirela Anton.",
+"say": [
+[
+"Ruta. Osk. Mirela Anton.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": "bocca",
+"key": "e670ba2ff7"
+},
+"1101.11": {
+"role": "rogue",
+"to": null,
+"text": "Sono trecentododicimila, quattrocentodiciotto. Li diciamo tutti.",
+"say": [
+[
+"Sono trecentododicimila, quattrocentodiciotto.",
+1,
+0.4
+],
+[
+"Li diciamo tutti.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": "bocca",
+"key": "d162fd6316"
+},
+"1102.1": {
+"role": "doom",
+"to": "kristoff",
+"text": "Non hai paura?",
+"say": [
+[
+"Non hai paura?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "0cb7a9a233"
+},
+"1102.2": {
+"role": "kristoff",
+"to": "doom",
+"text": "No. Perché?",
+"say": [
+[
+"No.",
+1,
+0.4
+],
+[
+"Perché?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "45beb5b805"
+},
+"1102.3": {
+"role": "doom",
+"to": "steve",
+"text": "Chiedeva di te. Dal primo minuto.",
+"say": [
+[
+"Chiedeva di te. Dal primo minuto.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "1ff101c1a3"
+},
+"1102.4": {
+"role": "reed",
+"to": "doom",
+"text": "Victor. È nata una bambina. Si chiama Valeria.",
+"say": [
+[
+"Victor. È nata una bambina.",
+1,
+0.6
+],
+[
+"Si chiama Valeria.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "911c187603"
+},
+"1102.5": {
+"role": "doom",
+"to": "reed",
+"text": "Quanto vi serve?",
+"say": [
+[
+"Quanto vi serve?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "da3773e7cb"
+},
+"1102.6": {
+"role": "reed",
+"to": "doom",
+"text": "…Undici minuti.",
+"say": [
+[
+"...Undici minuti.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "98e610c487"
+},
+"1102.7": {
+"role": "shalla",
+"to": "galactus",
+"text": "Adesso. Quello non finisce mai.",
+"say": [
+[
+"Adesso.",
+1,
+0.4
+],
+[
+"Quello non finisce mai.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "3da3e0bcbb"
+},
+"1103.1": {
+"role": "sam",
+"to": null,
+"text": "Non si fermano! Come si fermano?",
+"say": [
+[
+"Non si fermano! Come si fermano?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "428de8337d"
+},
+"1103.2": {
+"role": "tony",
+"to": null,
+"text": "…Ruta.",
+"say": [
+[
+"...Ruta.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "b0d25a95e0"
+},
+"1103.3": {
+"role": "tony",
+"to": null,
+"text": "I nomi! Vogliono solo il nome! Chiamateli!",
+"say": [
+[
+"I nomi! Vogliono solo il nome!",
+1,
+0.3
+],
+[
+"Chiamateli!",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "bfb752592b"
+},
+"1103.4": {
+"role": "cassie",
+"to": null,
+"text": "Scott Lang.",
+"say": [
+[
+"Scot Leng.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "ef6f376214"
+},
+"1103.5": {
+"role": "storm",
+"to": null,
+"text": "Kurt. Kurt Wagner.",
+"say": [
+[
+"Curt. Curt Wagner.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "2c9e49abf5"
+},
+"1103.6": {
+"role": "filo",
+"to": null,
+"text": "Peter Parker. Il maestro.",
+"say": [
+[
+"Pìter Parker.",
+1,
+0.3
+],
+[
+"Il maestro.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "76cead2a1f"
+},
+"1103.7": {
+"role": "sam",
+"to": null,
+"text": "James Buchanan Barnes.",
+"say": [
+[
+"Geims Biucànan Barns.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "c1df7f2667"
+},
+"1103.8": {
+"role": "shuri",
+"to": null,
+"text": "T'Challa.",
+"say": [
+[
+"Ticiàlla.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "27d11020e3"
+},
+"1103.9": {
+"role": "walt",
+"to": null,
+"text": "Io a te ti conosco. Eri un idiota. Ti chiamavi Dragan.",
+"say": [
+[
+"Io a te ti conosco.",
+1,
+0.4
+],
+[
+"Eri un idiota.",
+1,
+0.5
+],
+[
+"Ti chiamavi Dragan.",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "0f016d3097"
+},
+"1104.1": {
+"role": "james",
+"to": "steve",
+"text": "Se lascio, cade.",
+"say": [
+[
+"Se lascio, cade.",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "869cda5eb0"
+},
+"1104.2": {
+"role": "peggy",
+"to": "james",
+"text": "No, tesoro. Guarda chi c'è.",
+"say": [
+[
+"No, tesoro.",
+1,
+0.4
+],
+[
+"Guarda chi c'è.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "4414982e55"
+},
+"1104.3": {
+"role": "steve",
+"to": "james",
+"text": "Puoi smettere. Ci penso io, adesso.",
+"say": [
+[
+"Puoi smettere.",
+1,
+0.8
+],
+[
+"Ci penso io, adesso.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "3488d75697"
+},
+"1104.4": {
+"role": "zemo",
+"to": "carl",
+"text": "Dove si mettono i piedi?",
+"say": [
+[
+"Dove si mettono i piedi?",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "9f5f522d8d"
+},
+"1104.5": {
+"role": "carl",
+"to": "zemo",
+"text": "Dove li ha già messi un altro.",
+"say": [
+[
+"Dove li ha già messi un altro.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "93772f5796"
+},
+"1104.6": {
+"role": "zemo",
+"to": "carl",
+"text": "Vai, allora.",
+"say": [
+[
+"Vai, allora.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "35957ea05b"
+},
+"1104.7": {
+"role": "may",
+"to": "parker",
+"text": "Croccante?",
+"say": [
+[
+"Croccante?",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "65609799b1"
+},
+"1104.8": {
+"role": "parker",
+"to": "may",
+"text": "Croccante.",
+"say": [
+[
+"Croccante.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "b420d88e95"
+},
+"1104.9": {
+"role": "ramonda",
+"to": "shuri",
+"text": "Hai mangiato?",
+"say": [
+[
+"Hai mangiato?",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "9038c15fce"
+},
+"1104.10": {
+"role": "shuri",
+"to": "ramonda",
+"text": "Sì, mamma. Adesso sì.",
+"say": [
+[
+"Sì, mamma.",
+1,
+0.4
+],
+[
+"Adesso sì.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "929ff903fe"
+},
+"1104.11": {
+"role": "yelena",
+"to": "natasha",
+"text": "Le uova erano pessime.",
+"say": [
+[
+"Le uova erano pessime.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a4fbc0181a"
+},
+"1104.12": {
+"role": "natasha",
+"to": "yelena",
+"text": "Lo so. Le ho fatte io.",
+"say": [
+[
+"Lo so.",
+1,
+0.4
+],
+[
+"Le ho fatte io.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "d143883322"
+},
+"1104.13": {
+"role": "wanda",
+"to": null,
+"text": "Buonanotte. Anche a voi.",
+"say": [
+[
+"Buonanotte.",
+1,
+0.4
+],
+[
+"Anche a voi.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a9d87806ac"
+},
+"1104.14": {
+"role": "james",
+"to": "steve",
+"text": "Papà. Ho sonno.",
+"say": [
+[
+"Papà.",
+1,
+0.4
+],
+[
+"Ho sonno.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "a81ee50b41"
+},
+"1104.15": {
+"role": "steve",
+"to": "james",
+"text": "Lo so.",
+"say": [
+[
+"Lo so.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "0dbced6d3f"
+},
+"1105.1": {
+"role": "doom",
+"to": null,
+"text": "Non ho più mondi da darti. Ho una storia.",
+"say": [
+[
+"Non ho più mondi da darti.",
+1,
+0.6
+],
+[
+"Ho una storia.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "3b91f3d401"
+},
+"1105.2": {
+"role": "doom",
+"to": null,
+"text": "C'era una casa, vicino a un bosco. Una donna che cantava. Un bambino che perdeva i denti e li contava.",
+"say": [
+[
+"C'era una casa, vicino a un bosco. Una donna che cantava. Un bambino che perdeva i denti e li contava.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "7d3562d853"
+},
+"1105.3": {
+"role": "doom",
+"to": null,
+"text": "E c'era un uomo in un laboratorio. Gli telefonò un amico, e gli chiese: sei sicuro? Disse di sì. C'era una spia rossa. La vedeva.",
+"say": [
+[
+"E c'era un uomo in un laboratorio. Gli telefonò un amico, e gli chiese: sei sicuro?",
+1,
+0.6
+],
+[
+"Disse di sì. C'era una spia rossa. La vedeva.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "0465704fb5"
+},
+"1105.4": {
+"role": "emerald",
+"to": "doom",
+"text": "Noi… Io. Io resto.",
+"say": [
+[
+"Noi...",
+1,
+0.5
+],
+[
+"Io. Io resto.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "e47d6850ee"
+},
+"1105.5": {
+"role": "doom",
+"to": null,
+"text": "Undici minuti. Poteva alzarsi in qualunque momento. Ha dato la colpa a tutti. Al cielo, a un amico, a un capitano. Ha costruito un mondo, per non dirlo.",
+"say": [
+[
+"Undici minuti. Poteva alzarsi in qualunque momento.",
+1,
+0.8
+],
+[
+"Ha dato la colpa a tutti. Al cielo, a un amico, a un capitano. Ha costruito un mondo, per non dirlo.",
+1,
+0
+]
+],
+"mood": "sad",
+"fx": null,
+"key": "894059ca26"
+},
+"1105.6": {
+"role": "doom",
+"to": null,
+"text": "Mi sono sbagliato.",
+"say": [
+[
+"Mi sono sbagliato.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "1ba7052eb9"
+},
+"1106.1": {
+"role": "danil",
+"to": "zora",
+"text": "Mamma? Sono caldo?",
+"say": [
+[
+"Mamma? Sono caldo?",
+1,
+0
+]
+],
+"mood": "fear",
+"fx": null,
+"key": "660f299d97"
+},
+"1106.2": {
+"role": "zora",
+"to": "danil",
+"text": "Sei caldo. C'è una donna, da qualche parte, che ti cerca. Vai. Corri.",
+"say": [
+[
+"Sei caldo.",
+1,
+0.6
+],
+[
+"C'è una donna, da qualche parte, che ti cerca. Vai. Corri.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "508ef87ba5"
+},
+"1106.3": {
+"role": "franklin",
+"to": "reed",
+"text": "Quarantatré! Papà, ci sono tutti!",
+"say": [
+[
+"Quarantatré!",
+1,
+0.4
+],
+[
+"Papà, ci sono tutti!",
+1,
+0
+]
+],
+"mood": "joy",
+"fx": null,
+"key": "8b419aa366"
+},
+"1106.4": {
+"role": "mj",
+"to": "parker",
+"text": "Ti conosco?",
+"say": [
+[
+"Ti conosco?",
+1,
+0
+]
+],
+"mood": "tense",
+"fx": null,
+"key": "ed84be3a9f"
+},
+"1106.5": {
+"role": "parker",
+"to": "mj",
+"text": "Non ancora. Ciao. Sono Peter Parker.",
+"say": [
+[
+"Non ancora.",
+1,
+0.4
+],
+[
+"Ciao. Sono Pìter Parker.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "af75bd6c7d"
+},
+"1107.1": {
+"role": "cameriera",
+"to": "uomo",
+"text": "…e il cane è tornato da solo. Fine.",
+"say": [
+[
+"...e il cane è tornato da solo. Fine.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "b2cfcbd0bc"
+},
+"1107.2": {
+"role": "uomo",
+"to": "cameriera",
+"text": "E poi?",
+"say": [
+[
+"E poi?",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "077dc3fd68"
+},
+"1107.3": {
+"role": "cameriera",
+"to": "uomo",
+"text": "E poi niente. È finita così.",
+"say": [
+[
+"E poi niente. È finita così.",
+1,
+0
+]
+],
+"mood": "wry",
+"fx": null,
+"key": "71134835ab"
+},
+"1107.4": {
+"role": "uomo",
+"to": "cameriera",
+"text": "Una volta c'era un tale che me ne raccontava una ogni notte. Ha smesso sul più bello.",
+"say": [
+[
+"Una volta c'era un tale che me ne raccontava una ogni notte.",
+1,
+0.4
+],
+[
+"Ha smesso sul più bello.",
+1,
+0
+]
+],
+"mood": "calm",
+"fx": null,
+"key": "09876ebd69"
+},
+"1107.5": {
+"role": "uomo",
+"to": "cameriera",
+"text": "Se non succede niente, posso sempre far succedere qualcosa io.",
+"say": [
+[
+"Se non succede niente, posso sempre far succedere qualcosa io.",
+1,
+0
+]
+],
+"mood": "warm",
+"fx": null,
+"key": "3c8d5cd05a"
 }
 }

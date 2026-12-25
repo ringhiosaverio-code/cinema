@@ -1,0 +1,73 @@
+@ Segmento 5 — Il Silenzio (giorno 10)
+# 501 | Il posto di Scott | LA CISTERNA DEI DOPPI — SERA
+~ Una tavola fatta di porte. MAY serve. CASSIE apparecchia un posto in più, davanti a una sedia vuota. Steve è in piedi.
+may>steve:a Si sieda, che si fredda.
+steve>may:c È occupato.
+cassie>steve:c È di mio padre. [.4] Lo apparecchio tutte le sere. Stasera si sieda lei.
+~ Steve si siede. Piano, come su una cosa che si può rompere.
+steve>cassie:w Tuo padre una volta mi ha stretto la mano per due minuti.
+cassie>steve:y Lui diceva tre.
+kamala>steve:t La possiamo dire, la parola? Una volta sola. Piano.
+kate>kamala:t Kamala.
+kamala:w …Avengers.
+~ Una sedia si sposta. Poi un'altra. SAM. SHANG-CHI. JOAQUIN. YELENA. NATASHA. Nessuno l'ha ordinato: sono tutti in piedi.
+natasha>yelena:t Perché mi sono alzata?
+yelena>natasha:y Crampi.
+~ Sul bordo del piatto uno spicchio d'arancia si muove da solo. Lo porta HOPE VAN DYNE, alta un centimetro.
+cassie>hope:w Sei rimpicciolita.
+hope>cassie:w Sei cresciuta.
+~ Hope guarda il posto apparecchiato e chi ci sta seduto. Fa di sì con la testa.
+hope>steve:c Di notte ricucio i confini. Tutti. [.4] C'è un paese che non mi fanno rammendare.
+
+# 502 | Undici minuti | IL SILENZIO, UNA CASA — SENZA ORA
+~ Un paese dove non si sente niente, nemmeno i passi. STEVE, TONY, SHANG-CHI, NATASHA. Una casa. La porta si apre e il suono torna di colpo.
+~ Una tavola per tre. Piatti puliti. Alla parete, il ritratto di una donna che ride.
+natasha>steve:c Qui non ha mai mangiato nessuno.
+tony>steve:t Però qualcuno lava i piatti.
+~ Una stanza da bambino. Un disegno: una casa, tre figure, la più grande col mantello verde. Una firma storta: MALACHI. Steve lo rimette dritto.
+~ Dal fondo del corridoio, una voce.
+owen:f Scusi. Scusi, eh. Ancora una notte sola.
+~ Un laboratorio bruciato. Un uomo in tuta, con la fronte contro il muro. OWEN.
+steve>owen:t Owen. Tu eri a Helios.
+owen>steve:f Anche. [.3] Sono in parecchi posti. Mi scusi.
+~ Accanto alla sua mano un bullone si scioglie, ci ripensa, torna bullone.
+tony>owen:c Le tieni su tu, le pietre. Tutte.
+owen>tony:f Mi danno retta. Da quella notte mi danno retta.
+shangchi>owen:c Quale notte?
+~ Owen tocca il banco. La cenere sale, torna legno, torna vetro, torna luce: il laboratorio com'era. Un uomo di spalle, giovane, senza maschera. Un telefono.
+reed>doom:t/fuori Victor. [.5] Sei sicuro?
+~ Sul quadro, una spia rossa. L'uomo la guarda. Poi riaggancia.
+owen>steve:s Era rossa. Io ero agli strumenti. La leggevo ad alta voce. [.5] Undici minuti, l'ho letta.
+~ Sulla porta del ricordo, una donna che ride con un bambino in braccio. Il pane sotto il braccio. Bianco.
+~ Cenere. Tony guarda dalla finestra: la striscia a est, quella che c'è sempre.
+tony>steve:s Quello non è cielo. È fumo. [.4] Ha appeso quella notte sopra a tutti.
+steve>owen:k A me ha detto che è stata colpa mia.
+owen>steve:s Lo dice bene. [.4] Certe sere ci credo anch'io.
+~ Dal muro esce un filo bianco, sottile, teso. Va giù, sotto il pavimento. Steve lo sente prima di vederlo: una nota.
+steve>owen:t E questo?
+owen>steve:f Il mondo è cucito. Ci voleva un filo. Lui credeva di spendere una vita, una sola, e basta. [.5] E invece il bambino è sveglio.
+steve>owen:f Quanti anni ha?
+owen>steve:s Dodici. [.4] Dice sempre la stessa parola.
+~ Steve non respira più.
+steve>owen:s Papà.
+owen>steve:s Mi dispiace per suo figlio.
+
+# 503 | La finestra | IL LABORATORIO — UN ATTIMO DOPO
+~ I vetri vibrano. DOOM è già nella stanza.
+doom>owen:c Vieni via. Sei stanco.
+steve>doom:a Lo sapevi. Dal primo giorno.
+doom>steve:k Dal primo minuto.
+~ Alza una mano. Il pavimento diventa acqua, le pareti fumo: è Owen, che trema fra i due.
+owen>doom:f Se li tocchi, io lascio. Le case, i ponti. Tutto quanto. [.3] Mi scusi.
+doom>owen:c Non ne saresti capace.
+owen>doom:f No. [.4] Però tremo.
+~ La mano di Doom si abbassa. È la prima volta che lo ferma una frase.
+owen>doom:s Vengo io. Loro escono dalla porta.
+~ Owen passa accanto a Steve. Si volta.
+owen>steve:s Mi scusi. [.3] Tenga chiusa la finestra.
+~ Non ci sono più. I muri stanno su, per educazione.
+shangchi>steve:t Se spezziamo quel filo, lui cade.
+steve>shangchi:s Romperlo vuol dire spezzarlo. [.5] Lasciarlo vuol dire lasciarlo lì.
+tony>steve:t E allora?
+steve>tony:k Vado a vedere che cosa regge lui, di notte. Da solo.
+~ Chiude la finestra.

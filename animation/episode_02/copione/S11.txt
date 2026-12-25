@@ -1,0 +1,117 @@
+@ Segmento 11 — Secret Wars (giorno 20)
+# 1101 | Tutti | LA TORRE — L'ULTIMO GIORNO
+~ Le pietre si staccano da terra e restano lì. Nessuno le tiene più. Il cielo è aperto da una parte all'altra. L'unica luce è Johnny.
+doom>reed:s Prendilo tu. Il potere, il Filo. Lo useresti meglio di me.
+~ La mano tesa. Reed la guarda. Dietro di lui Sue, Franklin, la bambina.
+reed>doom:s Sì. [.6] È per questo che non lo prendo.
+~ Va alla lavagna. Nello spazio vuoto c'è scritto «Lui», con la sua grafia. Lo cancella col dito e scrive un'altra parola: «tutti».
+reed>doom:t Avevo messo uno. Vanno messi tutti. Diviso per un miliardo e novecento milioni, il mondo pesa quanto un ricordo.
+steve>reed:s Un po' per uno.
+doom>reed:t Allora prendiglielo.
+reed>doom:c No, Victor. [.4] Si chiede.
+~ Le Bocche si aprono. Una piazza, un mercato, una nave, un forno.
+reed:c/bocca Popolo di Battleworld. Oggi non ho un numero. [.5] Questo mondo ha venti giorni. A ciascuno di voi è stata ridata una persona, e in cambio avete dimenticato di averla perduta.
+reed:s/bocca Se la lasciate andare, torna a casa sua. Viva. E voi ve la ricorderete. [.5] Costa questo. Nessuno ve lo ordina.
+reed:w/bocca Adesso controllate il vostro vicino.
+~ Un libro pieno di spazi bianchi. Wong lo tiene, Rogue ci passa sopra un dito senza guanto.
+wong:c/bocca Ruta. Osk. Mirela Anton.
+rogue:s/bocca Sono trecentododicimila, quattrocentodiciotto. [.4] Li diciamo tutti.
+
+# 1102 | Quanto vi serve | LA TERRAZZA — POCO DOPO
+~ Doom, senza maschera. Accanto a lui, KRISTOFF con il suo secchio. Steve. Reed.
+doom>kristoff:t Non hai paura?
+kristoff>doom:c No. [.4] Perché?
+~ Doom gli chiude il primo bottone. Lo spinge verso Steve, piano.
+doom>steve:s Chiedeva di te. Dal primo minuto.
+reed>doom:s Victor. È nata una bambina. [.6] Si chiama Valeria.
+~ Doom si volta verso il cielo. Ci mette un po'.
+doom>reed:c Quanto vi serve?
+~ Reed fa il conto. Lo rifà, perché non vuole crederci.
+reed>doom:s …Undici minuti.
+~ E Doom ride. Una risata breve, giovane, sorpresa. Emerald fa un passo indietro: non l'aveva mai sentita.
+~ Il Margine. Sul crinale, Shalla-Bal smette di cantare. L'occhio si apre. Lei alza un braccio e indica il Bianco.
+shalla>galactus:c Adesso. [.4] Quello non finisce mai.
+~ La montagna si alza in piedi.
+
+# 1103 | I nomi | TUTTI I DOMINI — PRIMO MINUTO
+~ Dal taglio scendono sagome. Migliaia. Hanno cappelli, scialli, trecce. Non hanno faccia. Lo scudo di Sam ci passa attraverso. Gli artigli di Logan anche.
+sam:t Non si fermano! Come si fermano?
+~ Tony indietreggia. In tasca, un cilindro fitto di incisioni. Una sagoma gli è davanti: piccola, un grembiule, una mano tesa come per offrire qualcosa.
+tony:s …Ruta.
+~ La sagoma si ferma. Le torna un sorriso, poi gli occhi, poi tutto il resto.
+tony:t I nomi! Vogliono solo il nome! [.3] Chiamateli!
+~ Il cilindro gira. Lungo tutta la linea, Flotta, Legione, X-Men, sarte, fornai. Ognuno ne ha uno.
+cassie:s Scott Lang.
+storm:s Kurt. Kurt Wagner.
+filo:s Peter Parker. [.3] Il maestro.
+sam:s James Buchanan Barnes.
+shuri:s T'Challa.
+~ Vrasna. WALT BOUDREAUX, un forcone, una porta. Davanti ha una sagoma con un cappello storto.
+walt:t Io a te ti conosco. [.4] Eri un idiota. [.5] Ti chiamavi Dragan.
+~ La sagoma si toglie il cappello.
+
+# 1104 | Le mani | IL TELAIO, E LE CASE — SETTIMO MINUTO
+~ James, di spalle. Le dita gli sanguinano luce. Peggy da una parte, Steve dall'altra.
+james>steve:f Se lascio, cade.
+peggy>james:w No, tesoro. [.4] Guarda chi c'è.
+steve>james:w Puoi smettere. [.8] Ci penso io, adesso.
+~ James apre le dita. Steve prende il Filo, e va in ginocchio. È troppo per chiunque. Peggy ne prende un capo. Non basta.
+~ Lontano, nella sabbia, una cosa che non si era mai mossa si muove. Attraversa la notte, il muro, la sala. Il martello si ferma davanti a Steve, e sta. Lui avvolge il Filo intorno al manico. Uno. Due. Tre giri.
+~ Una finestra illuminata. HEIKE e CARL sulla porta, le scarpe ai piedi.
+zemo>carl:s Dove si mettono i piedi?
+carl>zemo:w Dove li ha già messi un altro.
+zemo>carl:s Vai, allora.
+~ Una cucina. May si toglie il grembiule e lo appende.
+may>parker:w Croccante?
+parker>may:s Croccante.
+~ Un molo.
+ramonda>shuri:w Hai mangiato?
+shuri>ramonda:s Sì, mamma. [.4] Adesso sì.
+~ Mezza tavola calda. Due piatti, uno ancora pieno.
+yelena>natasha:s Le uova erano pessime.
+natasha>yelena:w Lo so. [.4] Le ho fatte io.
+~ Una strada di villette. Due biciclette per terra. Wanda spegne la luce del portico.
+wanda:s Buonanotte. [.4] Anche a voi.
+~ In ognuna di quelle stanze, a mezz'aria, c'è un filo bianco. Qualcuno lo prende. Poi un altro. Un miliardo e novecento milioni di mani. Steve si rialza.
+james>steve:s Papà. [.4] Ho sonno.
+steve>james:w Lo so.
+~ James canta l'ultima nota. Va su. Quando finisce, fra Steve e Peggy non c'è più nessuno, e nessuno ha lasciato il Filo.
+
+# 1105 | L'ultima storia | LA TERRAZZA — L'UNDICESIMO MINUTO
+~ Il Bianco è a un passo. Doom non ha barattoli. Non ha maschera. Ha una sedia, portata su dalla sala. La guarda. Per la prima volta, si siede.
+doom:c Non ho più mondi da darti. [.6] Ho una storia.
+~ Il Bianco si ferma.
+doom:w C'era una casa, vicino a un bosco. Una donna che cantava. Un bambino che perdeva i denti e li contava.
+doom:s E c'era un uomo in un laboratorio. Gli telefonò un amico, e gli chiese: sei sicuro? [.6] Disse di sì. C'era una spia rossa. La vedeva.
+~ Un passo leggero. Emerald, senza corona, gli si mette accanto.
+emerald>doom:w Noi… [.5] Io. Io resto.
+doom:s Undici minuti. Poteva alzarsi in qualunque momento. [.8] Ha dato la colpa a tutti. Al cielo, a un amico, a un capitano. Ha costruito un mondo, per non dirlo.
+~ Il Bianco si è chinato. Non ha mai sentito una storia raccontata da chi ha torto.
+doom:w Mi sono sbagliato.
+~ Il viso di un uomo stanco, e basta. L'undicesimo minuto finisce.
+~ La terrazza è vuota. La sedia anche. Il cielo è chiuso.
+
+# 1106 | Cenere | IL FORNO, E QUARANTATRÉ MONDI — MATTINA
+~ Il forno. Zora si pulisce le mani nel grembiule, con cura. Danil aspetta.
+danil>zora:f Mamma? Sono caldo?
+~ Lei gli mette una mano sulla guancia.
+zora>danil:w Sei caldo. [.6] C'è una donna, da qualche parte, che ti cerca. Vai. Corri.
+~ Lui corre. Sul muro, al chiodo, torna una fotografia. Una finestra ha di nuovo una via davanti. La via, una città.
+franklin>reed:j Quarantatré! [.4] Papà, ci sono tutti!
+~ Un tasto di luce dopo l'altro. Un pontile: una bambina corre verso un uomo che non ha più battute. Una valle: Sam, il velo storto, le api che non gli danno retta; sul braccio, lo scudo intero. Una strada: Ingram Street, lato pari, le luci di Natale; dodici ragazzi e un uomo con la maschera in tasca. Una scuola che ieri non c'era: una donna senza guanti prende per mano una bambina; due sconosciuti, davanti a una scacchiera, si presentano. Un ragazzo guarda un ragno sul dorso della mano.
+~ Una porta. Un ragazzo in felpa. Bussa.
+mj>parker:t Ti conosco?
+parker>mj:w Non ancora. [.4] Ciao. Sono Peter Parker.
+~ Un giardino. Steve e Peggy. Kristoff in bicicletta, storto, che canta. L'ultima nota va su. Un vasetto, vuoto, sul davanzale, al sole.
+~ Il forno, il mattino dopo. Una paletta di ferro gratta la pietra. Zora la tira fuori e la guarda.
+~ C'è la cenere.
+
+# 1107 | E poi | UNA TAVOLA CALDA SULLA STATALE — DOPO I TITOLI
+~ Notte. Una cameriera pulisce il banco. In fondo, un uomo vestito di bianco. Non ha toccato il caffè.
+cameriera>uomo:c …e il cane è tornato da solo. Fine.
+uomo>cameriera:c E poi?
+cameriera>uomo:y E poi niente. È finita così.
+uomo>cameriera:c Una volta c'era un tale che me ne raccontava una ogni notte. [.4] Ha smesso sul più bello.
+~ Lascia una moneta che non è di nessun paese. Sulla porta si volta.
+uomo>cameriera:w Se non succede niente, posso sempre far succedere qualcosa io.
+~ Esce. Sotto il lampione non ha ombra. Sul banco, il caffè ricomincia a fumare.

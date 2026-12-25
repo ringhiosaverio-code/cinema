@@ -1,0 +1,87 @@
+@ Segmento 8 — Nessun eroe è eterno (giorni 14-16)
+# 801 | La Notte Bianca | AVALON — NOTTE
+~ Nessuna cortina. Una riga bianca sopra il castello. Si apre come un taglio, e le torri più alte non ci sono più.
+storm:t Alle Suture! I piccoli davanti!
+~ Doom si posa nel cortile. Solo. Alza le braccia, tutte e due, e il cielo si ferma sui tetti.
+doom>magneto:t Portali via. Quanto ti serve?
+magneto>doom:t Un'ora.
+doom>magneto:c Te la do.
+sam>steve:t Sta reggendo il cielo. [.5] Steve. Tu lo sapevi.
+~ Steve non risponde. Accanto a lui, una guardia si toglie l'elmo e la faccia. MYSTICA.
+mystica>steve:k Nel Silenzio c'è un ritratto. Ci passa le notti davanti.
+steve>mystica:f No!
+~ È già in mezzo al cortile. Ha i capelli della donna che ride.
+valeria>doom:w Victor.
+~ Lui si volta. Dura un secondo.
+doom>valeria:s …Valeria.
+~ Il cielo cade. Il Bianco le arriva alle spalle. Lei fa in tempo ad avere paura, con quel viso. Poi non c'è.
+~ Doom in ginocchio, una mano tesa. E il cielo, a un metro dai tetti, si ferma di nuovo. Lo regge ogni cancello, ogni letto, ogni chiodo del paese. In mezzo, Magneto.
+magneto>storm:k Vada. [.4] Qui sto io.
+
+# 802 | Lato dispari | IL PONTE DI FERRO, E AVALON — LA STESSA NOTTE
+~ Un ponte sul bianco, fra il Margine e le Suture. Ogni bullone trema, nessuno cade. Passano i ragazzi, in fila per due. PETER, il maestro, chiude la fila.
+maestro>bimbo:c Dove eravamo rimasti?
+bimbo>maestro:t Lato dispari!
+parker>filo:f Ne mancano sette. Ma questo coso chi lo tiene su?
+~ Avalon. Il castello è vuoto. Erik, le braccia alzate, il viso grigio. Rogue è tornata indietro.
+rogue>magneto:t Sono passati tutti. Può lasciare.
+magneto>rogue:c Non tutti. [.4] A venti chilometri c'è un ponte. C'è una scuola, di là.
+rogue>magneto:s E non l'ha detto a nessuno.
+magneto>rogue:c Una volta è bruciato un mondo al posto del mio. Io guardavo.
+~ Si sfila un guanto, coi denti. Le tende la mano.
+rogue>magneto:f No. Così la svuoto.
+magneto>rogue:w Lo so. [.5] Un amico mi ha lasciato un'intera classe. Non posso portarla dove vado.
+~ Le prende la mano. È il primo che lo fa. Un'aula, la luce del mattino, quindici anni ciascuno: i nomi, le paure, i posti a sedere. Una scacchiera.
+rogue:s Hank ha paura del buio. Jean sta al terzo banco. [.4] Kurt ride quando non deve.
+magneto>rogue:w Ecco. [.5] Adesso stanno comodi.
+~ Il metallo di un paese intero cade come pioggia. Sul ponte, nello stesso istante, i bulloni saltano.
+~ Tre fili. Tre uomini. Il ponte resta su, storto. Il maestro è sotto, i piedi contro il pilone.
+parker>maestro:t Ce la facciamo! In tre ce la facciamo!
+maestro>parker:c No. [.4] Se va giù, vi tira tutti e due. Lasciate.
+filo>maestro:f Non un'altra volta. Io non arrivo tardi un'altra volta!
+maestro>filo:w Peter. Guarda.
+~ L'ultima bambina mette il piede sull'altra riva.
+maestro>filo:w Sei arrivato.
+~ I due fili si staccano. Il ponte scende piano nel bianco, e lui con le mani sulla ringhiera, come sul tram.
+~ L'altra riva. Dodici ragazzi seduti per terra. Nessuno piange, nessuno parla.
+bimba:s Lato dispari. Al ventuno… [.6] Maestro?
+~ Wade si toglie la maschera.
+wade>bimba:s Al ventuno c'è il ferramenta. [.5] Chiude tardi, il giovedì. Al ventitré uno che suona la tromba. Male.
+bimbo>wade:t La sai tutta?
+wade>bimbo:s Fino al fiume.
+
+# 803 | Senza maniglia | IL MONASTERO — ALBA
+~ La stessa lavagna. Due domini sono bianchi. Ciotole capovolte: una per chi non c'è.
+namor:k Due paesi in una notte. E lui, il cielo, lo reggeva.
+sam>steve:t Diglielo.
+steve:s Ogni notte dà al Bianco un mondo. Piccolo. Vivo. Il Bianco si ferma a guardarlo, e noi ci svegliamo. [.4] I Fari lo aiutavano.
+storm>steve:k E tu lo sapevi. Prima.
+steve>storm:s Sì.
+storm>steve:a Il piano andava bene, hai detto.
+~ Nessuno lo difende. Nemmeno lui.
+namor:k Allora è semplice. Vuole un mondo. [.5] Un dominio si può perdere. Basta decidere quale.
+tony>namor:s C'era un pozzo, a Vrasna. [.4] Anche lì chiedevano quale.
+logan:s Il mezzo c'è. La bomba di Hank. La formula l'ha letta uno solo.
+~ Tutti si voltano verso WONG, che non ha mai dimenticato niente.
+wong:c L'ho dimenticata.
+voce:c/disco Non importa. Permettete.
+~ Il gesso scrive da solo. Righe fitte, perfette. L'ombra della finestra si sposta appena.
+voce:c/disco Ecco. Il dominio meno costoso è Talokan. I conti erano già fatti.
+~ Namor non trova una parola.
+tony>voce:c Quattro minuti. Al mondo una cosa così la scrive uno solo, e di mestiere fa l'Araldo. [.4] O uno con la stessa testa.
+tony>voce:k Le tue mappe sono perfette. Si entra, si sale. In nessuna c'è scritto come si esce. [.5] Ho passato una notte dietro una porta senza maniglia. L'hai fatta tu. Non ti è venuto in mente che di là ci fosse qualcuno.
+~ L'INGEGNERE di Prometea entra dalla parete. Il vestito stirato si apre; sotto, un casco liscio e braccia troppo lunghe.
+maker>tony:c Qualcuno no. Una quantità.
+steve>maker:k Chi sei?
+maker>steve:c Reed Richards. Quello che non si è fatto distrarre. [.4] Lui cadrà fra poco, e il Filo sarà mio. Un mondo solo, corretto. Grazie dei Fari.
+~ Non c'è più. Restano i conti, ordinati. Storm esce per prima. Poi Namor, senza guardare Shuri. Poi gli altri.
+natasha>yelena:c Io, quando si rompe tutto, me ne vado.
+yelena>natasha:s Lo so. Ti tengo le uova.
+carl>tony:t Vai via anche tu, Iron Man?
+~ Tony si ferma con una manica infilata.
+tony>carl:t Come mi hai chiamato?
+carl>tony:c Non lo so.
+~ La stanza è quasi vuota. Sulla porta, a piedi, un uomo con un braccio di ferro e un vasetto. BUCKY.
+bucky>steve:w Il vetro. [.5] Non me l'hai riportato.
+steve>bucky:s …Buck.
+bucky>steve:w Ho salutato il cane. Poi mi sono ricordato tutto. [.4] Chi abbiamo?

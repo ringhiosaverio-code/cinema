@@ -1,0 +1,93 @@
+@ Segmento 10 — Il Dio e l'uomo (giorno 19)
+# 1001 | La telefonata | LA LAVAGNA — NOTTE SENZA SOLE
+~ Una stanza, due candele, una lavagna. Doom si è rimesso la maschera. Fuori non c'è il sole.
+reed>doom:c Mi hai svuotato, e poi mi hai dato un gesso. Perché?
+doom>reed:c Volevo la tua testa accanto. Il resto di te mi avrebbe detto di no.
+reed>doom:c Anche allora ti avevo detto di no. I mondi si potevano salvare in un altro modo.
+doom>reed:k Non in tempo.
+reed>doom:s No. [.5] Non in tempo. Avevi ragione tu.
+~ Doom aspettava quella frase da vent'anni. Non gli serve a niente.
+reed>doom:c Però una notte ti ho telefonato.
+~ La candela si piega. Doom colpisce. Reed si allunga, devia, cancella con la manica la riga che lo reggeva: il pavimento cede sotto Doom. Doom scrive un segno nell'aria, e il braccio di Reed resta nel muro. Ognuno finisce la mossa dell'altro.
+reed>doom:t Ti ho chiesto se eri sicuro.
+doom>reed:k Ho detto di sì.
+reed>doom:a Era rossa! Da quanto era rossa, Victor?
+~ Tutto si ferma. Pezzi di gesso a mezz'aria.
+doom>reed:s Undici minuti.
+reed>doom:s Bastava staccare.
+doom>reed:s Se staccavo, avevi ragione tu.
+~ I gessi cadono. Per un po' si sente solo quello.
+reed>doom:c Il bambino di Helios. Quello col secchio.
+doom>reed:s La prima notte ho provato a rifare mio figlio. Con il Filo. [.5] Ha aperto gli occhi. Aveva il suo viso. Ha chiesto: dov'è il mio papà. [.6] Non guardava me.
+reed>doom:s Cercava Steve.
+doom>reed:s Gliel'ho mandato. [.4] Gli rimbocco la coperta quando dorme.
+
+# 1002 | Al buio | LA TORRE — LA STESSA NOTTE
+~ Una stanza, una lampada. Sue. Ben. Johnny. Franklin fuori dalla porta. Strange si guarda le mani, che tremano, e le mette in tasca.
+strange>ben:c Le mie non servono. Le sue sì.
+ben>strange:f Queste? Ieri ci ho rotto una porta.
+strange>ben:c Stanotte tengono un uovo. [.4] Adesso. Più piano. Ancora più piano.
+~ Due mani di pietra, grandi come sedie. Un pianto.
+ben:w …È più leggera del passero.
+~ Sue la prende. Fuori, dal buio, il rumore dello scontro.
+sue:w Valeria. [.4] L'ho sentito dire a un uomo che non aveva più nessuno da chiamare.
+franklin>sue:w È più piccola dei miei mondi.
+~ La lampada si spegne. Johnny guarda la bambina, poi la finestra nera.
+johnny>sue:w Non può nascere al buio. Ci penso io.
+sue>johnny:f Johnny.
+johnny>sue:w Stavolta lo decido io.
+~ Apre la finestra. Sul mondo, piano, viene chiaro.
+
+# 1003 | Otto ore | LA VOLTA, L'ULTIMA PORTA — LA STESSA ORA
+~ Steve e Bucky, di corsa. Dietro, passi tutti uguali: i CORRETTI di Prometea, che sorridono. In fondo una porta enorme, due maniglie.
+bucky>steve:c Si chiude solo da questa parte.
+steve>bucky:k Allora la chiudiamo insieme e…
+bucky>steve:w Steve. [.4] Non me l'ha ordinato nessuno. Senti com'è bello, detto.
+~ Gli mette in mano il vasetto.
+bucky>steve:w Quando è vuoto.
+steve>bucky:s Quando è vuoto.
+~ Steve passa. Bucky infila il braccio di ferro nelle due maniglie e si volta.
+corretto>bucky:j Buongiorno! Dovrebbe spostarsi. Grazie!
+bucky>corretto:y Ho dormito otto ore. Provateci.
+~ Ci provano. Uno, dieci, cento. La porta non si muove. Quando l'ultimo smette, Bucky è ancora in piedi. Non respira più. La porta è chiusa.
+~ Nel muro accanto, sotto la fessura, un braccio lungo e sottile passa come acqua. THE MAKER.
+
+# 1004 | Li ho trovati | LA LAVAGNA — LA STESSA NOTTE
+~ Le candele sono basse. Reed è seduto per terra. Doom è in piedi.
+reed>doom:s Hai ridato qualcuno a tutti. [.5] La tua tavola è vuota. Perché non li hai cercati?
+~ Doom guarda la lavagna a lungo.
+doom>reed:s Li ho trovati.
+~ Niente si muove.
+doom>reed:s In tutto quello che c'era, un mondo solo. Una casa. Lei cantava. Lui aveva appena perso un dente. [.6] C'era anche un altro me. Senza cicatrici. Cucinava malissimo.
+doom>reed:s Ho bussato.
+~ Una porta chiara, una mano guantata. La donna che ride apre. Dietro di lei, il cielo.
+doom>reed:s Undici minuti dopo, quel mondo non c'era più. Ero io. Il mio passo.
+doom>reed:s Li ho visti morire due volte, Reed. [.8] La seconda li ho uccisi io.
+~ Reed apre la bocca. La richiude. Si alza e si mette accanto a lui, dalla stessa parte della lavagna.
+~ Sotto i loro piedi, il pavimento geme.
+
+# 1005 | Il Telaio | SOTTO IL MONDO — LA STESSA ORA
+~ Buio, e milioni di fili bianchi. Passano tutti fra le dita di un ragazzo in piedi, di spalle. JAMES. Accanto, Owen ne tiene un mazzo, perché riposi le mani. Per terra dorme Ines.
+steve>james:s James.
+james>steve:f Papà? [.5] Non posso girarmi. Se mi giro cade il mare.
+steve>james:w Non girarti. Vengo io.
+~ Gli passa davanti. Si inginocchia.
+james>steve:w Hai la barba.
+steve>james:w Ti piace?
+james>steve:y No.
+~ Il ragazzo canticchia, per tenere il tempo ai fili. L'ultima nota va su.
+steve>james:s Quella l'ho sempre sbagliata.
+james>steve:w Lo so. Io la so così.
+~ Un applauso lento, preciso.
+maker:c Un miliardo di persone appese a una ninna nanna. Che spreco.
+owen>maker:k Non lo tocchi.
+maker>owen:c Reece. Lei aggiusta. Io correggo.
+~ Un braccio attraversa la sala. Owen abbassa gli occhi e se lo trova nel petto. Sorride. In ogni angolo del mondo, un uomo in tuta posa quello che ha in mano: una trave, una volta, una ciotola.
+owen:w Piano. [.4] Piano. [.5] Ecco. Non si è fatto male nessuno.
+~ Non ha chiesto scusa. The Maker è già sul Filo; ci chiude sopra le mani, e dentro ci sono quelle di James. Il ragazzo grida. Steve non arriva: glielo impediscono altre due braccia.
+~ Il muro non c'è più. C'è Doom.
+doom>maker:a È un bambino!
+~ Non usa la magia. Usa le mani. Dura poco, ed è brutto da vedere. Reed, sulla soglia, lo vede.
+reed>doom:s Victor.
+~ Doom si guarda i guanti.
+james>steve:f Papà. [.5] Mi si stanno stancando le mani.

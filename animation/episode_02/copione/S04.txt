@@ -1,0 +1,78 @@
+@ Segmento 4 — La Decima (giorni 8-9)
+# 401 | La Decima | AVALON, IL CASTELLO E IL CERCHIO DI PIETRE — ALBA
+~ Una scuola dentro un castello. In una stanza in ordine MAGNETO rifà un letto in cui non ha dormito nessuno. Accanto, una partita a scacchi ferma a metà.
+ines>magneto:c Non ci dorme mai nessuno, qui.
+magneto>ines:c Appunto. [.4] Tira bene gli angoli.
+~ Dalla finestra, il fossato. L'allieva alza una mano, come le ha insegnato STORM, e la nebbia sale. È la decima dell'elenco.
+storm>ines:c La nebbia non si spinge. Si chiede.
+~ JEAN GREY scende di corsa, con quattro bambini per mano. Li mette dietro una porta che non sembra una porta.
+jean>magneto:t Questi quattro hanno la febbre. Lo dico io.
+~ Poi si ferma. Una mano alla tempia.
+magneto>jean:c Che cosa senti?
+jean>magneto:s Sotto. [.4] Sotto i pensieri di tutti. C'è un bambino che piange.
+magneto>jean:t Quale dei nostri?
+jean>magneto:f Nessuno dei nostri.
+~ Il cerchio di pietre. Dieci ragazzi in fila. DOOM arriva a piedi e si inginocchia davanti a ciascuno. Di scorta, SAM con le Ali. In fondo, ROGUE si sfila un guanto.
+doom>ines:c Ines. Undici fulmini in una notte, e la mattina hai chiesto scusa al pastore.
+ines>doom:f Erano dodici.
+doom>ines:c Dodici. [.4] Grazie.
+rogue>ines:w Un po' di mal di testa, zucchero. Poi più niente.
+~ La nebbia continua a salire. Copre le caviglie, le pietre, la nave.
+storm>ines:t Ines. Basta così.
+ines>storm:k No, signora.
+~ Nella nebbia si accende una scheggia di scudo.
+
+# 402 | Due ragioni | AVALON, NELLA NEBBIA — SUBITO DOPO
+steve>magneto:k Siamo qui per i ragazzi.
+magneto>steve:k Anch'io.
+~ Il mezzo scudo lascia il braccio di Steve e resta fermo a un palmo dalla mano di Magneto.
+steve>magneto:t Quella nave non parte.
+magneto>steve:k Se non parte, stanotte torna lui. E non ne prende dieci.
+~ I colpi arrivano da figure che non si vedono. Storm alza un fulmine; TONY pianta un palo nel terreno e ci si aggrappa dal lato sbagliato.
+tony>storm:f Signora! Il parafulmine sono io!
+storm>tony:k Allora stia fermo.
+~ Fra i due, un ragazzino. Storm lo vede e tiene il fulmine in mano. Le brucia le dita. I tre Peter calano dall'alto e portano via i ragazzi, uno per filo.
+filo>parker:t Contali!
+parker>filo:t Sette, otto, nove! [.3] …Nove?
+~ YELENA atterra JOAQUIN e gli toglie le ali di mano; SHANG-CHI ferma tre pietre in volo, e gli anelli suonano da soli. LOGAN esce dalla nebbia con gli artigli addosso a qualcuno. È lei. Non è lei.
+logan>jean:s …Jean.
+jean>logan:t Ci conosciamo?
+logan>jean:s No. [.4] Somigli a una.
+~ Gli artigli rientrano. Jean gli legge in faccia quello che lui non dice.
+jean>logan:s Nove nomi. [.4] Uno è il mio.
+logan>jean:s Sì.
+~ Jean si volta verso tutti e allarga le mani.
+jean:k Fermatevi. [.5] Ascoltate.
+~ Il pianto di un bambino, dentro la testa di ciascuno. Nessuno finisce il colpo che aveva cominciato. Steve si porta una mano al petto.
+magneto>jean:s Da quanto?
+jean>magneto:s Dal primo giorno. Credevo di essere io.
+~ Rogue è davanti a Sam. Il guanto ce l'ha già in tasca.
+rogue>sam:w Questa è tua. L'ho presa io, la prima mattina. [.4] Pesava più delle altre.
+~ Gli tocca una guancia. Le Ali si aprono da sole e si richiudono.
+sam>steve:w …Te l'avevo insegnato io, a non difenderti?
+steve>sam:w Tu.
+sam>steve:y Sono un pessimo maestro.
+torres>sam:t Ordini, capitano?
+sam>torres:w Nessuno. Fai tu.
+~ Joaquin si stacca dal petto lo stemma della Torre. Magneto lascia andare lo scudo.
+magneto>steve:s Per un anno ho accompagnato dei ragazzi a un treno senza chiedere dove andasse. [.5] Proprio io.
+steve>magneto:c Ci serve uno che sposti il metallo.
+magneto>steve:k Quanto?
+tony>magneto:y Una portaerei.
+~ L'alleanza si fa lì, in piedi, senza una stretta di mano. Storm conta le teste.
+storm:f Dov'è Ines?
+
+# 403 | Il cambio | LA TORRE, SOTTO — NOTTE
+~ Una nave con una ragazza sola a bordo. Poi un corridoio in discesa. Doom cammina al suo passo.
+ines>doom:f Fa male?
+doom>ines:c No. Pesa.
+ines>doom:t E che cosa devo fare?
+doom>ines:s Dare il cambio a qualcuno.
+~ Una porta che non vediamo. La luce, da sotto, è un filo bianco.
+
+# 404 | Dormi | IL MARGINE, LA MONTAGNA — NOTTE
+~ Neve. Sul crinale, una donna d'argento in piedi su una tavola. SHALLA-BAL. Canta, e la montagna respira a tempo.
+~ La nota si spezza. Un pezzo di crinale scivola. Sotto la roccia si apre un occhio largo come un lago.
+galactus>shalla:k Ho fame.
+shalla>galactus:c Lo so. [.6] Non è ancora ora.
+~ Riprende a cantare. L'occhio si chiude. Lungo tutto l'orlo del mondo, la neve cade dai tetti.

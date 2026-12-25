@@ -1,8 +1,8 @@
 # Episodio 2 · verso i 90 minuti
 
-Proposta da approvare. **Senza rivelazioni.**
+Approvata il 25/12. **Senza rivelazioni.**
 
-**Totale: 128:37 → 96:16** (parti 1-3: 40:37 → 37:50; parti 4-7: 88:00 → 58:26). Scene: 69 → 60. Le durate delle scene girate sono misurate; quelle da girare sono stime (minuti della scaletta × 0,715).
+**Totale: 128:37 → 96:20** (parti 1-3: 40:37 → 37:54; parti 4-7: 88:00 → 58:26). Scene: 69 → 60. Le durate delle scene girate sono misurate; quelle da girare sono stime (minuti della scaletta × 0,715).
 
 ## Scene già scritte e girate (parti 1-3)
 
@@ -15,7 +15,7 @@ Proposta da approvare. **Senza rivelazioni.**
 | 105 Tre giorni | 2:12 | 1:56 | accorciare | botta e risposta iniziale |
 | 106 Il più bello | 0:45 | 0:45 | mantenere | già serrata |
 | 107 Dove serve | 0:55 | 0:52 | accorciare | due battute di servizio |
-| 108 Il termine che manca | 1:57 | 1:44 | accorciare | spiegazioni ripetute |
+| 108 Il termine che manca | 1:57 | 1:48 | accorciare | spiegazioni ripetute |
 | 109 Neve | 0:32 | 0:32 | mantenere | già serrata |
 | 110 Ali bianche | 1:32 | 1:32 | mantenere | già serrata |
 | 111 Nove nomi | 0:32 | 0:32 | mantenere | già serrata |

@@ -1,0 +1,77 @@
+@ Segmento 7 — La guerra dei domini (giorni 13-14)
+# 701 | Un voto in due | IL MONASTERO, POI UN MOLO — SERA
+~ Una lavagna, tre croci, tre Fari. Sono tutti lì. Tutti guardano Steve.
+sam>steve:t Che cos'hai visto, lassù?
+~ Un secondo di troppo.
+steve>sam:c Che è stanco. [.4] Il piano va bene.
+~ Sam lo guarda. Steve guarda la lavagna.
+voce:c/disco Domani, a mezzogiorno. Tutti e tre insieme. Vi chiedo soltanto la puntualità.
+~ Un molo largo due uomini. SHURI da una parte, NAMOR dall'altra. In mezzo RAMONDA, con una pentola.
+shuri>namor:c Una volta sola. Una parola sola.
+namor>shuri:k Il mare non prende ordini.
+ramonda>namor:c Infatti te lo chiedo. [.4] E mangia.
+~ Dietro di loro, senza che nessuno abbia parlato, la Flotta gira la prua.
+
+# 702 | Mezzogiorno | I TRE FARI — MEZZOGIORNO
+~ Terra Selvaggia. Una portaerei arenata nella giungla; sul ponte, il primo Faro. La LEGIONE ROSSA esce al galoppo, su bestie che non dovrebbero esistere. Dalla nebbia, gli X-MEN.
+ross>magneto:a Giù le mani dal mio ferro, vecchio!
+magneto>ross:k Suo? [.4] Lo dica a lui.
+~ Apre una mano. Quarantamila tonnellate si alzano di un palmo. Sotto la chiglia passa la luce.
+~ Una bestia carica. GAMBIT lancia una carta dalla parte sbagliata, per avvertire una donna in verde.
+gambit>rogue:t Zucchero! A sinistra!
+~ Rogue la stende con un pugno. Poi si gira.
+rogue>gambit:t Come mi hai chiamata?
+gambit>rogue:w Non lo so. Ma lo dicevo bene.
+~ Le Cinque Strade. Il secondo Faro, sul tetto della Vigilanza. NORMAN OSBORN davanti a FISK. Fra loro, una scatola.
+osborn>fisk:a L'elenco. Tutto.
+fisk>osborn:c Offre la casa. [.4] Io però salterei la lettera O.
+~ I tre Peter entrano da tre finestre. Un aliante, due fili, un pugno che parte e una mano destra che lo tira più forte di quanto Osborn volesse.
+filo>maestro:t La destra non è sua! Guarda la destra!
+~ Le Due Acque. Il terzo Faro esce dal mare. Sopra, una cosa che brucia: LA FIAMMA. Le vele della Flotta fumano. In prora, Tony, con una coperta bagnata.
+shuri>tony:t Hai quattro minuti, Stark. Poi bolle il mare.
+tony>shuri:y Allora mi lanci bene.
+~ Terra Selvaggia. ROSS butta via una siringa vuota. Il rosso gli si gonfia addosso. Magneto, sotto il peso della nave, non può voltarsi.
+banner>ross:a Quello era sangue mio.
+~ È in piedi nel fango, in camice. Dietro di lui gli alberi si piegano. Hulk.
+hulk>banner:w Piccolo.
+banner>hulk:w Grande. [.4] Uno solo, va bene?
+~ Corrono insieme. A metà strada sono uno. Un pugno solo. Il rosso si stacca da Ross come una crosta, e per terra resta un uomo anziano, in divisa.
+~ Il tetto della Vigilanza. Sulla strada si apre una porta. Poi un'altra. Scendono a due a due: due vecchi uguali, due sarte uguali, due bambini uguali. Lo hanno deciso loro.
+vecchio>osborn:k Cerchi noi?
+vecchio2>osborn:k Siamo quello lì. Tutti e due.
+~ Osborn apre l'elenco per trovarli. L'occhio gli cade sulla pagina prima.
+osborn:f Norman Osborn. [.6] …Due.
+~ La mano destra apre le dita, da sola. L'elenco cade nel fuoco del Faro.
+osborn>maestro:f L'altro. Che uomo era?
+maestro>osborn:s Un padre.
+~ Osborn si siede sul cornicione. Non si alza più. I tre prendono lo specchio del Faro, un filo per uno.
+parker>filo:t Al tre? Al mio tre? O…
+maestro>parker:k Adesso.
+~ Il mare. Tony, in volo, senza armatura. La coperta si apre.
+johnny>tony:f Stai lontano! Non si spegne!
+tony>johnny:c Lo so. Infatti non soffio.
+~ Lo abbraccia. Cadono insieme. Vapore, silenzio, acqua verde. Riemergono in due, con una coperta sola.
+johnny>tony:s Avevo freddo.
+tony>johnny:w Lo so. Ti avevo dato la giacca apposta.
+~ Terra Selvaggia. La nave passa sopra le teste della Legione, piano, e si posa sul mare. Soldati che non l'avevano mai visto si tolgono l'elmo. Posano le armi.
+ross:a Riprendetele! È un ordine!
+~ Nessuno. Il Faro, senza più un ponte sotto, comincia a cedere.
+magneto>ross:c Venga via, Maresciallo.
+ross>magneto:s E dove? [.6] Contro chi?
+~ Rientra nel Faro. Si raddrizza la giacca. Tre luci verdi si spengono nello stesso istante.
+
+# 703 | Neve sulla sabbia | LA CRESTA — LO STESSO MEZZOGIORNO
+~ Nevica sulle dune. Doom da una parte. Dall'altra, da solo, Logan. Steve, più indietro, a terra.
+doom>logan:c Sei venuto a farmi perdere tempo.
+logan>doom:k Funziona?
+~ Tre colpi. Doom toglie a Logan una cosa per volta, senza toccarlo: la velocità, il fiato, la guarigione. Logan arriva lo stesso. Un artiglio segna la maschera.
+logan>doom:t Ti trattieni.
+doom>logan:s Sempre.
+~ Un dito. La duna alle spalle di Logan, alta come un palazzo, non c'è più. Logan è ancora in piedi. Era quella la cosa difficile.
+logan>doom:t E perché?
+doom>logan:s Perché mi servite tutti.
+~ Il cielo cambia colore. La cortina verde si ritira come una marea. Doom alza la testa, e per la prima volta ha paura.
+doom>steve:f Che cosa avete fatto?
+~ Non c'è più. Dalle dune, voci, cappelli in aria. WADE, a braccia aperte.
+wade>logan:j Abbiamo vinto! [.5] …Perché quello lì non ride?
+~ Steve guarda il cielo.

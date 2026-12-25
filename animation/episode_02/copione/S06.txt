@@ -1,0 +1,52 @@
+@ Segmento 6 — La Veglia (giorni 11-12)
+# 601 | Quel chiodo | DOOMSTADT, IL FORNO — NOTTE
+~ Steve, una mano sul fianco. La porta si apre prima che bussi. ZORA.
+zora>steve:c Entri. Si pulisca i piedi.
+danil>zora:t Mamma, è quello dei manifesti.
+zora>danil:c È uno che ha fame.
+~ Fra i sacchi di farina, un medico gli cuce il fianco e fischietta. BRUCE BANNER. Ha un cerotto nel braccio.
+banner>steve:w Sente che silenzio? [.4] È il mio Dono. Qua dentro non urla nessuno.
+steve>banner:t E quello?
+banner>steve:c Un uomo del Maresciallo. Un prelievo. Non mi sono nemmeno arrabbiato. [.4] È strano, no?
+~ Zora gli porge il pane. Dietro di lei, sul muro, un rettangolo chiaro e un chiodo.
+zora>steve:s Quel chiodo. Ci giro intorno tutte le mattine. [.3] Lei sa che cosa c'era?
+~ Steve guarda Danil che impasta, il chiodo, lei. Mangia il pane.
+
+# 602 | La Veglia | LA CIMA DELLA TORRE — NOTTE
+~ FRANKLIN conta le stelle col dito. REED tiene il registro.
+franklin>reed:t Ne manca una. Quella là.
+reed>franklin:t Ieri c'era. L'ho contata.
+franklin>reed:t E manca il barattolo più bello. Ma se diventano stelle, non dovrebbero essere di più?
+~ Reed non ha una risposta. Sulla pagina, nello spazio vuoto dell'equazione, scrive una parola: «Lui».
+~ Più in alto, la terrazza. Steve, aggrappato sotto la balaustra. Doom solo, un barattolo nella mano. Dal bordo del cielo le stelle si spengono, in fila. Dove si spengono non c'è nero: c'è bianco.
+doom:c Stasera, una festa.
+~ Il barattolo si apre in cielo. Un paese di lanterne, un lago, una banda che stona. È vero. Ci abitano.
+donna>vecchio:w Balli ancora male.
+vecchio>donna:w E tu guardi ancora i piedi.
+~ Un bambino ruba un dolce. Due si baciano dietro la banda. Il ballo gira. Sopra di loro il Bianco ha smesso di avanzare: si è chinato, come chi legge.
+bimba>vecchio:w Nonno, che cos'è quella luce?
+vecchio>bimba:w È mattina. [.4] Quest'anno arriva presto.
+~ Le lanterne diventano bianche, una alla volta. La banda finisce il pezzo. Poi niente. In un monastero lontano dieci anelli suonano tutti insieme.
+~ La terrazza. Doom con il barattolo vuoto. Il cielo è di nuovo al suo posto.
+doom:s Quattrocentododici. [.5] Il vecchio si chiamava Anselm.
+
+# 603 | O portalo | LA TERRAZZA — ALBA
+doom>steve:c Vieni fuori. È da mezzanotte che trattieni il fiato.
+steve>doom:a Erano vivi.
+doom>steve:s Per una notte. Era tutta la loro vita, e l'hanno passata ballando.
+steve>doom:a Quante volte?
+doom>steve:k Tutte. E ogni mattina si sveglia un miliardo e novecento milioni di persone. [.4] Fa' il conto, capitano. Io l'ho già fatto.
+~ Steve colpisce. Doom para con un braccio solo, tardi. È sfinito. Un passo, un altro, la balaustra, il vuoto. Il mezzo scudo gli arriva alla gola.
+doom>steve:k Avanti. [.4] Però poi alza l'altro braccio. Si comincia subito.
+~ Steve lo vede adesso: per tutto il tempo Doom ha combattuto con una mano sola. L'altra è rimasta in alto, aperta, contro il cielo.
+~ In basso si accendono i forni. Lo scudo non si muove.
+steve>doom:s Mio figlio.
+doom>steve:s Regge meglio di me.
+~ Steve abbassa lo scudo. È la cosa più pesante che abbia fatto.
+doom>steve:c Adesso lo sai. [.5] Dillo, o portalo.
+
+# 604 | Due posti | LA VOLTA — SENZA ORA
+~ Una cella grande come una piazza. In fondo, di spalle, HULK. Banner, piccolo, sulla soglia.
+hulk>banner:t Tu hai portato il silenzio?
+banner>hulk:c No.
+~ Hulk ci pensa. Si sposta di un metro. Banner gli si siede accanto.

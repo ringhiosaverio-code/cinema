@@ -1,0 +1,102 @@
+@ Segmento 9 — La ribellione (giorni 17-18)
+# 901 | Chi abbiamo | LA VOLTA — SENZA ORA
+~ Due serrature. Hope entra nella più piccola. Davanti alla più grande c'è ZEMO, con una chiave e un sole inciso.
+zemo:c Mille anni di porte. [.3] Vale a dire: due settimane.
+~ Gira. File di vetri, visi che dormono. Un nome: PEGGY CARTER. Steve appoggia la mano sul vetro, e il vetro si apre.
+peggy>steve:w Sei in ritardo.
+steve>peggy:w Sì.
+~ Lei gli guarda alle spalle. Cerca qualcuno più basso.
+peggy>steve:f Dov'è James?
+steve>peggy:s Tiene insieme il mondo. Da solo. [.5] È qui sotto.
+~ Peggy chiude gli occhi. Un respiro soltanto. Li riapre.
+peggy>steve:k Allora non perdiamo tempo. Chi abbiamo?
+~ Escono dai vetri, storditi: WALKER, AVA, ALEXEI.
+walker>peggy:k John Walker, signora. Capitano…
+peggy>walker:k Ne ho già uno. Lei porti le coperte.
+alexei>peggy:j Io ho due figlie!
+peggy>alexei:c Bene. Andiamo a prendergliele.
+
+# 902 | Due mani | LA SALA DEL CHIRURGO, POI LE VILLETTE — SERA
+~ STRANGE posa i bisturi in fila. Davanti a lui, la mano guasta di Doom.
+strange>doom:c Me ne vado.
+doom>strange:c Con quelle?
+strange>doom:s No. Quelle te le restituisco. Erano perfette. [.4] Non sono le mie.
+~ Le mani cominciano a tremare. Con il tremito torna tutto: una strada, una pioggia, un maestro.
+~ Doom colpisce. Strange disegna un cerchio e gli viene storto; ma una mano che trema ne disegna dieci insieme. Dieci porte. Doom ne chiude nove. La decima vuole due mani buone, e lui ne ha una.
+doom>strange:k Tremi.
+strange>doom:y È la mia firma.
+~ Una strada di villette, tutte uguali. Prati, due bambini in bicicletta, la stessa canzone alla radio. Strange bussa, e il tremito bussa tre volte di troppo. WANDA.
+wanda>strange:k No.
+strange>wanda:c Non ho ancora chiesto.
+wanda>strange:s Due bambini, un prato, la canzone delle sei. So che cos'è. L'ho saputo il primo giorno.
+strange>wanda:w Allora sai anche il resto. [.5] Tu sai già come si fa.
+~ Lei guarda le biciclette. Spegne la radio.
+
+# 903 | Uno in più | LA TORRE — MATTINA
+~ La cifra del mattino. Reed ha tre fogli, e lo stesso risultato su tutti e tre.
+emerald>reed:c Araldo. La città aspetta. Quanti mancano?
+reed>emerald:t Nessuno. [.4] Ce n'è uno in più.
+emerald>reed:k Qui nessuno arriva.
+~ Emerald esce. Reed rifà il conto. Accanto alla finestra, SUE, una mano sullo stomaco. Intorno al suo ventre la luce si piega, come fa intorno alle cose nascoste.
+~ Reed alza gli occhi. Il gesso si ferma. Un matrimonio, una cucina, un bambino con un barattolo. Due mantelli abbottonati storti.
+reed>sue:s …Sue.
+sue>reed:t Voi non mi chiamate così.
+~ La porta. Doom. Reed torna alla lavagna; la mano ci mette un istante di più.
+doom>reed:c Hai trovato il termine?
+reed>doom:c No. [.5] Un errore di trascrizione. Vi chiedo scusa.
+~ Doom lo guarda. Esce. Nel pugno di Reed il gesso è polvere.
+
+# 904 | Capaci di notte | DOVE NASCE IL GIORNO — MEZZOGIORNO
+~ Vicino al sole si vede che non è un sole. È una donna, in piedi nella luce. CAROL DANVERS. Da un cerchio storto esce Peggy, un braccio davanti agli occhi.
+carol>peggy:t Se smetto è notte. Per tutti.
+peggy>carol:c Siamo capaci, di notte. Lo eravamo già.
+~ Carol trema. La luce, sul mondo, trema con lei.
+carol>peggy:s Posso reggere.
+peggy>carol:w Lo so. [.8] Smetti.
+~ Carol guarda giù. Poi si lascia cadere all'indietro, nelle braccia di una sconosciuta, e dorme prima di arrivarci.
+~ Buio. Un forno. Una finestra. Una candela, poi un'altra, poi un paese intero.
+
+# 905 | Un minuto | LA TERRA DEI MORTI — SENZA ORA
+~ Un campo grigio, armature ferme come alberi. Logan e Wade, con una lanterna. Un uomo grande seduto su una pietra. THOR.
+wade>thor:s Ehi, biondo.
+~ Non aggiunge altro.
+logan>thor:c Tu l'hai affrontato. Dicci com'è andata.
+thor>logan:c Un minuto. [.4] Ho visto cadere quello che avevo di più caro, e ho colpito come non avevo mai colpito. Gli ho tolto la maschera. [.5] Mi aspettavo un mostro. Piangeva.
+thor>logan:s Ho aspettato un istante. Lui no.
+logan>thor:t E il martello? Rogers ce l'ha davanti da venti giorni.
+thor>logan:w Non lo giudica. Lo aspetta. [.5] Ha le mani piene, il capitano. Quando poserà qualcosa, verrà.
+~ Dal grigio arriva un uomo magro, una cucitura verde sul petto. IL CANTASTORIE. Thor si alza.
+thor>cantastorie:s Fratello.
+cantastorie>thor:s No. [.4] Sono solo quello che ne resta, quando qualcuno se lo ricorda. [.4] Ma so com'eri a otto anni.
+~ Thor gli fa posto sulla pietra.
+
+# 906 | Dove li ha già messi un altro | LA SALA DELLA TAVOLA — NOTTE SENZA SOLE
+~ Le porte volano. Candele. Doom, in piedi dietro la sedia che non usa. Davanti a lui BEN, nero, e Sue. JOHNNY entra per primo, a mani alzate.
+johnny>ben:w Ben. Sei nero. [.4] Ti sfina.
+ben>johnny:t Chi sei?
+emerald:k Noi non parliamo coi ribelli. Fermateli.
+~ Il pugno di Ben parte. Lo ferma uno scudo di luce: l'ha alzato Sue, e non sa perché. Il soffitto cede sopra un bambino con un barattolo. Ben ci arriva prima di pensarci, e lo tiene su con la schiena.
+ben>franklin:s …Franklin.
+~ La pietra nera si crepa, cade a pezzi. Sotto è arancione.
+reed>sue:t Sue. A sinistra.
+sue>reed:t Lo so!
+~ Lui si allunga, lei solleva, Johnny scalda, Ben colpisce. Quattro persone che l'hanno fatto mille volte. Si guardano. Non serve altro. Reed le tocca il ventre; lei gli tocca la faccia.
+sue>reed:s Quella notte. [.4] Era già con noi.
+~ Dalle finestre, dai cerchi storti, dalle porte: STEVE, SAM, BUCKY, HULK, SHANG-CHI, YELENA e NATASHA insieme, STORM, SHURI, NAMOR, M'BAKU, i due Peter, Wanda, Logan. Tutti.
+~ Doom batte un piede. Il pavimento diventa trasparente. Sotto c'è il mondo, intero, vero, alla lettera sotto i piedi.
+doom>steve:k Attento a dove cammini, capitano. Lì sotto c'è un forno.
+~ Hulk si ferma con un piede a mezz'aria. Uno scudo cade, e a mille chilometri trema una strada. Doom si muove sul mondo senza svegliarlo: conosce ogni passo.
+tony:t I piedi! [.3] Metteteli dove li ha già messi lui!
+~ Lo fanno. In fila, dentro le sue orme. Adesso combattono davvero, e per un momento Doom arretra. Tony gli arriva davanti. Un colpo: mezza maschera cade. È la sua faccia.
+tony>doom:t Una domanda sola. Perché?
+doom>tony:s Certe facce tornano, come certe canzoni. [.4] Una l'ho vista salvare tutti. L'ho presa per una promessa.
+tony>doom:a E gli altri li hai uccisi.
+doom>tony:s A ognuno ho chiesto che cosa fosse disposto a perdere. [.4] Nessuno rispondeva come lui.
+tony>doom:t E io?
+doom>tony:s Tu hai dato la giacca a uno che aveva freddo.
+~ Tony non ha una battuta. Doom chiude la mano. Cadono tutti, uno per uno, adagio, come si addormentano i bambini.
+~ Silenzio. Un gesso scricchiola. In fondo alla sala un uomo solo, davanti alla lavagna.
+reed>doom:c Qui è un meno, Victor.
+~ Doom non si volta subito.
+doom>reed:s Da quanto lo sai?
+reed>doom:s Dalla terza riga. [.5] Ma sembravi contento.

@@ -99,5 +99,6 @@
 {"id": "S6b", "chi": "4", "fa": "gira 802 --shots 20-39 --hevc 26"},
 {"id": "S6c", "chi": "1", "fa": "gira 803 --shots 0-24 --hevc 26"},
 {"id": "S6d", "chi": "2", "fa": "gira 803 --shots 25-48 --hevc 26"},
-{"id": "S6e", "chi": "3", "fa": "gira 901 --shots 0-19 --hevc 26"}
+{"id": "S6e", "chi": "3", "fa": "gira 901 --shots 0-19 --hevc 26"},
+{"id": "S6f", "chi": "4", "fa": "gira 902 --shots 0-23 --hevc 26"}
 ]}

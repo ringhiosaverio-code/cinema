@@ -120,13 +120,13 @@ class Camera(Luogo):
     """a room with a tall window on the +x side. which = 'chirurgo' (white tiles, a steel table with the knives in a row, at z = -.4) or 'torre' (pale stone, a great blackboard on the -z wall)"""
     suolo, sala, hmax, viso = 'marmo', 'stanza', 8, .5
     def __init__(s, which='torre'):
-        super().__init__(); s.which = which; s.fill = .72; s.room = None; ch = which == 'chirurgo'; s.colsole = (.72, .80, 1.0) if ch else (1.18, 1.06, .88); s.sole = (.66, .6, .42)
-        s.sty = dict(line=1.7, hb=.20, hbk=.38, tb=-.14, fw=.40, dot=.24, dotpx=6.5, shade=(.46, .48, .70) if ch else (.58, .50, .66), mid=(.80, .84, .98) if ch else (.96, .88, .88), light=(1.04, 1.04, 1.06) if ch else (1.10, 1.04, .96), rim='#dfeaff', rimdir=(.6, .5, -.4), rimthr=.60, fog0=26, fog1=120, fog='#8a96b0' if ch else '#e0d4c0', fogmax=.4, vig=.34, sat=1.0, con=1.06, grain=.05)
+        super().__init__(); s.which = which; ch = which == 'chirurgo'; s.fill = .52 if ch else .72; s.room = None; s.colsole = (.62, .70, .92) if ch else (1.18, 1.06, .88); s.sole = (.66, .6, .42)
+        s.sty = dict(line=1.7, hb=.20, hbk=.38, tb=-.14, fw=.40, dot=.24, dotpx=6.5, shade=(.36, .38, .60) if ch else (.58, .50, .66), mid=(.70, .74, .90) if ch else (.96, .88, .88), light=(.98, 1.0, 1.02) if ch else (1.10, 1.04, .96), rim='#dfeaff', rimdir=(.6, .5, -.4), rimthr=.60, fog0=26, fog1=120, fog='#3a4658' if ch else '#e0d4c0', fogmax=.4, vig=.34, sat=1.0, con=1.06, grain=.05)
         s.cielo = dict(zenith='#2a3458', horizon='#e8a878', ground='#40405a', clouds=.3, clight='#ffd8b0', cshade='#605878') if ch else dict(zenith='#6aa0e0', horizon='#fff0d0', ground='#b0a890', clouds=.35, clight='#ffffff', cshade='#b0a8b8')
     def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
     def build(s):
-        ch = s.which == 'chirurgo'; W = mat('sand', '#dce4ea', '#bcc8d4', '#a0acbc', p=(.03, 1.4, .2, .3), rim=0) if ch else mat('stone', '#cfc0a4', '#b4a48a', '#e0d4bc', p=(1.1, .55, .014, .8, .3, 0, 0, 0), rim=0)
-        s.put(box(10, .3, 12, (0, -.3, 0)), mat('stone', '#9aa4b0', '#848e9c', '#b4bcc8', p=(.8, .8, .012, 1., .3, 0, 0, 0), rim=0) if ch else mat('wood', '#8a6a4c', '#624632', p=(.14, 0, .9, .004), rim=0), flags=2)
+        ch = s.which == 'chirurgo'; W = mat('sand', '#5a7280', '#465c6a', '#364854', p=(.03, 1.4, .2, .3), rim=0) if ch else mat('stone', '#cfc0a4', '#b4a48a', '#e0d4bc', p=(1.1, .55, .014, .8, .3, 0, 0, 0), rim=0)
+        s.put(box(10, .3, 12, (0, -.3, 0)), mat('stone', '#4a545e', '#3a424c', '#5e6872', p=(.8, .8, .012, 1., .3, 0, 0, 0), rim=0) if ch else mat('wood', '#8a6a4c', '#624632', p=(.14, 0, .9, .004), rim=0), flags=2)
         s.put(join([box(10, 4.4, .3, (0, 0, -4.6)), box(10, 4.4, .3, (0, 0, 6.2)), box(.3, 4.4, 12, (-4.8, 0, 0)), box(.3, .7, 12, (4.8, 0, 0)), box(.3, .7, 12, (4.8, 3.7, 0))] + [box(.3, 3.0, 1.5, (4.8, .7, z)) for z in (-4.0, -.9, 2.2, 5.3)]), W)
         s.put(join([box(.10, 3.0, .07, (4.72, .7, z)) for z in (-2.45, .65, 3.75)] + [box(.10, .07, 11, (4.72, 2.2, 0))]), mat('metal', '#3a3e48', '#a8b0bc', '#646a76', '#16181f', p=(.35, .8, .35, 0, 0)))
         if ch:
@@ -138,7 +138,7 @@ class Camera(Luogo):
         else:
             s.put(box(4.4, 2.1, .08, (-.6, .95, -4.42)), mat('flat', '#2e4640', '#1c2e2a', rim=0))
             s.put(join([box(4.6, .09, .14, (-.6, y, -4.38)) for y in (.88, 3.05)] + [box(.09, 2.26, .14, (-.6 + a * 2.3, .88, -4.38)) for a in (-1, 1)]), mat('wood', '#6a4630', '#482e1e', p=(.12, 0, .9, .004), rim=0))
-    def anim(s, C): FX.cards(C, np.array([[4.6, 2.2, z] for z in (-2.45, .65, 3.75)], float), 2.6, 3.2, FX.GLOW('#fff4d8', '#ffc080' if s.which == 'chirurgo' else '#ffe8b0', .30, .6))
+    def anim(s, C): FX.cards(C, np.array([[4.6, 2.2, z] for z in (-2.45, .65, 3.75)], float), 2.6, 3.2, FX.GLOW('#fff4d8', '#ffc080' if s.which == 'chirurgo' else '#ffe8b0', .14 if s.which == 'chirurgo' else .30, .6))
 
 class Luce(Luogo):
     """where the day is born: nothing but light, and a floor of cloud to stand on. s.buio(t) 0..1"""

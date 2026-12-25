@@ -48,6 +48,7 @@ def presenta(n, sc):
     out = []
     for v in json.load(open(f'{AN}/episode_02/nomi.json'))['cartigli']:
         if v['scena'] != n: continue
+        if 't' in v: out.append([v['t'], v['nome'], v['chi'], v['colore'], v.get('lato', 'sx'), v.get('dur') or durata(v['nome'], v['chi']), v.get('su', 0)]); continue # placed by hand: the finder does not know who is hidden
         L = [l for l in sc['lines'] if l['who'] == v['ruolo']]; C = [q for q in sc['volti'] if q[0] == v['ruolo'] and q[2] / FPS > v.get('dopo', 0) and q[4] > v.get('min', .12)]; best = None
         for _, a, b, x, s in C:
             a = max(a, round(v.get('dopo', 0) * FPS)); others = [o for o in sc['volti'] if o[0] != v['ruolo'] and o[1] < b and o[2] > a and o[4] > s * .8]; T = (b - a) / FPS

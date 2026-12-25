@@ -70,7 +70,7 @@ def scene():
     st.mood('mezzo', .8, t=sc.t); R.dice(3, (0, 'steve', 108, 'cu', D(push=.05, hide=('peggy',))), look=False, dopo=.6)
     pg.look((-.2, .9, 2.0), t=sc.t - .4, head=.9); pg.mood('paura', .9, t=sc.t - .2)
     R.dice(4, (0, 'peggy', 286, 'cu', D(push=.06, hide=('steve', 'zemo'))), look=False, dopo=.35)
-    st.look((1.6, .2, 1.1), t=sc.t, head=.7); st.mood('triste', 1., t=sc.t)
+    st.look((1.6, .95, 1.1), t=sc.t, head=.5); st.mood('triste', 1., t=sc.t)
     R.dice(5, (0, 'steve', 78, 'cu', D(push=.07, hide=('peggy',))), look=False, dopo=.4)
     # one breath
     t = sc.t; pg.look((1.4, .9, 1.0), t=t, head=.7); pg.mood('triste', 1., t=t); sc.cut('cu', 'peggy', az=262, fov=26, push=.06, hide=('steve',)); sc.sfx('cuore', t=t + .3, gain=.5); sc.wait(1.5)
@@ -82,7 +82,7 @@ def scene():
     for j, (r, z) in enumerate(((wk, 1.0), (av, -.55), (al, -2.1))): r.go((-.95 + .15 * j, z + .2), t=t + .45 * j, speed=.65, yaw=(70, 55, 40)[j], end='fermo'); r.look('peggy:head', t=t + 1.0 + .3 * j, head=.9); r.mood(('serio', 'dubbio', 'stupore')[j], .8, t=t + .8)
     pg.go((1.0, .75), t=t + .2, speed=.8, yaw=268, end='fermo'); st.go((.9, 1.9), t=t + .3, speed=.8, yaw=215, end='fermo'); pg.look('walker:head', t=t + 1.4, head=.9)
     sc.sfx('fruscio', t=t + .2, gain=.7); sc.sfx('fruscio', t=t + .9, gain=.6, seed=3)
-    sc.cut('free', t=t, eye=(1.1, 1.85, 4.9), at=(-.6, 1.05, -.3), eye2=(.9, 1.8, 4.5), fov=48, hide=('zemo',)); sc.wait(3.0)
+    sc.cut('free', t=t, eye=(1.1, 1.85, 4.9), at=(-.6, 1.05, -.3), eye2=(.9, 1.8, 4.5), fov=48, hide=('zemo',)); sc.wait(1.25); sc.cut('mcu', 'ava', az=38, t=sc.t, push=.04, hide=('zemo', 'steve', 'peggy', 'walker')); sc.wait(1.75)
     wk.mood('sorriso', .4, t=sc.t)
     R.dice(7, (0, 'walker', 76, 'cu', D(push=.04, hide=('steve', 'zemo', 'ava'))), look=False, dopo=.15)
     R.dice(8, (0, 'peggy', 274, 'cu', D(push=.04, hide=('steve',))), look=False, dopo=.35)

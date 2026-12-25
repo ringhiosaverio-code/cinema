@@ -81,10 +81,11 @@ def mbaku(v=''):
 @role
 def tony(v=''):
     a = Actor('tony', dict(sex=1, age=.665, muscle=.60, weight=.52, height=.50, ideal=.6, head=.97, morphs=mf('head-oval .3 chin-prominent .2 nose-hump .35 nose-scale-vert .25 cheek-volume -.35 eye-bag .3 forehead-temple .2')), skin='#d19a78', eyes='#5b3d26', hair='#33241d', browc='#241812', brow=1.25, lidw=.95, stubble=.75, lines=dict(naso=.5, bag=.6, fore=.45, frown=.25, crow=.55, hollow=.35),
-              browp=[(10.5, 46.5), (15, 48.8), (22, 50.8), (30, 52.6), (38, 51.8), (45, 48.0), (50.5, 43.6)], scars=[([(31, 58), (33.5, 52), (35.5, 46.5)], [.2, 1.1, .3])], hairdo=S.several(S.short(S.back(.95, .25), L=.050, n=270, w=.0078, height=.020, jitter=.45, wander=.32) if v != 'berretto' else S.short(S.back(-.75, .1), L=.036, n=150, w=.0078, height=.007, jitter=.35, wander=.3, mask=np.where(MAP[:, 1] > 50, -9, HAIRM)), fullbeard(.0078, 1050, .00095, dark=1.02, paint=.50)))
-    m = cloth('#66788a', '#404d5e', fold=1.); dk = LEATHER('#3b302b'); a.body0 = m
+              browp=[(10.5, 46.5), (15, 48.8), (22, 50.8), (30, 52.6), (38, 51.8), (45, 48.0), (50.5, 43.6)], scars=[([(31, 58), (33.5, 52), (35.5, 46.5)], [.2, 1.1, .3])], hairdo=S.several(S.short(S.back(.95, .25), L=.050, n=270, w=.0078, height=.020, jitter=.45, wander=.32) if v != 'berretto' else S.short(S.back(-.75, .1), L=.036, n=150, w=.0078, height=.007, jitter=.35, wander=.3, mask=np.where(MAP[:, 1] > 50, -9, HAIRM)), fullbeard(.0078, 1050, .00095, dark=1.02, paint=.50) if v != 'foto' else saga.goatee(.008, 420, .0017)))
+    m = cloth('#66788a', '#404d5e', fold=1.) if v != 'foto' else cloth('#a2483c', '#6c2c30', fold=1.); dk = LEATHER('#3b302b'); a.body0 = m
     t = top(a, m, -.05, 1.90, .013, .010, vee=(.78, .038)); top(a, cloth('#d9d2c4', fold=.3), .5, .1, .005, 0, oid=2, neck=(1.05, .09)); boots(a, dk, 1.62, .009, '#1c1716'); pants(a, m, .30, 2.02, .019, .010, hem=.002); collar(a, m, .030, .040, 16, .026, off=.014); seam(a, [(0, .86), (0, .6), (0, .3), (0, .1)], .0014, .015, t); belt(a, .27, LEATHER('#4b3627'), .019, .005, .018, oid=9, buckle=(.019, .021, FE()))
     for g in (1, -1): seam(a, [(g * .13, .84), (g * .07, .80), (g * .02, .82)], .0011, .015, t)
+    if v == 'foto': return a
     a.pocket = pocket(a, .072, .70, .040, .165, m, .016, t, True, FE(), oid=19)            # the chest pocket: it is always buttoned
     pocket(a, -.072, .70, .040, .165, m, .016, t, True, FE(), oid=19)
     if v == 'giacca':
@@ -288,6 +289,9 @@ def bimbo(v=''):
 @role
 def bimba(v=''):
     a = person('bimba', 0, .105, .5, .4, .4, '#ecc2a4', '#b06a38', '#5f86a0', KID, lambda a: longhair(a, .20, 330, .008, hi='#e0a060'), head=1.09, blush=.45); dress(a, '#8a7a58', '#5a4d44', .40, 1.9, flare=1.7); shoes(a, LEATHER('#4a382c')); return a
+@role
+def morgan(v=''): # five, out of bed
+    a = person('morgan', 0, .098, .5, .4, .4, '#e8b99a', '#3a2620', '#4a3022', KID, lambda a: longhair(a, .22, 360, .008, hi='#6a4838'), head=1.09, blush=.45); top(a, cloth('#c9d6e8', '#8c98b8', fold=1.), -.05, 1.86, .014, .009); pants(a, cloth('#c9d6e8', '#8c98b8', fold=1.), .3, 1.92, .013, .009); return a
 @role
 def carl(v=''):
     a = person('carl', 1, .146, .5, .45, .4, '#e5b698', '#6a4a30', '#5f7f9a', KID + ' head-round .2', S.short(S.part_at(24, .4, .2), L=.036, n=260, w=.0076, height=.008, cling=1.3, hi='#b58a5a'), head=1.07, blush=.5)

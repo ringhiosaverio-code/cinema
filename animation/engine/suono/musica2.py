@@ -194,6 +194,23 @@ def lato_pari(s, w, t0): # 307: a man who shouts addresses, and what one hears w
     # somebody sings, very far
     canto(s, 'ooh', ca + .35, .62, NINNA, 25, top=.55); letto(s, ca + .3, mo + 1.6, 'Am:4 F:4 C/E:4 Em:4', 22, .4, ('svla',)); hold(s, ['trem', 'vla'], mo + 1.2, 6.2, ['E4', 'B3'], 24, ((0, .02), (.35, .5), (.7, .35), (1, 0)))
 
+def cornice(s, w, t0): # 304: two tunes that begin and end on the same note
+    A, Z, m = AZ(w, 304); po, ve, tac, so, on, ri = [m(x) for x in 'porta vetro tac sopra onde rimette'.split()]; EFE = 'E3:2 F3:1.5 E3:2.5'
+    # outside: a cello, and water
+    hold(s, ['cb', 'cb'], .2, po - .1, ['E1', 'B1'], 27, ((0, .05), (.5, .7), (1, .1))); s.line('vc', .7, .60, EFE, 35); hold(s, ['svln'], po - .8, 3.6, ['E5'], 22, ((0, .02), (.5, .5), (1, 0)))
+    # what has been left on the table
+    s.line('cel', po + 2.55, .52, 'C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 E4:2', 28); letto(s, po + 2.5, ve - .2, 'Am:3 Fmaj7:3 Em:3', 23, .5, ('svla', 'svc'))
+    # the photograph: one on top of the other
+    s.line('pno', ve + .35, .60, 'E4:.5 G4:.5 A4:.75 B4:.25 r:.5 D5:.5 B4:.5 A4:.5 r:.25 G4:.25 A4:.5 E4:1.6', 35); s.line('vc', ve + .35, .60, 'E3:2 F3:1.5 E3:3.2', 33); hold(s, ['svla', 'svln'], ve + .8, Z(1) - ve + .3, ['B3', 'E5'], 21, ((0, .02), (.4, .5), (.8, .4), (1, 0)))
+    c = A(1) + .50 * (Z(1) - A(1)); s.note('pno', c, 2.2, 'E4', 30); s.note('vc', c, 2.4, 'E3', 30); s.line('vc', A(2) - .05, .55, 'F3:1.5 E3:2.5', 30)
+    s.note('pno', tac + .40, 1.9, 'B4', 27); s.note('cel', tac + .40, 1.6, 'E5', 22)
+    # upstairs somebody is awake
+    hold(s, ['trem'], so - .1, A(4) - so + .2, ['E5'], 20, ((0, .02), (.6, .6), (1, 0))); s.line('cel', Z(3) + .10, .46, 'C5:1.5 B4:.5 A4:1', 25); letto(s, A(4) - .1, on + .3, 'Fmaj7:3 Em:3', 23, .5, ('svla', 'svc')); s.line('cel', Z(5) + .02, .46, 'C5:1.5 B4:.5', 24)
+    # he always has an answer
+    hold(s, ['cb', 'vc'], on + .1, A(6) - on - .15, ['E1', 'B2'], 28, ((0, .02), (.7, .8), (1, 0))); s.line('pno', on + 1.0, .74, 'E4:.5 G4:.5 A4:1', 28); s.line('vc', Z(6) + .10, .50, EFE, 32); hold(s, ['cb'], Z(6) + .1, 3.2, ['E1'], 26, ((0, .4), (.4, .6), (1, 0)))
+    # two bare feet, and everything as it was
+    t = Z(6) + 1.35; s.line('cel', t, .50, 'C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 E4:1 F4:1.5 G4:.5 A4:1', 29); letto(s, t, w.end - .4, 'Am:3 Em:3 Fmaj7:3 G:3 Am:4', 25, .5, ('svla', 'svc')); s.line('pno', ri + .55, .56, 'B4:.5 A4:.5 r:.25 G4:.25 A4:.5 E4:2.5', 32); s.note('vc', ri + .55 + 2. * .56, 2.6, 'E3', 30)
+
 def lezione(s, w, t0): # 305: half a school, and a street by heart
     A, Z, m = AZ(w, 305); ba, scu, ca, co, cl_, ri, fe, ar, sp, fi, iv, so, bn, nu = [m(x) for x in 'batte scuola campana corrono classe ridono ferma arrivano spezza fiume intervallo sole banchi numeri'.split()]
     polso(s, .4, A(4) + .2, .5, 'Em:4 C:4 Am:4 B7:4', 25, 30, 'mar', (0, 2, 1, 2), 47); fondo(s, .3, A(4), ('E2', 'B2'), 31); a, b = A(4) + .3, ba - .1; letto(s, a, b, 'Em7:4 Cmaj7:4 G/B:4 Am7:4', 29, .5, ('svla', 'vla')); canto(s, 'svc', a + .6, .82, FILO, 32, -24, .5); s.line('bells', ba, .40, 'E4:1 B4:1', 30)
@@ -247,5 +264,5 @@ def aritmetica(s, w, t0): # 306: half a diner, an egg in two, a machine that cou
     s.note('pno', sm + .15, 3., 'E4', 27); hold(s, ['svln'], sm + .1, A(39) - sm, ['B5'], 21, ((0, .04), (.5, .5), (1, .02))); letto(s, A(39) - .1, Z(40) + .3, 'Em7:4 Cmaj7:4 G/B:3', 27, .5, ('svla', 'vla')); canto(s, 'svc', A(40) + .1, .50, 'B4:1 G4:1 A4:1 E4:3', 32, -12, .5)
     # and you
     hold(s, ['svln', 'svla'], Z(41) + .1, A(42) - Z(41) + .3, ['E5', 'B4'], 23, ((0, .04), (.5, .6), (1, .02))); q = .36; t = A(42) + .15; canto(s, 'svc', t, q * 1.3, 'E5:1 G5:1 F#5:1 E5:1 B4:2', 34, -24, .6); t = sp + .5; letto(s, t - .1, w.end, 'Em7:3 Cmaj7:3 G:2 Em:3', 28, .6, ('svla', 'vla')); canto(s, 'cl', t, q, 'C5:1 E5:1 D5:1 C5:1 A4:2 B4:3', 32, -12, .6); canto(s, 'fl', t + 2 * q, q, 'C5:1 E5:1 D5:1 C5:1 A4:2 B4:3', 28, 0, .5)
-PIECES2 = dict(lato_pari=lato_pari, pane=pane, consiglio=consiglio, cura=cura, mano=mano, marcia=marcia, barattoli=barattoli, cortile=cortile, termine=termine, neve=neve, ali=ali, nomi=nomi, orario=orario, rogo=rogo, fattura=fattura, miele=miele, prezzo=prezzo, filo=filo, quattro=quattro, cervicale=cervicale, serratura=serratura, lezione=lezione, aritmetica=aritmetica)
-FORTE = dict(lato_pari=-32, pane=-31, consiglio=-31, cura=-32, mano=-27, marcia=-30, barattoli=-32, cortile=-29, termine=-30, neve=-31, ali=-21, nomi=-26, orario=-27, rogo=-30, fattura=-30, miele=-30, prezzo=-29, filo=-23, quattro=-31, cervicale=-30, serratura=-32, lezione=-31, aritmetica=-31) # LUFS, before the words push it down
+PIECES2 = dict(cornice=cornice, lato_pari=lato_pari, pane=pane, consiglio=consiglio, cura=cura, mano=mano, marcia=marcia, barattoli=barattoli, cortile=cortile, termine=termine, neve=neve, ali=ali, nomi=nomi, orario=orario, rogo=rogo, fattura=fattura, miele=miele, prezzo=prezzo, filo=filo, quattro=quattro, cervicale=cervicale, serratura=serratura, lezione=lezione, aritmetica=aritmetica)
+FORTE = dict(cornice=-32, lato_pari=-32, pane=-31, consiglio=-31, cura=-32, mano=-27, marcia=-30, barattoli=-32, cortile=-29, termine=-30, neve=-31, ali=-21, nomi=-26, orario=-27, rogo=-30, fattura=-30, miele=-30, prezzo=-29, filo=-23, quattro=-31, cervicale=-30, serratura=-32, lezione=-31, aritmetica=-31) # LUFS, before the words push it down

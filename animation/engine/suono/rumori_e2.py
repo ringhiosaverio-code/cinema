@@ -105,3 +105,14 @@ def _monte(d, seed, C, su): # something as large as a landscape, with lungs. Eno
 def monte_dentro(d=3.2, seed=0): d = d or 3.2; return _monte(d, seed, [(0, 80), (d * .7, 250), (d, 170)], .66)
 @sound(-20)
 def monte_fuori(d=4., seed=0): d = d or 4.; return _monte(d, seed + 20, [(0, 210), (d * .25, 180), (d, 62)], .20)
+def _onda(d, seed, w=1.): # black water, a wooden post, a little air that gets caught
+    g = rng(seed); e = bell(d, .38, 1.3); y = lp(bp(noise(d, seed), 260, 1500) * rough(d, 11, seed) * e, 2200); y = norm(y) * .6 + norm(lp(noise(d, seed + 1), 130)) * e * .5 * w
+    for i in range(3 + seed % 3): t0 = d * (.34 + .13 * i) + g.uniform(-.05, .05); q = tt(.16); f = g.uniform(300, 520); _put(y, np.sin(2 * np.pi * (f * q + f * 1.9 * q * q)) * np.exp(-q * 26) * np.clip(q / .006, 0, 1), t0, g.uniform(.10, .26))
+    return y
+@sound(-24)
+def onda(d=2.4, seed=0): return _onda(d or 2.4, seed)
+@sound(-34)
+def lago(d=8., seed=0):
+    d = d or 8.; out = bus(d + 3); g = rng(seed + 5); t = -.4
+    while t < d: put(out, stereo(_onda(g.uniform(1.9, 3.1), int(g.integers(1, 9999))), g.uniform(-.7, .7)), max(0, t), g.uniform(.35, 1.)); t += g.uniform(1.5, 2.9)
+    return out[:n(d)]

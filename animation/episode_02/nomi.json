@@ -36,5 +36,7 @@
   {"scena": 207, "ruolo": "mj", "nome": "MJ", "chi": "La ragazza di Peter", "colore": "#f0c050"},
   {"scena": 207, "ruolo": "parker", "nome": "Peter Parker", "chi": "Un ragazzo delle Cinque Strade", "colore": "#f0c050"},
   {"scena": 301, "ruolo": "filo", "nome": "Peter Parker", "chi": "Il Filo", "colore": "#e4603c", "dopo": 53},
-  {"scena": 301, "ruolo": "maestro", "nome": "Peter Parker", "chi": "Maestro, al Margine", "colore": "#c89a6a", "dopo": 84, "min": 0.07, "breve": 1.1}
+  {"scena": 301, "ruolo": "maestro", "nome": "Peter Parker", "chi": "Maestro, al Margine", "colore": "#c89a6a", "dopo": 84, "min": 0.07, "breve": 1.1},
+  {"scena": 306, "ruolo": "yelena", "nome": "Yelena Belova", "chi": "La sorella di Natasha", "colore": "#8fae6a"},
+  {"scena": 306, "ruolo": "natasha", "nome": "Natasha Romanoff", "chi": "Vedova Nera", "colore": "#c8503c"}
  ]}

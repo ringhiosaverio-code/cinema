@@ -208,5 +208,31 @@ def lezione(s, w, t0): # 305: half a school, and a street by heart
     a, b = A(36) + .1, Z(38) + .05; colpo(s, a, 'Em', 48, .3, 40); polso(s, a + .3, b, .27, 'Em:8 C:8 Am:8 B7:8', 30, 46, 'spic', (0, 0, 2, 0), 52); polso(s, a + .3, b, .54, 'Em:4 C:4 Am:4 B7:4', 32, 44, 'spicl', (0,), 33, 2.); canto(s, ['hn', 'vla'], A(38) + .2, .54, FILO, 40, -12, .9)
     s.note('pno', Z(39) + .15, 3., 'G3', 30); a, b = Z(40) + .1, nu; letto(s, a, b, 'Em7:3 Cmaj7:3 G/B:3', 28, .5, ('svla', 'vla')); canto(s, 'pno', A(41) + .1, .62, LEZ, 30, top=.5)
     s.line('cel', nu + .3, .95, 'G4:1 B4:1 D5:2', 34); hold(s, ['svla', 'svln', 'vc'], nu, w.end - nu, ['B4', 'D5', 'G2'], 32, ((0, .1), (.5, .8), (1, 0)))
-PIECES2 = dict(pane=pane, consiglio=consiglio, cura=cura, mano=mano, marcia=marcia, barattoli=barattoli, cortile=cortile, termine=termine, neve=neve, ali=ali, nomi=nomi, orario=orario, rogo=rogo, fattura=fattura, miele=miele, prezzo=prezzo, filo=filo, quattro=quattro, cervicale=cervicale, serratura=serratura, lezione=lezione)
-FORTE = dict(pane=-31, consiglio=-31, cura=-32, mano=-27, marcia=-30, barattoli=-32, cortile=-29, termine=-30, neve=-31, ali=-21, nomi=-26, orario=-27, rogo=-30, fattura=-30, miele=-30, prezzo=-29, filo=-23, quattro=-31, cervicale=-30, serratura=-32, lezione=-31) # LUFS, before the words push it down
+SOR = 'E5:1 G5:1 F#5:1 E5:1 B4:2 C5:1 E5:1 D5:1 C5:1 A4:2 B4:1 D5:1 C5:1 B4:1 G4:1 A4:1 B4:3' # two sisters: each a bar behind the other
+def aritmetica(s, w, t0): # 306: half a diner, an egg in two, a machine that counts
+    A, Z, m = AZ(w, 306); ta, pr, po, en, bo, cl_, es, ma, pi, via, ch, sm, sp = [m(x) for x in 'taglio prende posa entra bocca clic esce mappa piega via chiude smette spinge'.split()]
+    q = .30; ladri(s, .5, pr - .25, q, 'Em:3 C:3 Am:3 B7:3 Em:3 G/B:3 Am:3 B7:3', 27, 'pizz', (0, 2, 1, 3, 2, 1), 52); canto(s, 'cl', .8, q, SOR, 32, -12, .6); canto(s, 'fl', .8 + 6 * q, q, SOR, 28, 0, .5); canto(s, 'bsn', .8 + 22 * q, q, SOR, 31, -24, .6); canto(s, 'cl', .8 + 28 * q, q, ' '.join(SOR.split()[:11]), 29, 0, .5)
+    # half an egg, and a look that lasts too long
+    s.line('harp', po, .26, 'E4:1 B4:1 E5:1 G5:1', 30); hold(s, ['svln'], pr - .1, A(8) - pr, ['B5'], 21, ((0, .04), (.5, .5), (1, .02))); canto(s, 'svc', po + .5, .60, 'E5:1 G5:1 F#5:1 E5:1 B4:3', 32, -24, .5); letto(s, A(8) - .1, en + .3, 'Cmaj7:3 Am7:3 B7:2', 26, .45, ('svla', 'vla')); s.line('cl', Z(10) + .05, .22, 'G4:1 E4:2', 28)
+    # he forgets the end of a step, and so does his tune
+    letto(s, en + .4, bo + .1, 'G5:4 Em7:4 Cmaj7:4 Am7:3', 28, .5, ('svla', 'vla')); canto(s, 'hn', en + 1.0, .50, ' '.join(STEVE.split()[:5]), 35, top=.55); s.note('pno', Z(12) + .1, 2.2, 'D4', 27); canto(s, 'svc', A(14) + .55 * (Z(14) - A(14)), .54, 'D5:1 B4:1 G4:1 E4:3', 31, -12, .5)
+    # a thing that counts
+    fondo(s, bo, cl_, ('E2', 'B2'), 28); q = .205; mb = lambda a, b, ac, v=26, v1=29: polso(s, a, b, q, ac, v, v1, 'mbox', (0, 1, 2, 3), 64, 1.); K = 'Am:4 E/G#:4 G6:4 D/F#:4 Fmaj7:4 C/E:4 Dm7:4 E7:4'
+    mb(cl_ + .35, es + .1, K); fondo(s, cl_, es, ('A1', 'E2'), 29); polso(s, A(17), es, q, K, 24, 27, 'pizzb', (0,), 33, 4.); [s.note('bells', Z(k) + .12, .8, n_, 22) for k, n_ in ((17, 'E6'), (19, 'A5'))]
+    letto(s, es, ma + .1, 'Fmaj7:3 Dm7:3 E7:2', 27, .5, ('svla', 'vla')); s.run('harp', es + .1, es + 1.7, [57, 60, 64, 65, 69, 72, 76, 77, 81], 24, 30)
+    a, b = ma + .1, A(27) - .2; D = Z(23) - A(23); mb(a, b, K, 25, 29); polso(s, a, b, q, K, 25, 29, 'pizzb', (0,), 33, 4.); fondo(s, a, A(25), ('A1', 'E2'), 28); [s.note(i_, A(23) + D * f_, 1.6, n_, 34) for f_, n_ in ((.062, 'E5'), (.215, 'A5'), (.35, 'C6')) for i_ in ('cel', 'harp')]; letto(s, A(25) - .1, A(27) - .3, 'Cmaj7:3 G/B:3 Am7:3', 27, .5, ('svla', 'vla', 'svln'))
+    # without: a chord with nothing wrong in it. Three men listen to it
+    hold(s, ['ooh', 'svla', 'svln'], A(27) - .1, Z(27) - A(27) + 1.2, ['C4', 'G4', 'D5', 'E5'], 26, ((0, .05), (.4, .6), (1, .02))); [s.note('pno', Z(27) + .55 + .55 * k, 1.8, n_, 29) for k, n_ in enumerate(('F#5', 'D5', 'A4'))]
+    # a finger, and where it stops
+    a = A(28); D = Z(28) - a; s.line('pizzb', a, .34 * D / 5, 'A3:1 B3:1 C4:1 D4:1 E4:1', 34); s.line('mar', a, .34 * D / 5, 'A4:1 B4:1 C5:1 D5:1 E5:1', 28); s.line('pizzb', a + .40 * D, .32 * D / 4, 'F4:1 G4:1 A4:1 G#4:1', 34); hold(s, ['trem', 'cb'], Z(28) - .2, A(30) - Z(28) + .1, ['G#5', 'E2'], 25, ((0, .04), (.45, .8), (.9, .5), (1, .02)))
+    # ten of them
+    a = A(31) - .1; mb(a, Z(33) + .2, K, 24, 27); polso(s, a, Z(33), q, K, 25, 28, 'pizzb', (0,), 33, 4.); f = A(31) + .575 * (Z(31) - A(31)); letto(s, f, pi, 'Am:3 F:3 Dm7:3 E7:3', 29, .6, ('svla', 'vla')); s.beat(f, .52, 1, .28, taiko='o...o.'); s.line('hn', A(32), .5, 'A3:1 E3:2', 29)
+    # he folds it. For the boys
+    a, b = pi + .3, ch - .1; letto(s, a, b, 'Am7:3 F:3 G5:4 Em7:3 C:3 G/B:3', 32, .75, ('svla', 'vla', 'vln2')); canto(s, 'hn', A(34) - .2, .56, STEVE, 40, top=.7)
+    mb(Z(36) + .15, ch + .52, K, 22, 22) # and it is shut in the middle of a bar
+    letto(s, A(37) - .1, sm, 'Am7:4 Fmaj7:4 Dm7:4 E7:4', 27, .5, ('svla', 'vla')); polso(s, A(37), sm, .30, 'Em:3 C:3 Am:3 B7:3', 23, 25, 'pizz', (0, 2, 1), 52)
+    s.note('pno', sm + .15, 3., 'E4', 27); hold(s, ['svln'], sm + .1, A(39) - sm, ['B5'], 21, ((0, .04), (.5, .5), (1, .02))); letto(s, A(39) - .1, Z(40) + .3, 'Em7:4 Cmaj7:4 G/B:3', 27, .5, ('svla', 'vla')); canto(s, 'svc', A(40) + .1, .50, 'B4:1 G4:1 A4:1 E4:3', 32, -12, .5)
+    # and you
+    hold(s, ['svln', 'svla'], Z(41) + .1, A(42) - Z(41) + .3, ['E5', 'B4'], 23, ((0, .04), (.5, .6), (1, .02))); q = .36; t = A(42) + .15; canto(s, 'svc', t, q * 1.3, 'E5:1 G5:1 F#5:1 E5:1 B4:2', 34, -24, .6); t = sp + .5; letto(s, t - .1, w.end, 'Em7:3 Cmaj7:3 G:2 Em:3', 28, .6, ('svla', 'vla')); canto(s, 'cl', t, q, 'C5:1 E5:1 D5:1 C5:1 A4:2 B4:3', 32, -12, .6); canto(s, 'fl', t + 2 * q, q, 'C5:1 E5:1 D5:1 C5:1 A4:2 B4:3', 28, 0, .5)
+PIECES2 = dict(pane=pane, consiglio=consiglio, cura=cura, mano=mano, marcia=marcia, barattoli=barattoli, cortile=cortile, termine=termine, neve=neve, ali=ali, nomi=nomi, orario=orario, rogo=rogo, fattura=fattura, miele=miele, prezzo=prezzo, filo=filo, quattro=quattro, cervicale=cervicale, serratura=serratura, lezione=lezione, aritmetica=aritmetica)
+FORTE = dict(pane=-31, consiglio=-31, cura=-32, mano=-27, marcia=-30, barattoli=-32, cortile=-29, termine=-30, neve=-31, ali=-21, nomi=-26, orario=-27, rogo=-30, fattura=-30, miele=-30, prezzo=-29, filo=-23, quattro=-31, cervicale=-30, serratura=-32, lezione=-31, aritmetica=-31) # LUFS, before the words push it down

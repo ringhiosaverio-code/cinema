@@ -255,7 +255,12 @@ class Role:
                 if S_ == S: w_ = (ramp(tt, t0, fa) * (1 - ramp(tt, t0 + du, fa)))[:, None]; D2 = D2 * (1 - w_) + (np.asarray(p_(tt) if callable(p_) else p_, float) - A) * w_
             if np.abs(D2).max() > 1e-3: hq = G[:, f].copy(); G, X = ik2(G, X, b.off, (f'leg{S}', f'shin{S}', f'foot{S}'), A + D2, None, hq); ch = True
         return (tolocal(G) if ch else q), G, X
-    def _ground(s, tt): return s.base[0]['pos'][1] if not s.lift else s.base[0]['pos'][1]
+    def _ground(s, tt): # where the soles belong. Whoever began on a stool and is now on the floor stands on the floor
+        y = s.base[0]['pos'][1]
+        if y <= .02: return y
+        o = np.full(len(tt), float(y))
+        for g in sorted((g for g in s.base[1:] if g['k'] == 'do' and 'pos' in g), key=lambda g: g['t']): o[np.asarray(tt) >= g['t'] - 1e-6] = min(y, float(g['pos'][1]))
+        return o if o.min() < y - .01 else y
 _pz = {}
 def passo_zero(g):
     """where in the cycle one leg passes the other: from there one starts to walk, and there one stops"""

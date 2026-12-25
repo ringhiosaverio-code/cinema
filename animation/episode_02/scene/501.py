@@ -211,7 +211,7 @@ def scene():
     R.dice(2, (0, 'steve', 196, 'cu', D(push=.04)), look=False, dopo=.55)
     # ---- it is her father's
     t = sc.t; ca.release(t=t - .5); ca.at(1.28, -.55, 8, t=t - .02, do='fermo'); ca.lean(x=0, t=t, fade=.01); ca.look('steve', t=t); ca.mood('dolce', .5, t=t); may.look('cassie', t=t + .3)
-    a = R.dice(3, (0, 'cassie', 338, 'cu', D(push=.07, hide=('may',))), look=False, dopo=.15); L3 = a['t1'] - a['t0']; s.look('cassie', t=a['t0'] + .25); s.mood('stupore', .25, t=a['t0'] + .4); ca.look((1.60, .60, .15), t=a['t0'] + .30 * L3, head=.6); ca.look('steve', t=a['t0'] + .70 * L3); ka.look('steve', t=a['t0']); na.look('steve', t=a['t0'] + .5); sm.look('cassie', t=a['t0'])
+    a = R.dice(3, (0, 'cassie', 338, 'cu', D(push=.07, hide=('may',), style=D(hk=0.))), look=False, dopo=.15); L3 = a['t1'] - a['t0']; s.look('cassie', t=a['t0'] + .25); s.mood('stupore', .25, t=a['t0'] + .4); ca.look((1.60, .60, .15), t=a['t0'] + .30 * L3, head=.6); ca.look('steve', t=a['t0'] + .70 * L3); ka.look('steve', t=a['t0']); na.look('steve', t=a['t0'] + .5); sm.look('cassie', t=a['t0'])
     s.look('cassie', t=sc.t - .2); s.mood('triste', .5, t=sc.t); sc.cut('cu', 'steve', az=196, fov=30, push=.05); sc.wait(1.0); s.look((.70, 1.20, .10), t=sc.t - .1, head=.35); s.nod(3, t=sc.t + .15, dt=.5); sc.wait(.85)
     # ================================================= Steve sits, as on a thing that might break
     t = sc.t; s.at(1.86, .57, 196, t=t, do='fermo'); s.look((1.80, .86, .28), t=t, head=1.); s.mood('serio', .25, t=t); ca.at(1.34, -.62, 8, t=t, do='fermo'); may.at(.78, .86, 212, t=t, do='fermo')
@@ -230,7 +230,7 @@ def scene():
     # ================================================= the word
     t = sc.t; ka.look('steve', t=t - .3); ka.mood('dubbio', .45, t=t - .2); ka.lean(x=13, t=t - .4, fade=.6); s.look('kamala', t=t + .4); s.mood('calmo', t=t + .5); ca.at(1.34, -.62, 340, t=t, do='fermo'); ca.look('kamala', t=t + .5)
     a = R.dice(6, (0, 'kamala', 146, 'cu', D(push=.07, hide=('may',))), look=False, dopo=.10); L6 = a['t1'] - a['t0']; kt.look('kamala', t=a['t0'] + .2); ka.look('kate', t=a['t0'] + .78 * L6); ka.look('steve', t=a['t0'] + .90 * L6)
-    kt.mood('serio', .6, t=sc.t - .2); ka.look('kate', t=sc.t + .15); R.dice(7, (0, 'kate', 128, 'cu'), look=False, dopo=.55)
+    kt.mood('serio', .6, t=sc.t - .2); ka.look('kate', t=sc.t + .15); R.dice(7, (0, 'kate', 128, 'cu', D(style=D(hk=0.))), look=False, dopo=.55)
     t = sc.t; ka.look('steve', t=t - .35); s.look('kamala', t=t); ka.mood('dolce', .6, t=t)
     sc.cut('cu', 'kamala', t=t - .05, az=152, fov=28, push=.12); ka.look('kamala:low', t=t + .1, head=.45); ka.look((-.5, 1.05, -.2), t=t + .85); sc.wait(.95); a = R.dice(8, look=False, dopo=.0); ka.mood('sorriso', .25, t=a['t1'])
     sc.wait(.55)
@@ -251,7 +251,7 @@ def scene():
     t = sc.t; [r.look(q, t=t + d) for r, q, d in ((sm, 'steve', 0), (sh, 'sam', .1), (to, 'shangchi', .2))]
     sc.cut('free', t=t, eye=(.05, 2.12, -2.28), at=(-.72, .95, .18), eye2=(-.02, 2.05, -2.15), fov=62); sc.wait(1.75)
     # ---- why
-    t = sc.t; na.look('natasha:low', t=t, head=.7); na.mood('dubbio', .7, t=t); ye.look('natasha', t=t + .3); sc.cut('cu', 'natasha', az=212, fov=32, push=.04, hide=('torres', 'yelena', 'steve')); sc.wait(.55); na.look('yelena', t=sc.t)
+    t = sc.t; na.look('natasha:low', t=t, head=.7); na.mood('dubbio', .7, t=t); ye.look('natasha', t=t + .3); sc.cut('cu', 'natasha', az=212, fov=32, push=.04, hide=('torres', 'yelena', 'steve'), style=D(hk=0.)); sc.wait(.55); na.look('yelena', t=sc.t)
     R.dice(9, look=False, dopo=.05); ye.mood('mezzo', .8, t=sc.t); ye.look('natasha', t=sc.t - .4)
     R.dice(10, (0, 'yelena', 58, 'cu', D(push=.04, style=D(hk=0.))), look=False, dopo=.20); ye.shake(5, t=sc.t - .35, n=1); na.mood('serio', .4, t=sc.t); ye.look('steve', t=sc.t + .5, head=.5); sc.wait(.75)
     # ================================================= a slice of orange that walks by itself

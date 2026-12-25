@@ -2,7 +2,7 @@
 from ink.regista import *; from ink.ep2h import *; from ink.ep2b import aliante, VERDI, tela, _B
 from ink.lotta import Lotta
 from ink.build import join, box, cyl, rope, turned, move, X4
-from ink.cresta import bestia
+from ink.cresta import bestia, zampe
 from ink.build import Y4
 from ink.ep2g import st_
 
@@ -15,21 +15,22 @@ def scene():
     for r in leg: r.mood('duro', 1., t=-1)
     rs.look('magneto', t=-1); mg.look('ross', t=-1); rs.mood('duro', 1., t=-1); mg.mood('calmo', .8, t=-1); ga.look((3, 1.5, 6), t=-1); rg.look((3, 1.5, 6), t=-1); st_o.look((3, 1.5, 6), t=-1)
     # the beasts: a body, a head, horns that no beast of ours has
-    BM = lambda c, d: [mat('flat', c, d, rim=.3, hatch=.6), mat('flat', '#2a1c1e')]; B_, H_, P_ = bestia('mulo'); CORNA = once('corna702_', lambda: join([rope([(sg * .08, .16, .10), (sg * .34, .30, .12), (sg * .42, .56, .30)], .045, 8) for sg in (1, -1)]))
-    def belva(C, pos, yaw, k=1.5, roll=0., head=0.):
-        X = Y4(pos, yaw, RZ(roll), s=(k * 1.45, k * 1.12, k)); C.pg.draw(B_, BM('#6a4438', '#402824'), xf=X); Xh = X @ X4(P_, 0, RX(14 + head)); C.pg.draw(H_, BM('#6a4438', '#402824'), xf=Xh); C.pg.draw(CORNA, mat('flat', '#e8d8b0', '#a89070'), xf=Xh)
+    BM = lambda c, d: [mat('flat', c, d, rim=.3, hatch=.6), mat('flat', '#2a1c1e')]; B_, H_, P_ = bestia('corsa'); CORNA = once('corna702_', lambda: join([rope([(sg * .08, .16, .10), (sg * .34, .30, .12), (sg * .42, .56, .30)], .045, 8) for sg in (1, -1)]))
+    def belva(C, pos, yaw, k=1.5, roll=0., head=0., fase=0., ampio=34.):
+        X = Y4(pos, yaw, RZ(roll), s=(k * 1.22, k * 1.12, k)); zampe(C, X, BM('#6a4438', '#402824'), fase, ampio); C.pg.draw(B_, BM('#6a4438', '#402824'), xf=X); Xh = X @ X4(P_, 0, RX(14 + head)); C.pg.draw(H_, BM('#6a4438', '#402824'), xf=Xh); C.pg.draw(CORNA, mat('flat', '#e8d8b0', '#a89070'), xf=Xh)
     corsa = lambda i, t0: V(14. + 3.4 * i - max(0., C_t[0] - t0) * 6.2, 0., 10.5 + .5 * (i % 2)); C_t = [0.]
     M['carica'] = 1e9; M['botta'] = 1e9; M['fine_legione'] = 1e9
     def legione(C):
         if C.sc.stage is not se or C.t >= T('fine_legione'): return
         C_t[0] = C.tt
         for i in range(4):
-            x = 14. + 3.4 * i - max(0., C.tt - .3) * 5.6; bob = .12 * abs(np.sin(C.tt * 9 + i * 1.3))
-            belva(C, (x, bob, 10.5 + .5 * (i % 2)), 270, 1.45, 4 * np.sin(C.tt * 9 + i))
+            x = 14. + 3.4 * i - max(0., C.tt - .3) * 5.6; bob = .08 * abs(np.sin(C.tt * 6.9 + i * 1.3))
+            belva(C, (x - .06, bob, 10.5 + .5 * (i % 2)), 270, 1.02, 4 * np.sin(C.tt * 13.8 + 2.6 * i), fase=C.tt * 13.8 + 2.6 * i)
     sc.draw(legione)
-    for i, r in enumerate(leg):
-        r.at(14 + 3.4 * i, 10.5 + .5 * (i % 2), 270, t=0, y=1.20, do='seduto')
-        for k in range(1, 26): t_ = .3 + k * .25; r.at(14 + 3.4 * i - (t_ - .3) * 5.6, 10.5 + .5 * (i % 2), 270, t=t_, y=1.20 + .12 * abs(np.sin(t_ * 9 + i * 1.3)), do='seduto')
+    for i, r in enumerate(leg): # astride: the hips on the saddle cloth, one foot each side, and the whole rider carried with the beast
+        x0, z0 = 14 + 3.4 * i, 10.5 + .5 * (i % 2); r.at(x0, z0, 270, t=0, y=1.50 - sedile(r.b), do='seduto'); r.air = True
+        for S_, sg in (('R', -1), ('L', 1)): r.piede(S_, (x0 - .26, .86, z0 + sg * .43), t=0)
+        r.ride = lambda tt, i=i: np.stack([-np.maximum(0, tt - .3) * 5.6, .08 * np.abs(np.sin(tt * 6.9 + i * 1.3)), 0 * tt], 1)
     sc.cut('free', t=0, eye=(-3.5, 3.2, -11.5), at=(-.5, 3.6, 16), eye2=(-3.0, 2.8, -10.0), fov=54); sc.sfx('passi_corsa', t=.2, gain=.55, dur=3.5); sc.sfx('bestia', t=.9, gain=.45); sc.sfx('bestia', t=2.4, gain=.35, seed=4); sc.wait(3.6)
     # out of the mist, the X-Men
     t = sc.t; M['nebbia'] = t
@@ -47,11 +48,11 @@ def scene():
     # ------------------------------------------------ a beast charges; a card on the wrong side; a punch
     t = sc.t; M['carica'] = t; rg.turn(96, t=t, fade=.3); ga.look((9, 1.4, 4.6), t=t); rg.look('gambit', t=t, head=.6); ga.at(-4.6, 3.9, 80, t=t); rg.at(-3.0, 5.8, 150, t=t)
     def bx(tt): # the beast: it runs at her, stops on her fist, goes back the way it came, on its back
-        if tt < T('botta'): u = float(np.clip((tt - T('carica')) / max(.1, T('botta') - T('carica')), 0, 1)); return V(8.0 - 9.9 * u, .12 * abs(np.sin(tt * 10)) * (u < 1), 5.7), 0., u
-        u = (tt - T('botta')) / .9; return V(-1.9 + 7.5 * min(u, 1) + .6 * max(0, min(u - 1, .4)), 2.6 * np.sin(np.pi * np.clip(u, 0, 1)) + .55 * np.clip(u, 0, 1), 5.7), 165 * float(np.clip(u, 0, 1)), 1.
+        if tt < T('botta'): u = float(np.clip((tt - T('carica')) / max(.1, T('botta') - T('carica')), 0, 1)); return V(8.0 - 8.75 * u, .12 * abs(np.sin(tt * 10)) * (u < 1), 5.7), 0., u
+        u = (tt - T('botta')) / .9; return V(-.75 + 6.4 * min(u, 1) + .6 * max(0, min(u - 1, .4)), 2.6 * np.sin(np.pi * np.clip(u, 0, 1)) + .55 * np.clip(u, 0, 1), 5.7), 165 * float(np.clip(u, 0, 1)), 1.
     def carica(C):
         if C.sc.stage is not se or not (T('carica') <= C.t < T('botta') + 3.2): return
-        p, roll, u = bx(C.tt); belva(C, p, 270, 1.6, roll, 22. if C.t < T('botta') else -10.)
+        p, roll, u = bx(C.tt); belva(C, p, 270, 1.12, roll, 22. if C.t < T('botta') else -10., fase=C.tt * 13.8 if C.t < T('botta') else T('botta') * 13.8 + 2.2 * (C.tt - T('botta')), ampio=34. if C.t < T('botta') else 26.)
         if 0 <= C.t - T('botta') < 1.2: FX.dust(C, T('botta') + .75, (5.6, .1, 5.7), size=1.7, n=8, spread=1.3, dur=1.6, seed=3)
     sc.draw(carica); sc.sfx('passi_corsa', t=t, gain=.6, dur=2.6); sc.sfx('bestia', t=t + .1, gain=.6, seed=2)
     M['carta'] = t + .9; ga.reach('R', (-4.0, 1.45, 3.6), t=t + .7, dur=.5, fade=.18, point=(1, .1, -.5), palm=(0, 0, 1))
@@ -197,7 +198,7 @@ def scene():
     R.dice(15, (0, 'free', D(eye=(-.1, 1.66, -1.3), at=(-.30, 1.42, 1.4), eye2=(-.1, 1.64, -1.05), fov=38, hide=('osborn',))), look=False, dopo=.35)
     sc.lines[-1]['also'] = ('vecchio',)
     # the list, and the page before theirs
-    t = sc.t; M['elenco'] = t; os_.at(-.4, -1.6, 354, t=t); LIB = once('registro_', lambda: join([box(.20, .018, .27, (-.102, 0, 0)), box(.20, .018, .27, (.102, 0, 0))]))
+    t = sc.t; M['elenco'] = t; os_.at(-.4, -1.6, 354, t=t); LIB = once('registro_', lambda: join([box(.20, .018, .27, (-.102, 0, 0)), box(.20, .018, .27, (.102, 0, 0))])); RIGHE = once('righe_', lambda: join([box(.15 - .05 * ((i * 7 + k) % 3 == 0), .002, .006, (sg * .102 - .012 * ((i * 7 + k) % 3 == 0), .0185, -.105 + .019 * i)) for k, sg in enumerate((-1, 1)) for i in range(12)]))
     os_.reach('L', (-.24, 1.14, -1.24), t=t, dur=200, fade=.3, point=(.5, -.1, 1), palm=(0, 1, 0)); os_.reach('R', (-.56, 1.14, -1.24), t=t, dur=2.0, fade=.3, point=(-.5, -.1, 1), palm=(0, 1, 0)); M['cade'] = 1e9; M['vola_su'] = 1e9
     def elenco(C):
         if C.sc.stage is not te or C.t < T('elenco'): return
@@ -206,15 +207,15 @@ def scene():
         else:
             k = float(np.clip(u / 1.0, 0, 1)); p0 = V(-.40, 1.16, -1.15); p1 = V(4.4, 2.45, 2.4); p = p0 * (1 - k) + p1 * k + V(0, 1.6 * np.sin(np.pi * k), 0); yw, rx = 174 + 500 * k, -22 + 260 * k
             if u > 1.6: return
-        C.pg.draw(LIB, mat('flat', '#e8dcc0', '#a89a80', rim=.3), xf=Y4(p, yw, RX(rx)))
+        C.pg.draw(LIB, mat('flat', '#e8dcc0', '#a89a80', rim=.3), xf=Y4(p, yw, RX(rx))); C.pg.draw(RIGHE, mat('flat', '#3a3030', '#241c1c'), xf=Y4(p, yw, RX(rx)))
     sc.draw(elenco); os_.look((-.40, .9, -1.0), t=t, head=1.0); os_.mood('dubbio', .7, t=t)
-    sc.cut('free', t=t, eye=(-.45, 1.95, -.15), at=(-.40, 1.30, -1.45), eye2=(-.45, 1.90, -.30), fov=40, hide=('vecchio', 'vecchio2', 'doomstadt-19f', 'sarta2', 'bimbo', 'bimbo2')); sc.sfx('libro', t=t + .4, gain=.6); sc.wait(1.8)
+    sc.cut('free', t=t, eye=(-.45, 2.35, -.35), at=(-.40, 1.20, -1.28), eye2=(-.45, 2.30, -.45), fov=44, hide=('vecchio', 'vecchio2', 'doomstadt-19f', 'sarta2', 'bimbo', 'bimbo2')); sc.sfx('libro', t=t + .4, gain=.6); sc.wait(1.8)
     os_.mood('paura', .9, t=sc.t)
     R.dice(16, (0, 'osborn', 338, 'cu', D(push=.07, hide=('vecchio', 'vecchio2', 'bimbo', 'bimbo2'))), look=False, dopo=.35)
     t = sc.t; M['cade'] = t + .75; os_.hands(None, 'aperta', t=t + .3) if False else None; os_.reach('R', (-.05, 1.30, -1.05), t=t + .25, dur=1.6, fade=.3, point=(.6, .3, 1), palm=(0, 1, 0)); os_.look('osborn:handR', t=t, head=1.0)
     sc.cut('free', t=t, eye=(-2.2, 1.9, -3.4), at=(.9, 1.6, .2), eye2=(-2.0, 1.85, -3.1), fov=50); sc.sfx('carte_gioco', t=t + .8, gain=.4); sc.sfx('fiamma_arriva', t=t + 1.75, gain=.55); sc.wait(2.6)
     ms.go((.55, -1.2), t=sc.t - 1.2, speed=1.4, yaw=292, end='fermo'); ms.look('osborn', t=sc.t); os_.look('maestro', t=sc.t); os_.turn(68, t=sc.t, fade=.6); os_.mood('triste', 1., t=sc.t - .1)
-    R.dice(17, (0, 'osborn', 40, 'cu', D(push=.04)), look=False, dopo=.4)
+    R.dice(17, (0, 'osborn', 40, 'cu', D(push=.04)), look=False, dopo=.4); os_.mood('triste', 1., t=sc.lines[-1]['t0'] + .02)
     R.dice(18, (0, 'maestro', 310, 'cu', D(push=.04)), look=False, dopo=.6)
     # he sits down on the edge, and does not get up
     t = sc.t; M['seduto'] = t; os_.at(-1.2, -8.22, 0, t=t, y=.71 - sedile(os_.b), do='seduto'); os_.look((-1.2, .2, -6.4), t=t, head=.8); os_.mood('triste', 1., t=t); os_.hands(None, None, t=t)

@@ -227,7 +227,7 @@ class Role:
         return q
     def _feet(s, q, p, G, X, tt):
         b = s.b; fl = s.sc.floor if not getattr(s, 'air', False) else None; dt = 1 / FPS
-        if len(tt) < 6: return q, G, X
+        if len(tt) < 6 or getattr(s, 'air', False): return q, G, X # nothing under the feet: nothing to plant them on
         ch = False
         for S in 'LR':
             f, t = I['foot' + S], I['toe' + S]; A, T_ = X[:, f], X[:, t]; y0 = (np.array([fl(x, z) for x, z in A[:, [0, 2]]]) if fl else 0) + s._ground(tt); v = np.linalg.norm(np.gradient(smooth((A + T_) / 2, 1), axis=0), axis=1) / dt; hr = b.an[I['toe' + S], 1]; con = (T_[:, 1] - y0 < hr + .045) & (v < .42); con &= A[:, 1] - y0 < b.ankle + .13; idx = np.nonzero(np.diff(np.concatenate([[0], con.astype(int), [0]])))[0].reshape(-1, 2); D_ = np.zeros((len(tt), 3)); W = np.zeros(len(tt))

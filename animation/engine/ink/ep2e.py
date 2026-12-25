@@ -94,7 +94,7 @@ class Stiva(Luogo): # the belly of the ship: ten seats, five a side, a porthole 
 class Discesa(Luogo): # a gallery that only goes down; at z = 24 a light comes from under something
     suolo, sala, viso, sole = 'pietra', 'galleria', .10, None; SL = -.17; W = 1.45
     sty = dict(line=1.8, hb=.58, hbk=.86, tb=-.04, fw=.38, hk=.9, shade=(.28, .32, .46), mid=(.70, .76, .84), light=(1.06, 1.04, 1.0), rim='#c8ffe0', rimdir=(.2, .7, .6), rimthr=.62, vig=.38, sat=.96, con=1.12, fogmax=.0, grain=.05); cielo = dict(zenith='#070910', horizon='#070910', ground='#070910')
-    def __init__(s): super().__init__(); s.fill = .46; s.filo = lambda t: 1.; s.room = lambda p: abs(p[0]) < s.W - .1 and -1 < p[2] < 24.3 and .05 < p[1] - s.SL * p[2] < 2.7; s.luci = [((g * 1.2, 2.25 + s.SL * z, z), (.62, 1.0, .78), 5.2, dict(tremola=.05)) for g, z in ((1, 2.), (-1, 6.5), (1, 11.), (-1, 15.5), (1, 20.))] + [((0, s.SL * 24 + .06, 23.7), (1.25, 1.3, 1.4), 5.5)]
+    def __init__(s): super().__init__(); s.fill = .46; s.filo = lambda t: 1.; s.room = lambda p: abs(p[0]) < s.W - .1 and -1 < p[2] < 24.3 and .05 < p[1] - s.SL * p[2] < 2.7; s.luci = [((g * 1.2, 2.25 + s.SL * z, z), (.62, 1.0, .78), 5.2, dict(tremola=.05)) for g, z in ((1, 2.), (-1, 6.5), (1, 11.), (-1, 15.5), (1, 20.))] + [((0, s.SL * 24 + .06, 23.7), (.50, .56, .66), 3.4)]
     def floor(s, x, z): return s.SL * np.asarray(z, float) if np.ndim(z) else s.SL * z
     def build(s):
         ST = mat('stone', '#a6adb8', '#838b9c', '#c4cad2', p=(.8, 1.5, .018, .8, .2, 0, 0, 0), rim=0); PV = mat('stone', '#8f96a4', '#6d7486', '#aab0bc', p=(1.2, 1.4, .016, .8, .2, 0, 0, 0), rim=0); W, SL = s.W, s.SL; y = lambda z: SL * z; z0, z1 = -3., 26.
@@ -107,7 +107,7 @@ def tavola_(): # what she stands on: a blade of silver, its nose to +z
 class Monte(Luogo):
     """a crest along x at z = 0, sixty metres up; under it, on the side of +z, something with a lid. At x = 400, a street of roofs"""
     suolo, sala, viso = 'neve', 'aperto', .30; hmax = 90; sole = (-.45, .62, .50); colsole = (.62, .74, 1.0); E0 = np.array([0., 30., 30.]); LX, LY = 24., 8.6
-    sty = dict(line=1.8, hb=.40, hbk=.74, tb=-.10, fw=.40, dot=.18, dotpx=6.5, shade=(.24, .30, .50), mid=(.66, .74, .90), light=(1.02, 1.04, 1.06), rim='#cfe0ff', rimdir=(-.5, .6, .3), rimthr=.60, fog0=80, fog1=640, fog='#2c3a5c', fogmax=.60, vig=.34, sat=1.0, con=1.10); cielo = dict(zenith='#0b1230', horizon='#3a4a72', ground='#2a3654', stars=1.)
+    sty = dict(line=1.8, hb=.40, hbk=.74, tb=-.10, fw=.40, dot=.18, dotpx=6.5, shade=(.24, .30, .50), mid=(.66, .74, .90), light=(1.02, 1.04, 1.06), rim='#cfe0ff', rimdir=(-.5, .6, .3), rimthr=.60, fog0=80, fog1=640, fog='#2c3a5c', fogmax=.60, vig=.34, sat=1.0, con=1.10); cielo = dict(zenith='#0b1230', horizon='#3a4a72', ground='#2a3654')
     def __init__(s): super().__init__(); s.fill = .55; s.apre = lambda t: 0.; s.respiro = lambda t: 0.; s.cade = lambda t: -1.; s.guarda = lambda t: (0., 0.)
     def quota(s, x, z): # the whole mountain
         x, z = np.asarray(x, float), np.asarray(z, float); c = 58 + 5 * np.sin(.045 * x + .6) + 2.4 * np.sin(.13 * x + 2) - .012 * np.abs(x) ** 1.55; f = np.where(z > 0, c - 28 * np.clip(z / 30, 0, 1) - 26 * np.clip((z - 30) / 34, 0, 1) - .25 * np.maximum(z - 64, 0), c + .95 * z); r = 2.6 * np.sin(.19 * x + .11 * z) * np.sin(.16 * z - .05 * x) + 1.1 * np.sin(.47 * x - .3 * z); w = np.exp(-((x / 30) ** 2 + ((z - 31) / 16) ** 2) ** 2); return f + r * (1 - w) * st_(np.abs(z) / 8) + 0 * x
@@ -133,11 +133,11 @@ class Monte(Luogo):
         t = C.t; y = .55 * float(s.respiro(t)); X = X4((0, y, 0)); C.pg.draw(s.MO, s.NE, xf=X); C.pg.draw(s.ARC, s.RO, xf=X); o = float(s.apre(t)); q = np.random.default_rng(2)
         k = np.linspace(-1, 1, 41); b = 1 - k ** 2; v = np.linspace(0, 1, 7)[:, None]; M_ = lambda P_: flat(P_.reshape(-1, 3), [(i * 41 + j, i * 41 + j + 1, (i + 1) * 41 + j + 1, (i + 1) * 41 + j) for i in range(6) for j in range(40)] + [((i + 1) * 41 + j, (i + 1) * 41 + j + 1, i * 41 + j + 1, i * 41 + j) for i in range(6) for j in range(40)])
         U = s.LY * b * (.88 * o - .22 * (1 - o)) + .10 * np.sin(k * 23); D_ = s.LY * b * (-.72 * o - .22 * (1 - o)) + .10 * np.sin(k * 23) - .06
-        for top, e in ((s.LY * b + .6, U), (-s.LY * b - .6, D_)): V_ = top + (e - top) * v; N_ = .2 + 2.0 * np.sin(v * np.pi * .62) * b; C.pg.draw(M_(s.loc(np.broadcast_to(k * s.LX, V_.shape), V_, N_)), s.RO, xf=X)
+        for top, e in ((s.LY * b + .6, U), (-s.LY * b - .6, D_)): V_ = top + (e - top) * v; N_ = .2 + 2.0 * np.sin(v * np.pi * .62) * b; C.pg.draw(M_(s.loc(np.broadcast_to(k * s.LX, V_.shape), V_, N_ if o > .02 else .0 * N_ + .1)), s.RO if o > .02 else s.NE, xf=X) # shut, it is only more snow
         if o > .01:
             C.pg.draw(s.GL, s.SC, xf=X); a, c = s.guarda(t); [C.pg.draw(m, mt, xf=X @ X4(tuple(s.loc(a, c, -1.5 + .12 * i) - s.E0))) for i, (m, mt) in enumerate(s.IR)]; r = q.uniform(3.3, 5.6, 46); f = np.linspace(0, 2 * np.pi, 46, endpoint=False); [ribbon(C, s.loc(a + np.array([3.2, x]) * np.cos(h), c + np.array([3.2, x]) * np.sin(h), -1.0) + [0, y, 0], .10, '#5f86d8', '#5f86d8', 1., 0., .8) for x, h in zip(r, f)]
             p = s.loc(a, c, 9.); C.pg.light(lamp(p, np.array([.62, .82, 1.25]) * 1.5 * o, 46.), None); FX.cards(C, s.loc(a, c, 1.5)[None], 34 * o, 24 * o, FX.GLOW('#dbe9ff', '#5f8cff', .32 * o, .5))
         for x, z, w, h, d in s.CA: # one roof after the other lets go
             g = 1 if z < 8 else -1; al = np.radians(42); k_ = np.tan(al) * d / 2; L = d / 2 / np.cos(al) + .3; u = float(s.cade(t)) - (abs(x - 387) * .055 + (.12 if z > 8 else 0)); sl = 1.6 * max(u, 0) ** 2; fall = max(0, sl - 1.2); P0 = np.array([x, h + k_ + .22 - np.sin(al) * (L / 2 + min(sl, 1.2 + 9)), z + g * np.cos(al) * (L / 2 + sl)]); P0[1] -= 2.2 * fall
             if P0[1] > -.6: C.pg.draw(s.LA[w], s.NE, xf=X4(tuple(P0), 0, RX(42 * g)))
-            if u > 1.05: FX.dust(C, C.tt - (u - 1.05), (x, .2, z + g * (d / 2 + 1.8)), 2.2, 9, 2.6, 1.8, int(x), .9, ('#f4f8ff', '#c4d0e8', '#8a9ac0'))
+            if u > 1.05: FX.dust(C, C.tt - (u - 1.05), (x, .2, z + g * (d / 2 + 1.8)), 1.1, 9, 1.6, 1.6, int(x), .9, ('#f4f8ff', '#c4d0e8', '#8a9ac0'))

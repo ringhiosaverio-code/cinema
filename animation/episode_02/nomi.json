@@ -41,5 +41,9 @@
   {"scena": 303, "ruolo": "cassie", "nome": "Cassie Lang", "chi": "La figlia di Scott Lang", "colore": "#a884d8", "min": 0.05, "breve": 0.95},
   {"scena": 303, "ruolo": "kamala", "nome": "Kamala Khan", "chi": "Quella dei muri", "colore": "#e8b040", "min": 0.05, "breve": 0.8},
   {"scena": 306, "ruolo": "yelena", "nome": "Yelena Belova", "chi": "La sorella di Natasha", "colore": "#8fae6a"},
-  {"scena": 306, "ruolo": "natasha", "nome": "Natasha Romanoff", "chi": "Vedova Nera", "colore": "#c8503c"}
+  {"scena": 306, "ruolo": "natasha", "nome": "Natasha Romanoff", "chi": "Vedova Nera", "colore": "#c8503c"},
+  {"scena": 401, "ruolo": "storm", "nome": "Storm", "chi": "Maestra ad Avalon", "colore": "#c05a78"},
+  {"scena": 401, "ruolo": "ines", "nome": "Ines", "chi": "La decima dell'elenco", "colore": "#c05a78"},
+  {"scena": 401, "ruolo": "jean", "nome": "Jean Grey", "chi": "Sente i pensieri degli altri", "colore": "#c05a78"},
+  {"scena": 404, "ruolo": "shalla", "nome": "Shalla-Bal", "chi": "Canta alla montagna", "colore": "#8fb4e8"}
  ]}

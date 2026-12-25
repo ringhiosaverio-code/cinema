@@ -51,5 +51,5 @@
   {"scena": 601, "ruolo": "banner", "nome": "Bruce Banner", "chi": "Medico", "colore": "#7fc070"},
   {"scena": 604, "ruolo": "hulk", "nome": "Hulk", "chi": "Nella Volta", "colore": "#7fc070", "min": 0.04, "breve": 1.0},
   {"scena": 701, "ruolo": "ramonda", "nome": "Ramonda", "chi": "La madre di Shuri", "colore": "#4fb8b0", "min": 0.05, "breve": 1.0},
-  {"scena": 702, "ruolo": "johnny2", "nome": "Johnny Storm", "chi": "La Fiamma", "colore": "#e8793a", "min": 0.05, "breve": 1.0}
+  {"scena": 702, "ruolo": "johnny2", "nome": "Johnny Storm", "chi": "La Fiamma", "colore": "#e8793a", "min": 0.12, "breve": 1.0}
  ]}

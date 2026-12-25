@@ -278,11 +278,11 @@ def scene():
     sc.cut('free', t=t, eye=(-8.5, 2.2, 6.0), at=(1.2, 1.6, 14.8), eye2=(-8.0, 1.8, 6.6), at2=(1.2, -.4, 14.8), fov=50); sc.wait(4.0)
     # they come up, two of them, under one blanket
     t = sc.t; M['su2'] = t; tn.leave(t); fu.leave(t); tb = sc.role('tony.coperta', alias='tonyb', at=(.84, 13.6), yaw=64, do='fermo', talk=(('parla2',), .0)); jo = sc.role('johnny', alias='johnny2', at=(1.34, 13.85), yaw=232, do='fermo', talk=(('parla4',), .0))
-    for r, x, z, yw, y in ((tb, .86, 13.6, 62, -2.62), (jo, 1.38, 13.86, 236, -2.62)):
+    for r, x, z, yw, y in ((tb, .86, 13.6, 62, -2.62), (jo, 1.38, 13.86, 236, -2.40)):
         r.air = True; r.leave(0); r.enter(t); r.at(x, z, yw, t=t, y=y - .5); [r.at(x, z, yw, t=t + .1 * k, y=y - .5 + .5 * st_(k / 8) + .03 * np.sin(k * .7), do='fermo') for k in range(1, 60)]
-    jo.mood('paura', .4, t=t); jo.look('tonyb', t=t); tb.look('johnny2', t=t); tb.mood('mezzo', .8, t=t)
-    sc.cut('free', t=t, eye=(-1.3, -.55, 11.6), at=(1.1, -1.05, 13.7), eye2=(-1.1, -.6, 11.9), fov=36); sc.sfx('tuffo', t=t + .1, gain=.35); sc.wait(1.8)
-    R.dice(23, (0, 'free', D(eye=(-.15, -.72, 12.55), at=(1.36, -.98, 13.86), eye2=(-.08, -.74, 12.7), fov=30, hide=('tonyb',))), look=False, dopo=.25); sc.lines[-1]['also'] = ('johnny2',)
+    jo.mood('paura', .4, t=t); jo.look((.86, -.55, 13.6), t=t, head=.5); tb.look('johnny2', t=t); tb.mood('mezzo', .8, t=t)
+    sc.cut('free', t=t, eye=(2.55, -.42, 11.5), at=(1.12, -.92, 13.72), eye2=(2.40, -.46, 11.75), fov=32); sc.sfx('tuffo', t=t + .1, gain=.35); sc.wait(1.8)
+    R.dice(23, (0, 'free', D(eye=(-.15, -.90, 12.55), at=(1.36, -.82, 13.86), eye2=(-.08, -.90, 12.7), fov=30, hide=('tonyb',))), look=False, dopo=.25); sc.lines[-1]['also'] = ('johnny2',)
     R.dice(24, (0, 'free', D(eye=(2.3, -.70, 12.55), at=(.90, -.96, 13.6), eye2=(2.2, -.72, 12.7), fov=30, hide=('johnny2',))), look=False, dopo=.6); sc.lines[-1]['also'] = ('tonyb',)
 
     # ================================================================ the ship goes down to the sea

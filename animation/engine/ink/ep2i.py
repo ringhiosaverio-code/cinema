@@ -4,6 +4,7 @@ from . import fx as FX
 from .fx import st_
 from .build import join, box, cyl, turned, rope, prism, flat, move, X4, Y4, rock
 
+from .luoghi import Torre
 def bianco(C, y, x=(-120, 120), z=(-120, 120), n=420, seed=5):
     """the white, seen from below: a sheet at height y and the fume that hangs from it"""
     C.pg.draw(once(f'bianco_{x}_{z}', lambda: flat(np.array([[x[0], 0, z[0]], [x[1], 0, z[0]], [x[1], 0, z[1]], [x[0], 0, z[1]]], float), [(0, 1, 2, 3)])), mat('light', '#eef2ff', glow=.35, line=0), xf=X4((0, y, 0)), flags=2)
@@ -152,6 +153,13 @@ class Luce(Luogo):
         q = np.random.default_rng(3); n = 90; a = q.uniform(0, 2 * np.pi, n); r = q.uniform(1.0, 12, n); t = C.tt
         P_ = np.stack([np.cos(a) * r, -.25 - q.uniform(0, .5, n), np.sin(a) * r], 1); FX.cards(C, P_, 4.0, 1.1, FX.SMOKE(t * .2, '#fff6d8', '#f4c878', '#c88838', a=.7, e=.3, ink=0.), seed=np.arange(n) * 1.3)
         n = 60; P_ = np.stack([q.uniform(-6, 6, n), (q.uniform(0, 5, n) + t * q.uniform(.2, .6, n)) % 5, q.uniform(-6, 4, n)], 1); FX.cards(C, P_, .07, .07, FX.GLOW('#ffffff', '#ffd860', .8, .5))
+
+class Sotto(Torre):
+    """the floor gone clear: the whole city a long way down, and nothing but a thin grid to say where to put a foot"""
+    def build(s):
+        s.citta(); g = join([box(.014, .004, 40, (x, -.006, 2)) for x in range(-20, 21, 2)] + [box(40, .004, .014, (0, -.006, z)) for z in range(-18, 23, 2)])
+        s.put(g, mat('light', '#8fb8ee', glow=.3, line=0))
+    def floor(s, x, z): return np.zeros(np.broadcast(np.asarray(x), np.asarray(z)).shape) if np.ndim(x) or np.ndim(z) else 0.
 
 class Buio(Luogo):
     """the night, one light at a time: a baker's oven at x = 0, a window at x = 6, a table with two candles at x = 12"""

@@ -326,5 +326,20 @@ def undici(s, w, t0): # 502: nothing, then a held breath; the thread's tune when
     canto(s, 'cl', fi + 1.2, .9, FILO, 34, -12, .55); letto(s, fi + .6, w.end - .5, 'Bm:4 G:4 Em7:4 Bm:4', 26, .45, ('vla', 'vln2'))
 def finestra(s, w, t0): # 503: low strings under the god, a swell with the water, then one note
     m = w.m; a, g = m('acqua'), m('giu'); letto(s, .2, a, 'Dm:4 Bb:4 Gm:4', 30, .45); hold(s, ['trem', 'cb'], a, g - a + .8, ['E5', 'D2'], 38, ((0, .06), (.7, .8), (1, .1))); letto(s, g + 1.2, w.end - .4, 'Bm:4 G:4 D:4 A:4 Bm:4', 28, .55, ('vla', 'vln2'))
-PIECES2 = dict(undici=undici, finestra=finestra, posto=posto, cambio=cambio, dormi=dormi, decima=decima, ragioni=ragioni, piudiuno=piudiuno, cornice=cornice, lato_pari=lato_pari, pane=pane, consiglio=consiglio, cura=cura, mano=mano, marcia=marcia, barattoli=barattoli, cortile=cortile, termine=termine, neve=neve, ali=ali, nomi=nomi, orario=orario, rogo=rogo, fattura=fattura, miele=miele, prezzo=prezzo, filo=filo, quattro=quattro, cervicale=cervicale, serratura=serratura, lezione=lezione, aritmetica=aritmetica)
-FORTE = dict(undici=-31, finestra=-29, posto=-31, cambio=-31, dormi=-25, decima=-31, ragioni=-25, piudiuno=-25, cornice=-32, lato_pari=-32, pane=-31, consiglio=-31, cura=-32, mano=-27, marcia=-30, barattoli=-32, cortile=-29, termine=-30, neve=-31, ali=-21, nomi=-26, orario=-27, rogo=-30, fattura=-30, miele=-30, prezzo=-29, filo=-23, quattro=-31, cervicale=-30, serratura=-32, lezione=-31, aritmetica=-31) # LUFS, before the words push it down
+def festa(s, w, t0): # 602: a celesta for the boy who counts, strings when the sky goes, then a village band in three that plays a little wrong, and stops
+    M = w.m; a, sp, b, ch, bi, fb, an, ri = (M(k) for k in ('terrazza', 'spegne', 'banda', 'china', 'bianche', 'fine_banda', 'anelli', 'ritorno'))
+    s.line('cel', .8, .52, 'E5:1 G5:1 B5:2 A5:1 G5:1 E5:3 r:1 D5:1 E5:1 B4:3', 28); letto(s, 1.0, a - .2, 'Em:4 Cmaj7:4 Am:4 Em:4', 22, .4, ('vla',), 'vc')
+    hold(s, ['trem', 'cb'], sp, b - sp - 1.6, ['B4', 'E2'], 34, ((0, .05), (.75, .7), (1, 0)))
+    q = .36; n = max(2, int((fb - b - .3) / (3 * q))); mel = ['D5 F#5 A5', 'B5 A5 F#5', 'G5 E5 B4', 'C#5 E5 A5', 'F#5 A5 D6', 'B5 G5 D5', 'E5 G5 C#5', 'D5 F#5 D5']
+    bas = ['D2', 'D2', 'E2', 'A2', 'D2', 'G2', 'A2', 'D2']; acc = [['A3', 'D4'], ['A3', 'F#4'], ['B3', 'E4'], ['G3', 'C#4'], ['A3', 'D4'], ['B3', 'D4'], ['G3', 'C#4'], ['A3', 'D4']]
+    g = np.random.default_rng(5)
+    for i in range(n):
+        k = i % 8 if i < n - 1 else 7; t = b + .15 + i * 3 * q; fade = 1. - .45 * float(np.clip((t - bi) / max(.5, fb - bi), 0, 1))
+        s.note('tuba', t, q * .9, pitch(bas[k]), 52 * fade); [s.note('pizz', t + q * j + g.uniform(0, .025), q * .55, pitch(p_), 36 * fade) for j in (1, 2) for p_ in acc[k]]; s.note('taiko', t, .2, 45, 26 * fade)
+        for j, p_ in enumerate(mel[k].split()):
+            sour = 1 if (i * 3 + j) % 11 == 7 else 0 # the cornet misses, always a little high
+            s.note('tp', t + q * j + g.uniform(0, .03), q * (.92 if j < 2 else .8), pitch(p_) + sour - 12 * (i == n - 1 and j == 2), 42 * fade)
+            if i % 4 > 1: s.note('cl', t + q * j + .045 + g.uniform(0, .03), q * .85, pitch(p_) - 12 + sour, 30 * fade)
+    letto(s, an + 3.4, ri + 1.2, 'Am:4 Em:4', 16, .3, ('vla',), 'vc'); s.line('svc', ri + .6, .8, 'E3:2 G3:1 B3:2 A3:1 E3:4', 36); s.dyn('svc', (ri, .2), (ri + 2, .5), (w.end - .2, 0))
+PIECES2 = dict(festa=festa, undici=undici, finestra=finestra, posto=posto, cambio=cambio, dormi=dormi, decima=decima, ragioni=ragioni, piudiuno=piudiuno, cornice=cornice, lato_pari=lato_pari, pane=pane, consiglio=consiglio, cura=cura, mano=mano, marcia=marcia, barattoli=barattoli, cortile=cortile, termine=termine, neve=neve, ali=ali, nomi=nomi, orario=orario, rogo=rogo, fattura=fattura, miele=miele, prezzo=prezzo, filo=filo, quattro=quattro, cervicale=cervicale, serratura=serratura, lezione=lezione, aritmetica=aritmetica)
+FORTE = dict(festa=-27, undici=-31, finestra=-29, posto=-31, cambio=-31, dormi=-25, decima=-31, ragioni=-25, piudiuno=-25, cornice=-32, lato_pari=-32, pane=-31, consiglio=-31, cura=-32, mano=-27, marcia=-30, barattoli=-32, cortile=-29, termine=-30, neve=-31, ali=-21, nomi=-26, orario=-27, rogo=-30, fattura=-30, miele=-30, prezzo=-29, filo=-23, quattro=-31, cervicale=-30, serratura=-32, lezione=-31, aritmetica=-31) # LUFS, before the words push it down

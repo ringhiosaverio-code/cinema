@@ -41,3 +41,125 @@ class Cella(Luogo):
     def anim(s, C):
         q = np.random.default_rng(9); t = C.tt; P_ = np.c_[q.normal(-.2, .9, 60), q.uniform(.2, 9, 60), q.normal(-1.8, .9, 60)] + np.stack([.12 * np.sin(t * .3 + np.arange(60)), .10 * np.sin(t * .2 + 2 * np.arange(60)), 0 * np.arange(60)], 1)
         FX.cards(C, P_, .014, .014, FX.GLOW('#cfe8ff', '#5f9fd0', .7, .8))
+
+# ================================================================ 602 · the Vigil: four places in one scene, far enough apart never to see each other
+from .ep2 import Barattoli, barattolo, VASO
+from . import notte as No, luoghi as Lu
+from .cresta import lanterna
+from .ep2e import Luogo
+
+def _calotta(w, th, n=20, m=128, R_=870.):
+    """a piece of the sky that has gone white: a cap round the direction w, with an edge that is not a circle"""
+    w = nz(np.asarray(w, float)); u = nz(np.cross(w, (0, 1, 0))); v = np.cross(u, w); a = np.linspace(0, 1, n); f = np.linspace(0, 2 * np.pi, m, endpoint=False)
+    edge = 1 + .022 * np.sin(5 * f + .7) + .012 * np.sin(11 * f + 2.) + .007 * np.sin(29 * f); ang = a[:, None] * th * edge[None, :]
+    d = np.cos(ang)[..., None] * w + np.sin(ang)[..., None] * (np.cos(f)[None, :, None] * u + np.sin(f)[None, :, None] * v); d[..., 1] = np.maximum(d[..., 1], .006); d /= np.linalg.norm(d, axis=2, keepdims=True)
+    F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n - 1) for j in range(m)]
+    return flat((d * R_).reshape(-1, 3), F)
+
+def bianco(C, k, w=(.45, .12, 1.), top=1.25, key='b'):
+    if k <= .002: return
+    q = int(round(float(np.clip(k, 0, 1)) * 90)); th = max(.01, q / 90. * top); m = once(f'calotta_{key}_{q}', lambda: _calotta(w, th)); o = once(f'orlo_{key}_{q}', lambda: _calotta(w, th * 1.05, R_=878.))
+    C.pg.draw(o, mat('light', '#8f9cd0', glow=.05, line=0, two=1), xf=X4(C.pg.eye, 0)); C.pg.draw(m, mat('light', '#f6f8ff', glow=.14, line=0, two=1), xf=X4(C.pg.eye, 0))
+
+class Terrazza(No.Cima):
+    """the same terrace, with a low balustrade of stone, and a sky that can go white"""
+    def __init__(s): super().__init__(); s.bianco = lambda t: 0.
+    def build(s):
+        super().build(); ST = mat('stone', '#cfd6e4', '#aeb8d0', '#e6ebf4', p=(1.1, 2.2, .020, .8, .18, 0, 0, 0), rim=0); R_ = s.R - .22
+        a = np.radians(np.arange(0, 360, 5.6)); s.put(join([turned([(.07, 0), (.045, .10), (.085, .34), (.04, .66), (.07, .80)], (R_ * np.sin(q), 0, R_ * np.cos(q)), 10) for q in a if R_ * np.cos(q) > -3.6]), ST)
+        s.put(turned([(R_ - .14, .80), (R_ + .14, .80), (R_ + .14, .92), (R_ - .14, .92), (R_ - .14, .80)], (0, 0, 0), 90), ST)
+    def anim(s, C): super().anim(C); bianco(C, s.bianco(C.tt), (.45, -.30, 1.), 1.7, 't')
+
+class Paese:
+    """a village in a jar: a lake, lanterns, a band that is out of tune, and everybody who lives there"""
+    O = np.array([2000., 0., 0.]); suolo, sala, viso, hmax, sole, colsole = 'pietra', 'aperto', .4, 14, (.35, .75, -.55), (.30, .36, .66)
+    sty = dict(line=1.6, hb=.34, hbk=.62, tb=-.20, fw=.40, dot=.30, dotpx=6.5, shade=(.30, .26, .50), mid=(.82, .68, .66), light=(1.06, .98, .88), rim='#ffc070', rimdir=(.2, .3, -.9), rimthr=.6, fog0=30, fog1=200, fog='#2a2a50', fogmax=.45, vig=.32, sat=1.1, con=1.05)
+    cielo = dict(zenith='#141a3e', horizon='#3c3a6a', ground='#1a1830', clouds=.12, clight='#585890', cshade='#20224a')
+    def __init__(s):
+        q = np.random.default_rng(12); s.stelle = Lu.stelle(); s.bianco = lambda t: 0.; s.bianche = lambda t: 0.; L = []
+        for a, b, n, y in (((-7.5, -4.0), (7.5, -4.5), 17, 3.5), ((-7.5, -4.0), (-6.5, 4.8), 11, 3.3), ((7.5, -4.5), (6.5, 4.8), 11, 3.3), ((-6.5, 4.8), (6.5, 4.8), 15, 3.1)):
+            for i in range(n):
+                u = (i + .5) / n; L.append((a[0] + (b[0] - a[0]) * u, y - .55 * 4 * u * (1 - u), a[1] + (b[1] - a[1]) * u))
+        s.lanterne = np.array(L); s.ordine = q.permutation(len(L))
+    def build(s, S_):
+        O = s.O; q = np.random.default_rng(3); P = PIETRA('#6a6478', '#55506a', '#80788e', (.9, .9)); WO = mat('wood', '#8a5e3c', '#64422c', p=(.12, 0, .9, .004), rim=0); ROOF = mat('flat', '#7a3f3a', '#502a30', rim=.3)
+        S_(box(36, .3, 20, (0, -.3, -3.4)), P, 2)
+        S_(box(36, .02, 70, (0, -.42, 41.6)), mat('flat', '#232f58', '#161f40', gloss=.5, rim=0), 2) # the lake
+        S_(join([box(36, .12, .22, (0, -.14, 6.55))] + [cyl(.11, .9, (x, -.5, 6.7), 8) for x in np.arange(-15, 16, 2.5)]), WO)
+        for i, (x, z, w, h) in enumerate(((-11.5, -9.5, 3.4, 2.9), (-7.4, -11., 3.0, 3.6), (-3.4, -10., 3.6, 2.7), (.9, -11.5, 3.0, 3.9), (4.8, -10., 3.4, 2.8), (9.0, -10.8, 3.2, 3.3), (13.0, -9., 3.0, 2.6), (-12.6, -3., 2.8, 2.7), (12.6, -2.5, 2.8, 3.0), (-12.4, 3., 2.6, 2.4))):
+            S_(box(w, h, 2.6, (x, 0, z)), mat('flat', ('#8a7a86', '#7a6e84', '#94827e')[i % 3], '#514866', rim=.2))
+            S_(prism([(-w / 2 - .25, -1.6), (w / 2 + .25, -1.6), (w / 2 + .25, 1.6), (-w / 2 - .25, 1.6)], 1.2, (x, h, z), top=.06), ROOF)
+            fr = z + 1.31 if abs(x) < 12 else z
+            if abs(x) < 12: S_(join([box(.42, .55, .04, (x + dx * w, yy, z + 1.31)) for dx in (-.27, .27) for yy in (.8, 1.9) if q.random() < .8 and yy + .6 < h]), mat('light', '#ffc870', glow=.45, line=1.))
+            if abs(x) < 12: S_(box(.7, 1.5, .05, (x, 0, z + 1.31)), mat('wood', '#4a3226', '#35221c', p=(.1, 0, .9, .004), rim=0))
+            else: S_(join([box(.04, .55, .42, (x - np.sign(x) * (w / 2 + .01), yy, z + dz)) for dz in (-.6, .6) for yy in (.8, 1.7)]), mat('light', '#ffc870', glow=.45, line=1.))
+        # poles and their ropes
+        for x, z, y in ((-7.5, -4.0, 3.5), (7.5, -4.5, 3.5), (-6.5, 4.8, 3.3), (6.5, 4.8, 3.3)): S_(cyl(.075, y + .15, (x, 0, z), 10), WO)
+        for a, b, y in (((-7.5, -4.0), (7.5, -4.5), 3.5), ((-7.5, -4.0), (-6.5, 4.8), 3.3), ((7.5, -4.5), (6.5, 4.8), 3.3), ((-6.5, 4.8), (6.5, 4.8), 3.1)):
+            S_(rope([(a[0] + (b[0] - a[0]) * u, y - .55 * 4 * u * (1 - u) + .02, a[1] + (b[1] - a[1]) * u) for u in np.linspace(0, 1, 20)], .008, 4), mat('flat', '#2a2430', rim=0))
+        # the bandstand, the stall of sweets, a bench
+        S_(join([box(3.4, .26, 2.0, (-4.6, 0, -2.6)), box(3.6, .06, 2.2, (-4.6, .26, -2.6))]), WO)
+        S_(join([box(1.3, .08, .7, (4.3, .72, -1.9))] + [box(.08, .72, .08, (4.3 + a * .55, 0, -1.9 + b * .27)) for a in (1, -1) for b in (1, -1)]), WO)
+        S_(join([box(1.5, .07, .46, (3.4, .42, 2.2))] + [box(.08, .42, .4, (3.4 + a * .65, 0, 2.2)) for a in (1, -1)]), WO)
+        S_(join([cyl(.14, .03, (4.3 + a, .80, -1.9 + b), 12) for a, b in ((-.3, .05), (.28, -.05))]), mat('flat', '#d8d2c4', rim=.3))
+        for i in range(14): a, b = q.uniform(-.44, -.16) if i % 2 else q.uniform(.14, .42), q.uniform(-.09, .09); S_(box(.055, .04, .055, (4.3 + a, .83, -1.9 + b), q.uniform(0, 90)), mat('flat', ('#e8a0b0', '#f0c860', '#a8d898')[i % 3], rim=.3))
+    def anim(s, C):
+        t = C.tt; O = s.O; s.stelle(C, .55); k = s.bianche(t); n = len(s.lanterne); W_ = mat('light', '#ffb860', glow=.9, line=.8); B_ = mat('light', '#f8faff', glow=1.25, line=.8); D_ = mat('flat', '#3a2c2a', rim=0)
+        for i, p in enumerate(s.lanterne):
+            white = (s.ordine[i] + .5) / n < k; sw = 3. * np.sin(t * 1.3 + i * 1.7); C.pg.draw(lanterna(), [D_, B_ if white else W_], xf=X4(O + p, i * 37, RX(sw)))
+        P = O + s.lanterne - [0, .13, 0]; m = (s.ordine + .5) / n < k
+        if (~m).any(): FX.cards(C, P[~m], .46, .46, FX.GLOW('#ffd890', '#ff8a30', .30, .6))
+        if m.any(): FX.cards(C, P[m], .55, .55, FX.GLOW('#ffffff', '#c8dcff', .45, .7))
+        # the lanterns in the water: long broken lights
+        q = np.random.default_rng(5); xs = O[0] + q.uniform(-7, 7, 46); zs = q.uniform(7.2, 24, 46); ph = q.uniform(0, 6.3, 46)
+        for j in range(46):
+            w = .08 + .16 * q.random(); C.pg.draw(once('riflesso_', lambda: box(1, .005, 1, (0, 0, 0))), mat('light', '#e8eefc' if j / 46. < k else '#d8883c', glow=.35, line=0), xf=X4((xs[j] + .09 * np.sin(t * 1.7 + ph[j]), -.395, zs[j]), 0, s=(w * (1 + .25 * np.sin(t * 2.3 + ph[j])), 1., .05 + .002 * zs[j])))
+        bianco(C, s.bianco(t), (.05, .55, .83), 1.15, 'p')
+    def luci(s, C):
+        k = s.bianche(C.tt); c = np.array([1., .72, .38]) * (1 - k) + np.array([.80, .86, 1.0]) * k
+        return [(tuple(s.O + p), tuple(c * v), r) for p, v, r in (((0, 3.3, .6), .70, 9.), ((-4.6, 2.6, -1.4), .50, 5.), ((4.2, 2.4, -.8), .44, 5.), ((0, 3.0, 4.6), .34, 7.), ((-3.5, 2.6, -6.5), .24, 6.), ((5, 2.6, -6.5), .24, 6.))]
+
+def anello(): return turned([(.058, -.022), (.074, -.022), (.078, 0), (.074, .022), (.058, .022), (.056, 0), (.058, -.022)], (0, 0, 0), 26, rot=RX(90))
+
+class Veglia(Luogo):
+    """terrace (x near 0), village (x 2000), the round room with the jars (x -2000), the rack of the ten rings (x -4000)"""
+    suolo, sala, hmax, viso = 'pietra', 'aperto', 18, .4
+    AN = [np.array([-4000 + x, y - .062, -.675]) for y in (1.50, 1.10) for x in np.linspace(-.6, .6, 5)]
+    def __init__(s):
+        super().__init__(); s.terr = Terrazza(); s.paese = Paese(); s.studio = Barattoli(); s.studio.tolti = {0, 7}; s.suona = lambda t: 0.; s.room = None; s.fill = .55
+    def floor(s, x, z):
+        X, Z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float)); y = np.where((np.abs(X) < 1000) & (np.hypot(X, Z) >= s.terr.R + .3), s.terr.Y, 0.); return y if y.ndim else float(y)
+    def build(s):
+        s.terr.build(); s.items += s.terr.items
+        def S_(m, mt, fl=0, o=s.paese.O): s.items.append((m, mt, fl, X4(o, 0), None))
+        s.paese.build(S_)
+        st = s.studio; st.build(); O = np.array([-2000., 0, 0])
+        for m, mt, fl, xf, ti in st.items: s.items.append((m, mt, fl, _sposta(xf, O), ti))
+        st.posti = [(x - 2000, y, z, yw) for x, y, z, yw in st.posti]
+        SC = mat('wood', '#6a4630', '#492e20', p=(.10, 0, .9, .004), rim=0); R4 = np.array([-4000., 0, 0])
+        S_(join([box(.07, 1.62, .07, (g * .80, 0, -.75)) for g in (1, -1)] + [box(.07, .06, .55, (g * .80, 0, -.75)) for g in (1, -1)] + [box(1.78, .07, .06, (0, y, -.75)) for y in (1.52, 1.12)] + [cyl(.012, .09, (x, y - .005, -.73), 7, rot=RX(80)) for x in np.linspace(-.6, .6, 5) for y in (1.50, 1.10)]), SC, 0, R4)
+        S_(box(14, .2, 14, (0, -.2, 0)), PIETRA('#474e62', '#383e52', '#5e667c', (1.0, 1.0)), 2, R4); S_(box(14, 6, .3, (0, 0, -2.6)), PIETRA('#59627a', '#454c66', '#77819c', (1.2, 1.1)), 0, R4)
+    def zona(s, x): return 'terr' if abs(x) < 1000 else 'paese' if x > 1000 else 'studio' if x > -3000 else 'anelli'
+    def look(s, C):
+        z = s.zona(float(C.at[0]))
+        if z == 'terr':
+            t_ = s.terr; s.sty = dict(t_.sty, fogmax=.22); s.cielo = t_.cielo; s.sole = t_.sole; s.colsole = t_.colsole; s.viso = t_.viso; s.hmax = 18; s.anim = lambda C: t_.anim(C); s.luci = lambda C: t_.luci(C)
+        elif z == 'paese':
+            p = s.paese; s.sty = p.sty; s.cielo = p.cielo; s.sole = p.sole; s.colsole = p.colsole; s.viso = p.viso; s.hmax = 14; s.anim = p.anim; s.luci = p.luci
+        elif z == 'studio':
+            st = s.studio; O = np.array([-2000., 0, 0]); s.sty = dict(st.sty, shade=(.22, .22, .46), mid=(.66, .58, .70), light=(1.0, .90, .76), fog='#20203c', rim='#9ab8ff'); s.cielo = dict(zenith='#0c1230', horizon='#28305c', ground='#141428', clouds=.08, clight='#404878', cshade='#181c40')
+            s.sole = (.86, .5, .30); s.colsole = (.20, .26, .50); s.viso = .4; s.hmax = 7; st.stelle_ = getattr(st, 'stelle_', None) or Lu.stelle()
+            s.anim = lambda C: (st.stelle_(C, 2.6), st.anim(C)); L = st.luci(C) if callable(st.luci) else st.luci; s.luci = lambda C: [(tuple(np.asarray(l[0]) + O), l[1], l[2], *l[3:]) for l in L]
+        else:
+            def anim(C):
+                t = C.tt; k = float(s.suona(t)); R_ = once('anello_602', anello)
+                for i, p in enumerate(s.AN):
+                    w = k * (.75 + .25 * np.sin(23 * t + 1.7 * i)); d = .006 * k * np.array([np.sin(61 * t + i), np.sin(73 * t + 2 * i), 0]); C.pg.draw(R_, mat('metal', '#5a86b8', '#cfe8ff', '#8ab0d8', '#24324a', p=(.2, .9, .4, 0, 0)) if w < .15 else mat('light', '#9fdcff', glow=.25 + .5 * w, line=.9), xf=X4(p + d, 0, RX(-10 + 2.5 * k * np.sin(37 * t + i))))
+                if k > .05: FX.cards(C, np.array(s.AN) + [0, 0, .05], .30 + .08 * k, .30 + .08 * k, FX.GLOW('#c8ecff', '#4aa8ff', .20 * k, .8))
+            s.anim = anim; s.sty = dict(Cella.sty, fog0=20, fog1=60); s.cielo = dict(zenith='#0a1028', horizon='#202850', ground='#101020', clouds=0); s.sole = (.2, .8, .55); s.colsole = (.28, .36, .60); s.viso = 0; s.hmax = 6
+            s.luci = lambda C: [((-4000., 1.6, .5), np.array([.35, .48, .80]) * (1 + 1.2 * float(s.suona(C.tt))), 3.5)]
+        return Luogo.look(s, C)
+
+def _sposta(xf, O):
+    if xf is None: return X4(O, 0)
+    M = np.array(xf, 'f4').copy(); M[:3, 3] += O; return M

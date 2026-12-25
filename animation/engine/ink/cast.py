@@ -28,7 +28,10 @@ IVORY, IVORY2 = '#ece6d8', '#c9c3bd'
 def doom(v=''):
     a = Actor('doom', dict(sex=1, age=.55, muscle=.92, weight=.62, height=.70, ideal=1., head=.93, shoulders=.022, scale=1.0), skin='#b98a72', eyes='#8a6844', hair='#2a211d', brow=.7, scalp=False); shade_eyes(a, .32)
     white = cloth(IVORY, fold=.95, foldf=8, rim=.8); inn = cloth('#8f8a96', fold=.5); steel = STEEL(); wsteel = mat('metal', '#7b8090', '#fbf8f0', '#d9d9dc', '#4a4c5a', p=(.25, .8, 0, 26., .55), rim=1.1); gold = GOLD()
-    put(a, shell(a, zone(torso=(-.12, 1.05), arms=.62), .017, 10, folds=.012, foldf=.8, joints=1.6), white, 1); put(a, shell(a, zone(arms=1.95, arm0=.2), .020, 4), wsteel, 2); put(a, shell(a, zone(arms=9, arm0=1.86, hands=True), .0035, 1, joints=0), steel, 3)
+    put(a, shell(a, zone(torso=(-.12, 1.05), arms=.62), .017, 10, folds=.012, foldf=.8, joints=1.6), white, 1); put(a, shell(a, zone(arms=1.95, arm0=.2), .020, 4), wsteel, 2); 
+    if v != 'mani': put(a, shell(a, zone(arms=9, arm0=1.86, hands=True), .0035, 1, joints=0), steel, 3)
+    else: # what is under the gauntlets: the hands of one who has held a roof
+        X_ = a.X; w_ = np.abs(X_[:, 0]) > np.abs(a.b.h[BN['wrist.L']][0]) - .02; q_ = np.sin(X_[:, 0] * 420 + 9 * np.sin(X_[:, 2] * 160)) * np.sin(X_[:, 2] * 330 + 4 * np.sin(X_[:, 0] * 120)); a.A[w_, 4:7] = a.A[w_, 4:7] * np.where(q_[w_] > .55, 1.22, np.where(q_[w_] < -.72, .70, .95))[:, None] * [1., .93, .92]
     put(a, shell(a, zone(torso=(-.5, .34), legs=1.3), .010, 6, folds=.006), cloth('#5b5a68'), 4); boots(a, mat('metal', '#7b8090', '#fbf8f0', '#d9d9dc', '#4a4c5a', p=(.25, .8, 0, 15., .5)), 1.02, .016, '#8d909c', joints=.2)
     for t in (.42, 1.0, 1.86): limb(a, steel, t, .020, .017, .008, oid=21)
     limb(a, steel, 1.05, .024, .022, .008, leg=True, oid=22); belt(a, .30, gold, .030, .010, .026, oid=23, buckle=(.045, .036, FE()))

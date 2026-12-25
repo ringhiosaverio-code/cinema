@@ -3,6 +3,7 @@ R = Regia(102, Lu.Sala(), 'navata', letto='mare .35'); d, r = R.cast('doom 0 3 0
 import re
 from .film import *; from .auto import Parla; from .props import *; from . import fx as FX, luoghi as Lu
 from .core import normals, f4, i4
+from .camera import yv
 V = V3
 def st_01(x, a=0., b=1.): x = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 # how somebody stands, walks and speaks when nobody says otherwise: do, gait, talk clips and their weight, arms at rest, camera pitch, mood
@@ -62,9 +63,20 @@ class Regia:
     def guarda(s, chi, dove, t=None, head=.75):
         for n in chi.split(): s.sc.roles[n].look(dove, t=(s.sc.t if t is None else t) + .07 * s.k % .3, head=head); s.k += 1
         return s
+    def scrive(s, chi, W, n, su, t=None, dur=2., S='R', out=.02, fade=.25):
+        """a hand that writes: W(tt) -> where the tip is (n x 3), n: into the surface, su: which way is up on it. The tool: Cosa.penna(chi, S, t, out)"""
+        r = s.sc.roles[chi]; k = r.b.height / 1.867; q = 1 if S == 'R' else -1; n, su = nz(V3(*n)), nz(V3(*su)); ds = np.cross(n, su) * q; f = nz(su * .62 + n * .52 - ds * .30); p = n * .80 - su * .45 - ds * .15; p = nz(p - f * (p @ f)); z = np.cross(f, p) * q; o = ((.095 + .30 * out) * f + (.068 + .93 * out) * p + (.050 - .10 * out) * z) * k
+        r.hands(*((None, 'penna') if S == 'R' else ('penna', None)), t=t); r.reach(S, lambda tt: np.asarray(W(np.atleast_1d(tt)), float) - o, t=t, dur=dur, fade=fade, point=tuple(f), palm=tuple(p)); return s
+    def tiene(s, chi, t=None, dur=60, p=(0, -.14, .25), w=.054, fade=.35, alza=.15, mano='coppa'):
+        """both hands around a thing half as wide as w, at p from the chest (left, up, ahead). The thing: Cosa.due(chi, t, off=(0, -half its height, 0))"""
+        r = s.sc.roles[chi]; k = r.b.height / 1.867; r.hands(mano, mano, t=t)
+        for S, q in (('L', 1), ('R', -1)): r.reach(S, (f'{r.name}:chest', (q * (w + .024 * k) + p[0], p[1] - .02 * k, p[2] - .085 * k)), t=t, dur=dur, fade=fade, rel=True, point=(-q * .12, alza, 1), palm=(-q, 0, 0))
+        return s
     def fine(s, dur=.6, nero=.5, col=(0, 0, 0)): s.sc.wait(dur); nero and s.sc.fade(1, 0, nero, t=s.sc.t - nero, col=col); return s.sc
 def sedile(b): # how high the seat is for this body, sitting with the feet on the floor
     q, p = clip('seduto').at([0]); return float(p[0, 1]) * b.leg - .098 * b.height / 1.75
+def BRA(S, giu, fuori): m = np.eye(4); m[:3, :3] = np.array([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); m[:3, 3] = (giu if S == 'R' else -giu, fuori, 0); return m
+def graffio(): return rope([(.02, .20, .056), (.07, .235, .049), (.125, .30, .026)], .0022, 5) # the scratch on the round shield: always the same one
 class Cosa:
     """a thing that somebody holds, and then leaves somewhere: c = Cosa(R, mesh, mats, at=(x, y, z)); c.mano('doom', 'R', t); c.qui((x, y, z), yaw, t)"""
     def __init__(s, R, m, mt, at=None, yaw=0., s_=1., a=None, b=None):
@@ -72,16 +84,22 @@ class Cosa:
     def _t(s, t): return s.R.sc.t if t is None else t
     def mano(s, chi, S='R', t=None, off=(0, 0, 0), r=None, yaw=0.): s.K.append((s._t(t), 'h', chi, S, X4(off, yaw, r, s.k))); s.K.sort(key=lambda x: x[0]); return s
     def due(s, chi, t=None, off=(0, .05, .02), yaw=0.): s.K.append((s._t(t), 'b', chi, None, X4(off, yaw, s=s.k))); s.K.sort(key=lambda x: x[0]); return s
+    def penna(s, chi, S='R', t=None, out=.02): # a thin thing, its tip at the origin and the rest along y, in the pinch of thumb and index
+        q = 1 if S == 'R' else -1; k = s.R.sc.roles[chi].b.height / 1.867; up = nz(V3(.30 * q, .93, .10)); z = nz(np.cross([1, 0, 0], up)); m = np.eye(4); m[:3, :3] = np.stack([np.cross(up, z), up, z], 1) * s.k; m[:3, 3] = (V3(-.007 * q, -.032, .027) - up * out) * k; s.K.append((s._t(t), 'h', chi, S, m)); s.K.sort(key=lambda x: x[0]); return s
+    def braccio(s, chi, S='L', t=None, giu=.10, fuori=.055, r=None): # strapped to the forearm: its front (z) looks out from the back of the arm, its top is on the side of the thumb
+        k = s.R.sc.roles[chi].b.height / 1.867; m = np.eye(4); m[:3, :3] = np.array([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); m[:3, 3] = ((giu if S == 'R' else -giu) * k, fuori * k, 0); s.K.append((s._t(t), 'h', chi, S, m @ X4((0, 0, 0), 0, r, s.k))); s.K.sort(key=lambda x: x[0]); return s
+    def palmo(s, chi, S='R', t=None, off=(0, 0, 0), yaw=0.): # standing on an open palm that looks up
+        s.K.append((s._t(t), 'h', chi, S, X4((off[0], .016 - off[1], off[2]), 0, RX(180)) @ X4((0, 0, 0), yaw, s=s.k))); s.K.sort(key=lambda x: x[0]); return s
     def qui(s, at, yaw=0., t=None, r=None): s.K.append((s._t(t), 'p', None if at is None else X4(at, yaw, r, s.k))); s.K.sort(key=lambda x: x[0]); return s
-    def vola(s, at, dur, t=None, h=.5, yaw=0., r=None, giri=(0, 0, 0)):
+    def vola(s, at, dur, t=None, h=.5, yaw=0., r=None, giri=(0, 0, 0), bra=False):
         """thrown: from wherever it is now to a place (or a hand: at='sam:R'), h metres of arc, giri: turns about x y z on the way"""
-        s.K.append((s._t(t), 'v', at if isinstance(at, str) else X4(at, yaw, r, s.k), dur, h, giri)); s.K.sort(key=lambda x: x[0]); return s
+        s.K.append((s._t(t), 'v', at if isinstance(at, str) else X4(at, yaw, r, s.k), dur, h, giri, bra)); s.K.sort(key=lambda x: x[0]); return s
     def dove(s, C, t, _k=None): # its matrix now
         K = [q for q in s.K if q[0] <= t + 1e-6] if _k is None else s.K[:_k]; k = K[-1]
         if k[1] == 'p': return k[2]
         if k[1] == 'v':
             A = s.dove(C, t, len(K) - 1); u = float(np.clip((t - k[0]) / k[3], 0, 1)); B = k[2]
-            if isinstance(B, str): n, S = B.split(':'); B = C.hand(n, S) if C.on(n) else A
+            if isinstance(B, str): n, S = B.split(':'); B = (C.hand(n, S) @ (BRA(S, 0., .06) if k[6] else np.eye(4))) if C.on(n) else A
             key = (id(k), 'da'); s.__dict__.setdefault('_da', {}); A = s._da.setdefault(key, A) if A is not None else s._da.get(key, B); M_ = np.array(B, float).copy(); M_[:3, 3] = A[:3, 3] + (B[:3, 3] - A[:3, 3]) * u + [0, 4 * k[4] * u * (1 - u), 0]
             if u < 1: w = u * u * (3 - 2 * u); Rr = lambda a, m: X4((0, 0, 0), 0, m(360 * a * u)); Q = (A[:3, :3] * (1 - w) + B[:3, :3] * w) if not any(k[5]) else A[:3, :3]; q, _ = np.linalg.qr(Q); q = q * np.sign((q * Q).sum(0)); M_[:3, :3] = q * s.k @ (Rr(k[5][0], RX) @ Rr(k[5][1], RY) @ Rr(k[5][2], RZ))[:3, :3]
             return M_
@@ -118,3 +136,7 @@ from . import core as _c
 if not hasattr(_c, 'mix'):
     def _mix(a, b, k): h = lambda q: np.array([int(q[i:i + 2], 16) for i in (1, 3, 5)]); v = h(a) * (1 - k) + h(b) * k; return '#%02x%02x%02x' % tuple(int(x) for x in v)
     _c.mix = _mix
+def guanto(S='R'):
+    """Doom's steel hand without the man: drawn with bone(e, i, 'wrist.R') it is worn, moved along its own x it comes off"""
+    from .cast import cast; from .wear import shell, zone
+    c = shell(cast('doom'), zone(arms=9, arm0=1.86, hands=True), .0045, 1, joints=0, cover=False).mesh; q = -1 if S == 'R' else 1; ok = c.P[:, 0] * q > 0; mp = np.cumsum(ok) - 1; T = c.T[ok[c.T].all(1)]; return Mesh(c.P[ok], mp[T], c.N[ok], c.R[ok], c.A[ok])

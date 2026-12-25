@@ -12,7 +12,7 @@ def stanza(notte):
 def scene():
     st = stanza(True); fuori = Torre(); giorno = stanza(False)
     fuori.fill = .5; fuori.acc = lambda t: .5
-    R = Regia(1002, st, 'stanza', ['vento .05'], 'due_mani', dentro=.6, side=1, far=2.4); sc, M = R.sc, R.M; sc.saldo = 1; D = dict; R.fov_ = dict(cu=30, mcu=40, ms=48); V = V3
+    R = Regia(1002, st, 'stanza', ['vento .05'], 'al_buio', dentro=.6, side=1, far=2.4); sc, M = R.sc, R.M; sc.saldo = 1; D = dict; R.fov_ = dict(cu=30, mcu=40, ms=48); V = V3
     T = lambda k: M.get(k, 1e9)
     for k in ('nata', 'presa', 'spegni', 'apre', 'brucia', 'vola', 'alba'): M[k] = 1e9
     LETTO = .52

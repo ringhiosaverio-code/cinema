@@ -66,7 +66,7 @@ def scene():
     va.mood('sorriso', 1., t=t); bi.mood('sorriso', 1., t=t); to.mood('dubbio', .8, t=t); va.look('bi:head', t=t, head=.8); bi.look('va:head', t=t, head=.8); to.look((4.35, .9, -1.2), t=t, head=.9); va.turn(62, t=t, fade=.01)
     to.reach('R', lambda tt: np.stack(np.broadcast_arrays(4.35 + .07 * np.cos(np.asarray(tt, float) * 6), 1.17, -1.2 + .07 * np.sin(np.asarray(tt, float) * 6)), -1), t=t, dur=60, fade=.01, point=(0, -.4, -1), palm=(1, 0, 0))
     bi.reach('R', (7.05, .90, .22), t=t, dur=60, fade=.01, point=(-1, -.3, .2), palm=(0, -1, 0))
-    sc.cut('free', t=t, eye=(5.9, 1.75, 3.6), at=(5.75, 1.05, -.5), eye2=(5.8, 1.7, 3.1), fov=46)
+    sc.cut('free', t=t, eye=(6.15, 1.75, 4.1), at=(6.0, 1.05, -.5), eye2=(6.05, 1.7, 3.6), fov=46)
     sc.cut('cu', 'va', t=t0 + d * .25, az=50, fov=30, push=.06, hide=('bi', 'to'))
     sc.cut('cu', 'bi', t=t0 + d * .38, az=318, fov=32, push=.06, hide=('va', 'to'))
     sc.cut('free', t=t0 + d * .62, eye=(5.7, 1.65, 1.0), at=(4.5, 1.4, -.7), eye2=(5.5, 1.62, .8), fov=38, hide=('va', 'bi'))

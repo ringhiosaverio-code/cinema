@@ -55,13 +55,13 @@ def scene():
         if C.t < M['dona']: p = (C.hand('ramonda', 'R')[:3, 3] + C.hand('ramonda', 'L')[:3, 3]) / 2 + [0, -.075, .02]
         else: p = (C.hand('namor', 'R')[:3, 3] + C.hand('namor', 'L')[:3, 3]) / 2 + [0, -.075, 0]
         C.pg.draw(PENT, mat('metal', '#5c6474', '#d0dae4', '#8c98a8', '#1b1f2a', p=(.3, .8, .3, 0, 0)), xf=X4(p, 0)); C.pg.draw(CIBO, mat('flat', '#c89a52', '#9a6a30', rim=0), xf=X4(p, 0))
-        FX.cards(C, np.stack([p + [.02 * np.sin(C.tt * 2 + j), .22 + .09 * ((C.tt * .5 + j / 3.) % 1) * 3, 0] for j in range(3)]), .14, .14, FX.GLOW('#ffffff', '#d8d0d8', .18, .2))
+        FX.cards(C, np.stack([p + [.02 * np.sin(C.tt * 2 + j), .20 + .05 * ((C.tt * .5 + j / 3.) % 1) * 3, 0] for j in range(3)]), .08, .08, FX.GLOW('#ffffff', '#d8d0d8', .08, .2))
     sc.draw(pentola)
     sc.cut('free', t=t, eye=(1.7, 2.3, -6.2), at=(0, 1.2, 4.0), eye2=(1.2, 2.1, -5.2), fov=46); sc.wait(2.6)
     R.dice(4, (0, 'free', D(eye=(.75, 1.66, -1.5), at=(-.28, 1.52, 1.0), eye2=(.65, 1.64, -1.25), fov=36)), look=False, dopo=.3)
     na.look('shuri', t=sc.t); R.dice(5, (0, 'free', D(eye=(-.75, 1.68, -1.5), at=(.30, 1.56, 1.0), eye2=(-.65, 1.66, -1.3), fov=36)), look=False, dopo=.3)
-    ra.look('namor', t=sc.t); ra.turn(-42, t=sc.t, fade=.5) if False else ra.turn(48, t=sc.t, fade=.5); ra.mood('mezzo', 1., t=sc.t)
-    R.dice(6, (0, 'free', D(eye=(-.25, 1.55, 3.6), at=(.06, 1.40, .85), eye2=(-.20, 1.53, 3.25), fov=36)), look=False, dopo=.1)
+    ra.look('namor', t=sc.t); ra.turn(-42, t=sc.t, fade=.5) if False else ra.turn(48, t=sc.t + 1.9, fade=.5); ra.mood('mezzo', 1., t=sc.t)
+    R.dice(6, (0, 'free', D(eye=(-.62, 1.52, 2.75), at=(.02, 1.42, .78), eye2=(-.56, 1.50, 2.55), fov=30)), look=False, dopo=.3)
     # he takes the pot
     t = sc.t; na.arms(None, t=t, fade=.4); na.look('ramonda:handR', t=t, head=.9); na.reach('R', (.33, 1.02, .86), t=t + .1, dur=60, fade=.5, point=(-.9, 0, .4), palm=(0, 1, 0)); na.reach('L', (.33, 1.02, 1.12), t=t + .1, dur=60, fade=.5, point=(-.9, 0, -.4), palm=(0, 1, 0))
     ra.reach('R', (.20, 1.0, .84), t=t + .2, dur=1.1, fade=.45, point=(1, 0, .2), palm=(0, 0, 1)); ra.reach('L', (.20, 1.0, 1.10), t=t + .2, dur=1.1, fade=.45, point=(1, 0, -.2), palm=(0, 0, -1)); M['dona'] = t + .85; na.mood('mezzo', .8, t=t + 1.0)

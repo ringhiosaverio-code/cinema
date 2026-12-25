@@ -1,36 +1,27 @@
-"""The cuts of the rhythm report, applied to copies: the script, the voices. The originals stay.
-   taglia.py copione            ->  sceneggiature/secret-wars/ep01_montaggio.md
-   taglia.py voci <wav-dir>     ->  shortens the approved takes at their pauses (the whole takes go to <wav-dir>/originali)"""
-import json, os, re, shutil, sys
-H = os.path.dirname(os.path.abspath(__file__)); AN = os.path.normpath(os.path.join(H, '..', '..')); SW = os.path.join(AN, '..', 'sceneggiature', 'secret-wars')
-T = json.load(open(os.path.join(AN, 'episode_01', 'tagli.json'), encoding='utf8')); COP = json.load(open(os.path.join(AN, 'episode_01', 'copione.json'), encoding='utf8'))
-def copione():
-    L = open(os.path.join(SW, 'ep01.md'), encoding='utf8').read().split('\n'); via = set(); n0 = len(L)
-    for i in T['tolte']:
-        a = b = COP[i]['line'] - 1
-        assert L[a].startswith('**'), (i, L[a])
-        while L[b].strip(): b += 1
-        via |= set(range(a, b + 1))
-    for t in T['didascalie_tolte']: k = [i for i, r in enumerate(L) if r.strip() == t]; assert len(k) == 1, t; via |= {k[0], k[0] + 1}
-    for i, P in T['accorciate'].items():
-        a = COP[i]['line'] - 1; b = a
-        while L[b].strip(): b += 1
-        for p in P:
-            q = [k for k in range(a, b) if p.strip() in L[k]]; assert len(q) == 1, (i, p)
-            L[q[0]] = re.sub(r'\s*\*\([^)]*\)\*\s*«»', '', L[q[0]].replace(p if p in L[q[0]] else p.strip(), '')).replace('« ', '«').replace(' »', '»')
-    h = {int(m[1]): k for k, r in enumerate(L) if (m := re.match(r'### SCENA (\d+)', r))}; c = next(k for k in range(h[13], len(L)) if L[k].strip() == '---'); h[14] = c; keep = lambda r: [L[k] for k in r if k not in via] # the night, in its new order
-    out = keep(range(0, h[10])) + sum((keep(range(h[n], h[n + 1])) for n in T['ordine'] if 10 <= n <= 13), []) + keep(range(c, len(L)))
-    k = next(i for i, r in enumerate(out) if r.strip() == '---'); out[k:k] = [f"> **Versione di montaggio.** Copia di `ep01.md` con i tagli elencati in `animation/episode_01/tagli.json`: {len(T['tolte'])} battute in meno, {len(T['accorciate'])} accorciate, due mondi in meno nel volo. La 5 apre la 6; la notte va 11, 13, 10 e 12, e le ultime due sono una scena sola; la 18 chiude la 17. L'originale resta intatto.", '']
-    open(os.path.join(SW, 'ep01_montaggio.md'), 'w', encoding='utf8').write('\n'.join(out)); print('righe', n0, '->', len(out))
-def voci(d):
-    import soundfile as sf, numpy as np
-    o = os.path.join(d, 'originali'); os.makedirs(o, exist_ok=True)
-    for i, C in T['voci'].items():
-        src = os.path.join(o, i + '.wav'); os.path.exists(src) or shutil.copy(os.path.join(d, i + '.wav'), src); x, r = sf.read(src, dtype='float32'); y = np.zeros(0, 'f4'); p = 0; f = int(.03 * r); up = np.linspace(0, 1, f, dtype='f4')
-        for a, b in C + [[len(x) / r, 0]]:
-            z = x[int(p * r):min(len(x), int(a * r))].copy()
-            if p: z[:f] *= up; y[-f:] *= up[::-1]; y[-f:] += z[:f]; z = z[f:]
-            y = np.concatenate([y, z]); p = b
-            if p * r >= len(x): k = min(len(y), int(.25 * r)); y[-k:] *= np.linspace(1, 0, k, dtype='f4'); break
-        sf.write(os.path.join(d, i + '.wav'), y, r); print(i, f'{len(x) / r:.2f} -> {len(y) / r:.2f} s')
-if __name__ == '__main__': copione() if sys.argv[1] == 'copione' else voci(sys.argv[2])
+"""Lines taken out at the cutting table: whole shots go, everything else moves up; nothing is drawn or encoded again.
+  python taglia.py 301 302 …     reads episode_02/tagli.json {"301": {"via": [8, 9], "anche": [20]}}: lines to drop, further shots to drop with them
+WORK/sN/scena.json becomes the short version (the whole one stays as scena_intera.json); then suono.py N and segmento.py as always."""
+import sys, os, json
+AN = os.path.abspath(f'{os.path.dirname(os.path.abspath(__file__))}/../..'); WORK = os.environ['INK_WORK']; FPS = 24; T = json.load(open(f'{AN}/episode_02/tagli.json'))
+def taglia(n):
+    p, q = f'{WORK}/s{n}/scena.json', f'{WORK}/s{n}/scena_intera.json'; d = json.load(open(p))
+    if 'tagliata' in d: d = json.load(open(q))
+    else: json.dump(d, open(q, 'w'))
+    c = T[str(n)]; via = {f'{n}.{k}' for k in c['via']}; L = [l for l in d['lines'] if l['id'] in via]; assert len(L) == len(via), (n, via - {l['id'] for l in L})
+    giu = {s[0] for s in d['shots'] for l in L if s[1] / FPS < l['t1'] - .02 and s[2] / FPS > l['t0'] + .02} | set(c.get('anche', [])); tiene = set(c.get('tiene', []))
+    giu -= tiene
+    for l in d['lines']: # a line that stays must keep all its pictures
+        if l['id'] in via: continue
+        r = [s[0] for s in d['shots'] if s[0] in giu and s[1] / FPS < l['t1'] - .02 and s[2] / FPS > l['t0'] + .02]; assert not r, (n, l['id'], 'perderebbe le inquadrature', r)
+    I = [(s[1], s[2]) for s in d['shots'] if s[0] in giu]
+    f = lambda k: k - sum(min(k, b) - a for a, b in I if k > a); t = lambda x: None if x is None else f(x * FPS) / FPS; dentro = lambda x: any(a <= x * FPS < b for a, b in I)
+    o = dict(d); o['shots'] = [[s[0], f(s[1]), f(s[2]), *s[3:]] for s in d['shots'] if s[0] not in giu]; o['dur'] = t(d['dur']); o['tagliata'] = sorted(giu)
+    o['lines'] = [dict(l, t0=t(l['t0']), t1=t(l['t0']) + l['t1'] - l['t0']) if l['id'] not in via else dict(l, t0=t(l['t0']), t1=t(l['t0']), mute=True, text='') for l in d['lines']]
+    o['cues'] = [dict(x, t=t(x['t']), **(dict(gain=0) if dentro(x['t']) else {})) for x in d['cues']]
+    o['beds'] = [dict(b, a=t(b['a']), b=t(b['b']), **(dict(gain=[[t(u), g] for u, g in b['gain']]) if isinstance(b.get('gain'), list) else {})) for b in d['beds']]
+    o['music'] = [dict(m, t=t(m['t']), marks={k: t(v) if isinstance(v, (int, float)) else v for k, v in (m.get('marks') or {}).items()}) for m in d.get('music') or []]; o['marks'] = {k: t(v) if isinstance(v, (int, float)) else v for k, v in (d.get('marks') or {}).items()}
+    o['rooms'] = [[t(r[0]), *r[1:]] for r in d['rooms']]; o['steps'] = [dict(x, t=t(x['t'])) for x in d['steps'] if not dentro(x['t'])]; o['cloth'] = [dict(x, t=t(x['t'])) for x in d['cloth'] if not dentro(x['t']) and not dentro(x['t'] + x['dt'] * len(x['v']))]
+    if d.get('cheers'): o['cheers'] = [v for i, v in enumerate(d['cheers']) if not dentro(i * .1)]
+    o['volti'] = [[v[0], f(v[1]), f(v[2]), *v[3:]] for v in d['volti'] if f(v[2]) > f(v[1])]; assert o['shots'][0][1] == 0 and all(a[2] == b[1] for a, b in zip(o['shots'], o['shots'][1:]))
+    json.dump(o, open(p, 'w')); print(f"{n}: {d['dur']:.1f} -> {o['dur']:.1f} s, via {len(giu)} inquadrature su {len(d['shots'])}: {sorted(giu)}")
+for n in sys.argv[1:]: taglia(int(n))

@@ -1,4 +1,4 @@
-{"fine": false, "lavori": [
+{"fine": true, "lavori": [
 {"id": "12a", "chi": "1", "fa": "gira 12 --shots 0-22"},
 {"id": "11a", "chi": "1", "fa": "gira 11"},
 {"id": "9t", "chi": "1", "fa": "tavole 9 --w 384 --k 2 --cols 5"},
